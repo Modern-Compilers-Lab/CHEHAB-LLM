@@ -2,7 +2,7 @@
 #include "frontend_tests_const.hpp"
 #include <bits/stdc++.h>
 
-void swap(fhecompiler::Ciphertext &ct1, fhecompiler::Ciphertext &ct2)
+inline void swap(fhecompiler::Ciphertext &ct1, fhecompiler::Ciphertext &ct2)
 {
   fhecompiler::Ciphertext tmp = ct1;
   ct1 = ct2; //
