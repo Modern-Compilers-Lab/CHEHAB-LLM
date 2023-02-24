@@ -16,6 +16,7 @@ int main()
 {
 
   fhecompiler::init("box_blur", fhecompiler::Scheme::bfv, fhecompiler::Backend::SEAL);
+  program->set_number_of_slots(8192);
 
   fhecompiler::Ciphertext c0("c0", fhecompiler::VarType::input);
 
@@ -47,7 +48,10 @@ int main()
 
   count = utils::count_main_node_classes(program);
   for (const auto &e : count)
-    cout << e.first << ":" << e.second << endl;
+    cout << e.first << ": " << e.second << endl;
+
+  delete program;
+  program = nullptr;
 
   return 0;
 }
