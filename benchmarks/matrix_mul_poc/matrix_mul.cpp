@@ -1,19 +1,40 @@
 #include "fhecompiler/fhecompiler.hpp"
 
+inline fhecompiler::Ciphertext sum_all_slots(fhecompiler::Ciphertext &x, int vector_size)
+{
+  fhecompiler::Ciphertext result = x;
+  int step = 1;
+
+  if (step < 0)
+    throw std::logic_error("negative rotation step");
+
+  fhecompiler::Ciphertext rots_sum = x;
+
+  for (; step < vector_size;)
+  {
+    result += (x << step++);
+  }
+  // result of sum will be in the first slot
+  x <<= vector_size;
+  return result;
+}
+
+/*
 inline fhecompiler::Ciphertext sum_all_slots(fhecompiler::Ciphertext &x, int number_slots_to_rotate)
 {
   fhecompiler::Ciphertext result = x;
   int step = number_slots_to_rotate - 1;
-  fhecompiler::Ciphertext t = x;
-  x <<= step;
-  for (; step > 0;)
+  for (; step-- > 0;)
   {
     // fhecompiler::Ciphertext cipher_rotated = rotated_ciphers.back() << 1;
-    result += (t << (step--));
+    x <<= 1;
+    result += x;
   }
   // result of sum will be in the first slot
+  x <<= 1;
   return result;
 }
+*/
 
 inline fhecompiler::Ciphertext sum_all_slots2(const fhecompiler::Ciphertext &x, size_t vector_size)
 {
@@ -62,7 +83,7 @@ inline fhecompiler::Ciphertext sum_all_slots2(const fhecompiler::Ciphertext &x, 
   int32_t rot_step = 1;
   for (; max_num_steps--; rot_step *= 2)
   {
-    fhecompiler::Ciphertext new_rotated_cipher = result << rot_step;
+    fhecompiler::Ciphertext new_rotated_cipher = x << rot_step;
     result += new_rotated_cipher;
   }
   // result of sum will be in the first slot
@@ -126,10 +147,11 @@ int main()
           lines_flattened.push_back(A[i + k][j]);
         }
       }
-      A_encrypted.push_back(fhecompiler::Ciphertext::encrypt(lines_flattened));
+      fhecompiler::Ciphertext input("input" + std::to_string(i), fhecompiler::VarType::input);
+      A_encrypted.push_back(input);
     }
     //  encrypt by column for matrix B
-    std::vector<fhecompiler::Plaintext> B_encoded;
+    std::vector<std::vector<int64_t>> B_transpose;
     for (size_t column_index = 0; column_index < B[0].size(); column_index++)
     {
       std::vector<int64_t> column_data;
@@ -144,7 +166,7 @@ int main()
           column_duplicated.push_back(v);
       }
       // fhecompiler::Ciphertext column_encrypted = fhecompiler::Ciphertext::encrypt(column_duplicated);
-      B_encoded.push_back(column_duplicated);
+      B_transpose.push_back(column_duplicated);
     }
     // C contains result of multiplication
     std::vector<fhecompiler::Ciphertext> C_encrypted;
@@ -154,9 +176,9 @@ int main()
 
     for (size_t i = 0; i < A_encrypted.size(); i++) // 8
     {
-      for (size_t j = 0; j < B_encoded.size(); j++) // 256
+      for (size_t j = 0; j < B_transpose.size(); j++) // 256
       {
-        fhecompiler::Ciphertext simd_product = A_encrypted[i] * B_encoded[j];
+        fhecompiler::Ciphertext simd_product = A_encrypted[i] * B_transpose[j];
         /*
           making outputs
           simd_product is now something like [X,X,X,X,X,Y,Y,Y,Y,Y,Z,Z,Z,Z,Z, .....]
@@ -168,7 +190,7 @@ int main()
         for (size_t k = 0; k < nb_lines_to_pack_in_one_ciphertext; k++) // 8192
         {
           size_t number_of_slots_to_sum = A[0].size(); // = B.size()
-          fhecompiler::Ciphertext slots_sum = sum_all_slots(simd_product, number_of_slots_to_sum);
+          fhecompiler::Ciphertext slots_sum = sum_all_slots(simd_product, A[0].size());
           fhecompiler::Ciphertext cipher_with_first_slot_only = slots_sum * mask;
 
           size_t corresponding_line = i * nb_lines_to_pack_in_one_ciphertext + k;
@@ -178,8 +200,10 @@ int main()
     }
 
     // making outputs
+
     for (size_t i = 0; i < lines_of_C_encrypted.size(); i++)
     {
+
       fhecompiler::Ciphertext output_line("output" + std::to_string(i), fhecompiler::VarType::output);
       output_line = lines_of_C_encrypted[i][0];
       for (size_t j = 1; j < lines_of_C_encrypted[i].size(); j++)
@@ -187,6 +211,13 @@ int main()
         output_line += (lines_of_C_encrypted[i][j] >> j);
       }
       C_encrypted.push_back(output_line);
+
+      for (size_t j = 0; j < lines_of_C_encrypted[i].size(); j++)
+      {
+        fhecompiler::Ciphertext output_line(
+          "output" + std::to_string(i) + std::to_string(j), fhecompiler::VarType::output);
+        output_line = lines_of_C_encrypted[i][j];
+      }
     }
 
     params_selector::EncryptionParameters params;
