@@ -10,8 +10,10 @@ using namespace seal;
 void parse_inputs_outputs_file(const string &file_name, clear_args_info_map &inputs, clear_args_info_map &outputs)
 {
   ifstream file(file_name);
-  if (!file.is_open())
+  if (!file)
     throw invalid_argument("failed to open file");
+
+  file >> boolalpha;
 
   size_t vector_size;
   size_t nb_inputs, nb_outputs;
@@ -192,7 +194,7 @@ void print_encrypted_outputs_info(
   const SEALContext &context, Decryptor &decryptor, const encrypted_args_map &encrypted_outputs)
 {
   int L = context.first_context_data()->parms().coeff_modulus().size();
-  cout << "output ciphertexts info (L=" << L << ")"
+  cout << "output ciphertexts info (L=" << L - 1 << ")"
        << "\n";
   cout << "id: level, remaining_noise_budget, actual_noise_upper_bound (maybe mod_switch was used to sacrifice some "
           "noise budget)"
