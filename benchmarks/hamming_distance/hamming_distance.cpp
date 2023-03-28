@@ -22,7 +22,7 @@ int main(int argc, char **argv)
 {
   size_t vector_size = 1024;
   if (argc > 1)
-    vector_size = stoi(argv[1]);
+    vector_size = stoull(argv[1]);
 
   int trs_passes = 1;
   if (argc > 2)
