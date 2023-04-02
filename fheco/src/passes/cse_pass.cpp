@@ -312,5 +312,4 @@ void CSE::apply_cse2(bool allow_assign_insertion)
     }
   }
 }
-
 } // namespace fheco_passes
