@@ -10,7 +10,7 @@
 using namespace std;
 using namespace fhecompiler;
 
-Ciphertext reduce_add_lin(const Ciphertext &x, int vector_size)
+Ciphertext reduce_add_lin(const Ciphertext &x, size_t vector_size)
 {
   Ciphertext result = x;
   Ciphertext rotated_cipher = x;
@@ -22,7 +22,7 @@ Ciphertext reduce_add_lin(const Ciphertext &x, int vector_size)
   return result;
 }
 
-void dot_product(int vector_size, bool use_log_reduction)
+void dot_product(size_t vector_size, bool use_log_reduction)
 {
   Ciphertext c0("c0", -10, 10);
   Ciphertext c1("c1", -10, 10);
@@ -33,7 +33,7 @@ void dot_product(int vector_size, bool use_log_reduction)
     reduce_add_lin(slot_wise_mul, vector_size).set_output("result");
 }
 
-void dot_product_plain(int vector_size, bool use_log_reduction)
+void dot_product_plain(size_t vector_size, bool use_log_reduction)
 {
   Ciphertext c0("c0", -10, 10);
   Plaintext v1("v1", -10, 10);
