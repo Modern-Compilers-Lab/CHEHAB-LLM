@@ -1,9 +1,7 @@
 #include <cstddef>
 #include <cstdint>
-#include <fstream>
 #include <iostream>
-#include <limits>
-#include <stdexcept>
+#include <ostream>
 #include <string>
 #include <vector>
 #include "ml.hpp"
@@ -83,28 +81,6 @@ void cryptonets(
   for (size_t i = 0; i < b8_shape[0]; ++i)
     b8.push_back(Plaintext("b8[" + to_string(i) + "]"));
 
-  // show passed shapes
-  // cout << "x: ";
-  // print_vector(shape(x), cout);
-  // cout << '\n';
-  // cout << "w1: ";
-  // print_vector(shape(w1), cout);
-  // cout << '\n';
-  // cout << "b1: ";
-  // print_vector(shape(b1), cout);
-  // cout << '\n';
-  // cout << "w4: ";
-  // print_vector(shape(w4), cout);
-  // cout << '\n';
-  // cout << "b4: ";
-  // print_vector(shape(b4), cout);
-  // cout << '\n';
-  // cout << "w8: ";
-  // print_vector(shape(w8), cout);
-  // cout << '\n';
-  // cout << "b8: ";
-  // print_vector(shape(b8), cout);
-  // cout << '\n';
   // predict
   auto y = predict(x, w1, b1, w4, b4, w8, b8);
   // declare outputs
@@ -112,35 +88,93 @@ void cryptonets(
     y[i].set_output("y[" + to_string(i) + "]");
 }
 
+void print_bool_arg(bool arg, const string &name, ostream &os)
+{
+  os << (arg ? name : "no_" + name);
+}
+
 int main(int argc, char **argv)
 {
-  int64_t max_iter = 10000;
+  bool call_quantifier = false;
   if (argc > 1)
-    max_iter = stoull(argv[1]);
+    call_quantifier = stoi(argv[1]);
 
-  cout << max_iter;
+  Compiler::Ruleset ruleset = Compiler::Ruleset::joined;
+  if (argc > 2)
+    ruleset = static_cast<Compiler::Ruleset>(stoi(argv[2]));
+
+  trs::RewriteHeuristic rewrite_heuristic = trs::RewriteHeuristic::bottom_up;
+  if (argc > 3)
+    rewrite_heuristic = static_cast<trs::RewriteHeuristic>(stoi(argv[3]));
+
+  int64_t max_iter = 400000;
+  if (argc > 4)
+    max_iter = stoull(argv[4]);
+
+  bool rewrite_created_sub_terms = true;
+  if (argc > 5)
+    rewrite_created_sub_terms = stoi(argv[5]);
+
+  bool cse = true;
+  if (argc > 6)
+    cse = stoi(argv[6]);
+
+  bool cse_order_operands = true;
+  if (argc > 7)
+    cse_order_operands = stoi(argv[7]);
+
+  bool const_folding = true;
+  if (argc > 8)
+    const_folding = stoi(argv[8]);
+
+  print_bool_arg(call_quantifier, "call_quantifier", cout);
+  cout << " ";
+  cout << ruleset << " " << rewrite_heuristic << " " << max_iter << " ";
+  print_bool_arg(rewrite_created_sub_terms, "rewrite_created_sub_terms", cout);
+  cout << " ";
+  print_bool_arg(cse, "cse", cout);
+  cout << " ";
+  print_bool_arg(cse_order_operands, "cse_order_operands", cout);
+  cout << " ";
+  print_bool_arg(const_folding, "const_folding", cout);
+  cout << '\n';
+
+  if (cse)
+    Compiler::enable_cse();
+  else
+    Compiler::disable_cse();
+
+  if (cse_order_operands)
+    Compiler::enable_order_operands();
+  else
+    Compiler::disable_order_operands();
+
+  if (const_folding)
+    Compiler::enable_const_folding();
+  else
+    Compiler::disable_const_folding();
 
   string func_name = "cryptonets";
-  Compiler::create_func(func_name, 8192, 20, false, true);
+  Compiler::create_func(func_name, 8192, 20, false, false, false);
 
   cryptonets(
     vector<size_t>{28, 28, 1}, vector<size_t>{5, 5, 1, 5}, vector<size_t>{5}, vector<size_t>{5, 5, 5, 10},
     vector<size_t>{10}, vector<size_t>{40, 10}, vector<size_t>{10});
 
-  Compiler::disable_cse();
+  Compiler::compile(ruleset, rewrite_heuristic, max_iter, rewrite_created_sub_terms);
 
-  Compiler::compile(max_iter);
+  if (call_quantifier)
+  {
+    util::Quantifier quantifier1(Compiler::active_func());
+    quantifier1.run_all_analysis();
 
-  util::Quantifier quantifier1(Compiler::active_func());
-  quantifier1.run_all_analysis();
+    cout << quantifier1.circuit_static_cost() << " ";
 
-  cout << quantifier1.circuit_static_cost() << " ";
+    cout << quantifier1.he_depth_summary().max_xdepth_ << " " << quantifier1.he_depth_summary().avg_xdepth_ << " "
+         << quantifier1.he_depth_summary().min_xdepth_ << " ";
 
-  cout << quantifier1.he_depth_summary().max_xdepth_ << " " << quantifier1.he_depth_summary().avg_xdepth_ << " "
-       << quantifier1.he_depth_summary().min_xdepth_ << " ";
-
-  cout << quantifier1.he_depth_summary().max_depth_ << " " << quantifier1.he_depth_summary().avg_depth_ << " "
-       << quantifier1.he_depth_summary().min_depth_ << '\n';
-
+    cout << quantifier1.he_depth_summary().max_depth_ << " " << quantifier1.he_depth_summary().avg_depth_ << " "
+         << quantifier1.he_depth_summary().min_depth_ << '\n';
+  }
   return 0;
 }
