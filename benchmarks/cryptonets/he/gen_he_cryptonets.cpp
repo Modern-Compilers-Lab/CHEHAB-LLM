@@ -2600,6 +2600,7 @@ Plaintext p2354 = encoded_inputs.at("w8[17][9]");
 Plaintext p2355 = encoded_inputs.at("w8[18][0]");
 Plaintext p2356 = encoded_inputs.at("w8[18][1]");
 Plaintext p2357 = encoded_inputs.at("w8[18][2]");
+size_t slot_count = encoder.slot_count();
 Ciphertext c42693;
 evaluator.multiply_plain(c618, p793, c42693);
 Ciphertext c42705;

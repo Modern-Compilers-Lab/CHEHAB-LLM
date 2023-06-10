@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <utility>
-#include "gen_he_cryptonets.hpp"
+#include "gen_he_cryptonets_noopt.hpp"
 
 using namespace std;
 using namespace seal;
@@ -2600,6 +2600,7 @@ Plaintext p2354 = encoded_inputs.at("w8[17][9]");
 Plaintext p2355 = encoded_inputs.at("w8[18][0]");
 Plaintext p2356 = encoded_inputs.at("w8[18][1]");
 Plaintext p2357 = encoded_inputs.at("w8[18][2]");
+size_t slot_count = encoder.slot_count();
 Plaintext p94897;
 encoder.encode(vector<std::uint64_t>(slot_count, 0), p94897);
 Plaintext p94695;
@@ -2615,13 +2616,13 @@ encoder.encode(vector<std::uint64_t>(slot_count, 0), p54533);
 Plaintext p2585;
 encoder.encode(vector<std::uint64_t>(slot_count, 0), p2585);
 Ciphertext c94898;
-evaluator.encrypt(p94897, c94898);
+encryptor.encrypt(p94897, c94898);
 Ciphertext c94696;
-evaluator.encrypt(p94695, c94696);
+encryptor.encrypt(p94695, c94696);
 Ciphertext c54534;
-evaluator.encrypt(p54533, c54534);
+encryptor.encrypt(p54533, c54534);
 Ciphertext c54532;
-evaluator.encrypt(p54531, c54532);
+encryptor.encrypt(p54531, c54532);
 Ciphertext c54535;
 evaluator.multiply_plain(c54532, p915, c54535);
 Ciphertext c54536;
@@ -2863,11 +2864,11 @@ evaluator.multiply_plain(c54532, p1505, c54653);
 Ciphertext c54654;
 evaluator.add(c54652, c54653, c54654);
 Ciphertext c53550;
-evaluator.encrypt(p53549, c53550);
+encryptor.encrypt(p53549, c53550);
 Ciphertext c2588;
-evaluator.encrypt(p2587, c2588);
+encryptor.encrypt(p2587, c2588);
 Ciphertext c2586;
-evaluator.encrypt(p2585, c2586);
+encryptor.encrypt(p2585, c2586);
 Ciphertext c2589;
 evaluator.multiply_plain(c2586, p785, c2589);
 Ciphertext c2590;
