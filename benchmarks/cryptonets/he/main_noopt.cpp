@@ -1,7 +1,7 @@
 #include <chrono>
 #include <cstddef>
 #include <iostream>
-#include "gen_he_box_blur.hpp"
+#include "gen_he_cryptonets_noopt.hpp"
 #include "utils.hpp"
 
 using namespace std;
@@ -9,22 +9,22 @@ using namespace seal;
 
 int main(int argc, char **argv)
 {
-  int func = 0;
+  int repeat = 30;
   if (argc > 1)
-    func = stoi(argv[1]);
-
-  int repeat = 10;
-  if (argc > 2)
-    repeat = stoi(argv[2]);
+    repeat = stoi(argv[1]);
 
   if (repeat < 1)
     throw invalid_argument("invalid repeat");
 
-  string func_name = "box_blur";
+  string func_name = "cryptonets";
   clear_args_info_map clear_inputs, clear_outputs;
   parse_inputs_outputs_file("../" + func_name + "_rand_example.txt", clear_inputs, clear_outputs);
 
-  SEALContext context = create_context();
+  seal::EncryptionParameters params(seal::scheme_type::bfv);
+  params.set_poly_modulus_degree(4096);
+  params.set_plain_modulus(seal::PlainModulus::Batching(4096, 20));
+  params.set_coeff_modulus(seal::CoeffModulus::Create(4096, {54, 55}));
+  seal::SEALContext context(params, false, seal::sec_level_type::tc128);
   BatchEncoder batch_encoder(context);
   KeyGenerator keygen(context);
   const SecretKey &secret_key = keygen.secret_key();
@@ -33,7 +33,6 @@ int main(int argc, char **argv)
   RelinKeys relin_keys;
   keygen.create_relin_keys(relin_keys);
   GaloisKeys galois_keys;
-  keygen.create_galois_keys(get_rotations_steps(), galois_keys);
   Encryptor encryptor(context, public_key);
   Evaluator evaluator(context);
   Decryptor decryptor(context, secret_key);
@@ -47,24 +46,9 @@ int main(int argc, char **argv)
   chrono::high_resolution_clock::time_point time_start, time_end;
   chrono::duration<double, milli> time_sum(0);
   time_start = chrono::high_resolution_clock::now();
-  switch (func)
-  {
-  case 0:
-    box_blur_baseline(
-      encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
-      relin_keys, galois_keys);
-    break;
-
-  case 1:
-    box_blur_opt1(
-      encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
-      relin_keys, galois_keys);
-    break;
-
-  default:
-    throw invalid_argument("invalid func");
-    break;
-  }
+  cryptonets_noopt(
+    encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
+    relin_keys, galois_keys);
   time_end = chrono::high_resolution_clock::now();
   time_sum += time_end - time_start;
 
@@ -79,26 +63,10 @@ int main(int argc, char **argv)
   // getchar();
 
   time_start = chrono::high_resolution_clock::now();
-  switch (func)
-  {
-  case 0:
-    for (size_t i = 0; i < repeat - 1; ++i)
-      box_blur_baseline(
-        encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
-        relin_keys, galois_keys);
-    break;
-
-  case 1:
-    for (size_t i = 0; i < repeat - 1; ++i)
-      box_blur_opt1(
-        encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
-        relin_keys, galois_keys);
-    break;
-
-  default:
-    throw invalid_argument("invalid func");
-    break;
-  }
+  for (size_t i = 0; i < repeat - 1; ++i)
+    cryptonets_noopt(
+      encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
+      relin_keys, galois_keys);
   time_end = chrono::high_resolution_clock::now();
   time_sum += time_end - time_start;
 
