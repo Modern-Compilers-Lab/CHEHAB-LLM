@@ -17,13 +17,7 @@ avg_time() {
                }'
 }
 
-# for i in {0..150000..10000}
-# do
-#   time ../../build/benchmarks/cryptonets/cryptonets $i >> a.out
-# done
-
 repeat=10
-
 
 # noopt
 ../../build/benchmarks/cryptonets/cryptonets 1 0 0 0 0 0 0 0
@@ -39,7 +33,7 @@ avg_time $repeat ../../build/benchmarks/cryptonets/cryptonets 0 0 0 0 0 1 1 0
 avg_time $repeat ../../build/benchmarks/cryptonets/cryptonets 0 0 0 0 0 1 1 1
 
 
-max_iter=500000
+max_iter=800000
 
 # depth
 ruleset=0
