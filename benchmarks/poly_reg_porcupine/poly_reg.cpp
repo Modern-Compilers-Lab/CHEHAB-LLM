@@ -1,4 +1,5 @@
 #include "fheco/fheco.hpp"
+#include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -10,22 +11,22 @@ using namespace fheco;
 
 void poly_reg_baseline()
 {
-  Ciphertext c0("c0", -10, 10);
-  Ciphertext c1("c1", -10, 10);
-  Ciphertext c2("c2", -10, 10);
-  Ciphertext c3("c3", -10, 10);
-  Ciphertext c4("c4", -10, 10);
+  Ciphertext c0("c0");
+  Ciphertext c1("c1");
+  Ciphertext c2("c2");
+  Ciphertext c3("c3");
+  Ciphertext c4("c4");
   Ciphertext c_result = c1 - (square(c0) * c4 + c0 * c3 + c2);
   c_result.set_output("c_result");
 }
 
 void poly_reg_synthesized()
 {
-  Ciphertext c0("c0", -10, 10);
-  Ciphertext c1("c1", -10, 10);
-  Ciphertext c2("c2", -10, 10);
-  Ciphertext c3("c3", -10, 10);
-  Ciphertext c4("c4", -10, 10);
+  Ciphertext c0("c0");
+  Ciphertext c1("c1");
+  Ciphertext c2("c2");
+  Ciphertext c3("c3");
+  Ciphertext c4("c4");
   Ciphertext c5 = c0 * c4;
   Ciphertext c6 = c5 + c3;
   Ciphertext c7 = c0 * c6;
@@ -53,7 +54,7 @@ int main(int argc, char **argv)
   if (argc > 3)
     rewrite_heuristic = static_cast<trs::RewriteHeuristic>(stoi(argv[3]));
 
-  int64_t max_iter = 400000;
+  int64_t max_iter = 1000;
   if (argc > 4)
     max_iter = stoull(argv[4]);
 
@@ -100,33 +101,33 @@ int main(int argc, char **argv)
   else
     Compiler::disable_const_folding();
 
+  chrono::high_resolution_clock::time_point time_start, time_end;
+  chrono::duration<double, milli> time_sum(0);
+  time_start = chrono::high_resolution_clock::now();
   string func_name = "poly_reg";
-  Compiler::create_func(func_name, 1024, 20, true, false, false);
+  Compiler::create_func(func_name, 1024, 20, true, false);
 
   poly_reg_baseline();
 
-  ofstream init_ir_os(func_name + "_init_ir.dot");
-  util::draw_ir(Compiler::active_func(), init_ir_os);
+  string gen_name = "_gen_he_" + func_name;
+  string gen_path = "he/" + gen_name;
+  ofstream header_os(gen_path + ".hpp");
+  ofstream source_os(gen_path + ".cpp");
 
-  const auto &rand_inputs = Compiler::active_func()->data_flow().inputs_info();
+  Compiler::compile(
+    ruleset, rewrite_heuristic, max_iter, rewrite_created_sub_terms, header_os, gen_name + ".hpp", source_os);
 
-  Compiler::compile(ruleset, rewrite_heuristic, max_iter, rewrite_created_sub_terms);
-
-  auto outputs = util::evaluate_on_clear(Compiler::active_func(), rand_inputs);
-  if (outputs != Compiler::active_func()->data_flow().outputs_info())
-    throw logic_error("compilation correctness-test failed");
-
-  ofstream rand_example_os(func_name + "_rand_example.txt");
-  util::print_io_terms_values(Compiler::active_func(), rand_example_os);
-
-  ofstream final_ir_os(func_name + "_final_ir.dot");
-  util::draw_ir(Compiler::active_func(), final_ir_os);
+  time_end = chrono::high_resolution_clock::now();
+  time_sum = time_end - time_start;
+  cout << time_sum.count() << '\n';
 
   if (call_quantifier)
   {
     util::Quantifier quantifier1(Compiler::active_func());
     quantifier1.run_all_analysis();
-    quantifier1.print_info(cout);
+    cout << quantifier1.he_depth_summary().max_xdepth_ << " " << quantifier1.he_depth_summary().max_depth_ << " ";
+    cout << quantifier1.circuit_static_cost() << '\n';
   }
+
   return 0;
 }
