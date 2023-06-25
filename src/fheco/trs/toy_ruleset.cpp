@@ -2,7 +2,6 @@
 #include "fheco/ir/func.hpp"
 #include "fheco/trs/ops_overloads.hpp"
 #include "fheco/trs/ruleset.hpp"
-#include <memory>
 #include <utility>
 
 using namespace std;
