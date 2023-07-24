@@ -3,14 +3,28 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <ostream>
+#include "gen_he_cryptonets_noopt.hpp"
 #include "gen_he_cryptonets_opt.hpp"
 #include "utils.hpp"
 
 using namespace std;
 using namespace seal;
 
+void print_bool_arg(bool arg, const string &name, ostream &os)
+{
+  os << (arg ? name : "no" + name);
+}
+
 int main(int argc, char **argv)
 {
+  bool opt = true;
+  if (argc > 1)
+    opt = stoi(argv[1]);
+
+  print_bool_arg(opt, "opt", clog);
+  clog << '\n';
+
   chrono::high_resolution_clock::time_point t;
   chrono::duration<double, milli> elapsed;
   // calculate scaling factors
@@ -123,6 +137,7 @@ int main(int argc, char **argv)
   decryptors.reserve(coprimes.size());
   vector<EncryptedArgs> primes_encrypted_outputs;
   primes_encrypted_outputs.reserve(coprimes.size());
+  chrono::duration<double, milli> eval_time(0);
   for (size_t i = 0; i < coprimes.size(); ++i)
   {
     // create context and required seal objects
@@ -131,7 +146,7 @@ int main(int argc, char **argv)
     params.set_poly_modulus_degree(n);
     params.set_plain_modulus(coprimes[i]);
     params.set_coeff_modulus(CoeffModulus::BFVDefault(n));
-    SEALContext context(params, false, sec_level_type::tc128);
+    SEALContext context(params, true, sec_level_type::tc128);
     encoders.push_back(make_unique<BatchEncoder>(context));
     KeyGenerator keygen(context);
     const SecretKey &secret_key = keygen.secret_key();
@@ -140,6 +155,10 @@ int main(int argc, char **argv)
     RelinKeys relin_keys;
     keygen.create_relin_keys(relin_keys);
     GaloisKeys galois_keys;
+    if (opt)
+      keygen.create_galois_keys(get_rotation_steps_cryptonets_opt(), galois_keys);
+    else
+      keygen.create_galois_keys(get_rotation_steps_cryptonets_noopt(), galois_keys);
     Encryptor encryptor(context, public_key);
     Evaluator evaluator(context);
     decryptors.push_back(make_unique<Decryptor>(context, secret_key));
@@ -159,10 +178,16 @@ int main(int argc, char **argv)
     t = chrono::high_resolution_clock::now();
     EncodedArgs encoded_outputs;
     primes_encrypted_outputs.push_back(EncryptedArgs{});
-    cryptonets_opt(
-      encrypted_inputs, encoded_inputs, primes_encrypted_outputs[i], encoded_outputs, *encoders[i], encryptor,
-      evaluator, relin_keys, galois_keys);
+    if (opt)
+      cryptonets_opt(
+        encrypted_inputs, encoded_inputs, primes_encrypted_outputs[i], encoded_outputs, *encoders[i], encryptor,
+        evaluator, relin_keys, galois_keys);
+    else
+      cryptonets_noopt(
+        encrypted_inputs, encoded_inputs, primes_encrypted_outputs[i], encoded_outputs, *encoders[i], encryptor,
+        evaluator, relin_keys, galois_keys);
     elapsed = chrono::high_resolution_clock::now() - t;
+    eval_time += elapsed;
     clog << "ok (" << elapsed.count() << " ms)\n";
     print_encrypted_outputs_info(context, *decryptors[i], primes_encrypted_outputs[i], clog);
   }
@@ -177,4 +202,5 @@ int main(int argc, char **argv)
   auto obtained_y_clear = argmax(raw_y);
   auto acc = static_cast<double>(count_equal(obtained_y_clear, y_clear)) / obtained_y_clear.size();
   clog << "The accuracy on test data for MNIST: " << acc << '\n';
+  cout << eval_time.count() << " ms\n";
 }

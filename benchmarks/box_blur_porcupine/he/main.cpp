@@ -2,28 +2,42 @@
 #include <cstddef>
 #include <fstream>
 #include <iostream>
-#include "gen_he_poly_reg_opt.hpp"
+#include <ostream>
+#include "gen_he_box_blur_noopt.hpp"
+#include "gen_he_box_blur_opt.hpp"
 #include "utils.hpp"
 
 using namespace std;
 using namespace seal;
 
+void print_bool_arg(bool arg, const string &name, ostream &os)
+{
+  os << (arg ? name : "no" + name);
+}
+
 int main(int argc, char **argv)
 {
-  string app_name = "poly_reg";
+  bool opt = true;
+  if (argc > 1)
+    opt = stoi(argv[1]);
+
+  print_bool_arg(opt, "opt", clog);
+  clog << '\n';
+
+  string app_name = "box_blur";
   ifstream is("../" + app_name + "_io_example.txt");
   if (!is)
     throw invalid_argument("failed to open io example file");
 
   EncryptionParameters params(scheme_type::bfv);
-  size_t n = 8192;
+  size_t n = 4096;
   params.set_poly_modulus_degree(n);
   params.set_plain_modulus(PlainModulus::Batching(n, 20));
   ClearArgsInfo clear_inputs, clear_outputs;
   size_t slot_count;
   parse_inputs_outputs_file(is, params.plain_modulus().value(), clear_inputs, clear_outputs, slot_count);
-  params.set_coeff_modulus(CoeffModulus::Create(n, {60, 60, 60}));
-  SEALContext context(params, false, sec_level_type::tc128);
+  params.set_coeff_modulus(CoeffModulus::Create(n, {54, 55}));
+  SEALContext context(params, true, sec_level_type::tc128);
   BatchEncoder batch_encoder(context);
   KeyGenerator keygen(context);
   const SecretKey &secret_key = keygen.secret_key();
@@ -32,7 +46,10 @@ int main(int argc, char **argv)
   RelinKeys relin_keys;
   keygen.create_relin_keys(relin_keys);
   GaloisKeys galois_keys;
-  keygen.create_galois_keys(get_rotation_steps_poly_reg_opt(), galois_keys);
+  if (opt)
+    keygen.create_galois_keys(get_rotation_steps_box_blur_opt(), galois_keys);
+  else
+    keygen.create_galois_keys(get_rotation_steps_box_blur_noopt(), galois_keys);
   Encryptor encryptor(context, public_key);
   Evaluator evaluator(context);
   Decryptor decryptor(context, secret_key);
@@ -46,9 +63,14 @@ int main(int argc, char **argv)
   chrono::high_resolution_clock::time_point t;
   chrono::duration<double, milli> elapsed;
   t = chrono::high_resolution_clock::now();
-  poly_reg_opt(
-    encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
-    relin_keys, galois_keys);
+  if (opt)
+    box_blur_opt(
+      encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
+      relin_keys, galois_keys);
+  else
+    box_blur_noopt(
+      encrypted_inputs, encoded_inputs, encrypted_outputs, encoded_outputs, batch_encoder, encryptor, evaluator,
+      relin_keys, galois_keys);
   elapsed = chrono::high_resolution_clock::now() - t;
 
   ClearArgsInfo obtained_clear_outputs;
