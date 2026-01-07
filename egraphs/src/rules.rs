@@ -1,5 +1,6 @@
 use std::usize;
 
+
 use crate::{
     extractor::GreedyExtractor, 
     extractor_sa::SimulatedAnnealingExtractor,
@@ -85,6 +86,9 @@ pub fn run(
         runner.iterations.len(),
         runner.stop_reason
     );*/
+    
+    // PRINT RULES THAT ACTUALLY APPLIED
+    print_applied_rules(&runner, selected_ruleset_order);
     
     // Extract the e-graph and the root node
     let (eg, root) = (runner.egraph, runner.roots[0]);
@@ -1139,3 +1143,240 @@ pub fn commutativity_rules(vector_width: usize) -> Vec<Rewrite<VecLang, Constant
     rules
 }
 
+
+/*****************************************************/
+/// Function to print all rules applied in a ruleset
+pub fn print_ruleset_rules(ruleset_id: usize) {
+    let ruleset_name = match ruleset_id {
+        2 => "ADDITION RULES",
+        3 => "SUBTRACTION RULES",
+        4 => "MULTIPLICATION RULES",
+        9 => "VECTOR ASSOCIATIVITY - ADD",
+        10 => "VECTOR ASSOCIATIVITY - MINUS",
+        11 => "VECTOR ASSOCIATIVITY - MUL",
+        12 => "VECTOR ASSOCIATIVITY - ADD+MUL",
+        13 => "VECTOR ASSOCIATIVITY - ADD+MINUS",
+        14 => "VECTOR ASSOCIATIVITY - MINUS+MUL",
+        15 => "ASSOCIATIVITY WITH NEGATION",
+        _ => "UNKNOWN RULESET",
+    };
+    
+    eprintln!("\n{}", "=".repeat(80));
+    eprintln!("RULESET {}: {}", ruleset_id, ruleset_name);
+    eprintln!("{}", "=".repeat(80));
+    
+    // Dummy vector width and expression depth for rule generation
+    let vector_width = 4;
+    let expression_depth = 5;
+    
+    let rules: Vec<Rewrite<VecLang, ConstantFold>> = match ruleset_id {
+        2 => addition_rules(vector_width, expression_depth),
+        3 => minus_rules(vector_width, expression_depth),
+        4 => multiplication_rules(vector_width, expression_depth),
+        9 => vector_assoc_add_rules(vector_width),
+        10 => vector_assoc_min_rules(vector_width),
+        11 => vector_assoc_mul_rules(vector_width),
+        12 => vector_assoc_add_mul_rules(vector_width),
+        13 => vector_assoc_add_min_rules(vector_width),
+        14 => vector_assoc_min_mul_rules(vector_width),
+        15 => assoc_neg_rules(vector_width),
+        _ => vec![],
+    };
+    
+    eprintln!("Total rules in this ruleset: {}\n", rules.len());
+    
+    let mut scalar_ops = Vec::new();
+    let mut vector_ops = Vec::new();
+    let mut literal_ops = Vec::new();
+    
+    // Classify and print rules
+    for (idx, rule) in rules.iter().enumerate() {
+        let rule_name_str = rule.name.as_str();
+        let operation_type = if rule_name_str.contains("Vec") || rule_name_str.contains("vec") {
+            vector_ops.push(rule_name_str.to_string());
+            "[VECTOR OP]"
+        } else if rule_name_str.contains("add") 
+            || rule_name_str.contains("mul") 
+            || rule_name_str.contains("minus")
+            || rule_name_str.contains("neg") {
+            scalar_ops.push(rule_name_str.to_string());
+            "[SCALAR OP]"
+        } else {
+            literal_ops.push(rule_name_str.to_string());
+            "[OTHER]     "
+        };
+        
+        eprintln!("{:3}. {} {}", idx + 1, operation_type, rule_name_str);
+    }
+    
+    eprintln!("\n{}", "-".repeat(80));
+    eprintln!("OPERATION CLASSIFICATION:");
+    eprintln!("  - Scalar Operations (Add, Mul, Minus, Neg): {}", scalar_ops.len());
+    eprintln!("  - Vector Operations (VecAdd, VecMul, etc.): {}", vector_ops.len());
+    eprintln!("  - Other/Literal Operations: {}", literal_ops.len());
+    eprintln!("{}", "=".repeat(80) + "\n");
+}
+
+/// Function to print all available rulesets
+pub fn print_all_rulesets_summary() {
+    eprintln!("\n{}", "=".repeat(80));
+    eprintln!("AVAILABLE RULESETS SUMMARY");
+    eprintln!("{}", "=".repeat(80));
+    
+    let rulesets = vec![
+        (2, "Addition Rules"),
+        (3, "Subtraction Rules"),
+        (4, "Multiplication Rules"),
+        (9, "Vector Associativity - Add"),
+        (10, "Vector Associativity - Minus"),
+        (11, "Vector Associativity - Mul"),
+        (12, "Vector Associativity - Add+Mul"),
+        (13, "Vector Associativity - Add+Minus"),
+        (14, "Vector Associativity - Minus+Mul"),
+        (15, "Associativity with Negation"),
+    ];
+    
+    for (id, name) in rulesets {
+        let vector_width = 4;
+        let expression_depth = 5;
+        
+        let rules: Vec<Rewrite<VecLang, ConstantFold>> = match id {
+            2 => addition_rules(vector_width, expression_depth),
+            3 => minus_rules(vector_width, expression_depth),
+            4 => multiplication_rules(vector_width, expression_depth),
+            9 => vector_assoc_add_rules(vector_width),
+            10 => vector_assoc_min_rules(vector_width),
+            11 => vector_assoc_mul_rules(vector_width),
+            12 => vector_assoc_add_mul_rules(vector_width),
+            13 => vector_assoc_add_min_rules(vector_width),
+            14 => vector_assoc_min_mul_rules(vector_width),
+            15 => assoc_neg_rules(vector_width),
+            _ => vec![],
+        };
+        
+        let mut scalar = 0;
+        let mut vector = 0;
+        
+        for rule in rules.iter() {
+            let rule_name_str = rule.name.as_str();
+            if rule_name_str.contains("Vec") || rule_name_str.contains("vec") {
+                vector += 1;
+            } else if rule_name_str.contains("add") || rule_name_str.contains("mul") || rule_name_str.contains("minus") || rule_name_str.contains("neg") {
+                scalar += 1;
+            }
+        }
+        
+        eprintln!("Ruleset {:2}: {:35} | Total: {:4} | Scalar: {:4} | Vector: {:4}", 
+                  id, name, rules.len(), scalar, vector);
+    }
+    
+    eprintln!("{}\n", "=".repeat(80));
+}
+
+/// Function to print cost information for all operations
+pub fn print_operation_costs() {
+    eprintln!("\n{}", "=".repeat(80));
+    eprintln!("OPERATION COST MAPPING (from cost.rs)");
+    eprintln!("{}", "=".repeat(80));
+    
+    eprintln!("\nLITERALS (Cost = 0):");
+    eprintln!("  - Num(i32)      [numeric constants]");
+    eprintln!("  - Symbol        [variable names]");
+    
+    eprintln!("\nSCALAR OPERATIONS (Cost = 10,000):");
+    eprintln!("  - Add           [arithmetic: a + b]");
+    eprintln!("  - Mul           [arithmetic: a * b]");
+    eprintln!("  - Minus         [arithmetic: a - b]");
+    eprintln!("  - Neg           [arithmetic: -a]");
+    
+    eprintln!("\nVECTOR OPERATIONS:");
+    eprintln!("  - Vec                    (Cost = 2,000) [vector structure]");
+    eprintln!("  - VecAdd                 (Cost = 1)     [element-wise add]");
+    eprintln!("  - VecMinus               (Cost = 1)     [element-wise subtract]");
+    eprintln!("  - VecMul                 (Cost = 100)   [element-wise multiply]");
+    eprintln!("  - VecNeg                 (Cost = 1)     [element-wise negate]");
+    eprintln!("  - Rot                    (Cost = 50)    [rotation operation]");
+    eprintln!("  - VecAddRot              (Cost = 1,051) [add with rotation]");
+    eprintln!("  - VecMinusRot            (Cost = 1,051) [subtract with rotation]");
+    eprintln!("  - VecMulRot              (Cost = 2,150) [multiply with rotation]");
+    
+    eprintln!("{}", "=".repeat(80) + "\n");
+}
+
+/*************************************************************/
+/// Print which rules actually applied during a run
+pub fn print_applied_rules(runner: &Runner<VecLang, ConstantFold>, ruleset_id: usize) {
+    let ruleset_name = match ruleset_id {
+        2 => "ADDITION RULES",
+        3 => "SUBTRACTION RULES",
+        4 => "MULTIPLICATION RULES",
+        9 => "VECTOR ASSOCIATIVITY - ADD",
+        10 => "VECTOR ASSOCIATIVITY - MINUS",
+        11 => "VECTOR ASSOCIATIVITY - MUL",
+        12 => "VECTOR ASSOCIATIVITY - ADD+MUL",
+        13 => "VECTOR ASSOCIATIVITY - ADD+MINUS",
+        14 => "VECTOR ASSOCIATIVITY - MINUS+MUL",
+        15 => "ASSOCIATIVITY WITH NEGATION",
+        _ => "UNKNOWN RULESET",
+    };
+    
+    eprintln!("\n{}", "=".repeat(80));
+    eprintln!("RULES ACTUALLY APPLIED - Ruleset {} ({})", ruleset_id, ruleset_name);
+    eprintln!("{}", "=".repeat(80));
+    eprintln!("Total iterations: {}\n", runner.iterations.len());
+    
+    // Collect all rule applications
+    let mut rule_applications: HashMap<String, usize> = HashMap::new();
+    
+    for iteration in &runner.iterations {
+        for (rule_name, count) in &iteration.applied {
+            let rule_name_str = rule_name.as_str().to_string();
+            *rule_applications.entry(rule_name_str).or_insert(0) += count;
+        }
+    }
+    
+    if rule_applications.is_empty() {
+        eprintln!("No rules applied in this iteration.");
+    } else {
+        eprintln!("Rules Applied (by frequency):");
+        eprintln!("{:<50} | Count | Cost/Rule | Total Cost", "Rule Name");
+        eprintln!("{:-<50}-+-{:-<5}-+-{:-<9}-+-{}", "", "", "", "");
+        
+        // Sort by count descending
+        let mut sorted: Vec<_> = rule_applications.into_iter().collect();
+        sorted.sort_by(|a, b| b.1.cmp(&a.1));
+        
+        for (rule_name, count) in sorted {
+            // Estimate cost based on rule type
+            let cost_per_rule = if rule_name.contains("Vec") || rule_name.contains("vec") {
+                if rule_name.contains("MulRot") { 2150 }
+                else if rule_name.contains("Rot") { 1051 }
+                else if rule_name.contains("Mul") { 100 }
+                else { 1 }
+            } else if rule_name.contains("add") || rule_name.contains("mul") || 
+                      rule_name.contains("minus") || rule_name.contains("neg") {
+                10000
+            } else {
+                0
+            };
+            
+            let total_cost = cost_per_rule * count;
+            eprintln!("{:<50} | {:>5} | {:>9} | {}", 
+                      rule_name, count, cost_per_rule, total_cost);
+        }
+    }
+    
+    eprintln!("\nIteration Breakdown:");
+    eprintln!("Iter | E-nodes | Total Applied Rules");
+    eprintln!("{:-<4}-+-{:-<7}-+-{}", "", "", "");
+    
+    for (idx, iteration) in runner.iterations.iter().enumerate() {
+        let total_applied: usize = iteration.applied.values().sum();
+        eprintln!("{:>4} | {:>7} | {}", 
+                  idx + 1, 
+                  iteration.egraph_nodes,
+                  total_applied);
+    }
+    
+    eprintln!("{}", "=".repeat(80) + "\n");
+}

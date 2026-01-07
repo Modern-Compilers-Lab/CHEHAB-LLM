@@ -1,0 +1,81 @@
+CHEHAB Benchmark Collection
+Total configurations: 16
+================================================================================
+
+================================================================================
+Benchmark: box_blur
+================================================================================
+
+[Slot count: 4]
+  ✓ Generated inputs for slot_count=4
+[1/16]   Running box_blur [slots=4, vec=0, CSE=0, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 0 4 0 0 1 0 0]✓ [no_vec]
+[2/16]   Running box_blur [slots=4, vec=0, CSE=0, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 0 4 0 0 1 0 1]✓ [no_vec]
+[3/16]   Running box_blur [slots=4, vec=0, CSE=1, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 0 4 0 0 1 1 0]✓ [no_vec]
+[4/16]   Running box_blur [slots=4, vec=0, CSE=1, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 0 4 0 0 1 1 1]✓ [no_vec]
+[5/16]   Running box_blur [slots=4, vec=1, CSE=0, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 1 4 0 0 1 0 0]  ⚠ Known issue: encrypt BadOp error (vectorize incompatibility)
+✗ Failed: encrypt_badop
+[6/16]   Running box_blur [slots=4, vec=1, CSE=0, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 1 4 0 0 1 0 1]✓ [no_rules_applied, early_stop]
+[7/16]   Running box_blur [slots=4, vec=1, CSE=1, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 1 4 0 0 1 1 0]  ⚠ Known issue: encrypt BadOp error (vectorize incompatibility)
+✗ Failed: encrypt_badop
+[8/16]   Running box_blur [slots=4, vec=1, CSE=1, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/box_blur/box_blur 1 4 0 0 1 1 1]✓ [no_rules_applied, early_stop]
+
+================================================================================
+Benchmark: polynomials_coyote
+================================================================================
+
+[Slot count: 4]
+  ✓ Tree file already exists: tree_0_0_4.txt
+[9/16]   Running polynomials_coyote [slots=4, vec=0, CSE=0, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 0 4 0 0 1 0 0]✓ [no_vec]
+[10/16]   Running polynomials_coyote [slots=4, vec=0, CSE=0, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 0 4 0 0 1 0 1]✓ [no_vec]
+[11/16]   Running polynomials_coyote [slots=4, vec=0, CSE=1, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 0 4 0 0 1 1 0]✓ [no_vec]
+[12/16]   Running polynomials_coyote [slots=4, vec=0, CSE=1, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 0 4 0 0 1 1 1]✓ [no_vec]
+[13/16]   Running polynomials_coyote [slots=4, vec=1, CSE=0, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 1 4 0 0 1 0 0]  ⚠ Missing input file error
+✗ Failed: missing_input_file
+[14/16]   Running polynomials_coyote [slots=4, vec=1, CSE=0, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 1 4 0 0 1 0 1]  ⚠ Missing input file error
+✗ Failed: missing_input_file
+[15/16]   Running polynomials_coyote [slots=4, vec=1, CSE=1, CF=0] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 1 4 0 0 1 1 0]  ⚠ Missing input file error
+✗ Failed: missing_input_file
+[16/16]   Running polynomials_coyote [slots=4, vec=1, CSE=1, CF=1] 
+    [CMD: /home/user/CHEHAB/build/benchmarks/polynomials_coyote/polynomials_coyote 1 4 0 0 1 1 1]  ⚠ Missing input file error
+✗ Failed: missing_input_file
+
+================================================================================
+Collection Complete!
+================================================================================
+Total entries: 16/16
+Successful: 10
+Failed: 6
+
+Error Statistics:
+  missing_input_file: 4
+  encrypt_badop: 2
+
+Saving dataset to chehab_dataset.json...
+
+✓ Dataset saved: 16 entries
+
+Overall Statistics:
+  Total entries: 16
+  Successful: 10
+  With rules: 0
+  With vectorized_code: 0
+
+Vectorization Analysis:
+  Vectorized runs (vec=1): 2
+  With rules applied: 0 (0.0%)
+  Without rules (early convergence): 2

@@ -4,9 +4,12 @@ use clap::{App, Arg};
 use egraphslib::*;
 use std::time::Instant;
 use crate::veclang::VecLang;
+use crate::rules::print_applied_rules;
+
 use egg::{RecExpr, Id, Language};
 use rand::Rng;
 use std::{env, fs};
+
 /************************************/
 use std::collections::BinaryHeap;
 use std::cmp::Ordering; 
@@ -110,6 +113,7 @@ fn main() {
     let extracation_technic : usize = 0;
     while (comp != rulesets_appplying_order.len() && noise_check_threhold_comp!=noise_check_threhold){
         let (cost, best, stop_reason) = rules::run(&current_expr, timeout, current_vector_width,node_limit,rulesets_appplying_order[iteration%rulesets_appplying_order.len()],0);
+        //print_applied_rules(&runner, rulesets_appplying_order[iteration % rulesets_appplying_order.len()]);
         current_expr = best ; 
         current_cost = cost ;
         current_vector_width = rules::get_vector_width(&current_expr);

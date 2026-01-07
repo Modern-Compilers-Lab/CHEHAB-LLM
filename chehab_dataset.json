@@ -1,0 +1,277 @@
+[
+  {
+    "benchmark": "box_blur",
+    "slot_count": 4,
+    "vectorize": 1,
+    "cse": 1,
+    "const_folding": 1,
+    "optimization_method": 0,
+    "timestamp": 1767130141.3851807,
+    "success": true,
+    "error_type": null,
+    "vectorized_code": "(VecAddRot (VecAdd (Vec in_1_1 (+ in_1_2 in_1_1) (+ in_1_3 in_1_2) in_1_3 (+ in_2_1 in_2_0) (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_2_3 in_2_2) in_3_1 (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_3_3 in_3_2) in_3_1 (+ in_3_2 in_3_1) (+ in_3_3 in_3_2) in_3_3 in_0_1 in_0_1 in_0_2 in_0_3 in_0_1 (+ in_1_0 in_0_2) (+ in_1_1 in_0_3) in_0_3 (+ in_2_1 in_2_0) (+ in_2_0 in_1_2) (+ in_2_1 in_1_3) in_1_3 in_2_1 in_2_1 in_2_2 in_2_3) (VecAdd (Vec in_1_0 in_1_0 in_1_1 in_1_2 in_1_1 in_1_2 in_1_3 in_1_3 in_3_0 in_2_2 in_2_3 in_2_3 in_3_0 in_3_0 in_3_1 in_3_2 in_0_0 in_0_0 in_0_1 in_0_2 in_0_0 in_0_1 in_0_2 in_0_2 in_1_1 in_1_1 in_1_2 in_1_2 in_2_0 in_2_0 in_2_1 in_2_2) (Vec 0 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_2 0 in_2_1 in_2_2 in_2_2 0 in_2_2 in_2_3 0 0 0 0 0 0 in_0_0 in_0_1 0 in_1_0 in_1_0 in_1_1 0 0 0 0 0))) 16)",
+    "rules_applied": {
+      "ruleset_2_addition": {
+        "total_iterations": 8,
+        "rules": {
+          "add-a-a+0": {
+            "count": 14,
+            "cost_per_rule": 10000.0,
+            "total_cost": 140000.0
+          },
+          "add-vectorize-16": {
+            "count": 5,
+            "cost_per_rule": 1.0,
+            "total_cost": 5.0
+          },
+          "add-vectorize-32": {
+            "count": 2,
+            "cost_per_rule": 1.0,
+            "total_cost": 2.0
+          },
+          "rot-add-vectorize-16": {
+            "count": 1,
+            "cost_per_rule": 1.0,
+            "total_cost": 1.0
+          }
+        }
+      },
+      "ruleset_3_subtraction": {
+        "total_iterations": 5,
+        "rules": {
+          "sub-a-a-0": {
+            "count": 15,
+            "cost_per_rule": 0.0,
+            "total_cost": 0.0
+          }
+        }
+      },
+      "ruleset_4_multiplication": {
+        "total_iterations": 6,
+        "rules": {
+          "mul-a+b-1-a+b": {
+            "count": 16,
+            "cost_per_rule": 10000.0,
+            "total_cost": 160000.0
+          },
+          "mul-a-a*1": {
+            "count": 16,
+            "cost_per_rule": 10000.0,
+            "total_cost": 160000.0
+          },
+          "mul-vectorize-32": {
+            "count": 2,
+            "cost_per_rule": 1.0,
+            "total_cost": 2.0
+          }
+        }
+      }
+    },
+    "execution_time_ms": 173.789,
+    "metrics": {
+      "final_cost": 207053.0,
+      "depth_metrics": {
+        "max": {
+          "depth": 7.0,
+          "xdepth": 0.0
+        },
+        "avg": {
+          "depth": 5.28571,
+          "xdepth": 0.0
+        },
+        "min": {
+          "depth": 4.0,
+          "xdepth": 0.0
+        }
+      },
+      "terms_classes_metrics": {
+        "terms": 15,
+        "captured_terms": {
+          "count": 15,
+          "percentage": 100
+        },
+        "ctxt_inputs": 7,
+        "ptxt_leaves": 0,
+        "constants": 0,
+        "ptxt_ptxt_ops": 0,
+        "constants_ops": 0,
+        "operations_static_cost": 0.32
+      },
+      "operation_metrics": {
+        "he_add": {
+          "total": 7,
+          "breakdown": [
+            {
+              "level": 0,
+              "max_args_size": 2,
+              "count": 7
+            }
+          ]
+        },
+        "mul": {
+          "total": 0
+        },
+        "square": {
+          "total": 0
+        },
+        "encrypt": {
+          "total": 0
+        },
+        "relin": {
+          "total": 0
+        },
+        "rotate": {
+          "total": 1
+        },
+        "mul_plain": {
+          "total": 0
+        },
+        "mul_scalar": {
+          "total": 0
+        },
+        "mul_non_scalar": {
+          "total": 0
+        },
+        "mod_switch": {
+          "total": 0
+        },
+        "rotation_keys": 1,
+        "relin_keys": 0
+      },
+      "global_metrics": null
+    }
+  },
+  {
+    "benchmark": "dot_product",
+    "slot_count": 4,
+    "vectorize": 1,
+    "cse": 1,
+    "const_folding": 1,
+    "optimization_method": 0,
+    "timestamp": 1767130141.555491,
+    "success": true,
+    "error_type": null,
+    "vectorized_code": "(VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_2 v1_1 v1_3) (Vec v2_0 v2_2 v2_1 v2_3)) 2) 1)",
+    "rules_applied": {
+      "ruleset_2_addition": {
+        "total_iterations": 2,
+        "rules": {
+          "add-a-a+0": {
+            "count": 8,
+            "cost_per_rule": 10000.0,
+            "total_cost": 80000.0
+          }
+        }
+      },
+      "ruleset_3_subtraction": {
+        "total_iterations": 2,
+        "rules": {
+          "sub-a-a-0": {
+            "count": 8,
+            "cost_per_rule": 0.0,
+            "total_cost": 0.0
+          }
+        }
+      },
+      "ruleset_4_multiplication": {
+        "total_iterations": 2,
+        "rules": {
+          "mul-a-a*1": {
+            "count": 8,
+            "cost_per_rule": 10000.0,
+            "total_cost": 80000.0
+          },
+          "mul-vectorize-4": {
+            "count": 1,
+            "cost_per_rule": 1.0,
+            "total_cost": 1.0
+          }
+        }
+      }
+    },
+    "execution_time_ms": 117.365,
+    "metrics": {
+      "final_cost": 6202.0,
+      "depth_metrics": {
+        "max": {
+          "depth": 5.0,
+          "xdepth": 1.0
+        },
+        "avg": {
+          "depth": 5.0,
+          "xdepth": 1.0
+        },
+        "min": {
+          "depth": 5.0,
+          "xdepth": 1.0
+        }
+      },
+      "terms_classes_metrics": {
+        "terms": 8,
+        "captured_terms": {
+          "count": 8,
+          "percentage": 100
+        },
+        "ctxt_inputs": 2,
+        "ptxt_leaves": 0,
+        "constants": 0,
+        "ptxt_ptxt_ops": 0,
+        "constants_ops": 0,
+        "operations_static_cost": 1.77
+      },
+      "operation_metrics": {
+        "he_add": {
+          "total": 2,
+          "breakdown": [
+            {
+              "level": 0,
+              "max_args_size": 2,
+              "count": 2
+            }
+          ]
+        },
+        "mul": {
+          "total": 1
+        },
+        "square": {
+          "total": 0
+        },
+        "encrypt": {
+          "total": 0
+        },
+        "relin": {
+          "total": 1
+        },
+        "rotate": {
+          "total": 2
+        },
+        "mul_plain": {
+          "total": 0
+        },
+        "mul_scalar": {
+          "total": 0
+        },
+        "mul_non_scalar": {
+          "total": 0
+        },
+        "mod_switch": {
+          "total": 0
+        },
+        "rotation_keys": 2,
+        "relin_keys": 1
+      },
+      "global_metrics": null
+    }
+  },
+  {
+    "benchmark": "polynomials_coyote",
+    "slot_count": 4,
+    "vectorize": 1,
+    "cse": 1,
+    "const_folding": 1,
+    "optimization_method": 0,
+    "timestamp": 1767130141.5656576,
+    "success": false,
+    "error_type": "missing_input_file"
+  }
+]
