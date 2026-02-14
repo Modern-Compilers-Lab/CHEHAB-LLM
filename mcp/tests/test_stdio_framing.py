@@ -7,7 +7,7 @@ import pytest
 
 from config import ServerConfig
 from jsonrpc import PARSE_ERROR
-from server import read_jsonrpc_message, run_stdio_server, write_jsonrpc_message
+from server_impl import read_jsonrpc_message, run_stdio_server, write_jsonrpc_message
 
 
 def test_stdio_frame_roundtrip() -> None:

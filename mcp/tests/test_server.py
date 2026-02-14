@@ -4,7 +4,7 @@ from pathlib import Path
 
 from config import ServerConfig
 from jsonrpc import INVALID_REQUEST, RESOURCE_NOT_FOUND
-from server import ChehabMCPServer
+from server_impl import ChehabMCPServer
 
 
 def _server(root: Path) -> ChehabMCPServer:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from adapter.chehab_runner import ChehabRunner, _parse_he_metrics
+from adapter.chehab_runner_impl import ChehabRunner, _parse_he_metrics
 from config import ServerConfig
 
 

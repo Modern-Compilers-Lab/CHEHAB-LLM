@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from schemas import PromptCompileFailureArgs, PromptOptimizeArgs
+from schema_models import PromptCompileFailureArgs, PromptOptimizeArgs
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,7 @@ dev = [
 ]
 
 [project.scripts]
-chehab-mcp-server = "server:main"
+chehab-mcp-server = "server_impl.stdio:main"
 
 [build-system]
 requires = ["setuptools>=61"]
@@ -21,11 +21,11 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-py-modules = ["config", "constants", "errors", "jobs", "jsonrpc", "prompts", "resources", "schemas", "security", "server"]
+py-modules = ["config", "constants", "errors", "jobs", "jsonrpc", "prompts", "resources", "security"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["adapter*"]
+include = ["adapter*", "schema_models*", "server_impl*"]
 
 [tool.uv]
 package = true

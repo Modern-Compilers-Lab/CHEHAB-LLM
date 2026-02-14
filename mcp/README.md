@@ -13,6 +13,14 @@ uv run chehab-mcp-server --workspace-root .. --build-dir ../build --egraphs-dir 
 The server uses MCP JSON-RPC over stdio with `Content-Length` framing.
 It tolerates accidental leading blank lines before headers (useful for terminal/manual smoke tests).
 
+## Source Layout
+
+Structured implementation packages:
+
+- `src/server_impl/`: MCP request handling, tool registry, completion logic, stdio transport/CLI
+- `src/schema_models/`: split argument and output Pydantic models
+- `src/adapter/chehab_runner_impl/`: CHEHAB runner internals split by concern (workflows, introspection, parsing, base helpers)
+
 ## Exposed MCP Methods
 
 - `initialize`

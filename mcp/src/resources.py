@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from adapter.chehab_runner import ChehabRunner
+from adapter.chehab_runner_impl import ChehabRunner
 from constants import ALLOWED_ARTIFACTS
 from jobs import JobManager
 
