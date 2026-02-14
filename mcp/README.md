@@ -1,0 +1,96 @@
+# CHEHAB MCP Server
+
+This folder is a standalone `uv` project for the CHEHAB MCP server.
+
+## Run (stdio)
+
+```bash
+cd mcp
+uv sync --extra dev
+uv run chehab-mcp-server --workspace-root .. --build-dir ../build --egraphs-dir ../egraphs
+```
+
+The server uses MCP JSON-RPC over stdio with `Content-Length` framing.
+It tolerates accidental leading blank lines before headers (useful for terminal/manual smoke tests).
+
+## Exposed MCP Methods
+
+- `initialize`
+- `ping`
+- `tools/list`
+- `tools/call`
+- `resources/list`
+- `resources/templates/list`
+- `resources/read`
+- `prompts/list`
+- `prompts/get`
+
+## Tools
+
+- `chehab.list_benchmarks`
+- `chehab.configure_build`
+- `chehab.build`
+- `chehab.generate_io`
+- `chehab.compile_benchmark`
+- `chehab.build_he`
+- `chehab.run_he`
+- `chehab.egraph_optimize`
+- `chehab.run_veclang_expression`
+- `chehab.job_status`
+- `chehab.cancel_job`
+- `chehab.get_artifact`
+
+Long-running tools support `background=true` and can be tracked with `chehab.job_status`.
+
+`chehab.run_veclang_expression` executes a VecLang expression end-to-end:
+1. run egraph vectorization,
+2. generate CHEHAB HE code via `veclang_runtime`,
+3. build and run the generated SEAL executable,
+4. return runtime/noise metrics.
+
+Inputs for `chehab.run_veclang_expression`:
+- `expression` (required)
+- `vector_width` and `initial_ruleset`
+- `input_slot_count`, `default_input_value`, optional `input_values` overrides
+
+Prerequisites:
+- project built with `chehab.configure_build` + `chehab.build` (includes `veclang_runtime` target)
+- SEAL available for HE build/run
+
+## Resources
+
+Static resources:
+
+- `chehab://benchmarks`
+- `chehab://config`
+- `chehab://jobs`
+
+Template resources:
+
+- `chehab://benchmark/{name}/artifact/{artifact}`
+- `chehab://jobs/{job_id}/log`
+
+Supported `{artifact}` values:
+
+- `generate-io-log`
+- `compile-log`
+- `compile-metrics`
+- `he-build-log`
+- `he-run-log`
+- `he-run-metrics`
+- `generated-he-cpp`
+- `generated-he-hpp`
+
+## Prompts
+
+- `analyze_compile_failure`
+- `suggest_optimization_config`
+
+## Tests
+
+Run:
+
+```bash
+cd mcp
+uv run pytest tests -q
+```

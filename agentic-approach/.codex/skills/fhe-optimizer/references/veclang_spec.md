@@ -1,0 +1,112 @@
+# VecLang Specification
+
+VecLang is the prefix S-expression language used by CHEHAB's FHE compiler.  
+All optimizer inputs and outputs must conform to this specification.
+
+## Grammar (Informal)
+
+```
+expr        := const | symbol | op
+op          := "(" op_name expr+ ")"
+const       := integer
+symbol      := /[A-Za-z_][A-Za-z0-9_]*|in_<row>_<col>|c<id>/
+
+; scalar ops (binary + and *)
+op_name     := "+" | "*" | "-"
+op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
+```
+
+Notes:
+- `+` and `*` are **strictly binary**.
+- `-` is unary or binary only.
+- Rotation shift (`<<`, `Vec*Rot`) must be an **integer literal**.
+
+## Terminals
+
+- **Input symbols**: any non-reserved symbol. The compiler emits `in_<row>_<col>`
+  or labels like `c<id>`. Preserve existing names; do not invent new symbols.
+- **Integer literals**: `0`, `1`, `-3`, etc.
+
+## Scalar Operations (prefix S-expression)
+
+| Operator | Form | Notes |
+|----------|------|-------|
+| Addition | `(+ a b)` | Binary only |
+| Multiplication | `(* a b)` | Binary only |
+| Subtraction | `(- a b)` | Binary |
+| Negation | `(- a)` | Unary. No separate `neg` token |
+| Rotation | `(<< v k)` | `k` is an integer literal |
+
+## Vector Operations
+
+| Operator | Form | Notes |
+|----------|------|-------|
+| Pack | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
+| Vector add | `(VecAdd v1 v2)` | |
+| Vector subtract | `(VecMinus v1 v2)` | |
+| Vector multiply | `(VecMul v1 v2)` | |
+| Vector negate | `(VecNeg v)` | |
+| Fused add+rotate | `(VecAddRot v k)` | `k` is an integer literal |
+| Fused sub+rotate | `(VecMinusRot v k)` | `k` is an integer literal |
+| Fused mul+rotate | `(VecMulRot v k)` | `k` is an integer literal |
+
+## Operators That Do NOT Exist
+
+- No `VecRot`, `>>`, or standalone `neg` operator
+- No n-ary `+` or `*` — these must always be binary
+- No `let` bindings or CSE forms
+
+## Structural Rules
+
+1. `+` and `*` are strictly binary. N-ary forms are invalid.
+2. The typical optimizer input is a single outer `(Vec ...)` wrapping scalar
+   expressions.
+3. Vector ops appear after vectorization has been applied.
+4. CSE/`let` bindings are never allowed in optimized expressions.
+5. If a `vector_width` is specified, the outermost `Vec` length must match
+   exactly. A mismatch makes the expression invalid.
+
+## Verification Policy (Skill Tools)
+
+The local verifier in this skill accepts shape-changing rewrites used by the
+compiler vectorization pipeline.
+
+- Scalar <-> scalar: exact equality
+- Vector <-> vector with same width: lane-wise exact equality
+- Mismatched shapes (for example scalar <-> vector): compare using lane 0
+  projection
+
+This policy affects equivalence checking only (`tools/verify.py`,
+`tools/smt.py`). It does not relax expression syntax/typing validation.
+
+## Fused Rotation Semantics (Vec*Rot)
+
+`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
+```
+v = (Vec ...)
+rot = (<< v k)
+op(v, rot)
+```
+
+When used for vectorization, `v` is typically a packed vector of length `2N`
+and `k = N`, so the rotation aligns the two halves lane-wise.
+
+## SIMD Batching
+
+If SIMD batching is claimed, it must be explicit in the expression. The
+optimized form must contain vector operations (`VecAdd`, `VecMinus`, `VecMul`,
+`VecNeg`, `VecAddRot`, `VecMinusRot`, `VecMulRot`, `<<`) or intermediate
+`Vec(...)` packing beyond just the outermost result vector.
+
+## Supported FHE Schemes
+
+| Scheme | Notes |
+|--------|-------|
+| `bfv` | Currently supported by CHEHAB (targets Microsoft SEAL) |
+| `ckks` | Approximate arithmetic |
+| `bgv` | Similar to BFV |
+| `tfhe` | Gate-level bootstrapping |
+| `generic` | Scheme-agnostic optimization |
+
+The default scheme is `bfv`.

@@ -1,0 +1,31 @@
+[project]
+name = "chehab-mcp-server"
+version = "0.1.0"
+description = "Model Context Protocol server for CHEHAB compiler workflows"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+chehab-mcp-server = "server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["config", "constants", "errors", "jobs", "jsonrpc", "prompts", "resources", "schemas", "security", "server"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["adapter*"]
+
+[tool.uv]
+package = true
