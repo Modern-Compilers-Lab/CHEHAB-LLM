@@ -1,0 +1,105 @@
+"""HTTP transport for CHEHAB MCP server (JSON-RPC over POST)."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from typing import Any
+
+from config import ServerConfig
+from constants import DEFAULT_MAX_CONTENT_LENGTH
+from jsonrpc import PARSE_ERROR, make_error
+
+from .core import ChehabMCPServer
+
+
+def create_app(config: ServerConfig):
+    """Build a FastAPI app exposing the MCP endpoint at /mcp."""
+    try:
+        from fastapi import FastAPI, Request, Response
+        from fastapi.responses import JSONResponse
+    except ImportError as exc:  # pragma: no cover - exercised when HTTP deps are missing.
+        raise RuntimeError(
+            "HTTP mode requires extra dependencies. Install with: uv sync --extra http"
+        ) from exc
+
+    app = FastAPI(title="CHEHAB MCP Server", version="0.1.0")
+    server = ChehabMCPServer(config)
+
+    @app.on_event("shutdown")
+    def _shutdown_server() -> None:
+        server.close()
+
+    @app.post("/mcp")
+    async def mcp_endpoint(request: Request):
+        try:
+            message: Any = await request.json()
+        except Exception as exc:  # pylint: disable=broad-except
+            # JSON-RPC parse errors are returned as payload errors, not HTTP 4xx.
+            return JSONResponse(make_error(None, PARSE_ERROR, "Parse error", {"details": str(exc)}))
+
+        responses = server.handle_jsonrpc_message(message)
+        if not responses:
+            return Response(status_code=204)
+
+        payload = responses if isinstance(message, list) else responses[0]
+        return JSONResponse(payload)
+
+    return app
+
+
+def run_http_server(config: ServerConfig, host: str, port: int) -> None:
+    try:
+        import uvicorn
+    except ImportError as exc:  # pragma: no cover - exercised when HTTP deps are missing.
+        raise RuntimeError(
+            "HTTP mode requires extra dependencies. Install with: uv sync --extra http"
+        ) from exc
+
+    app = create_app(config)
+    uvicorn.run(app, host=host, port=port)
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="CHEHAB MCP server (HTTP transport)")
+    parser.add_argument("--host", default="127.0.0.1", help="HTTP bind host")
+    parser.add_argument("--port", type=int, default=8000, help="HTTP bind port")
+    parser.add_argument("--workspace-root", default=".", help="Workspace root path")
+    parser.add_argument("--build-dir", default="build", help="Build directory path (relative to workspace)")
+    parser.add_argument("--egraphs-dir", default="egraphs", help="Egraphs directory path (relative to workspace)")
+    parser.add_argument("--default-timeout", type=float, default=1800.0, help="Default command timeout seconds")
+    parser.add_argument("--max-output-bytes", type=int, default=2_000_000, help="Max bytes captured per stream")
+    parser.add_argument(
+        "--max-content-length",
+        type=int,
+        default=DEFAULT_MAX_CONTENT_LENGTH,
+        help="Max accepted JSON-RPC Content-Length bytes",
+    )
+    parser.add_argument("--max-workers", type=int, default=4, help="Background worker pool size")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    workspace_root = Path(args.workspace_root).resolve()
+    build_dir = Path(args.build_dir)
+    if not build_dir.is_absolute():
+        build_dir = workspace_root / build_dir
+
+    egraphs_dir = Path(args.egraphs_dir)
+    if not egraphs_dir.is_absolute():
+        egraphs_dir = workspace_root / egraphs_dir
+
+    config = ServerConfig.create(
+        workspace_root=workspace_root,
+        build_dir=build_dir,
+        egraphs_dir=egraphs_dir,
+        default_timeout_seconds=args.default_timeout,
+        max_output_bytes=args.max_output_bytes,
+        max_content_length=args.max_content_length,
+        max_workers=args.max_workers,
+    )
+    run_http_server(config=config, host=args.host, port=args.port)
+
+
+__all__ = ["create_app", "run_http_server", "parse_args", "main"]

@@ -13,6 +13,18 @@ uv run chehab-mcp-server --workspace-root .. --build-dir ../build --egraphs-dir 
 The server uses MCP JSON-RPC over stdio with `Content-Length` framing.
 It tolerates accidental leading blank lines before headers (useful for terminal/manual smoke tests).
 
+## Run (HTTP)
+
+```bash
+cd mcp
+uv sync --extra http --extra dev
+uv run chehab-mcp-server-http --workspace-root .. --build-dir ../build --egraphs-dir ../egraphs --host 127.0.0.1 --port 8000
+```
+
+HTTP endpoint:
+
+- `POST /mcp` (JSON-RPC payload)
+
 ## Source Layout
 
 Structured implementation packages:
