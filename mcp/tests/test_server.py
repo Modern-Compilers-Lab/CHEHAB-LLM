@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from config import ServerConfig
-from jsonrpc import INVALID_REQUEST
+from jsonrpc import INVALID_REQUEST, RESOURCE_NOT_FOUND
 from server import ChehabMCPServer
 
 
@@ -19,6 +19,19 @@ def _request(request_id: int, method: str, params: dict | None = None) -> dict:
     return payload
 
 
+def _ok_command_result(cwd: Path) -> dict:
+    return {
+        "command": ["echo", "ok"],
+        "cwd": str(cwd),
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "duration_seconds": 0.01,
+        "timed_out": False,
+        "cancelled": False,
+    }
+
+
 def _initialize_session(server: ChehabMCPServer) -> None:
     response = server.handle_jsonrpc_message(_request(900, "initialize", {"protocolVersion": "2025-11-25"}))[0]
     assert response["result"]["serverInfo"]["name"] == "chehab-mcp"
@@ -31,6 +44,7 @@ def test_initialize(fake_workspace: Path) -> None:
 
     assert response["result"]["serverInfo"]["name"] == "chehab-mcp"
     assert "tools" in response["result"]["capabilities"]
+    assert "completions" in response["result"]["capabilities"]
 
     server.close()
 
@@ -65,6 +79,19 @@ def test_requires_initialized_notification_before_calls(fake_workspace: Path) ->
     server.close()
 
 
+def test_ping_allowed_before_initialized_notification(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+
+    pre_initialize_ping = server.handle_jsonrpc_message(_request(24, "ping"))[0]
+    assert pre_initialize_ping["result"] == {}
+
+    _ = server.handle_jsonrpc_message(_request(25, "initialize", {"protocolVersion": "2025-11-25"}))[0]
+    pre_notification_ping = server.handle_jsonrpc_message(_request(26, "ping"))[0]
+    assert pre_notification_ping["result"] == {}
+
+    server.close()
+
+
 def test_tools_list_and_call(fake_workspace: Path) -> None:
     server = _server(fake_workspace)
     _initialize_session(server)
@@ -79,6 +106,87 @@ def test_tools_list_and_call(fake_workspace: Path) -> None:
     )[0]
     structured = call_response["result"]["structuredContent"]
     assert structured["benchmarks"] == ["box_blur"]
+
+    server.close()
+
+
+def test_tools_list_has_output_schema_and_open_world_hint(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+    _initialize_session(server)
+
+    list_response = server.handle_jsonrpc_message(_request(28, "tools/list"))[0]
+    tool_map = {tool["name"]: tool for tool in list_response["result"]["tools"]}
+
+    assert "outputSchema" in tool_map["chehab.list_benchmarks"]
+    assert "oneOf" in tool_map["chehab.list_benchmarks"]["outputSchema"]
+    assert tool_map["chehab.list_benchmarks"]["annotations"]["openWorldHint"] is False
+    assert tool_map["chehab.build"]["annotations"]["openWorldHint"] is True
+
+    server.close()
+
+
+def test_completion_for_prompt_and_resource_arguments(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+    _initialize_session(server)
+
+    prompt_completion = server.handle_jsonrpc_message(
+        _request(
+            29,
+            "completion/complete",
+            {
+                "ref": {"type": "ref/prompt", "name": "analyze_compile_failure"},
+                "argument": {"name": "benchmark", "value": "box"},
+            },
+        )
+    )[0]
+    assert "box_blur" in prompt_completion["result"]["completion"]["values"]
+
+    resource_completion = server.handle_jsonrpc_message(
+        _request(
+            30,
+            "completion/complete",
+            {
+                "ref": {"type": "ref/resource", "uri": "chehab://benchmark/{name}/artifact/{artifact}"},
+                "argument": {"name": "artifact", "value": "he-run"},
+            },
+        )
+    )[0]
+    values = resource_completion["result"]["completion"]["values"]
+    assert "he-run-log" in values
+    assert "he-run-metrics" in values
+
+    server.close()
+
+
+def test_introspection_tools(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+    _initialize_session(server)
+
+    project_details = server.handle_jsonrpc_message(
+        _request(31, "tools/call", {"name": "chehab.project_details", "arguments": {}})
+    )[0]
+    project_content = project_details["result"]["structuredContent"]
+    assert project_content["benchmark_count"] == 1
+    assert project_content["benchmarks"] == ["box_blur"]
+
+    diagnostics = server.handle_jsonrpc_message(
+        _request(
+            32,
+            "tools/call",
+            {"name": "chehab.collect_diagnostics", "arguments": {"benchmark": "box_blur"}},
+        )
+    )[0]
+    diagnostic_codes = [entry["code"] for entry in diagnostics["result"]["structuredContent"]["diagnostics"]]
+    assert "no_compile_run_recorded" in diagnostic_codes
+
+    symbol_lookup = server.handle_jsonrpc_message(
+        _request(
+            33,
+            "tools/call",
+            {"name": "chehab.symbol_lookup", "arguments": {"symbol": "add_executable", "limit": 10}},
+        )
+    )[0]
+    assert symbol_lookup["result"]["structuredContent"]["matches"]
 
     server.close()
 
@@ -115,17 +223,39 @@ def test_compile_tool_and_resource(fake_workspace: Path) -> None:
     server.close()
 
 
+def test_missing_resource_returns_resource_not_found(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+    _initialize_session(server)
+
+    response = server.handle_jsonrpc_message(
+        _request(27, "resources/read", {"uri": "chehab://benchmark/does_not_exist/artifact/compile-log"})
+    )[0]
+    assert response["error"]["code"] == RESOURCE_NOT_FOUND
+
+    server.close()
+
+
 def test_run_veclang_expression_tool(fake_workspace: Path) -> None:
     server = _server(fake_workspace)
     _initialize_session(server)
 
+    observed: dict[str, int] = {}
+
     def fake_run(**kwargs):
+        observed["vector_width"] = kwargs["vector_width"]
         return {
             "mode": "veclang_seal_execution",
+            "run_id": "abc123",
+            "run_root": str(fake_workspace / "build" / "veclang_runs" / "abc123"),
+            "bench_dir": str(fake_workspace / "build" / "veclang_runs" / "abc123" / "bench"),
             "vectorized_expression": "(VecAdd (Vec x1 x3) (Vec x2 x4))",
             "egraph_metadata": {"slot_count": 2, "vector_size": 2, "stop_reached": 1, "egraph_iteration": 6},
+            "inputs": ["x1", "x2", "x3", "x4"],
+            "egraph_result": _ok_command_result(fake_workspace),
+            "codegen_result": _ok_command_result(fake_workspace),
+            "he_build_results": [_ok_command_result(fake_workspace), _ok_command_result(fake_workspace)],
+            "he_run_result": _ok_command_result(fake_workspace),
             "he_metrics": {"execution_time_ms": 12.5, "remaining_noise_budget": 33},
-            "kwargs_echo": kwargs,
         }
 
     server.runner.run_veclang_expression = fake_run  # type: ignore[method-assign]
@@ -152,7 +282,7 @@ def test_run_veclang_expression_tool(fake_workspace: Path) -> None:
     structured = response["result"]["structuredContent"]
     assert structured["mode"] == "veclang_seal_execution"
     assert structured["he_metrics"]["remaining_noise_budget"] == 33
-    assert structured["kwargs_echo"]["vector_width"] == 4
+    assert observed["vector_width"] == 4
 
     server.close()
 
@@ -162,8 +292,15 @@ def test_tool_timeout_uses_server_default(fake_workspace: Path) -> None:
     server = ChehabMCPServer(config)
     _initialize_session(server)
 
+    observed: dict[str, float] = {}
+
     def fake_build(**kwargs):
-        return {"timeout_seconds": kwargs["timeout_seconds"]}
+        observed["timeout_seconds"] = kwargs["timeout_seconds"]
+        return {
+            "build_dir": str(fake_workspace / "build"),
+            "target": kwargs.get("target"),
+            "result": _ok_command_result(fake_workspace),
+        }
 
     server.runner.build = fake_build  # type: ignore[method-assign]
 
@@ -179,7 +316,7 @@ def test_tool_timeout_uses_server_default(fake_workspace: Path) -> None:
     )[0]
 
     assert response["result"]["isError"] is False
-    assert response["result"]["structuredContent"]["timeout_seconds"] == 77.5
+    assert observed["timeout_seconds"] == 77.5
 
     server.close()
 
@@ -189,8 +326,15 @@ def test_tool_timeout_explicit_value_overrides_default(fake_workspace: Path) -> 
     server = ChehabMCPServer(config)
     _initialize_session(server)
 
+    observed: dict[str, float] = {}
+
     def fake_build(**kwargs):
-        return {"timeout_seconds": kwargs["timeout_seconds"]}
+        observed["timeout_seconds"] = kwargs["timeout_seconds"]
+        return {
+            "build_dir": str(fake_workspace / "build"),
+            "target": kwargs.get("target"),
+            "result": _ok_command_result(fake_workspace),
+        }
 
     server.runner.build = fake_build  # type: ignore[method-assign]
 
@@ -206,6 +350,6 @@ def test_tool_timeout_explicit_value_overrides_default(fake_workspace: Path) -> 
     )[0]
 
     assert response["result"]["isError"] is False
-    assert response["result"]["structuredContent"]["timeout_seconds"] == 12.0
+    assert observed["timeout_seconds"] == 12.0
 
     server.close()

@@ -14,7 +14,7 @@ from pydantic import BaseModel, ValidationError as PydanticValidationError
 
 from adapter.chehab_runner import ChehabRunner
 from config import ServerConfig
-from constants import DEFAULT_MAX_CONTENT_LENGTH, SERVER_NAME, SERVER_VERSION
+from constants import ALLOWED_ARTIFACTS, DEFAULT_MAX_CONTENT_LENGTH, SERVER_NAME, SERVER_VERSION
 from errors import JsonRpcError, ToolExecutionError, ValidationError
 from jobs import JobManager
 from jsonrpc import (
@@ -23,24 +23,45 @@ from jsonrpc import (
     INVALID_REQUEST,
     METHOD_NOT_FOUND,
     PARSE_ERROR,
+    RESOURCE_NOT_FOUND,
     make_error,
     make_result,
 )
 from prompts import PromptProvider
 from resources import ResourceProvider
 from schemas import (
+    BackgroundToolAcceptedOutput,
     BuildArgs,
+    BuildHEOutput,
+    BuildOutput,
     BuildHEArgs,
     CancelJobArgs,
+    CancelJobOutput,
+    CollectDiagnosticsArgs,
+    CompileBenchmarkOutput,
     CompileBenchmarkArgs,
+    ConfigureBuildOutput,
     ConfigureBuildArgs,
+    DiagnosticsOutput,
+    EgraphOptimizeOutput,
     EgraphOptimizeArgs,
+    GenerateIOOutput,
     GenerateIOArgs,
+    GetArtifactOutput,
     GetArtifactArgs,
+    JobRecordOutput,
     JobStatusArgs,
+    ListBenchmarksOutput,
     ListBenchmarksArgs,
+    ProjectDetailsArgs,
+    ProjectDetailsOutput,
+    RunHEOutput,
     RunVeclangExpressionArgs,
+    RunVeclangExpressionOutput,
     RunHEArgs,
+    SymbolLookupArgs,
+    SymbolLookupOutput,
+    ToolErrorOutput,
 )
 
 
@@ -50,8 +71,14 @@ class ToolSpec:
     description: str
     args_model: type[BaseModel]
     handler: Callable[[BaseModel, Event | None], dict[str, Any]]
+    output_model: type[BaseModel]
     read_only: bool
     destructive: bool
+    open_world: bool
+
+    @property
+    def supports_background(self) -> bool:
+        return "background" in self.args_model.model_fields
 
 
 class ChehabMCPServer:
@@ -76,8 +103,10 @@ class ChehabMCPServer:
                 description="List available CHEHAB benchmark targets.",
                 args_model=ListBenchmarksArgs,
                 handler=lambda _args, _cancel: {"benchmarks": self.runner.list_benchmarks()},
+                output_model=ListBenchmarksOutput,
                 read_only=True,
                 destructive=False,
+                open_world=False,
             ),
             "chehab.configure_build": ToolSpec(
                 name="chehab.configure_build",
@@ -89,8 +118,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=ConfigureBuildOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.build": ToolSpec(
                 name="chehab.build",
@@ -103,8 +134,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=BuildOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.generate_io": ToolSpec(
                 name="chehab.generate_io",
@@ -116,8 +149,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=GenerateIOOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.compile_benchmark": ToolSpec(
                 name="chehab.compile_benchmark",
@@ -135,8 +170,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=CompileBenchmarkOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.build_he": ToolSpec(
                 name="chehab.build_he",
@@ -147,8 +184,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=BuildHEOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.run_he": ToolSpec(
                 name="chehab.run_he",
@@ -159,8 +198,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=RunHEOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.egraph_optimize": ToolSpec(
                 name="chehab.egraph_optimize",
@@ -174,8 +215,10 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=EgraphOptimizeOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
             ),
             "chehab.run_veclang_expression": ToolSpec(
                 name="chehab.run_veclang_expression",
@@ -191,32 +234,70 @@ class ChehabMCPServer:
                     timeout_seconds=args.timeout_seconds,
                     cancel_event=cancel,
                 ),
+                output_model=RunVeclangExpressionOutput,
                 read_only=False,
                 destructive=False,
+                open_world=True,
+            ),
+            "chehab.project_details": ToolSpec(
+                name="chehab.project_details",
+                description="Read workspace/compiler project details and build readiness summary.",
+                args_model=ProjectDetailsArgs,
+                handler=lambda _args, _cancel: self.runner.project_details(),
+                output_model=ProjectDetailsOutput,
+                read_only=True,
+                destructive=False,
+                open_world=False,
+            ),
+            "chehab.collect_diagnostics": ToolSpec(
+                name="chehab.collect_diagnostics",
+                description="Collect read-only diagnostics for project layout and benchmark build readiness.",
+                args_model=CollectDiagnosticsArgs,
+                handler=lambda args, _cancel: self.runner.collect_diagnostics(args.benchmark),
+                output_model=DiagnosticsOutput,
+                read_only=True,
+                destructive=False,
+                open_world=False,
+            ),
+            "chehab.symbol_lookup": ToolSpec(
+                name="chehab.symbol_lookup",
+                description="Search source files for a symbol and return exact match locations.",
+                args_model=SymbolLookupArgs,
+                handler=lambda args, _cancel: self.runner.symbol_lookup(args.symbol, args.limit),
+                output_model=SymbolLookupOutput,
+                read_only=True,
+                destructive=False,
+                open_world=False,
             ),
             "chehab.job_status": ToolSpec(
                 name="chehab.job_status",
                 description="Get status for a background tool call.",
                 args_model=JobStatusArgs,
                 handler=lambda args, _cancel: self._job_status(args.job_id),
+                output_model=JobRecordOutput,
                 read_only=True,
                 destructive=False,
+                open_world=False,
             ),
             "chehab.cancel_job": ToolSpec(
                 name="chehab.cancel_job",
                 description="Request cancellation for a background tool call.",
                 args_model=CancelJobArgs,
                 handler=lambda args, _cancel: self._cancel_job(args.job_id),
+                output_model=CancelJobOutput,
                 read_only=False,
                 destructive=True,
+                open_world=False,
             ),
             "chehab.get_artifact": ToolSpec(
                 name="chehab.get_artifact",
                 description="Read benchmark artifact (logs, metrics, generated source).",
                 args_model=GetArtifactArgs,
                 handler=lambda args, _cancel: self._get_artifact(args.benchmark, args.artifact),
+                output_model=GetArtifactOutput,
                 read_only=True,
                 destructive=False,
+                open_world=False,
             ),
         }
 
@@ -252,16 +333,16 @@ class ChehabMCPServer:
                     return None
                 return make_result(request_id, result)
 
+            if method == "ping":
+                if request_id is None:
+                    return None
+                return make_result(request_id, {})
+
             if not self._initialized:
                 raise JsonRpcError(
                     INVALID_REQUEST,
                     "Server not initialized. Call initialize then notifications/initialized.",
                 )
-
-            if method == "ping":
-                if request_id is None:
-                    return None
-                return make_result(request_id, {})
 
             if method == "tools/list":
                 if request_id is None:
@@ -291,8 +372,8 @@ class ChehabMCPServer:
                     raise JsonRpcError(INVALID_PARAMS, "resources/read requires string params.uri")
                 try:
                     content = self.resources.read_resource(uri)
-                except ValueError as exc:
-                    raise JsonRpcError(INVALID_PARAMS, str(exc)) from exc
+                except (ValidationError, ValueError) as exc:
+                    raise JsonRpcError(RESOURCE_NOT_FOUND, str(exc)) from exc
                 return make_result(request_id, {"contents": [content.to_payload()]})
 
             if method == "prompts/list":
@@ -315,6 +396,11 @@ class ChehabMCPServer:
                 except ValueError as exc:
                     raise JsonRpcError(INVALID_PARAMS, str(exc)) from exc
                 return make_result(request_id, prompt)
+
+            if method == "completion/complete":
+                if request_id is None:
+                    return None
+                return make_result(request_id, self._handle_completion(params))
 
             raise JsonRpcError(METHOD_NOT_FOUND, f"Method not found: {method}")
 
@@ -345,6 +431,7 @@ class ChehabMCPServer:
                 "prompts": {
                     "listChanged": False,
                 },
+                "completions": {},
             },
             "instructions": (
                 "CHEHAB MCP server exposes build/compile/run and egraph optimization workflows. "
@@ -360,10 +447,12 @@ class ChehabMCPServer:
                     "name": spec.name,
                     "description": spec.description,
                     "inputSchema": spec.args_model.model_json_schema(),
+                    "outputSchema": self._tool_output_schema(spec),
                     "annotations": {
                         "readOnlyHint": spec.read_only,
                         "destructiveHint": spec.destructive,
                         "idempotentHint": spec.read_only,
+                        "openWorldHint": spec.open_world,
                     },
                 }
             )
@@ -406,10 +495,20 @@ class ChehabMCPServer:
                     "status": job.status.value,
                     "background": True,
                 }
+                payload = BackgroundToolAcceptedOutput.model_validate(payload).model_dump()
                 return _tool_success(payload)
 
             payload = spec.handler(parsed, None)
+            payload = spec.output_model.model_validate(payload).model_dump()
             return _tool_success(payload)
+        except PydanticValidationError as exc:
+            payload = {
+                "error": "Tool output did not match declared output schema",
+                "tool": name,
+                "details": exc.errors(),
+            }
+            payload = ToolErrorOutput.model_validate(payload).model_dump()
+            return _tool_error(payload)
         except (ValidationError, ToolExecutionError, ValueError) as exc:
             payload = {
                 "error": str(exc),
@@ -417,7 +516,96 @@ class ChehabMCPServer:
             }
             if isinstance(exc, ToolExecutionError):
                 payload.update(exc.payload)
+            payload = ToolErrorOutput.model_validate(payload).model_dump()
             return _tool_error(payload)
+
+    def _tool_output_schema(self, spec: ToolSpec) -> dict[str, Any]:
+        variants = [spec.output_model.model_json_schema()]
+        if spec.supports_background:
+            variants.append(BackgroundToolAcceptedOutput.model_json_schema())
+        variants.append(ToolErrorOutput.model_json_schema())
+        return {"oneOf": variants}
+
+    def _handle_completion(self, params: Any) -> dict[str, Any]:
+        param_map = _require_dict(params)
+        ref = _require_dict(param_map.get("ref"))
+        argument = _require_dict(param_map.get("argument"))
+
+        argument_name = argument.get("name")
+        if not isinstance(argument_name, str):
+            raise JsonRpcError(INVALID_PARAMS, "completion/complete requires string argument.name")
+
+        argument_value = argument.get("value", "")
+        if argument_value is None:
+            argument_value = ""
+        if not isinstance(argument_value, str):
+            raise JsonRpcError(INVALID_PARAMS, "completion/complete requires string argument.value")
+
+        ref_type = ref.get("type")
+        if ref_type == "ref/prompt":
+            prompt_name = ref.get("name")
+            if not isinstance(prompt_name, str):
+                raise JsonRpcError(INVALID_PARAMS, "ref/prompt requires string ref.name")
+            completion = self._complete_prompt_argument(prompt_name, argument_name, argument_value)
+            return {"completion": completion}
+
+        if ref_type == "ref/resource":
+            uri = ref.get("uri")
+            if not isinstance(uri, str):
+                raise JsonRpcError(INVALID_PARAMS, "ref/resource requires string ref.uri")
+            completion = self._complete_resource_argument(uri, argument_name, argument_value)
+            return {"completion": completion}
+
+        # Non-standard extension for clients that request tool argument completion.
+        if ref_type == "ref/tool":
+            tool_name = ref.get("name")
+            if not isinstance(tool_name, str):
+                raise JsonRpcError(INVALID_PARAMS, "ref/tool requires string ref.name")
+            completion = self._complete_tool_argument(tool_name, argument_name, argument_value)
+            return {"completion": completion}
+
+        raise JsonRpcError(INVALID_PARAMS, f"Unsupported completion ref type: {ref_type!r}")
+
+    def _complete_prompt_argument(self, prompt_name: str, argument_name: str, query: str) -> dict[str, Any]:
+        prompt_names = {entry["name"] for entry in self.prompts.list_prompts() if isinstance(entry.get("name"), str)}
+        if prompt_name not in prompt_names:
+            raise JsonRpcError(INVALID_PARAMS, f"Unknown prompt: {prompt_name}")
+
+        candidates: list[str] = []
+        if argument_name == "benchmark":
+            candidates = self.runner.list_benchmarks()
+        elif prompt_name == "suggest_optimization_config" and argument_name == "optimization_method":
+            candidates = ["egraph", "rl"]
+        elif prompt_name == "suggest_optimization_config" and argument_name == "slot_count":
+            candidates = ["1", "2", "4", "8", "16", "32"]
+
+        return _rank_completion_candidates(candidates, query)
+
+    def _complete_resource_argument(self, uri: str, argument_name: str, query: str) -> dict[str, Any]:
+        candidates: list[str] = []
+        if uri == "chehab://benchmark/{name}/artifact/{artifact}":
+            if argument_name == "name":
+                candidates = self.runner.list_benchmarks()
+            elif argument_name == "artifact":
+                candidates = sorted(ALLOWED_ARTIFACTS)
+        elif uri == "chehab://jobs/{job_id}/log" and argument_name == "job_id":
+            candidates = [record.job_id for record in self.jobs.list()]
+
+        return _rank_completion_candidates(candidates, query)
+
+    def _complete_tool_argument(self, tool_name: str, argument_name: str, query: str) -> dict[str, Any]:
+        if tool_name not in self._tools:
+            raise JsonRpcError(INVALID_PARAMS, f"Unknown tool: {tool_name}")
+
+        candidates: list[str] = []
+        if argument_name == "benchmark":
+            candidates = self.runner.list_benchmarks()
+        elif argument_name == "artifact" and tool_name == "chehab.get_artifact":
+            candidates = sorted(ALLOWED_ARTIFACTS)
+        elif argument_name == "optimization_method" and tool_name == "chehab.compile_benchmark":
+            candidates = ["0", "1"]
+
+        return _rank_completion_candidates(candidates, query)
 
     def _job_status(self, job_id: str) -> dict[str, Any]:
         record = self.jobs.get(job_id)
@@ -452,6 +640,25 @@ class ChehabMCPServer:
         method = message.get("method")
         if not isinstance(method, str):
             raise JsonRpcError(INVALID_REQUEST, "method must be a string")
+
+
+def _rank_completion_candidates(candidates: list[str], query: str, limit: int = 100) -> dict[str, Any]:
+    unique = sorted({item for item in candidates if item})
+    if query:
+        lower_query = query.lower()
+        starts_with = [item for item in unique if item.lower().startswith(lower_query)]
+        contains = [item for item in unique if lower_query in item.lower() and not item.lower().startswith(lower_query)]
+        ordered = starts_with + contains
+    else:
+        ordered = unique
+
+    total = len(ordered)
+    values = ordered[:limit]
+    return {
+        "values": values,
+        "total": total,
+        "hasMore": total > len(values),
+    }
 
 
 def _tool_success(payload: dict[str, Any]) -> dict[str, Any]:

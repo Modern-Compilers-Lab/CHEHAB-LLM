@@ -24,6 +24,7 @@ It tolerates accidental leading blank lines before headers (useful for terminal/
 - `resources/read`
 - `prompts/list`
 - `prompts/get`
+- `completion/complete`
 
 ## Tools
 
@@ -36,11 +37,18 @@ It tolerates accidental leading blank lines before headers (useful for terminal/
 - `chehab.run_he`
 - `chehab.egraph_optimize`
 - `chehab.run_veclang_expression`
+- `chehab.project_details`
+- `chehab.collect_diagnostics`
+- `chehab.symbol_lookup`
 - `chehab.job_status`
 - `chehab.cancel_job`
 - `chehab.get_artifact`
 
 Long-running tools support `background=true` and can be tracked with `chehab.job_status`.
+
+Tool metadata includes:
+- `outputSchema` for structured result contracts
+- annotations including `openWorldHint`
 
 `chehab.run_veclang_expression` executes a VecLang expression end-to-end:
 1. run egraph vectorization,
@@ -85,6 +93,13 @@ Supported `{artifact}` values:
 
 - `analyze_compile_failure`
 - `suggest_optimization_config`
+
+## Completions
+
+`completion/complete` supports:
+- prompt argument completion (`ref/prompt`) for benchmark names and optimization options
+- resource template argument completion (`ref/resource`) for benchmark names, artifacts, and job IDs
+- optional `ref/tool` extension for tool argument completion
 
 ## Tests
 
