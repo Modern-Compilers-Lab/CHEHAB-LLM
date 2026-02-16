@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from adapter.chehab_runner_impl import ChehabRunner, _parse_he_metrics
+from adapter.process import CommandResult
 from config import ServerConfig
 
 
@@ -67,3 +68,78 @@ def test_get_generated_artifact(fake_workspace: Path) -> None:
 
     content = runner.get_benchmark_artifact("box_blur", "generated-he-cpp")
     assert "int main" in content
+
+
+def test_run_veclang_expression_skips_egraph(fake_workspace: Path) -> None:
+    runner = _make_runner(fake_workspace)
+
+    runtime_exe = fake_workspace / "build" / "benchmarks" / "veclang_runtime" / "veclang_runtime"
+    runtime_exe.parent.mkdir(parents=True, exist_ok=True)
+    runtime_exe.write_text(
+        """
+#!/usr/bin/env bash
+set -euo pipefail
+echo "veclang_codegen_success"
+""".strip()
+        + "\n",
+        encoding="utf-8",
+    )
+    runtime_exe.chmod(0o755)
+
+    template_dir = fake_workspace / "benchmarks" / "veclang_runtime" / "he_template"
+    template_dir.mkdir(parents=True, exist_ok=True)
+    for filename in ("CMakeLists.txt", "main.cpp", "utils.cpp", "utils.hpp"):
+        (template_dir / filename).write_text("// test template\n", encoding="utf-8")
+
+    seen_commands: list[list[str]] = []
+
+    def fake_run(command, cwd, timeout_seconds, cancel_event):  # noqa: ANN001
+        seen_commands.append(list(command))
+        if command[:2] == ["cmake", "--build"]:
+            he_main = cwd / "build" / "main"
+            he_main.parent.mkdir(parents=True, exist_ok=True)
+            he_main.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+            he_main.chmod(0o755)
+        if command and command[0].endswith("/main"):
+            return CommandResult(
+                command=list(command),
+                cwd=str(cwd),
+                exit_code=0,
+                stdout="execution_time_(ms): 1.23\n",
+                stderr=(
+                    "output ciphertexts info (L=7)\n"
+                    "id: level, remaining_noise_budget, actual_noise_upper_bound\n"
+                    "c1: 7, 42, 10\n"
+                ),
+                duration_seconds=0.01,
+                timed_out=False,
+                cancelled=False,
+            )
+        return CommandResult(
+            command=list(command),
+            cwd=str(cwd),
+            exit_code=0,
+            stdout="ok\n",
+            stderr="",
+            duration_seconds=0.01,
+            timed_out=False,
+            cancelled=False,
+        )
+
+    runner._run = fake_run  # type: ignore[method-assign]
+
+    result = runner.run_veclang_expression(
+        expression="(Vec (+ a b))",
+        vector_width=4,
+        initial_ruleset=2,
+        input_slot_count=1,
+        default_input_value=1,
+        input_values={},
+        timeout_seconds=10,
+    )
+
+    assert not any(cmd and cmd[0] == "cargo" for cmd in seen_commands)
+    assert "egraph_result" not in result
+    assert "egraph_metadata" not in result
+    assert result["he_metrics"]["execution_time_ms"] == 1.23
+    assert result["he_metrics"]["remaining_noise_budget"] == 42

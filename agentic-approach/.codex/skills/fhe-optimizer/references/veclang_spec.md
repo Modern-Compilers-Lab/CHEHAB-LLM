@@ -1,6 +1,6 @@
 # VecLang Specification
 
-VecLang is the prefix S-expression language used by CHEHAB's FHE compiler.  
+VecLang is the prefix S-expression language used by CHEHAB's FHE compiler.
 All optimizer inputs and outputs must conform to this specification.
 
 ## Grammar (Informal)
@@ -18,6 +18,7 @@ op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
 ```
 
 Notes:
+
 - `+` and `*` are **strictly binary**.
 - `-` is unary or binary only.
 - Rotation shift (`<<`, `Vec*Rot`) must be an **integer literal**.
@@ -30,26 +31,26 @@ Notes:
 
 ## Scalar Operations (prefix S-expression)
 
-| Operator | Form | Notes |
-|----------|------|-------|
-| Addition | `(+ a b)` | Binary only |
-| Multiplication | `(* a b)` | Binary only |
-| Subtraction | `(- a b)` | Binary |
-| Negation | `(- a)` | Unary. No separate `neg` token |
-| Rotation | `(<< v k)` | `k` is an integer literal |
+| Operator       | Form         | Notes                            |
+| -------------- | ------------ | -------------------------------- |
+| Addition       | `(+ a b)`  | Binary only                      |
+| Multiplication | `(* a b)`  | Binary only                      |
+| Subtraction    | `(- a b)`  | Binary                           |
+| Negation       | `(- a)`    | Unary. No separate `neg` token |
+| Rotation       | `(<< v k)` | `k` is an integer literal      |
 
 ## Vector Operations
 
-| Operator | Form | Notes |
-|----------|------|-------|
-| Pack | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
-| Vector add | `(VecAdd v1 v2)` | |
-| Vector subtract | `(VecMinus v1 v2)` | |
-| Vector multiply | `(VecMul v1 v2)` | |
-| Vector negate | `(VecNeg v)` | |
-| Fused add+rotate | `(VecAddRot v k)` | `k` is an integer literal |
-| Fused sub+rotate | `(VecMinusRot v k)` | `k` is an integer literal |
-| Fused mul+rotate | `(VecMulRot v k)` | `k` is an integer literal |
+| Operator         | Form                   | Notes                                                            |
+| ---------------- | ---------------------- | ---------------------------------------------------------------- |
+| Pack             | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
+| Vector add       | `(VecAdd v1 v2)`     |                                                                  |
+| Vector subtract  | `(VecMinus v1 v2)`   |                                                                  |
+| Vector multiply  | `(VecMul v1 v2)`     |                                                                  |
+| Vector negate    | `(VecNeg v)`         |                                                                  |
+| Fused add+rotate | `(VecAddRot v k)`    | `k` is an integer literal                                      |
+| Fused sub+rotate | `(VecMinusRot v k)`  | `k` is an integer literal                                      |
+| Fused mul+rotate | `(VecMulRot v k)`    | `k` is an integer literal                                      |
 
 ## Operators That Do NOT Exist
 
@@ -67,6 +68,17 @@ Notes:
 5. If a `vector_width` is specified, the outermost `Vec` length must match
    exactly. A mismatch makes the expression invalid.
 
+## Layout-Flexible Optimization Policy
+
+For this skill, changing data layout is allowed during search and in final output
+unless the user explicitly requires layout preservation.
+
+- Allowed: changing lane ordering, packing strategy, grouping, and intermediate
+  vector shape.
+- Allowed: introducing explicit layout transforms (`<<`, `Vec*Rot`, vector ops)
+  when they improve optimization objectives.
+- Required: syntax/type validity must still hold.
+
 ## Verification Policy (Skill Tools)
 
 The local verifier in this skill accepts shape-changing rewrites used by the
@@ -80,9 +92,17 @@ compiler vectorization pipeline.
 This policy affects equivalence checking only (`tools/verify.py`,
 `tools/smt.py`). It does not relax expression syntax/typing validation.
 
+Important limitation:
+
+- Layout-equivalent vectors with same width but different lane permutations are
+  not automatically considered equivalent by default.
+- To validate these cases, compare against a normalized/decoded form by adding
+  explicit compensating transforms before verification.
+
 ## Fused Rotation Semantics (Vec*Rot)
 
 `VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
+
 ```
 v = (Vec ...)
 rot = (<< v k)
@@ -98,15 +118,3 @@ If SIMD batching is claimed, it must be explicit in the expression. The
 optimized form must contain vector operations (`VecAdd`, `VecMinus`, `VecMul`,
 `VecNeg`, `VecAddRot`, `VecMinusRot`, `VecMulRot`, `<<`) or intermediate
 `Vec(...)` packing beyond just the outermost result vector.
-
-## Supported FHE Schemes
-
-| Scheme | Notes |
-|--------|-------|
-| `bfv` | Currently supported by CHEHAB (targets Microsoft SEAL) |
-| `ckks` | Approximate arithmetic |
-| `bgv` | Similar to BFV |
-| `tfhe` | Gate-level bootstrapping |
-| `generic` | Scheme-agnostic optimization |
-
-The default scheme is `bfv`.

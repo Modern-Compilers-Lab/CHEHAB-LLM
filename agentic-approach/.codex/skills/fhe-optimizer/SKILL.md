@@ -2,27 +2,29 @@
 name: fhe-optimizer
 description: Optimize VecLang expressions for Fully Homomorphic Encryption circuits. Use when asked to optimize, simplify, or reduce the depth/cost of FHE expressions written in CHEHAB's VecLang DSL. Triggers include requests to reduce multiplicative depth, minimize operations, vectorize scalar expressions, or analyze FHE circuit cost. Also use when asked about VecLang syntax or FHE optimization strategies.
 ---
-
 # FHE Expression Optimizer
 
-Manual, reasoning-driven optimization of VecLang (Chehab S-expression) programs for FHE.  
-The assistant performs optimization **by reasoning**.  
+Manual, reasoning-driven optimization of VecLang (Chehab S-expression) programs for FHE.
+The assistant performs optimization **by reasoning**.
 Use CHEHAB MCP for real execution metrics when practical, and use local tools for parsing, validation, metrics, and equivalence.
 
 ## Quick Reference
 
-| Task | Action |
-|------|--------|
-| Optimize an expression | Perform optimization manually in the assistant; use tools only for parsing/validation/verification |
-| Use real execution metrics | Use CHEHAB MCP (`tools/list` -> `chehab.configure_build` -> `chehab.build` -> `chehab.run_veclang_expression`) |
-| Use fast proxy metrics | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth) |
-| Understand VecLang syntax | Read [references/veclang_spec.md](references/veclang_spec.md) |
-| Understand cost metrics | Read [references/metrics.md](references/metrics.md) |
-| Understand MCP workflow | Read [references/mcp_workflow.md](references/mcp_workflow.md) |
+| Task                                 | Action                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification |
+| Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression`                                              |
+| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth)                   |
+| Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path         |
+| Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                   |
+| Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)            |
+| Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                          |
+| Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                    |
+| Understand MCP workflow              | Read[references/mcp_workflow.md](references/mcp_workflow.md)                                          |
 
 ## Local Tools (tools/)
 
-These tools are **only** for parsing, validation, metrics, and equivalence checking.  
+These tools are **only** for parsing, validation, metrics, and equivalence checking.
 Do **not** implement or use automated optimization logic in code.
 
 - `tools/parser.py`: Proper Chehab S-expression parser.
@@ -31,18 +33,24 @@ Do **not** implement or use automated optimization logic in code.
 - `tools/verify.py`: Random testing + SMT verification wrapper (compiler-compatible auto equivalence).
 - `tools/smt.py`: SMT equivalence checker (requires `z3-solver`).
 
-## CHEHAB MCP Workflow (Preferred For Real Metrics)
+## General FHE Concepts
 
-When MCP is available, use this sequence:
+For compiler-agnostic reasoning about encrypted-compute optimization tradeoffs,
+read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)
+before large search decisions.
 
-1. Call `tools/list` first to confirm server/tool availability.
-2. Build bootstrap once per session:
-   1. `chehab.configure_build`
-   2. `chehab.build`
-3. Evaluate VecLang candidates with `chehab.run_veclang_expression`.
-4. Use returned HE metrics:
-   - `he_metrics.execution_time_ms`
-   - `he_metrics.remaining_noise_budget`
+## CHEHAB MCP Workflow (Single-Tool Policy)
+
+For this skill, MCP usage is restricted to one tool:
+
+1. `chehab.run_veclang_expression`
+
+Do not call other MCP tools (`tools/list`, `chehab.configure_build`, `chehab.build`, `chehab.compile_benchmark`, `chehab.egraph_optimize`, etc.) in this skill workflow.
+
+From `chehab.run_veclang_expression`, use returned HE metrics:
+
+- `he_metrics.execution_time_ms`
+- `he_metrics.remaining_noise_budget`
 
 If `remaining_noise_budget` is missing, treat it as unknown (not automatically invalid), and rely on runtime + proxy metrics.
 
@@ -56,38 +64,43 @@ Default policy:
 2. Use **estimated mode** when evaluations are expensive:
    - rank by `multiplicative_depth` -> `total_operations` -> `expression_depth`.
 3. In estimated mode, always validate top candidates with actual MCP execution before final recommendation:
-   - run actual checks on top 1-3 estimated candidates.
+   - run actual checks on top 2-3 estimated candidates.
 
 Ranking guidance:
 
 1. Actual mode primary objective: minimize `execution_time_ms`.
 2. Actual mode constraint: maintain acceptable `remaining_noise_budget` (if provided by user or available from execution).
-3. Tie-breaker: lower `multiplicative_depth`, then fewer expensive ops (`*`, rotations).
+
+## Optimization Objective (Layout-Flexible)
+
+Default objective for this skill is performance optimization, not layout preservation.
+
+1. You may explore and keep candidates that change packing, lane ordering, lane grouping, vector width, or intermediate data layout...
+2. Treat layout as an optimization degree of freedom.
+3. Preserve exact output layout only when the user explicitly asks for a fixed layout contract.
+4. If final output layout differs from input layout, document that clearly in `equivalence_report.reason`.
+5. Do not reject a candidate solely because its data layout differs.
 
 ## Dependencies
 
 SMT verification requires the Python package `z3-solver`.
+Use the skill-local virtualenv directly for reproducible runs.
 
 **Check if Z3 is available:**
 
 ```bash
-python - <<'PY'
+SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
+"$SKILL_PY" - <<'PY'
 import z3
 print(z3.get_version_string())
 PY
 ```
 
-**Install with uv (recommended if you use uv-managed envs):**
+**Install dependencies in the skill venv:**
 
 ```bash
-uv venv
-uv pip install z3-solver
-```
-
-**Install with pip (inside your active venv):**
-
-```bash
-python -m pip install z3-solver
+SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
+"$SKILL_PY" -m pip install -r .codex/skills/fhe-optimizer/requirements.txt
 ```
 
 ### Tool Usage (Python)
@@ -127,43 +140,57 @@ Compute these metrics for the input expression:
 - **total_operations**: count of all operator nodes
 - **operation_counts**: per-operator breakdown (`+`, `*`, `-`, `<<`, `Vec`, `VecAdd`, etc.)
 
-### Step 3: Apply Transformations Iteratively
+### Step 3: Explore Search Space Efficiently
 
-At each step:
+Use a bounded multi-candidate search instead of a single greedy chain.
 
-1. **Enumerate** a small set of applicable algebraic or vectorization transformations
-2. **Evaluate** each candidate's metrics
-3. **Compare** candidates using lexicographic order: multiplicative_depth → expression_depth → total_operations
-4. **Select** the best candidate with a one-line rationale
-5. **Record** why the top rejected alternative was not selected
+Mandatory policy for benchmark optimization runs:
 
-Repeat until no improving transformations remain or the user stops.
+1. Keep 4-8 active candidates per round (unless fewer valid candidates exist after validation/deduplication).
+2. Run actual HE checks on top 2-3 candidates each round using `chehab.run_veclang_expression`.
+
+At each search round:
+
+1. **Expand** each active candidate.
+2. **Deduplicate** by canonical expression string to avoid reevaluating equivalent trees.
+3. **Score** with actual HE metrics.
+4. **Prune** dominated candidates, then keep a bounded active candidate set.
+5. **Record** selected move and strongest rejected alternative.
+
+Recommended defaults:
+
+- Active candidate width: 4-8
+- Expansions per candidate per round: 4-12
+- Actual HE checks per round: top 2-3 candidates
+- Early stop when frontier stalls for 2-3 rounds
 
 **Decision priorities:**
+
 - Multiplicative depth reductions are highest priority (this directly affects FHE noise budget)
-- Prefer SIMD vectorization when it does not worsen multiplicative depth
-- Allow temporary regressions only when they enable stronger follow-up improvements
-- Break ties deterministically: multiplicative_depth → expression_depth → total_operations → trace length
+- Prefer SIMD vectorization when it does not worsen execution time and remaining_noise_budget.
+- Allow temporary regressions when they unlock stronger follow-up improvements
+- Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → total_operations → expression_depth → trace length
 
 ### Step 4: Verify Equivalence
 
 Before returning the result:
 
 1. Verify the optimized expression is semantically equivalent to the input with the tool's auto policy
-2. Use algebraic reasoning (commutativity, associativity, identity rules) to justify equivalence
-3. Use `tools/verify.py` for random testing + SMT checks
-4. Auto policy details:
+2. Use `tools/verify.py` for random testing + SMT checks
+3. Auto policy details:
    - exact equality for scalar<->scalar and equal-width vector<->vector
    - lane-0 projection when comparing mismatched shapes (e.g. scalar<->vector)
-5. If equivalence cannot be confirmed, revert to the last verified-safe state
+4. For layout-changing candidates, try validating after an explicit normalization adapter (for example compensating rotations/permutations) when possible
+5. If equivalence cannot be fully confirmed but optimization gain is strong, return with `equivalence_report.equivalent = null` and explain the layout-relaxed rationale
 
 ### Step 5: Return Results
 
 Report:
+
 - Input and optimized expressions (canonical prefix VecLang)
 - Baseline and optimized metrics with deltas
 - Ordered transformation trace with per-step rationale
-- Equivalence justification
+- Equivalence/layout justification
 
 ## Output Format
 
@@ -187,7 +214,7 @@ When MCP was used, include:
 ```json
 {
   "evaluation_mode": "actual | estimated | hybrid",
-  "mcp_tools_used": ["chehab.configure_build", "chehab.build", "chehab.run_veclang_expression"],
+  "mcp_tools_used": ["chehab.run_veclang_expression"],
   "actual_metrics": {
     "execution_time_ms": 0.0,
     "remaining_noise_budget": null
@@ -195,37 +222,18 @@ When MCP was used, include:
 }
 ```
 
-## Example
-
-**Input:**
-```
-(Vec (+ (+ in_0_0 in_0_1) (+ in_1_0 in_1_1)) (+ (+ in_0_1 in_0_2) (+ in_1_1 in_1_2)))
-```
-
-**Step 1 — Baseline metrics:**
-- multiplicative_depth: 0, expression_depth: 3, total_operations: 6, operation_counts: {`+`: 6, `Vec`: 1}
-
-**Step 2 — Apply vectorization (group lane-wise adds):**
-```
-(VecAdd (Vec (+ in_0_0 in_0_1) (+ in_0_1 in_0_2)) (Vec (+ in_1_0 in_1_1) (+ in_1_1 in_1_2)))
-```
-- Rationale: groups additions across vector lanes into a single VecAdd, enabling SIMD execution
-- Rejected alternative: identity padding, no structural improvement
-
-**Result metrics:**
-- multiplicative_depth: 0, expression_depth: 3, total_operations: 5 (VecAdd replaces 2 additions)
-- delta: total_operations −1
-
 ## Guidelines
 
 1. Never claim global optimality — this is manual, local reasoning
 2. Never introduce CSE or `let` bindings
 3. All expressions must remain valid prefix VecLang with binary `+`/`*`
-4. If SIMD batching is claimed, it must be explicit (vector ops present in the output)
+4. Data layout changes are allowed by default; preserve layout only if the user requests it
 5. Show each selected transformation with rationale and the top rejected alternative
+6. If SIMD batching is claimed, it must be explicit (vector ops present in the output)
 
 ## Reference Files
 
+- [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md) — General encrypted-compute optimization concepts
 - [references/veclang_spec.md](references/veclang_spec.md) — VecLang operators, syntax, and constraints
 - [references/metrics.md](references/metrics.md) — Metric definitions and FHE cost interpretation
-- [references/mcp_workflow.md](references/mcp_workflow.md) — MCP tool sequence and hybrid evaluation policy
+- [references/mcp_workflow.md](references/mcp_workflow.md) — MCP single-tool policy and evaluation guidance

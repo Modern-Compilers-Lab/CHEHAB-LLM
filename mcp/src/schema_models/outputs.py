@@ -90,9 +90,7 @@ class RunVeclangExpressionOutput(StrictModel):
     run_root: str
     bench_dir: str
     vectorized_expression: str
-    egraph_metadata: EgraphMetadataOutput
     inputs: list[str]
-    egraph_result: CommandResultOutput
     codegen_result: CommandResultOutput
     he_build_results: list[CommandResultOutput]
     he_run_result: CommandResultOutput

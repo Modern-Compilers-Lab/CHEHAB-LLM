@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Run Codex CLI on all VecLang benchmarks and aggregate results into CSV."""
+"""Run Codex CLI on VecLang benchmarks and aggregate results into JSON."""
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import re
 import shutil
@@ -17,48 +16,11 @@ from pathlib import Path
 from typing import Any
 
 
-DEFAULT_BENCHMARKS_FILE = Path("RL/fhe_rl/datasets/benchmarks.txt")
-DEFAULT_SKILL_FILE = Path("agentic-approach/.codex/skills/fhe-optimizer/SKILL.md")
-DEFAULT_PROMPT_TEMPLATE = Path("scripts/codex_fhe_optimizer_prompt.txt")
-DEFAULT_SCHEMA_FILE = Path("scripts/codex_fhe_optimizer_schema.schema")
-DEFAULT_OUTPUT_CSV = Path("results/codex_fhe_optimizer_results.csv")
-DEFAULT_RAW_DIR = Path("results/codex_fhe_optimizer_raw")
-DEFAULT_WORKDIR = Path(".")
-
-
-CSV_COLUMNS = [
-    "run_utc",
-    "benchmark_name",
-    "source_line",
-    "codex_exit_code",
-    "attempts",
-    "elapsed_seconds",
-    "status",
-    "equivalent",
-    "evaluation_mode",
-    "baseline_multiplicative_depth",
-    "optimized_multiplicative_depth",
-    "delta_multiplicative_depth",
-    "baseline_expression_depth",
-    "optimized_expression_depth",
-    "delta_expression_depth",
-    "baseline_total_operations",
-    "optimized_total_operations",
-    "delta_total_operations",
-    "actual_execution_time_ms",
-    "actual_remaining_noise_budget",
-    "baseline_operation_counts_json",
-    "optimized_operation_counts_json",
-    "transformation_steps",
-    "equivalence_method",
-    "equivalence_reason",
-    "error",
-    "raw_prompt_path",
-    "raw_stdout_path",
-    "raw_stderr_path",
-    "raw_message_path",
-    "raw_json_path",
-]
+DEFAULT_BENCHMARKS_FILE = Path("./RL/fhe_rl/datasets/benchmarks.txt")
+DEFAULT_PROMPT_TEMPLATE = Path("./scripts/codex_fhe_optimizer_prompt.txt")
+DEFAULT_OUTPUT_JSON = Path("./results/codex_fhe_optimizer_results.json")
+DEFAULT_RAW_DIR = Path("./results/codex_fhe_optimizer_raw")
+DEFAULT_WORKDIR = Path("./agentic-approach")
 
 
 @dataclass(frozen=True)
@@ -70,7 +32,7 @@ class BenchmarkCase:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run Codex FHE optimizer for each benchmark expression and write CSV results.",
+        description="Run Codex FHE optimizer for each benchmark expression and write JSON results.",
     )
     parser.add_argument(
         "--benchmarks-file",
@@ -79,28 +41,16 @@ def parse_args() -> argparse.Namespace:
         help=f"Path to benchmark list file (default: {DEFAULT_BENCHMARKS_FILE})",
     )
     parser.add_argument(
-        "--skill-file",
-        type=Path,
-        default=DEFAULT_SKILL_FILE,
-        help=f"Skill spec path injected into prompt (default: {DEFAULT_SKILL_FILE})",
-    )
-    parser.add_argument(
         "--prompt-template",
         type=Path,
         default=DEFAULT_PROMPT_TEMPLATE,
         help=f"Prompt template file with placeholders (default: {DEFAULT_PROMPT_TEMPLATE})",
     )
     parser.add_argument(
-        "--schema-file",
+        "--output-json",
         type=Path,
-        default=DEFAULT_SCHEMA_FILE,
-        help=f"JSON schema used by codex --output-schema (default: {DEFAULT_SCHEMA_FILE})",
-    )
-    parser.add_argument(
-        "--output-csv",
-        type=Path,
-        default=DEFAULT_OUTPUT_CSV,
-        help=f"CSV output path (default: {DEFAULT_OUTPUT_CSV})",
+        default=DEFAULT_OUTPUT_JSON,
+        help=f"Aggregated JSON output path (default: {DEFAULT_OUTPUT_JSON})",
     )
     parser.add_argument(
         "--raw-dir",
@@ -123,21 +73,6 @@ def parse_args() -> argparse.Namespace:
         "--model",
         default=None,
         help="Optional model passed to codex -m",
-    )
-    parser.add_argument(
-        "--evaluation-mode",
-        choices=["estimated", "actual", "hybrid"],
-        default="estimated",
-        help="Evaluation mode injected in prompt (default: estimated)",
-    )
-    parser.add_argument(
-        "--chehab-mcp-mode",
-        choices=["auto", "on", "off"],
-        default="auto",
-        help=(
-            "Control chehab MCP usage for codex exec. "
-            "'auto' disables it for estimated mode and keeps it otherwise."
-        ),
     )
     parser.add_argument(
         "--start-line",
@@ -201,7 +136,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skip-existing",
         action="store_true",
-        help="Skip benchmarks already present in output CSV",
+        help="Skip benchmarks already present in output JSON",
     )
     parser.add_argument(
         "--stop-on-error",
@@ -265,16 +200,40 @@ def load_benchmarks(path: Path) -> list[BenchmarkCase]:
     return cases
 
 
-def read_existing_benchmark_names(csv_path: Path) -> set[str]:
+def load_existing_results(output_json_path: Path) -> list[dict[str, Any]]:
+    if not output_json_path.exists():
+        return []
+    try:
+        payload = json.loads(output_json_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # pylint: disable=broad-except
+        raise ValueError(f"Failed to parse existing output JSON '{output_json_path}': {exc}") from exc
+    if not isinstance(payload, list):
+        raise ValueError(
+            f"Existing output JSON '{output_json_path}' must be a JSON array of objects."
+        )
+    records: list[dict[str, Any]] = []
+    for idx, item in enumerate(payload):
+        if not isinstance(item, dict):
+            raise ValueError(
+                f"Existing output JSON '{output_json_path}' has non-object at index {idx}."
+            )
+        records.append(item)
+    return records
+
+
+def write_results(output_json_path: Path, results: list[dict[str, Any]]) -> None:
+    output_json_path.write_text(
+        json.dumps(results, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def read_existing_benchmark_names(output_json_path: Path) -> set[str]:
     names: set[str] = set()
-    if not csv_path.exists():
-        return names
-    with csv_path.open("r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            name = (row.get("benchmark_name") or "").strip()
-            if name:
-                names.add(name)
+    for row in load_existing_results(output_json_path):
+        name = row.get("benchmark_name")
+        if isinstance(name, str) and name.strip():
+            names.add(name.strip())
     return names
 
 
@@ -318,13 +277,12 @@ def nested_dict_value(obj: dict[str, Any] | None, *keys: str) -> Any:
     return current
 
 
-def as_compact_json(value: Any) -> str:
+def ensure_text(value: Any) -> str:
     if value is None:
         return ""
-    try:
-        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-    except TypeError:
-        return str(value)
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return str(value)
 
 
 def select_cases(args: argparse.Namespace, all_cases: list[BenchmarkCase]) -> list[BenchmarkCase]:
@@ -339,7 +297,7 @@ def select_cases(args: argparse.Namespace, all_cases: list[BenchmarkCase]) -> li
         selected = [case for case in selected if regex.search(case.name)]
 
     if args.skip_existing:
-        existing_names = read_existing_benchmark_names(args.output_csv)
+        existing_names = read_existing_benchmark_names(args.output_json)
         selected = [case for case in selected if case.name not in existing_names]
 
     if args.max_benchmarks is not None:
@@ -350,48 +308,34 @@ def select_cases(args: argparse.Namespace, all_cases: list[BenchmarkCase]) -> li
 
 def build_prompt(
     template: str,
-    skill_file: Path,
     benchmark_name: str,
     expression: str,
-    evaluation_mode: str,
 ) -> str:
     return template.format(
-        skill_file=skill_file.as_posix(),
         benchmark_name=benchmark_name,
         expression=expression,
-        evaluation_mode=evaluation_mode,
     )
 
 
 def build_codex_command(
     args: argparse.Namespace,
-    schema_file: Path,
     message_file: Path,
 ) -> list[str]:
     cmd = [args.codex_bin, "exec", "--cd", str(args.workdir)]
-    use_chehab_mcp = True
-    if args.chehab_mcp_mode == "off":
-        use_chehab_mcp = False
-    elif args.chehab_mcp_mode == "auto" and args.evaluation_mode == "estimated":
-        use_chehab_mcp = False
-    if not use_chehab_mcp:
-        cmd.extend(["-c", "mcp_servers.chehab.enabled=false"])
-    else:
-        cmd.extend(
-            [
-                "-c",
-                f"mcp_servers.chehab.startup_timeout_sec={args.chehab_mcp_startup_timeout_seconds}",
-                "-c",
-                f"mcp_servers.chehab.tool_timeout_sec={args.chehab_mcp_tool_timeout_seconds}",
-            ]
-        )
+    cmd.extend(
+        [
+            "-c",
+            f"mcp_servers.chehab.startup_timeout_sec={args.chehab_mcp_startup_timeout_seconds}",
+            "-c",
+            f"mcp_servers.chehab.tool_timeout_sec={args.chehab_mcp_tool_timeout_seconds}",
+        ]
+    )
     if args.full_auto:
         cmd.append("--full-auto")
     if args.skip_git_repo_check:
         cmd.append("--skip-git-repo-check")
     if args.model:
         cmd.extend(["-m", args.model])
-    cmd.extend(["--output-schema", str(schema_file)])
     cmd.extend(["-o", str(message_file)])
     cmd.extend(args.extra_arg)
     cmd.append("-")
@@ -400,8 +344,6 @@ def build_codex_command(
 
 def classify_stderr(stderr: str) -> str:
     text = stderr.lower()
-    if "invalid_json_schema" in text:
-        return "invalid_output_schema"
     if "stream disconnected before completion" in text:
         return "stream_disconnected"
     if "error sending request for url" in text:
@@ -433,17 +375,23 @@ def should_retry(exit_code: int | None, run_error: str | None, stderr_text: str)
 def main() -> int:
     args = parse_args()
 
+    # Resolve all filesystem arguments once so subprocess cwd changes do not break paths.
+    args.benchmarks_file = args.benchmarks_file.resolve()
+    args.prompt_template = args.prompt_template.resolve()
+    args.output_json = args.output_json.resolve()
+    args.raw_dir = args.raw_dir.resolve()
+    args.workdir = args.workdir.resolve()
+
     if shutil.which(args.codex_bin) is None:
         print(f"ERROR: '{args.codex_bin}' is not in PATH.", file=sys.stderr)
         return 2
 
-    for required in (args.benchmarks_file, args.skill_file, args.prompt_template, args.schema_file):
+    for required in (args.benchmarks_file, args.prompt_template):
         if not required.exists():
             print(f"ERROR: Missing required file: {required}", file=sys.stderr)
             return 2
 
-    args.workdir = args.workdir.resolve()
-    args.output_csv.parent.mkdir(parents=True, exist_ok=True)
+    args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.raw_dir.mkdir(parents=True, exist_ok=True)
 
     try:
@@ -452,7 +400,18 @@ def main() -> int:
         print(f"ERROR: Failed to parse benchmark file: {exc}", file=sys.stderr)
         return 2
 
-    selected_cases = select_cases(args, all_cases)
+    try:
+        results: list[dict[str, Any]] = load_existing_results(args.output_json)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        selected_cases = select_cases(args, all_cases)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
     print(f"Loaded {len(all_cases)} benchmarks, selected {len(selected_cases)} to run.")
 
     if not selected_cases:
@@ -465,223 +424,160 @@ def main() -> int:
         return 0
 
     template = args.prompt_template.read_text(encoding="utf-8")
+    for run_idx, case in enumerate(selected_cases, start=1):
+        safe_name = sanitize_filename(case.name)
+        prefix = args.raw_dir / f"{run_idx:03d}_{case.line_no:04d}_{safe_name}"
+        prompt_path = prefix.with_suffix(".prompt.txt")
+        stdout_path = prefix.with_suffix(".stdout.log")
+        stderr_path = prefix.with_suffix(".stderr.log")
+        message_path = prefix.with_suffix(".message.txt")
+        json_path = prefix.with_suffix(".json")
 
-    csv_exists = args.output_csv.exists()
-    with args.output_csv.open("a", encoding="utf-8", newline="") as csv_file:
-        writer = csv.DictWriter(csv_file, fieldnames=CSV_COLUMNS)
-        if not csv_exists:
-            writer.writeheader()
-            csv_file.flush()
+        prompt = build_prompt(
+            template=template,
+            benchmark_name=case.name,
+            expression=case.expression,
+        )
+        prompt_path.write_text(prompt, encoding="utf-8")
 
-        for run_idx, case in enumerate(selected_cases, start=1):
-            safe_name = sanitize_filename(case.name)
-            prefix = args.raw_dir / f"{run_idx:03d}_{case.line_no:04d}_{safe_name}"
-            prompt_path = prefix.with_suffix(".prompt.txt")
-            stdout_path = prefix.with_suffix(".stdout.log")
-            stderr_path = prefix.with_suffix(".stderr.log")
-            message_path = prefix.with_suffix(".message.txt")
-            json_path = prefix.with_suffix(".json")
+        cmd = build_codex_command(args=args, message_file=message_path)
+        print(
+            f"[{run_idx:03d}/{len(selected_cases):03d}] "
+            f"{case.name} (line {case.line_no})"
+        )
 
-            prompt = build_prompt(
-                template=template,
-                skill_file=args.skill_file,
-                benchmark_name=case.name,
-                expression=case.expression,
-                evaluation_mode=args.evaluation_mode,
-            )
-            prompt_path.write_text(prompt, encoding="utf-8")
+        started = time.time()
+        exit_code: int | None = None
+        timed_out = False
+        run_error: str | None = None
+        parsed_payload: dict[str, Any] | None = None
+        parse_error: str | None = None
+        attempts_run = 0
+        last_stdout = ""
+        last_stderr = ""
 
-            cmd = build_codex_command(args=args, schema_file=args.schema_file, message_file=message_path)
-            print(
-                f"[{run_idx:03d}/{len(selected_cases):03d}] "
-                f"{case.name} (line {case.line_no})"
-            )
+        max_attempts = max(1, args.retries + 1)
+        for attempt in range(1, max_attempts + 1):
+            attempts_run = attempt
+            attempt_suffix = "" if attempt == max_attempts else f".attempt{attempt}"
+            attempt_stdout_path = Path(f"{stdout_path}{attempt_suffix}")
+            attempt_stderr_path = Path(f"{stderr_path}{attempt_suffix}")
 
-            started = time.time()
-            exit_code: int | None = None
             timed_out = False
-            run_error: str | None = None
-            parsed_payload: dict[str, Any] | None = None
-            parse_error: str | None = None
-            attempts_run = 0
-            last_stdout = ""
-            last_stderr = ""
-
-            max_attempts = max(1, args.retries + 1)
-            for attempt in range(1, max_attempts + 1):
-                attempts_run = attempt
-                attempt_suffix = "" if attempt == max_attempts else f".attempt{attempt}"
-                attempt_stdout_path = Path(f"{stdout_path}{attempt_suffix}")
-                attempt_stderr_path = Path(f"{stderr_path}{attempt_suffix}")
-
-                timed_out = False
-                run_error = None
-                exit_code = None
-                try:
-                    proc = subprocess.run(
-                        cmd,
-                        input=prompt,
-                        text=True,
-                        capture_output=True,
-                        timeout=args.timeout_seconds,
-                        cwd=str(args.workdir),
-                    )
-                    exit_code = proc.returncode
-                    last_stdout = proc.stdout or ""
-                    last_stderr = proc.stderr or ""
-                except subprocess.TimeoutExpired as exc:
-                    timed_out = True
-                    exit_code = None
-                    run_error = f"timeout_after_{args.timeout_seconds}s"
-                    last_stdout = (exc.stdout or "")
-                    last_stderr = (exc.stderr or "")
-                except Exception as exc:
-                    run_error = f"subprocess_error:{type(exc).__name__}:{exc}"
-                    last_stdout = ""
-                    last_stderr = str(exc)
-
-                attempt_stdout_path.write_text(last_stdout, encoding="utf-8")
-                attempt_stderr_path.write_text(last_stderr, encoding="utf-8")
-
-                if not should_retry(exit_code=exit_code, run_error=run_error, stderr_text=last_stderr):
-                    break
-                if attempt < max_attempts:
-                    delay = args.retry_backoff_seconds * attempt
-                    print(f"    transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
-                    time.sleep(delay)
-
-            stdout_path.write_text(last_stdout, encoding="utf-8")
-            stderr_path.write_text(last_stderr, encoding="utf-8")
-
-            elapsed = time.time() - started
-
-            message_text = ""
-            if message_path.exists():
-                message_text = message_path.read_text(encoding="utf-8", errors="replace")
-
-            if message_text:
-                parsed_payload, parse_error = extract_json_payload(message_text)
-            else:
-                parse_error = "missing_or_empty_message_file"
-
-            if parsed_payload is not None:
-                json_path.write_text(
-                    json.dumps(parsed_payload, indent=2, ensure_ascii=False),
-                    encoding="utf-8",
+            run_error = None
+            exit_code = None
+            try:
+                proc = subprocess.run(
+                    cmd,
+                    input=prompt,
+                    text=True,
+                    capture_output=True,
+                    timeout=args.timeout_seconds,
+                    cwd=str(args.workdir),
                 )
+                exit_code = proc.returncode
+                last_stdout = ensure_text(proc.stdout)
+                last_stderr = ensure_text(proc.stderr)
+            except subprocess.TimeoutExpired as exc:
+                timed_out = True
+                exit_code = None
+                run_error = f"timeout_after_{args.timeout_seconds}s"
+                last_stdout = ensure_text(exc.stdout)
+                last_stderr = ensure_text(exc.stderr)
+            except Exception as exc:
+                run_error = f"subprocess_error:{type(exc).__name__}:{exc}"
+                last_stdout = ""
+                last_stderr = ensure_text(exc)
 
-            status = nested_dict_value(parsed_payload, "status")
-            if not isinstance(status, str):
-                status = ""
-            if not status:
-                if timed_out:
-                    status = "codex_timeout"
-                elif run_error:
-                    status = "codex_error"
-                elif parse_error:
-                    status = "invalid_json_response"
-                elif exit_code and exit_code != 0:
-                    status = "codex_nonzero_exit"
-                else:
-                    status = "unknown"
+            attempt_stdout_path.write_text(last_stdout, encoding="utf-8")
+            attempt_stderr_path.write_text(last_stderr, encoding="utf-8")
 
-            equivalent = nested_dict_value(parsed_payload, "equivalence_report", "equivalent")
-            evaluation_mode = nested_dict_value(parsed_payload, "evaluation_mode")
-            if not isinstance(evaluation_mode, str):
-                evaluation_mode = ""
+            if not should_retry(exit_code=exit_code, run_error=run_error, stderr_text=last_stderr):
+                break
+            if attempt < max_attempts:
+                delay = args.retry_backoff_seconds * attempt
+                print(f"    transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
+                time.sleep(delay)
 
-            baseline_counts = nested_dict_value(parsed_payload, "baseline_metrics", "operation_counts")
-            optimized_counts = nested_dict_value(parsed_payload, "optimized_metrics", "operation_counts")
-            trace = nested_dict_value(parsed_payload, "transformation_trace")
+        stdout_path.write_text(last_stdout, encoding="utf-8")
+        stderr_path.write_text(last_stderr, encoding="utf-8")
 
-            error_parts: list[str] = []
-            if run_error:
-                error_parts.append(run_error)
-            if exit_code not in (None, 0):
-                error_parts.append(f"codex_exit_code_{exit_code}")
-            stderr_class = classify_stderr(last_stderr)
-            if stderr_class:
-                error_parts.append(stderr_class)
-            if parse_error:
-                error_parts.append(parse_error)
-            error_text = ";".join(error_parts)
+        elapsed = time.time() - started
 
-            row = {
-                "run_utc": datetime.now(timezone.utc).isoformat(),
-                "benchmark_name": case.name,
-                "source_line": case.line_no,
-                "codex_exit_code": "" if exit_code is None else exit_code,
-                "attempts": attempts_run,
-                "elapsed_seconds": f"{elapsed:.3f}",
-                "status": status,
-                "equivalent": equivalent,
-                "evaluation_mode": evaluation_mode,
-                "baseline_multiplicative_depth": nested_dict_value(
-                    parsed_payload, "baseline_metrics", "multiplicative_depth"
-                ),
-                "optimized_multiplicative_depth": nested_dict_value(
-                    parsed_payload, "optimized_metrics", "multiplicative_depth"
-                ),
-                "delta_multiplicative_depth": nested_dict_value(
-                    parsed_payload, "delta", "multiplicative_depth"
-                ),
-                "baseline_expression_depth": nested_dict_value(
-                    parsed_payload, "baseline_metrics", "expression_depth"
-                ),
-                "optimized_expression_depth": nested_dict_value(
-                    parsed_payload, "optimized_metrics", "expression_depth"
-                ),
-                "delta_expression_depth": nested_dict_value(
-                    parsed_payload, "delta", "expression_depth"
-                ),
-                "baseline_total_operations": nested_dict_value(
-                    parsed_payload, "baseline_metrics", "total_operations"
-                ),
-                "optimized_total_operations": nested_dict_value(
-                    parsed_payload, "optimized_metrics", "total_operations"
-                ),
-                "delta_total_operations": nested_dict_value(
-                    parsed_payload, "delta", "total_operations"
-                ),
-                "actual_execution_time_ms": nested_dict_value(
-                    parsed_payload, "actual_metrics", "execution_time_ms"
-                ),
-                "actual_remaining_noise_budget": nested_dict_value(
-                    parsed_payload, "actual_metrics", "remaining_noise_budget"
-                ),
-                "baseline_operation_counts_json": as_compact_json(baseline_counts),
-                "optimized_operation_counts_json": as_compact_json(optimized_counts),
-                "transformation_steps": len(trace) if isinstance(trace, list) else "",
-                "equivalence_method": nested_dict_value(
-                    parsed_payload, "equivalence_report", "method"
-                ),
-                "equivalence_reason": nested_dict_value(
-                    parsed_payload, "equivalence_report", "reason"
-                ),
-                "error": error_text,
-                "raw_prompt_path": prompt_path.as_posix(),
-                "raw_stdout_path": stdout_path.as_posix(),
-                "raw_stderr_path": stderr_path.as_posix(),
-                "raw_message_path": message_path.as_posix(),
-                "raw_json_path": json_path.as_posix() if json_path.exists() else "",
-            }
+        message_text = ""
+        if message_path.exists():
+            message_text = message_path.read_text(encoding="utf-8", errors="replace")
 
-            writer.writerow(row)
-            csv_file.flush()
+        if message_text:
+            parsed_payload, parse_error = extract_json_payload(message_text)
+        else:
+            parse_error = "missing_or_empty_message_file"
 
-            short_result = status
-            if error_text:
-                short_result += f" ({error_text})"
-            print(f"    -> {short_result}")
+        if parsed_payload is not None:
+            json_path.write_text(
+                json.dumps(parsed_payload, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
 
-            if args.stop_on_error and row["error"]:
-                print("Stopping on error as requested.")
-                return 1
+        status = nested_dict_value(parsed_payload, "status")
+        if not isinstance(status, str):
+            status = ""
+        if not status:
+            if timed_out:
+                status = "codex_timeout"
+            elif run_error:
+                status = "codex_error"
+            elif parse_error:
+                status = "invalid_json_response"
+            elif exit_code and exit_code != 0:
+                status = "codex_nonzero_exit"
+            else:
+                status = "unknown"
 
-            if args.sleep_seconds > 0:
-                time.sleep(args.sleep_seconds)
+        error_parts: list[str] = []
+        if run_error:
+            error_parts.append(run_error)
+        if exit_code not in (None, 0):
+            error_parts.append(f"codex_exit_code_{exit_code}")
+        stderr_class = classify_stderr(last_stderr)
+        if stderr_class:
+            error_parts.append(stderr_class)
+        if parse_error:
+            error_parts.append(parse_error)
+        error_text = ";".join(error_parts)
 
-    print(f"Finished. CSV written to: {args.output_csv}")
+        record = {
+            "run_utc": datetime.now(timezone.utc).isoformat(),
+            "benchmark_name": case.name,
+            "source_line": case.line_no,
+            "codex_exit_code": exit_code,
+            "attempts": attempts_run,
+            "elapsed_seconds": round(elapsed, 3),
+            "status": status,
+            "error": error_text,
+            "raw_prompt_path": prompt_path.as_posix(),
+            "raw_stdout_path": stdout_path.as_posix(),
+            "raw_stderr_path": stderr_path.as_posix(),
+            "raw_message_path": message_path.as_posix(),
+            "raw_json_path": json_path.as_posix() if json_path.exists() else "",
+            "actual_formal": parsed_payload,
+        }
+        results.append(record)
+        write_results(args.output_json, results)
+
+        short_result = status
+        if error_text:
+            short_result += f" ({error_text})"
+        print(f"    -> {short_result}")
+
+        if args.stop_on_error and error_text:
+            print("Stopping on error as requested.")
+            return 1
+
+        if args.sleep_seconds > 0:
+            time.sleep(args.sleep_seconds)
+
+    print(f"Finished. JSON written to: {args.output_json}")
     return 0
 
 

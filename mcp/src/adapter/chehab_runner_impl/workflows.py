@@ -14,7 +14,6 @@ from errors import ValidationError
 from security import resolve_workspace_path
 from adapter.process import CommandResult
 from .parsing import (
-    extract_egraph_stdout_payload,
     extract_expression_symbols,
     parse_compile_metrics,
     parse_he_metrics,
@@ -284,10 +283,6 @@ class RunnerWorkflowMixin:
         if not expression_stripped:
             raise ValidationError("Expression must not be empty")
 
-        egraphs_dir = self.config.egraphs_dir
-        if not egraphs_dir.exists():
-            raise ValidationError(f"Egraphs directory does not exist: {egraphs_dir}")
-
         run_id = str(uuid4())
         run_root = self.config.build_dir / "veclang_runs" / run_id
         bench_dir = run_root / "bench"
@@ -296,90 +291,75 @@ class RunnerWorkflowMixin:
         bench_dir.mkdir(parents=True, exist_ok=True)
         he_dir.mkdir(parents=True, exist_ok=True)
 
-        temp_path: Path | None = None
-        try:
-            temp_path = self._create_temp_expression_file(expression_stripped)
-            egraph_command = [
-                "cargo",
-                "run",
-                "--release",
-                "--bin",
-                "egraphs-vectorization",
-                "--",
-                str(temp_path),
-                str(vector_width),
-                str(initial_ruleset),
-            ]
-            egraph_result = self._run(egraph_command, egraphs_dir, timeout_seconds, cancel_event)
-            vectorized_expression, metadata_line, metadata = extract_egraph_stdout_payload(egraph_result.stdout)
-            if metadata["slot_count"] <= 0:
-                metadata["slot_count"] = max(1, vector_width)
-            if metadata["vector_size"] <= 0:
-                metadata["vector_size"] = metadata["slot_count"]
-            metadata_line = (
-                f"{metadata['slot_count']} {metadata['vector_size']} "
-                f"{metadata['stop_reached']} {metadata['egraph_iteration']}"
+        # Direct execution mode: do not invoke egraph/vectorizer, treat input as runtime expression.
+        slot_count = max(1, input_slot_count)
+        # Keep the 4-value footer expected by VecLang runtime parser:
+        # slot_count, vector_size, stop_reached, iteration_marker.
+        runtime_metadata = {
+            "slot_count": slot_count,
+            "vector_size": slot_count,
+            "stop_reached": 1,
+            "iteration_marker": 0,
+        }
+        metadata_line = (
+            f"{runtime_metadata['slot_count']} {runtime_metadata['vector_size']} "
+            f"{runtime_metadata['stop_reached']} {runtime_metadata['iteration_marker']}"
+        )
+        vectorized_expression = expression_stripped
+        (run_root / "vectorized_code.txt").write_text(
+            f"{vectorized_expression}\n{metadata_line}\n",
+            encoding="utf-8",
+        )
+
+        symbols = extract_expression_symbols(vectorized_expression)
+        self._write_inputs_file(run_root / "inputs.txt", symbols)
+        self._write_seed_io_file(
+            io_file=bench_dir / "fhe_io_example.txt",
+            symbols=symbols,
+            input_slot_count=input_slot_count,
+            default_input_value=default_input_value,
+            input_values=input_values,
+        )
+        self._copy_he_template_files(he_dir)
+
+        runtime_exe = self.config.build_dir / "benchmarks" / "veclang_runtime" / "veclang_runtime"
+        if not runtime_exe.exists():
+            raise ValidationError(
+                f"veclang_runtime executable not found at {runtime_exe}. "
+                "Run chehab.configure_build and chehab.build first."
             )
 
-            (run_root / "vectorized_code.txt").write_text(
-                f"{vectorized_expression}\n{metadata_line}\n",
-                encoding="utf-8",
-            )
+        codegen_result = self._run([str(runtime_exe)], bench_dir, timeout_seconds, cancel_event)
+        he_configure_result = self._run(
+            ["cmake", "-S", ".", "-B", "build"],
+            he_dir,
+            timeout_seconds,
+            cancel_event,
+        )
+        he_build_result = self._run(["cmake", "--build", "build"], he_dir, timeout_seconds, cancel_event)
 
-            symbols = extract_expression_symbols(vectorized_expression)
-            self._write_inputs_file(run_root / "inputs.txt", symbols)
-            self._write_seed_io_file(
-                io_file=bench_dir / "fhe_io_example.txt",
-                symbols=symbols,
-                input_slot_count=input_slot_count,
-                default_input_value=default_input_value,
-                input_values=input_values,
-            )
-            self._copy_he_template_files(he_dir)
+        he_main = he_dir / "build" / "main"
+        if not he_main.exists():
+            raise ValidationError(f"HE executable not produced: {he_main}")
 
-            runtime_exe = self.config.build_dir / "benchmarks" / "veclang_runtime" / "veclang_runtime"
-            if not runtime_exe.exists():
-                raise ValidationError(
-                    f"veclang_runtime executable not found at {runtime_exe}. "
-                    "Run chehab.configure_build and chehab.build first."
-                )
+        he_run_result = self._run([str(he_main)], he_main.parent, timeout_seconds, cancel_event)
+        he_metrics = parse_he_metrics(f"{he_run_result.stdout}\n{he_run_result.stderr}")
 
-            codegen_result = self._run([str(runtime_exe)], bench_dir, timeout_seconds, cancel_event)
-            he_configure_result = self._run(
-                ["cmake", "-S", ".", "-B", "build"],
-                he_dir,
-                timeout_seconds,
-                cancel_event,
-            )
-            he_build_result = self._run(["cmake", "--build", "build"], he_dir, timeout_seconds, cancel_event)
+        with self._state_lock:
+            self._global_logs["run_veclang_expression"] = he_run_result
 
-            he_main = he_dir / "build" / "main"
-            if not he_main.exists():
-                raise ValidationError(f"HE executable not produced: {he_main}")
-
-            he_run_result = self._run([str(he_main)], he_main.parent, timeout_seconds, cancel_event)
-            he_metrics = parse_he_metrics(f"{he_run_result.stdout}\n{he_run_result.stderr}")
-
-            with self._state_lock:
-                self._global_logs["run_veclang_expression"] = he_run_result
-
-            return {
-                "mode": "veclang_seal_execution",
-                "run_id": run_id,
-                "run_root": str(run_root),
-                "bench_dir": str(bench_dir),
-                "vectorized_expression": vectorized_expression,
-                "egraph_metadata": metadata,
-                "inputs": symbols,
-                "egraph_result": egraph_result.to_dict(),
-                "codegen_result": codegen_result.to_dict(),
-                "he_build_results": [he_configure_result.to_dict(), he_build_result.to_dict()],
-                "he_run_result": he_run_result.to_dict(),
-                "he_metrics": he_metrics,
-            }
-        finally:
-            if temp_path is not None and temp_path.exists():
-                temp_path.unlink(missing_ok=True)
+        return {
+            "mode": "veclang_seal_execution",
+            "run_id": run_id,
+            "run_root": str(run_root),
+            "bench_dir": str(bench_dir),
+            "vectorized_expression": vectorized_expression,
+            "inputs": symbols,
+            "codegen_result": codegen_result.to_dict(),
+            "he_build_results": [he_configure_result.to_dict(), he_build_result.to_dict()],
+            "he_run_result": he_run_result.to_dict(),
+            "he_metrics": he_metrics,
+        }
 
     def get_benchmark_artifact(self, benchmark: str, artifact: str) -> dict[str, Any] | str:
         bench = self._validated_benchmark(benchmark)

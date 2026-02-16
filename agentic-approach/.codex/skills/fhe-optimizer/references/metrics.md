@@ -14,7 +14,7 @@ the highest priority.
 
 ### expression_depth
 
-Maximum tree depth of the expression (counting all operator types).  
+Maximum tree depth of the expression (counting all operator types).
 Leaves have depth **1**, so a single variable has depth 1.
 
 **Why it matters:** Deeper trees generally mean longer computation chains.
@@ -40,35 +40,53 @@ Per-operator breakdown. Example:
 }
 ```
 
-## Metric Priority (Lexicographic)
+## Metric Priority
 
 For comparing candidates, use this fixed order:
 
 1. **multiplicative_depth** (lower is better)
-2. **expression_depth** (lower is better)
-3. **total_operations** (lower is better)
+2. **total_operations** (lower is better)
+3. **expression_depth** (lower is better)
 
 Do not use weighted scoring. Compare lexicographically: only move to the next
 metric if the current one is tied.
+
+In actual mode, rank by:
+
+1. `execution_time_ms`
+2. `remaining_noise_budget` (threshold constraint if provided)
+3. Proxy metrics above for tie-breaks
 
 ## Interpreting Tradeoffs
 
 1. A transformation that increases `total_operations` but reduces `multiplicative_depth`
    is almost always an improvement — take it.
-
 2. Vectorization may increase node count but enables SIMD execution, which
    reduces actual runtime. Prefer vectorization when multiplicative depth does
    not worsen.
-
 3. Temporary regressions in `expression_depth` or `total_operations` can be
    worthwhile if they set up a follow-up improvement that reduces
    `multiplicative_depth`.
-
 4. Seed-like transformations (e.g., identity padding) appear to worsen metrics
    locally but can enable vectorization in subsequent steps.
+5. Layout-changing rewrites are valid candidates. Do not penalize layout changes
+   directly; penalize only measured or proxy cost regressions.
+
+## Search-Space Efficiency Heuristics
+
+Use bounded, diversity-aware search rather than a single greedy path:
+
+1. Maintain 4-8 active candidates per round.
+2. Generate 4-12 expansions per candidate (mix algebraic + vector/layout
+   transformations).
+3. Deduplicate by canonical expression string.
+4. Drop candidates that are worse on all tracked metrics than another candidate.
+5. Run actual HE checks on top 2-3 candidates per round.
+6. Stop when no frontier improvement appears for 2-3 rounds.
 
 ## Delta Reporting
 
 Report deltas relative to both:
+
 - **Current state** — how this step changed things
 - **Baseline** — cumulative improvement from the original input

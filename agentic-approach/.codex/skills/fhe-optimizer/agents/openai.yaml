@@ -1,4 +1,7 @@
 interface:
-  display_name: "FHE Optimizer"
-  short_description: "Optimize VecLang FHE expressions"
-  default_prompt: "Use $fhe-optimizer to optimize this VecLang expression, prefer CHEHAB MCP actual runtime/noise when cheap, and use estimated depth/op metrics when execution is expensive."
+  display_name: "FHE VecLang Optimizer"
+  short_description: "Optimize VecLang FHE circuits safely"
+  default_prompt: "Use $fhe-optimizer to optimize this VecLang expression, verify equivalence with the local tools, and call chehab.run_veclang_expression when actual HE runtime/noise metrics are needed."
+
+policy:
+  allow_implicit_invocation: true
