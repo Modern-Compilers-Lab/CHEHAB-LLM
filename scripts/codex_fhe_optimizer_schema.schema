@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FHE Optimizer Result",
+  "type": "object",
+  "required": [
+    "status",
+    "input_expression",
+    "optimized_expression",
+    "baseline_metrics",
+    "optimized_metrics",
+    "delta",
+    "transformation_trace",
+    "equivalence_report"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "no_more_actions",
+        "unsafe_trace_rejected",
+        "invalid_expression"
+      ]
+    },
+    "input_expression": {
+      "type": "string"
+    },
+    "optimized_expression": {
+      "type": "string"
+    },
+    "baseline_metrics": {
+      "$ref": "#/definitions/metrics"
+    },
+    "optimized_metrics": {
+      "$ref": "#/definitions/metrics"
+    },
+    "delta": {
+      "$ref": "#/definitions/delta_metrics"
+    },
+    "transformation_trace": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/trace_step"
+      }
+    },
+    "equivalence_report": {
+      "type": "object",
+      "required": [
+        "equivalent",
+        "method",
+        "reason"
+      ],
+      "properties": {
+        "equivalent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation_mode": {
+      "type": "string",
+      "enum": [
+        "actual",
+        "estimated",
+        "hybrid"
+      ]
+    },
+    "mcp_tools_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "actual_metrics": {
+      "type": "object",
+      "properties": {
+        "execution_time_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "remaining_noise_budget": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "metrics": {
+      "type": "object",
+      "required": [
+        "multiplicative_depth",
+        "expression_depth",
+        "total_operations",
+        "operation_counts"
+      ],
+      "properties": {
+        "multiplicative_depth": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expression_depth": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total_operations": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "operation_counts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "op",
+              "count"
+            ],
+            "properties": {
+              "op": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "delta_metrics": {
+      "type": "object",
+      "required": [
+        "multiplicative_depth",
+        "expression_depth",
+        "total_operations"
+      ],
+      "properties": {
+        "multiplicative_depth": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expression_depth": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total_operations": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "trace_step": {
+      "type": "object",
+      "required": [
+        "step",
+        "change",
+        "rationale",
+        "rejected_alternative"
+      ],
+      "properties": {
+        "step": {
+          "type": "integer"
+        },
+        "change": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "rejected_alternative": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

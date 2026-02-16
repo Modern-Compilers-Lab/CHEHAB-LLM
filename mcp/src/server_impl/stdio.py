@@ -94,7 +94,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--workspace-root", default=".", help="Workspace root path")
     parser.add_argument("--build-dir", default="build", help="Build directory path (relative to workspace)")
     parser.add_argument("--egraphs-dir", default="egraphs", help="Egraphs directory path (relative to workspace)")
-    parser.add_argument("--default-timeout", type=float, default=1800.0, help="Default command timeout seconds")
+    parser.add_argument("--default-timeout", type=float, default=300.0, help="Default command timeout seconds")
     parser.add_argument("--max-output-bytes", type=int, default=2_000_000, help="Max bytes captured per stream")
     parser.add_argument(
         "--max-content-length",

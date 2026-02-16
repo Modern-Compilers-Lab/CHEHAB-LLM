@@ -1,0 +1,24 @@
+You are running a single-benchmark VecLang optimization task using the FHE optimizer skill.
+
+Skill specification to follow:
+{skill_file}
+
+Required behavior:
+- Open and follow the workflow in the skill specification.
+- Optimize the benchmark expression below.
+- Keep output expression valid VecLang prefix syntax.
+- Keep '+' and '*' strictly binary.
+- Do not introduce let bindings or CSE nodes.
+- Use local validation/equivalence tools under `agentic-approach/.codex/skills/fhe-optimizer/tools` when feasible.
+- Evaluation mode to use: {evaluation_mode}.
+  - `estimated`: use proxy metrics only (multiplicative_depth, expression_depth, total_operations, op counts).
+  - `actual`: prefer real MCP HE metrics when available.
+  - `hybrid`: estimate first, then validate top candidates with real metrics when feasible.
+- If blocked, still return a schema-valid JSON object with a clear reason.
+
+Benchmark ID: {benchmark_name}
+Input expression:
+{expression}
+
+Return only one JSON object that matches the provided output schema.
+Do not use markdown or code fences.
