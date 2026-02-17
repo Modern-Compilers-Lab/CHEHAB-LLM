@@ -1,0 +1,56 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gx_kernel_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 140.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (- in_1_1) (* in_0_1 -2)) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (+ (- in_2_1) (+ (- in_0_1) (* in_1_1 -2))) (+ in_1_1 (* in_2_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2))) (+ (- in_1_1) (* in_2_1 -2)))",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_0_1 in_0_1)) (+ (- in_1_2 in_1_0) (+ (- in_0_2 in_0_0) (- in_0_2 in_0_0))) (- (- (+ in_0_1 in_0_1)) in_1_1) (+ in_2_1 (+ in_0_1 (+ in_1_1 in_1_1))) (+ (+ (- in_2_2 in_2_0) (- in_0_2 in_0_0)) (+ (- in_1_2 in_1_0) (- in_1_2 in_1_0))) (- (- (- (+ in_1_1 in_1_1)) in_0_1) in_2_1) (+ in_1_1 (+ in_2_1 in_2_1)) (+ (- in_1_2 in_1_0) (+ (- in_2_2 in_2_0) (- in_2_2 in_2_0))) (- (- (+ in_2_1 in_2_1)) in_1_1))"
+  },
+  "think": "<think>Selected a depth-0 rewrite by replacing all multiplications by +/-2 with addition/subtraction forms, preserving semantics (random testing + SMT equivalence passed). A lower-op alternative (29 ops, md=1) was explored but rejected as final because HE execution repeatedly failed with \"result ciphertext is transparent\" in this environment, while the chosen candidate executed successfully and improved multiplicative depth.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 40,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 19,
+          "*": 12,
+          "-": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 6,
+        "total_operations": 35,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 17,
+          "-": 17
+        }
+      },
+      "delta": {
+        "multiplicative_depth": -1,
+        "expression_depth": 0,
+        "total_operations": -5
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": 404.39,
+        "remaining_noise_budget": 359
+      },
+      "delta": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

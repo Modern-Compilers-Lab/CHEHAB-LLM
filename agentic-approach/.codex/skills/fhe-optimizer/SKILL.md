@@ -78,7 +78,7 @@ Default objective for this skill is performance optimization, not layout preserv
 1. You may explore and keep candidates that change packing, lane ordering, lane grouping, vector width, or intermediate data layout...
 2. Treat layout as an optimization degree of freedom.
 3. Preserve exact output layout only when the user explicitly asks for a fixed layout contract.
-4. If final output layout differs from input layout, document that clearly in `equivalence_report.reason`.
+4. If final output layout differs from input layout, document that clearly inside the `think` text.
 5. Do not reject a candidate solely because its data layout differs.
 
 ## Dependencies
@@ -181,46 +181,55 @@ Before returning the result:
    - exact equality for scalar<->scalar and equal-width vector<->vector
    - lane-0 projection when comparing mismatched shapes (e.g. scalar<->vector)
 4. For layout-changing candidates, try validating after an explicit normalization adapter (for example compensating rotations/permutations) when possible
-5. If equivalence cannot be fully confirmed but optimization gain is strong, return with `equivalence_report.equivalent = null` and explain the layout-relaxed rationale
+5. If equivalence cannot be fully confirmed but optimization gain is strong, set status conservatively and explain the uncertainty in `think`.
 
 ### Step 5: Return Results
 
 Report:
 
-- Input and optimized expressions (canonical prefix VecLang)
-- Baseline and optimized metrics with deltas
-- Ordered transformation trace with per-step rationale
-- Equivalence/layout justification
+- Actual and optimized expressions (canonical prefix VecLang)
+- Compact `<think>...</think>` rationale (what changed, why selected, what was rejected)
+- Symbolic and execution metrics before/after/delta
 
 ## Output Format
 
-```json
-{
-  "status": "completed | no_more_actions | unsafe_trace_rejected | invalid_expression",
-  "input_expression": "<canonical VecLang>",
-  "optimized_expression": "<canonical VecLang>",
-  "baseline_metrics": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
-  "optimized_metrics": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
-  "delta": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0 },
-  "transformation_trace": [
-    { "step": 1, "change": "description", "rationale": "why this step", "rejected_alternative": "why not" }
-  ],
-  "equivalence_report": { "equivalent": true, "method": "manual_reasoning+random+SMT", "reason": "..." }
-}
-```
-
-When MCP was used, include:
+Return a compact JSON object only (no markdown) using this schema:
 
 ```json
 {
-  "evaluation_mode": "actual | estimated | hybrid",
-  "mcp_tools_used": ["chehab.run_veclang_expression"],
-  "actual_metrics": {
-    "execution_time_ms": 0.0,
-    "remaining_noise_budget": null
+  "schema_version": "lite-1.0",
+  "benchmark_name": "<benchmark_name>",
+  "status": "completed | no_more_actions | unsafe_trace_rejected | invalid_expression | codex_error | codex_timeout | invalid_json_response | unknown",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "<canonical VecLang input/baseline expression>",
+    "optimized_expression": "<canonical VecLang optimized expression>"
+  },
+  "think": "<think>brief explanation of why the chosen optimization was selected and what was rejected</think>",
+  "metrics": {
+    "symbolic": {
+      "before": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
+      "after": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
+      "delta": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0 }
+    },
+    "execution": {
+      "before": { "execution_time_ms": null, "remaining_noise_budget": null },
+      "after": { "execution_time_ms": null, "remaining_noise_budget": null },
+      "delta": { "execution_time_ms": null, "remaining_noise_budget": null }
+    }
   }
 }
 ```
+
+Canonical requirements:
+
+1. Keep only the fields above; do not emit `transformation_trace`, `equivalence_report`, `evaluation_mode`, `mcp_tools_used`, `candidate_evaluations`, or legacy candidate fields.
+2. `think` must be wrapped in `<think>...</think>`.
+3. Use canonical prefix VecLang for both expressions.
+4. `metrics.symbolic.before/after/delta` are baseline vs selected optimized proxy metrics.
+5. `metrics.execution.before/after/delta` are baseline vs selected optimized real execution metrics when available; use `null` for unknown values.
+6. `delta` values must be `after - before`.
 
 ## Guidelines
 
