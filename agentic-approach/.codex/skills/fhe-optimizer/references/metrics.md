@@ -48,14 +48,29 @@ For comparing candidates, use this fixed order:
 2. **total_operations** (lower is better)
 3. **expression_depth** (lower is better)
 
-Do not use weighted scoring. Compare lexicographically: only move to the next
-metric if the current one is tied.
+Compare lexicographically: only move to the next metric if the current one is
+tied.
+
+## Weighted Proxy Cost (Runtime-Oriented Tie-Break)
+
+When depth is tied and many candidates look similar in raw op counts, use a
+weighted proxy to better reflect HE runtime differences:
+
+- scalar `*`, `+`, `-` are high-cost
+- vector `VecAdd` / `VecMinus` / `VecNeg` are low-cost
+- `VecMul` is moderate/high-cost
+- rotations (`<<`, `Vec*Rot`) add movement overhead
+
+In this skill, use weighted proxy only as a tie-break under equal
+`multiplicative_depth` (or equal first two lexicographic metrics), not as a
+replacement for depth-first priority.
 
 In actual mode, rank by:
 
 1. `execution_time_ms`
 2. `remaining_noise_budget` (threshold constraint if provided)
 3. Proxy metrics above for tie-breaks
+4. Weighted proxy cost as final tie-break
 
 ## Interpreting Tradeoffs
 

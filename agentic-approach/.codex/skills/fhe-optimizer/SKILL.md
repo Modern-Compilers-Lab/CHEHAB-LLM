@@ -13,8 +13,8 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | Task                                 | Action                                                                                             |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification |
-| Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression`                                              |
-| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth)                   |
+| Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression` with consistent `vector_width`/`input_slot_count` |
+| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost) |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path         |
 | Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                   |
 | Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)            |
@@ -54,6 +54,14 @@ From `chehab.run_veclang_expression`, use returned HE metrics:
 
 If `remaining_noise_budget` is missing, treat it as unknown (not automatically invalid), and rely on runtime + proxy metrics.
 
+For fair baseline-vs-candidate comparison, keep execution context fixed:
+
+1. If benchmark id ends with `_<N>` (for example `dot_product_32`, `lin_reg_16`), pass:
+   - `vector_width = N`
+   - `input_slot_count = N`
+2. Use the same input policy (`default_input_value` or explicit `input_values`) across compared candidates.
+3. Do not compare candidates measured with different slot counts or input policies.
+
 ## Hybrid Evaluation Policy (Actual vs Estimated)
 
 Default policy:
@@ -62,7 +70,7 @@ Default policy:
    - runtime is usually short (for example around <= 60-120 seconds per candidate), or
    - candidate count is small.
 2. Use **estimated mode** when evaluations are expensive:
-   - rank by `multiplicative_depth` -> `total_operations` -> `expression_depth`.
+   - rank by `multiplicative_depth` -> `total_operations` -> `expression_depth` -> `weighted_proxy_cost`.
 3. In estimated mode, always validate top candidates with actual MCP execution before final recommendation:
    - run actual checks on top 2-3 estimated candidates.
 
@@ -70,6 +78,7 @@ Ranking guidance:
 
 1. Actual mode primary objective: minimize `execution_time_ms`.
 2. Actual mode constraint: maintain acceptable `remaining_noise_budget` (if provided by user or available from execution).
+3. For noisy benchmarks, compare finalists by median runtime over repeated calls (not a single sample).
 
 ## Optimization Objective (Layout-Flexible)
 
@@ -108,12 +117,13 @@ SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
 ```python
 from tools.parser import parse_sexpr
 from tools.semantics import validate_chehab
-from tools.metrics import compute_metrics
+from tools.metrics import compute_metrics, weighted_proxy_cost
 from tools.verify import verify_equivalence
 
 expr = parse_sexpr("(Vec (+ a b) (+ c d))")
 validate_chehab(expr)
 metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
 eq = verify_equivalence("(+ a b)", "(+ b a)")
 eq_shape_change_strict = verify_equivalence("(+ a b)", "(Vec (+ a b) 0 0 0)")
 eq_shape_change_lane0 = verify_equivalence(
@@ -144,6 +154,7 @@ Compute these metrics for the input expression:
 - **expression_depth**: maximum tree depth
 - **total_operations**: count of all operator nodes
 - **operation_counts**: per-operator breakdown (`+`, `*`, `-`, `<<`, `Vec`, `VecAdd`, etc.)
+- **weighted_proxy_cost**: runtime-oriented tie-break metric that emphasizes expensive scalar ops and rotations
 
 ### Step 3: Explore Search Space Efficiently
 
@@ -153,6 +164,10 @@ Mandatory policy for benchmark optimization runs:
 
 1. Keep 4-8 active candidates per round (unless fewer valid candidates exist after validation/deduplication).
 2. Run actual HE checks on top 2-3 candidates each round using `chehab.run_veclang_expression`.
+3. Before returning `no_more_actions`, evaluate at least one diverse candidate from each applicable class:
+   - algebraic reassociation/factoring
+   - SIMD vectorized/fused form
+   - layout/rotation-assisted form
 
 At each search round:
 
@@ -168,13 +183,15 @@ Recommended defaults:
 - Expansions per candidate per round: 4-12
 - Actual HE checks per round: top 2-3 candidates
 - Early stop when frontier stalls for 2-3 rounds
+- Finalist measurement: 1 warmup + 3 measured runs per finalist (median runtime ranking)
 
 **Decision priorities:**
 
 - Multiplicative depth reductions are highest priority (this directly affects FHE noise budget)
 - Prefer SIMD vectorization when it does not worsen execution time and remaining_noise_budget.
 - Allow temporary regressions when they unlock stronger follow-up improvements
-- Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → total_operations → expression_depth → trace length
+- Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → total_operations → expression_depth → weighted_proxy_cost → trace length
+- Return `no_more_actions` only when all tested diverse finalists are not better than baseline beyond a noise margin (for example <= 3% runtime difference).
 
 ### Step 4: Verify Equivalence
 

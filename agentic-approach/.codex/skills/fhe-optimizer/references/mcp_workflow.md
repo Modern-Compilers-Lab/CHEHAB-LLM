@@ -14,6 +14,19 @@ Do not call other MCP tools in this workflow, including:
 - `chehab.egraph_optimize`
 - any other `chehab.*` tool not listed above
 
+## Evaluation Context Calibration
+
+When calling `chehab.run_veclang_expression`, keep runtime context consistent
+across baseline and candidates:
+
+1. If benchmark name ends with `_<N>` (for example `dot_product_32`,
+   `lin_reg_16`), pass:
+   - `vector_width = N`
+   - `input_slot_count = N`
+2. Pass the same `default_input_value` (or explicit `input_values`) for all
+   candidates in the same comparison.
+3. Do not compare candidates evaluated under different slot/input settings.
+
 ## Actual-Metric Evaluation
 
 Use `chehab.run_veclang_expression` and read:
@@ -26,6 +39,14 @@ Recommended ranking in actual mode:
 1. Lower `execution_time_ms`
 2. Keep `remaining_noise_budget` above required threshold (if provided)
 3. Tie-break with proxy metrics (`multiplicative_depth`, operation counts)
+
+For noisy benchmarks, use repeated measurements:
+
+1. Run one warmup call per finalist.
+2. Run 3-5 measured calls per finalist.
+3. Rank by median `execution_time_ms` (not a single run).
+4. Prefer "no change" when runtime differences are within a small noise band
+   (for example <= 3%).
 
 Layout preservation is not required by default. If a layout-changing candidate
 is faster and acceptable for the task, it is preferred.
