@@ -77,6 +77,15 @@ class EgraphOptimizeOutput(StrictModel):
     result: CommandResultOutput
 
 
+class RlOptimizeOutput(StrictModel):
+    input: str
+    output: str
+    tokenizer_type: str
+    optimized_expression: str | None = None
+    vector_sizes: list[int]
+    result: CommandResultOutput
+
+
 class EgraphMetadataOutput(StrictModel):
     slot_count: int
     vector_size: int
@@ -95,6 +104,26 @@ class RunVeclangExpressionOutput(StrictModel):
     he_build_results: list[CommandResultOutput]
     he_run_result: CommandResultOutput
     he_metrics: HEMetricsOutput
+
+
+class RepeatedHEMetricsMeanOutput(StrictModel):
+    execution_time_ms: float | None = None
+    remaining_noise_budget: float | None = None
+
+
+class RunVeclangExpressionRepeatedOutput(StrictModel):
+    mode: str
+    run_id: str
+    run_root: str
+    bench_dir: str
+    vectorized_expression: str
+    inputs: list[str]
+    codegen_result: CommandResultOutput
+    he_build_results: list[CommandResultOutput]
+    execution_runs: int
+    he_run_results: list[CommandResultOutput]
+    he_metrics_runs: list[HEMetricsOutput]
+    he_metrics_mean: RepeatedHEMetricsMeanOutput
 
 
 class JobRecordOutput(StrictModel):
@@ -197,8 +226,11 @@ __all__ = [
     "BuildHEOutput",
     "RunHEOutput",
     "EgraphOptimizeOutput",
+    "RlOptimizeOutput",
     "EgraphMetadataOutput",
     "RunVeclangExpressionOutput",
+    "RepeatedHEMetricsMeanOutput",
+    "RunVeclangExpressionRepeatedOutput",
     "JobRecordOutput",
     "CancelJobOutput",
     "GetArtifactOutput",

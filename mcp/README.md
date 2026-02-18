@@ -56,7 +56,9 @@ Structured implementation packages:
 - `chehab.build_he`
 - `chehab.run_he`
 - `chehab.egraph_optimize`
+- `chehab.rl_optimize`
 - `chehab.run_veclang_expression`
+- `chehab.run_veclang_expression_repeated`
 - `chehab.project_details`
 - `chehab.collect_diagnostics`
 - `chehab.symbol_lookup`
@@ -75,6 +77,11 @@ Tool metadata includes:
 2. generate CHEHAB HE code via `veclang_runtime`,
 3. build and run the generated SEAL executable,
 4. return runtime/noise metrics.
+
+`chehab.run_veclang_expression_repeated` is distinct from the single-run tool:
+- same codegen/build flow as above
+- executes the produced HE binary multiple times
+- returns per-run metrics plus mean execution time/noise budget for better cost calculation
 
 Inputs for `chehab.run_veclang_expression`:
 - `expression` (required)

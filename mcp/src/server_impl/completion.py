@@ -111,6 +111,8 @@ class CompletionMixin:
             candidates = sorted(ALLOWED_ARTIFACTS)
         elif argument_name == "optimization_method" and tool_name == "chehab.compile_benchmark":
             candidates = ["0", "1"]
+        elif argument_name == "tokenizer_type" and tool_name == "chehab.rl_optimize":
+            candidates = ["dynamic", "bpe"]
 
         return rank_completion_candidates(candidates, query)
 

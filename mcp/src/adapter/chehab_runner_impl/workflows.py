@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 import threading
@@ -268,6 +269,87 @@ class RunnerWorkflowMixin:
             if temp_path is not None and temp_path.exists():
                 temp_path.unlink(missing_ok=True)
 
+    def rl_optimize(
+        self,
+        input_file: str | None,
+        expression: str | None,
+        tokenizer_type: str,
+        timeout_seconds: float,
+        cancel_event: threading.Event | None = None,
+    ) -> dict[str, Any]:
+        rl_dir = self.config.workspace_root / "RL"
+        if not rl_dir.exists():
+            raise ValidationError(f"RL directory does not exist: {rl_dir}")
+
+        venv_python = self.config.workspace_root / ".venv_rl" / "bin" / "python"
+        python_exe = str(venv_python) if venv_python.exists() else sys.executable
+        py_path_entries = [str(rl_dir), str(rl_dir / "pytrs")]
+        existing_py_path = os.environ.get("PYTHONPATH")
+        if existing_py_path:
+            py_path_entries.append(existing_py_path)
+        py_path_value = ":".join(py_path_entries)
+
+        temp_input_path: Path | None = None
+        temp_output_path: Path | None = None
+        try:
+            if input_file is not None:
+                input_path = resolve_workspace_path(self.config.workspace_root, input_file, must_exist=True)
+            else:
+                temp_input_path = self._create_temp_expression_file(expression or "")
+                input_path = temp_input_path
+
+            temp_dir = self.config.workspace_root / ".mcp_tmp"
+            temp_dir.mkdir(parents=True, exist_ok=True)
+            temp_output_path = temp_dir / f"rl_vectorized_{uuid4().hex}.txt"
+
+            command = [
+                "env",
+                f"PYTHONPATH={py_path_value}",
+                "MPLCONFIGDIR=/tmp/matplotlib-chehab",
+                python_exe,
+                "-m",
+                "fhe_rl",
+                "--tokenizer_type",
+                tokenizer_type,
+                "run",
+                str(input_path),
+                str(temp_output_path),
+            ]
+            result = self._run(command, rl_dir, timeout_seconds, cancel_event)
+
+            if not temp_output_path.exists():
+                raise ValidationError(f"RL optimizer did not produce output file: {temp_output_path}")
+
+            output_lines = [line.strip() for line in temp_output_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            if not output_lines:
+                raise ValidationError(f"RL optimizer output file is empty: {temp_output_path}")
+
+            optimized_expression = output_lines[0]
+            vector_sizes: list[int] = []
+            if len(output_lines) >= 2:
+                raw_sizes = output_lines[1].split()
+                try:
+                    vector_sizes = [int(token) for token in raw_sizes]
+                except ValueError as exc:
+                    raise ValidationError(
+                        f"Invalid RL optimizer vector sizes line: {output_lines[1]!r}"
+                    ) from exc
+
+            with self._state_lock:
+                self._global_logs["rl_optimize"] = result
+
+            return {
+                "input": str(input_path),
+                "output": str(temp_output_path),
+                "tokenizer_type": tokenizer_type,
+                "optimized_expression": optimized_expression,
+                "vector_sizes": vector_sizes,
+                "result": result.to_dict(),
+            }
+        finally:
+            if temp_input_path is not None and temp_input_path.exists():
+                temp_input_path.unlink(missing_ok=True)
+
     def run_veclang_expression(
         self,
         expression: str,
@@ -359,6 +441,87 @@ class RunnerWorkflowMixin:
             "he_build_results": [he_configure_result.to_dict(), he_build_result.to_dict()],
             "he_run_result": he_run_result.to_dict(),
             "he_metrics": he_metrics,
+        }
+
+    def run_veclang_expression_repeated(
+        self,
+        expression: str,
+        vector_width: int,
+        initial_ruleset: int,
+        input_slot_count: int,
+        default_input_value: int,
+        input_values: dict[str, int | list[int]],
+        execution_runs: int,
+        timeout_seconds: float,
+        cancel_event: threading.Event | None = None,
+    ) -> dict[str, Any]:
+        if execution_runs < 2:
+            raise ValidationError("execution_runs must be at least 2")
+
+        single_run = self.run_veclang_expression(
+            expression=expression,
+            vector_width=vector_width,
+            initial_ruleset=initial_ruleset,
+            input_slot_count=input_slot_count,
+            default_input_value=default_input_value,
+            input_values=input_values,
+            timeout_seconds=timeout_seconds,
+            cancel_event=cancel_event,
+        )
+
+        run_root = Path(single_run["run_root"])
+        he_main = run_root / "bench" / "he" / "build" / "main"
+        if not he_main.exists():
+            raise ValidationError(f"HE executable not found after initial run: {he_main}")
+
+        he_run_results: list[dict[str, Any]] = [single_run["he_run_result"]]
+        he_metrics_runs: list[dict[str, Any]] = [single_run["he_metrics"]]
+        latest_repeated_result: CommandResult | None = None
+
+        for _ in range(execution_runs - 1):
+            he_run_result = self._run([str(he_main)], he_main.parent, timeout_seconds, cancel_event)
+            he_metrics = parse_he_metrics(f"{he_run_result.stdout}\n{he_run_result.stderr}")
+            he_run_results.append(he_run_result.to_dict())
+            he_metrics_runs.append(he_metrics)
+            latest_repeated_result = he_run_result
+
+        execution_values = [
+            float(metrics["execution_time_ms"])
+            for metrics in he_metrics_runs
+            if metrics.get("execution_time_ms") is not None
+        ]
+        noise_values = [
+            float(metrics["remaining_noise_budget"])
+            for metrics in he_metrics_runs
+            if metrics.get("remaining_noise_budget") is not None
+        ]
+
+        mean_metrics = {
+            "execution_time_ms": (
+                sum(execution_values) / len(execution_values) if execution_values else None
+            ),
+            "remaining_noise_budget": (
+                sum(noise_values) / len(noise_values) if noise_values else None
+            ),
+        }
+
+        if latest_repeated_result is not None:
+            with self._state_lock:
+                self._global_logs["run_veclang_expression_repeated"] = latest_repeated_result
+
+        return {
+            "mode": "veclang_seal_execution_repeated",
+            "run_id": single_run["run_id"],
+            "run_root": single_run["run_root"],
+            "bench_dir": single_run["bench_dir"],
+            "vectorized_expression": single_run["vectorized_expression"],
+            "inputs": single_run["inputs"],
+            "codegen_result": single_run["codegen_result"],
+            "he_build_results": single_run["he_build_results"],
+            "execution_runs": execution_runs,
+            "he_run_results": he_run_results,
+            "he_metrics_runs": he_metrics_runs,
+            "he_metrics_mean": mean_metrics,
         }
 
     def get_benchmark_artifact(self, benchmark: str, artifact: str) -> dict[str, Any] | str:

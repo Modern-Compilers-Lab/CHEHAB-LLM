@@ -70,6 +70,20 @@ class EgraphOptimizeArgs(JobControlMixin):
         return self
 
 
+class RlOptimizeArgs(JobControlMixin):
+    input_file: str | None = None
+    expression: str | None = None
+    tokenizer_type: Literal["dynamic", "bpe"] = "dynamic"
+
+    @model_validator(mode="after")
+    def check_source(self) -> "RlOptimizeArgs":
+        if not self.input_file and not self.expression:
+            raise ValueError("Either input_file or expression must be provided")
+        if self.input_file and self.expression:
+            raise ValueError("Provide only one of input_file or expression")
+        return self
+
+
 class RunVeclangExpressionArgs(JobControlMixin):
     expression: str = Field(min_length=1, description="VecLang expression to execute through CHEHAB+SEAL.")
     vector_width: int = Field(default=4, ge=1, le=2048)
@@ -77,6 +91,16 @@ class RunVeclangExpressionArgs(JobControlMixin):
     input_slot_count: int = Field(default=1, ge=1, le=8192)
     default_input_value: int = Field(default=1)
     input_values: dict[str, int | list[int]] = Field(default_factory=dict)
+
+
+class RunVeclangExpressionRepeatedArgs(JobControlMixin):
+    expression: str = Field(min_length=1, description="VecLang expression to execute through CHEHAB+SEAL repeatedly.")
+    vector_width: int = Field(default=4, ge=1, le=2048)
+    initial_ruleset: int = Field(default=2, ge=0, le=256)
+    input_slot_count: int = Field(default=1, ge=1, le=8192)
+    default_input_value: int = Field(default=1)
+    input_values: dict[str, int | list[int]] = Field(default_factory=dict)
+    execution_runs: int = Field(default=10, ge=2, le=200)
 
 
 class JobStatusArgs(StrictModel):
@@ -138,7 +162,9 @@ __all__ = [
     "BuildHEArgs",
     "RunHEArgs",
     "EgraphOptimizeArgs",
+    "RlOptimizeArgs",
     "RunVeclangExpressionArgs",
+    "RunVeclangExpressionRepeatedArgs",
     "JobStatusArgs",
     "CancelJobArgs",
     "GetArtifactArgs",

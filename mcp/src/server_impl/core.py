@@ -181,7 +181,7 @@ class ChehabMCPServer(CompletionMixin):
                 "completions": {},
             },
             "instructions": (
-                "CHEHAB MCP server exposes build/compile/run and egraph optimization workflows. "
+                "CHEHAB MCP server exposes build/compile/run plus egraph and RL optimization workflows. "
                 "Use tools for execution and resources for logs/artifacts."
             ),
         }

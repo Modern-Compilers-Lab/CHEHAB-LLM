@@ -70,6 +70,49 @@ def test_get_generated_artifact(fake_workspace: Path) -> None:
     assert "int main" in content
 
 
+def test_rl_optimize_from_expression(fake_workspace: Path) -> None:
+    runner = _make_runner(fake_workspace)
+    (fake_workspace / "RL" / "fhe_rl").mkdir(parents=True, exist_ok=True)
+
+    observed: dict[str, object] = {}
+
+    def fake_run(command, cwd, timeout_seconds, cancel_event):  # noqa: ANN001
+        observed["command"] = list(command)
+        observed["cwd"] = cwd
+        observed["timeout_seconds"] = timeout_seconds
+        output_path = Path(command[-1])
+        output_path.write_text("(VecAdd (Vec x1 x3) (Vec x2 x4))\n4 4\n", encoding="utf-8")
+        return CommandResult(
+            command=list(command),
+            cwd=str(cwd),
+            exit_code=0,
+            stdout="ok\n",
+            stderr="",
+            duration_seconds=0.01,
+            timed_out=False,
+            cancelled=False,
+        )
+
+    runner._run = fake_run  # type: ignore[method-assign]
+
+    result = runner.rl_optimize(
+        input_file=None,
+        expression="(Vec (+ x1 x2) (+ x3 x4))",
+        tokenizer_type="dynamic",
+        timeout_seconds=10,
+    )
+
+    command = observed["command"]
+    assert isinstance(command, list)
+    assert command[0] == "env"
+    assert "PYTHONPATH=" in command[1]
+    assert command[4:9] == ["-m", "fhe_rl", "--tokenizer_type", "dynamic", "run"]
+    assert observed["cwd"] == fake_workspace / "RL"
+    assert result["optimized_expression"] == "(VecAdd (Vec x1 x3) (Vec x2 x4))"
+    assert result["vector_sizes"] == [4, 4]
+    assert result["tokenizer_type"] == "dynamic"
+
+
 def test_run_veclang_expression_skips_egraph(fake_workspace: Path) -> None:
     runner = _make_runner(fake_workspace)
 
@@ -143,3 +186,75 @@ echo "veclang_codegen_success"
     assert "egraph_metadata" not in result
     assert result["he_metrics"]["execution_time_ms"] == 1.23
     assert result["he_metrics"]["remaining_noise_budget"] == 42
+
+
+def test_run_veclang_expression_repeated_computes_mean(fake_workspace: Path) -> None:
+    runner = _make_runner(fake_workspace)
+
+    runtime_exe = fake_workspace / "build" / "benchmarks" / "veclang_runtime" / "veclang_runtime"
+    runtime_exe.parent.mkdir(parents=True, exist_ok=True)
+    runtime_exe.write_text("#!/usr/bin/env bash\nset -euo pipefail\necho \"veclang_codegen_success\"\n", encoding="utf-8")
+    runtime_exe.chmod(0o755)
+
+    template_dir = fake_workspace / "benchmarks" / "veclang_runtime" / "he_template"
+    template_dir.mkdir(parents=True, exist_ok=True)
+    for filename in ("CMakeLists.txt", "main.cpp", "utils.cpp", "utils.hpp"):
+        (template_dir / filename).write_text("// test template\n", encoding="utf-8")
+
+    run_index = {"value": 0}
+
+    def fake_run(command, cwd, timeout_seconds, cancel_event):  # noqa: ANN001
+        if command[:2] == ["cmake", "--build"]:
+            he_main = cwd / "build" / "main"
+            he_main.parent.mkdir(parents=True, exist_ok=True)
+            he_main.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+            he_main.chmod(0o755)
+
+        if command and command[0].endswith("/main"):
+            run_index["value"] += 1
+            idx = run_index["value"]
+            return CommandResult(
+                command=list(command),
+                cwd=str(cwd),
+                exit_code=0,
+                stdout=f"execution_time_(ms): {float(idx):.2f}\n",
+                stderr=(
+                    "output ciphertexts info (L=7)\n"
+                    "id: level, remaining_noise_budget, actual_noise_upper_bound\n"
+                    f"c1: 7, {40 - idx}, 10\n"
+                ),
+                duration_seconds=0.01,
+                timed_out=False,
+                cancelled=False,
+            )
+
+        return CommandResult(
+            command=list(command),
+            cwd=str(cwd),
+            exit_code=0,
+            stdout="ok\n",
+            stderr="",
+            duration_seconds=0.01,
+            timed_out=False,
+            cancelled=False,
+        )
+
+    runner._run = fake_run  # type: ignore[method-assign]
+
+    result = runner.run_veclang_expression_repeated(
+        expression="(Vec (+ a b))",
+        vector_width=4,
+        initial_ruleset=2,
+        input_slot_count=1,
+        default_input_value=1,
+        input_values={},
+        execution_runs=3,
+        timeout_seconds=10,
+    )
+
+    assert result["mode"] == "veclang_seal_execution_repeated"
+    assert result["execution_runs"] == 3
+    assert len(result["he_run_results"]) == 3
+    assert len(result["he_metrics_runs"]) == 3
+    assert result["he_metrics_mean"]["execution_time_ms"] == 2.0
+    assert result["he_metrics_mean"]["remaining_noise_budget"] == 38.0

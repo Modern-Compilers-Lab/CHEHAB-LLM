@@ -99,7 +99,9 @@ def test_tools_list_and_call(fake_workspace: Path) -> None:
     list_response = server.handle_jsonrpc_message(_request(1, "tools/list"))[0]
     names = [tool["name"] for tool in list_response["result"]["tools"]]
     assert "chehab.list_benchmarks" in names
+    assert "chehab.rl_optimize" in names
     assert "chehab.run_veclang_expression" in names
+    assert "chehab.run_veclang_expression_repeated" in names
 
     call_response = server.handle_jsonrpc_message(
         _request(2, "tools/call", {"name": "chehab.list_benchmarks", "arguments": {}})
@@ -281,6 +283,105 @@ def test_run_veclang_expression_tool(fake_workspace: Path) -> None:
     assert structured["mode"] == "veclang_seal_execution"
     assert structured["he_metrics"]["remaining_noise_budget"] == 33
     assert observed["vector_width"] == 4
+
+    server.close()
+
+
+def test_rl_optimize_tool(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+    _initialize_session(server)
+
+    observed: dict[str, str] = {}
+
+    def fake_run(**kwargs):
+        observed["tokenizer_type"] = kwargs["tokenizer_type"]
+        return {
+            "input": str(fake_workspace / "input.expr"),
+            "output": str(fake_workspace / ".mcp_tmp" / "rl_vectorized.txt"),
+            "tokenizer_type": kwargs["tokenizer_type"],
+            "optimized_expression": "(VecAdd (Vec x1 x3) (Vec x2 x4))",
+            "vector_sizes": [4, 4],
+            "result": _ok_command_result(fake_workspace),
+        }
+
+    server.runner.rl_optimize = fake_run  # type: ignore[method-assign]
+
+    response = server.handle_jsonrpc_message(
+        _request(
+            34,
+            "tools/call",
+            {
+                "name": "chehab.rl_optimize",
+                "arguments": {
+                    "expression": "(Vec (+ x1 x2) (+ x3 x4))",
+                    "tokenizer_type": "dynamic",
+                    "background": False,
+                },
+            },
+        )
+    )[0]
+
+    assert response["result"]["isError"] is False
+    structured = response["result"]["structuredContent"]
+    assert structured["optimized_expression"] == "(VecAdd (Vec x1 x3) (Vec x2 x4))"
+    assert structured["vector_sizes"] == [4, 4]
+    assert observed["tokenizer_type"] == "dynamic"
+
+    server.close()
+
+
+def test_run_veclang_expression_repeated_tool(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+    _initialize_session(server)
+
+    observed: dict[str, int] = {}
+
+    def fake_run(**kwargs):
+        observed["execution_runs"] = kwargs["execution_runs"]
+        return {
+            "mode": "veclang_seal_execution_repeated",
+            "run_id": "rep123",
+            "run_root": str(fake_workspace / "build" / "veclang_runs" / "rep123"),
+            "bench_dir": str(fake_workspace / "build" / "veclang_runs" / "rep123" / "bench"),
+            "vectorized_expression": "(VecAdd (Vec x1 x3) (Vec x2 x4))",
+            "inputs": ["x1", "x2", "x3", "x4"],
+            "codegen_result": _ok_command_result(fake_workspace),
+            "he_build_results": [_ok_command_result(fake_workspace), _ok_command_result(fake_workspace)],
+            "execution_runs": kwargs["execution_runs"],
+            "he_run_results": [_ok_command_result(fake_workspace), _ok_command_result(fake_workspace)],
+            "he_metrics_runs": [
+                {"execution_time_ms": 10.0, "remaining_noise_budget": 33},
+                {"execution_time_ms": 12.0, "remaining_noise_budget": 31},
+            ],
+            "he_metrics_mean": {"execution_time_ms": 11.0, "remaining_noise_budget": 32.0},
+        }
+
+    server.runner.run_veclang_expression_repeated = fake_run  # type: ignore[method-assign]
+
+    response = server.handle_jsonrpc_message(
+        _request(
+            35,
+            "tools/call",
+            {
+                "name": "chehab.run_veclang_expression_repeated",
+                "arguments": {
+                    "expression": "(Vec (+ x1 x2) (+ x3 x4))",
+                    "vector_width": 4,
+                    "initial_ruleset": 2,
+                    "input_slot_count": 1,
+                    "default_input_value": 2,
+                    "execution_runs": 2,
+                    "background": False,
+                },
+            },
+        )
+    )[0]
+
+    assert response["result"]["isError"] is False
+    structured = response["result"]["structuredContent"]
+    assert structured["mode"] == "veclang_seal_execution_repeated"
+    assert structured["he_metrics_mean"]["execution_time_ms"] == 11.0
+    assert observed["execution_runs"] == 2
 
     server.close()
 
