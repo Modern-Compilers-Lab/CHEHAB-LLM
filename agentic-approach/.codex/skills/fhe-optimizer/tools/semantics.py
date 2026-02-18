@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, Optional, Set
 import random
 
 from .ast import Const, Expr, Op, Var, walk
@@ -184,11 +184,14 @@ def evaluate_expr(expr: Expr, env: Dict[str, Any]) -> Any:
         return [evaluate_expr(a, env) for a in args]
 
     if op in VECTOR_UNARY_OPS:
+        if len(args) != 1:
+            raise ValueError(f"{op} expects 1 operand")
         v = evaluate_expr(args[0], env)
         if not isinstance(v, list):
             raise ValueError(f"{op} expects vector operand")
         if op == "VecNeg":
             return [-x for x in v]
+        raise ValueError(f"Unhandled vector unary operator '{op}'")
 
     if op in VECTOR_BINARY_OPS:
         if len(args) != 2:

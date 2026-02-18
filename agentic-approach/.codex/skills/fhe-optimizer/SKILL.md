@@ -30,7 +30,7 @@ Do **not** implement or use automated optimization logic in code.
 - `tools/parser.py`: Proper Chehab S-expression parser.
 - `tools/semantics.py`: Format/type validation + evaluator.
 - `tools/metrics.py`: multiplicative depth, expression depth, op counts.
-- `tools/verify.py`: Random testing + SMT verification wrapper (compiler-compatible auto equivalence).
+- `tools/verify.py`: Random testing + SMT verification wrapper.
 - `tools/smt.py`: SMT equivalence checker (requires `z3-solver`).
 
 ## General FHE Concepts
@@ -115,7 +115,12 @@ expr = parse_sexpr("(Vec (+ a b) (+ c d))")
 validate_chehab(expr)
 metrics = compute_metrics(expr)
 eq = verify_equivalence("(+ a b)", "(+ b a)")
-eq_shape_change = verify_equivalence("(+ a b)", "(Vec (+ a b) 0 0 0)")
+eq_shape_change_strict = verify_equivalence("(+ a b)", "(Vec (+ a b) 0 0 0)")
+eq_shape_change_lane0 = verify_equivalence(
+    "(+ a b)",
+    "(Vec (+ a b) 0 0 0)",
+    equivalence_mode="lane0_projection",
+)
 ```
 
 ## Optimization Workflow (Manual)
@@ -175,13 +180,16 @@ Recommended defaults:
 
 Before returning the result:
 
-1. Verify the optimized expression is semantically equivalent to the input with the tool's auto policy
+1. Verify the optimized expression is semantically equivalent to the input with strict semantics by default
 2. Use `tools/verify.py` for random testing + SMT checks
-3. Auto policy details:
-   - exact equality for scalar<->scalar and equal-width vector<->vector
-   - lane-0 projection when comparing mismatched shapes (e.g. scalar<->vector)
-4. For layout-changing candidates, try validating after an explicit normalization adapter (for example compensating rotations/permutations) when possible
-5. If equivalence cannot be fully confirmed but optimization gain is strong, set status conservatively and explain the uncertainty in `think`.
+3. Default strict policy:
+   - scalar<->scalar: exact equality
+   - vector<->vector: same width + lane-wise exact equality
+   - mismatched shapes: rejected as not equivalent
+4. Optional projection policy (only when explicitly intended by the user/benchmark contract):
+   - pass `equivalence_mode="lane0_projection"` to compare lane 0 on mismatched shapes
+5. For layout-changing candidates, try validating after an explicit normalization adapter (for example compensating rotations/permutations) when possible
+6. If equivalence cannot be fully confirmed but optimization gain is strong, set status conservatively and explain the uncertainty in `think`.
 
 ### Step 5: Return Results
 

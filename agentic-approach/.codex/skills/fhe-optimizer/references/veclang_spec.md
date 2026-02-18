@@ -81,13 +81,16 @@ unless the user explicitly requires layout preservation.
 
 ## Verification Policy (Skill Tools)
 
-The local verifier in this skill accepts shape-changing rewrites used by the
-compiler vectorization pipeline.
+The default verifier policy is strict semantic equivalence.
 
 - Scalar <-> scalar: exact equality
-- Vector <-> vector with same width: lane-wise exact equality
-- Mismatched shapes (for example scalar <-> vector): compare using lane 0
-  projection
+- Vector <-> vector: same width and lane-wise exact equality
+- Mismatched shapes (for example scalar <-> vector): not equivalent by default
+
+Optional mode:
+
+- `equivalence_mode="lane0_projection"` can be used explicitly when a benchmark
+  contract defines correctness only on lane 0 for shape-changing rewrites.
 
 This policy affects equivalence checking only (`tools/verify.py`,
 `tools/smt.py`). It does not relax expression syntax/typing validation.
