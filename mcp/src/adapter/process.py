@@ -106,7 +106,10 @@ class ProcessRunner:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 _terminate_process(proc, kill=True)
-                proc.wait(timeout=5)
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass  # Process is truly stuck; proceed with whatever returncode is available.
 
         stdout_thread.join(timeout=5)
         stderr_thread.join(timeout=5)
@@ -118,7 +121,7 @@ class ProcessRunner:
         result = CommandResult(
             command=list(command),
             cwd=str(cwd),
-            exit_code=proc.returncode,
+            exit_code=proc.returncode if proc.returncode is not None else -9,
             stdout=stdout,
             stderr=stderr,
             duration_seconds=duration,

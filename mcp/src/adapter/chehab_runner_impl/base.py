@@ -9,7 +9,7 @@ import threading
 from pathlib import Path
 
 from config import ServerConfig
-from errors import CommandExecutionError, ValidationError
+from errors import CommandExecutionError, ToolExecutionError, ValidationError
 from security import resolve_workspace_path, validate_benchmark_name
 from adapter.process import CommandResult, ProcessRunner
 from .types import BenchmarkState
@@ -81,7 +81,7 @@ class RunnerBaseMixin:
                 check=True,
             )
         except CommandExecutionError as exc:
-            raise ValidationError(
+            raise ToolExecutionError(
                 "Command failed: "
                 + json.dumps(
                     {
@@ -89,7 +89,8 @@ class RunnerBaseMixin:
                         "cwd": str(cwd),
                         "details": exc.result,
                     }
-                )
+                ),
+                payload=exc.result,
             ) from exc
 
     def _create_temp_expression_file(self, expression: str) -> Path:

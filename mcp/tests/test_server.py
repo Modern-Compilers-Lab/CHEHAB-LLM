@@ -92,6 +92,29 @@ def test_ping_allowed_before_initialized_notification(fake_workspace: Path) -> N
     server.close()
 
 
+def test_initialized_before_initialize_is_rejected(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+
+    response = server.handle_jsonrpc_message(
+        {"jsonrpc": "2.0", "id": 40, "method": "notifications/initialized", "params": {}}
+    )[0]
+    assert response["error"]["code"] == INVALID_REQUEST
+
+    server.close()
+
+
+def test_unsupported_protocol_version_is_rejected(fake_workspace: Path) -> None:
+    server = _server(fake_workspace)
+
+    response = server.handle_jsonrpc_message(
+        _request(41, "initialize", {"protocolVersion": "1999-01-01"})
+    )[0]
+    assert "error" in response
+    assert "Unsupported protocol version" in response["error"]["message"]
+
+    server.close()
+
+
 def test_tools_list_and_call(fake_workspace: Path) -> None:
     server = _server(fake_workspace)
     _initialize_session(server)

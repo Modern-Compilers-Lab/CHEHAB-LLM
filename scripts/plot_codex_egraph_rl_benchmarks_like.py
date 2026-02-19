@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Create a CHEHAB-RL-style benchmark figure from codex/egraph/rl CSV results."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import math
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Patch
+
+
+CANONICAL_VARIANT_ORDER = ("egraph", "rl", "codex")
+CANONICAL_BENCHMARK_ORDER = [
+    "max_3",
+    "max_4",
+    "max_5",
+    "sort_3",
+    "sort_4",
+    "box_blur_3",
+    "box_blur_4",
+    "box_blur_5",
+    "box_blur_8",
+    "box_blur_16",
+    "box_blur_32",
+    "lin_reg_3",
+    "lin_reg_4",
+    "lin_reg_5",
+    "lin_reg_8",
+    "lin_reg_16",
+    "lin_reg_32",
+    "hamming_dist_3",
+    "hamming_dist_4",
+    "hamming_dist_5",
+    "hamming_dist_8",
+    "hamming_dist_16",
+    "hamming_dist_32",
+    "poly_reg_3",
+    "poly_reg_4",
+    "poly_reg_5",
+    "poly_reg_8",
+    "poly_reg_16",
+    "poly_reg_32",
+    "l2_distance_3",
+    "l2_distance_4",
+    "l2_distance_5",
+    "l2_distance_8",
+    "l2_distance_16",
+    "l2_distance_32",
+    "dot_product_3",
+    "dot_product_4",
+    "dot_product_5",
+    "dot_product_8",
+    "dot_product_16",
+    "dot_product_32",
+    "gx_kernel_3",
+    "gx_kernel_4",
+    "gx_kernel_5",
+    "gx_kernel_8",
+    "gx_kernel_16",
+    "gx_kernel_32",
+    "gy_kernel_3",
+    "gy_kernel_4",
+    "gy_kernel_5",
+    "gy_kernel_8",
+    "gy_kernel_16",
+    "gy_kernel_32",
+    "roberts_cross_3",
+    "roberts_cross_4",
+    "roberts_cross_5",
+    "roberts_cross_8",
+    "roberts_cross_16",
+    "roberts_cross_32",
+    "matrix_mul_3",
+    "matrix_mul_4",
+    "matrix_mul_5",
+    "matrix_mul_8",
+    "matrix_mul_16",
+    "matrix_mul_32",
+    "tree_50-50-5_poly",
+    "tree_50-50-10_poly",
+    "tree_100-50-5_poly",
+    "tree_100-50-10_poly",
+    "tree_100-100-5_poly",
+    "tree_100-100-10_poly",
+]
+
+VARIANT_LABELS = {
+    "egraph": "EGraph",
+    "rl": "CHEHAB RL",
+    "codex": "Agentic Approach",
+}
+
+VARIANT_COLORS = {
+    "egraph": "#1f3bff",
+    "rl": "#f6a000",
+    "codex": "#2ca02c",
+}
+
+BENCHMARK_LABEL_PREFIX = {
+    "max": "Max",
+    "sort": "Sort",
+    "box_blur": "Box Blur",
+    "lin_reg": "Linear Reg.",
+    "hamming_dist": "Hamm. Dist.",
+    "poly_reg": "Poly. Reg.",
+    "l2_distance": "L2 Distance",
+    "dot_product": "Dot Product",
+    "gx_kernel": "Gx",
+    "gy_kernel": "Gy",
+    "roberts_cross": "Rob. Cross",
+    "matrix_mul": "Mat. Mul.",
+}
+
+MATRIX_STYLE_BENCHES = {"box_blur", "gx_kernel", "gy_kernel", "roberts_cross", "matrix_mul"}
+
+
+def parse_args() -> argparse.Namespace:
+    repo_root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(
+        description="Plot execution/compile/noise bars from codex/egraph/rl benchmark CSV.",
+    )
+    parser.add_argument(
+        "--csv",
+        type=Path,
+        default=repo_root / "results" / "codex_egraph_rl_benchmarks_like.csv",
+        help="Input CSV path.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=repo_root / "results" / "codex_egraph_rl_execution_time_plot.png",
+        help="Output figure path (png/pdf/svg).",
+    )
+    parser.add_argument(
+        "--dpi",
+        type=int,
+        default=220,
+        help="Figure DPI.",
+    )
+    parser.add_argument(
+        "--show",
+        action="store_true",
+        help="Display the figure window in addition to saving.",
+    )
+    return parser.parse_args()
+
+
+def parse_optional_float(value: str | None) -> float | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text or text.upper() == "N/A":
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def as_bool(value: Any) -> bool:
+    text = str(value).strip().lower()
+    return text in {"1", "true", "yes", "y"}
+
+
+def benchmark_label(name: str) -> str:
+    if name.startswith("tree_") and name.endswith("_poly"):
+        core = name[len("tree_") : -len("_poly")]
+        return f"Tree {core}"
+    parts = name.rsplit("_", 1)
+    if len(parts) != 2 or not parts[1].isdigit():
+        return name
+    base, slot = parts[0], parts[1]
+    prefix = BENCHMARK_LABEL_PREFIX.get(base, base.replace("_", " ").title())
+    if base in MATRIX_STYLE_BENCHES:
+        return f"{prefix} {slot} x {slot}"
+    return f"{prefix} {slot}"
+
+
+def load_rows(csv_path: Path) -> list[dict[str, str]]:
+    with csv_path.open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def ordered_variants(rows: list[dict[str, str]]) -> list[str]:
+    present = {row["variant"].strip() for row in rows if row.get("variant")}
+    ordered = [v for v in CANONICAL_VARIANT_ORDER if v in present]
+    ordered += sorted(present - set(ordered))
+    return ordered
+
+
+def ordered_benchmarks(rows: list[dict[str, str]]) -> list[str]:
+    seen: list[str] = []
+    seen_set: set[str] = set()
+    for row in rows:
+        b = row.get("benchmark", "").strip()
+        if b and b not in seen_set:
+            seen.append(b)
+            seen_set.add(b)
+
+    ordered = [b for b in CANONICAL_BENCHMARK_ORDER if b in seen_set]
+    ordered += [b for b in seen if b not in set(ordered)]
+    return ordered
+
+
+def key_for_row(row: dict[str, str]) -> tuple[str, str]:
+    return row["benchmark"].strip(), row["variant"].strip()
+
+
+def has_codex_runtime(
+    rows_by_key: dict[tuple[str, str], dict[str, str]],
+    benchmark: str,
+    runtime_column: str,
+) -> bool:
+    codex_row = rows_by_key.get((benchmark, "codex"))
+    if codex_row is None:
+        return False
+    return parse_optional_float(codex_row.get(runtime_column)) is not None
+
+
+def collect_metric_values(
+    rows_by_key: dict[tuple[str, str], dict[str, str]],
+    benchmarks: list[str],
+    variants: list[str],
+    column: str,
+) -> tuple[dict[str, list[float | None]], dict[str, list[bool]]]:
+    values: dict[str, list[float | None]] = {variant: [] for variant in variants}
+    missing: dict[str, list[bool]] = {variant: [] for variant in variants}
+
+    for benchmark in benchmarks:
+        for variant in variants:
+            row = rows_by_key.get((benchmark, variant))
+            if row is None:
+                values[variant].append(None)
+                missing[variant].append(True)
+                continue
+            value = parse_optional_float(row.get(column))
+            timed_out = as_bool(row.get("timed_out", "0"))
+            if value is None:
+                values[variant].append(None)
+                missing[variant].append(True)
+            else:
+                values[variant].append(value)
+                missing[variant].append(timed_out)
+    return values, missing
+
+
+def build_handles(
+    variants: list[str],
+    include_hatch: bool,
+    hatch_label: str,
+) -> list[Patch]:
+    handles = [
+        Patch(
+            facecolor=VARIANT_COLORS.get(variant, "#444444"),
+            label=VARIANT_LABELS.get(variant, variant),
+        )
+        for variant in variants
+    ]
+    if include_hatch:
+        handles.append(Patch(facecolor="white", edgecolor="0.55", hatch="//", label=hatch_label))
+    return handles
+
+
+def draw_grouped_bars(
+    ax: Any,
+    benchmarks: list[str],
+    labels: list[str],
+    variants: list[str],
+    values: dict[str, list[float | None]],
+    missing: dict[str, list[bool]],
+    ylabel: str,
+    use_log_scale: bool,
+    hatch_label: str,
+    force_ymax: float | None = None,
+) -> None:
+    x = np.arange(len(benchmarks))
+    width = 0.8 / max(len(variants), 1)
+
+    positive_values = [
+        value
+        for variant in variants
+        for value in values[variant]
+        if value is not None and value > 0
+    ]
+
+    if use_log_scale:
+        if positive_values:
+            lower = 10 ** (math.floor(math.log10(min(positive_values))) - 1)
+            upper = 10 ** math.ceil(math.log10(max(positive_values)))
+        else:
+            lower, upper = 1e-3, 1e1
+        if force_ymax is not None:
+            upper = max(upper, force_ymax)
+        placeholder = upper
+        ax.set_yscale("log")
+        ax.set_ylim(lower, upper)
+    else:
+        upper = max(positive_values) * 1.15 if positive_values else 1.0
+        if force_ymax is not None:
+            upper = max(upper, force_ymax)
+        placeholder = upper
+        ax.set_ylim(0.0, upper)
+
+    has_hatched = False
+    for i, variant in enumerate(variants):
+        offset = (i - (len(variants) - 1) / 2.0) * width
+        heights: list[float] = []
+        mask: list[bool] = []
+        for value, is_missing in zip(values[variant], missing[variant]):
+            if value is None or value <= 0:
+                heights.append(placeholder)
+                mask.append(True)
+            else:
+                heights.append(value)
+                mask.append(is_missing)
+
+        bars = ax.bar(
+            x + offset,
+            heights,
+            width,
+            color=VARIANT_COLORS.get(variant, "#444444"),
+            linewidth=0.8,
+        )
+        for bar, masked in zip(bars, mask):
+            if masked:
+                bar.set_facecolor("none")
+                bar.set_edgecolor("0.55")
+                bar.set_hatch("//")
+                bar.set_linewidth(0.9)
+                has_hatched = True
+
+    ax.set_ylabel(ylabel, fontsize=11)
+    ax.set_xlim(-0.7, len(benchmarks) - 0.3)
+    ax.grid(axis="y", linestyle="--", linewidth=0.5, alpha=0.7)
+    ax.tick_params(axis="y", labelsize=9)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=40, ha="right", fontsize=7)
+
+    handles = build_handles(variants=variants, include_hatch=has_hatched, hatch_label=hatch_label)
+    ax.legend(handles=handles, loc="upper center", ncol=len(handles), fontsize=8, frameon=True)
+
+
+def main() -> None:
+    args = parse_args()
+    rows = load_rows(args.csv)
+    if not rows:
+        raise SystemExit(f"No rows found in {args.csv}")
+
+    runtime_column = "execution_time (s)"
+    variants = ordered_variants(rows)
+    rows_by_key = {key_for_row(row): row for row in rows}
+    benchmarks = ordered_benchmarks(rows)
+    if "codex" in variants:
+        total_benchmarks = len(benchmarks)
+        benchmarks = [
+            benchmark
+            for benchmark in benchmarks
+            if has_codex_runtime(
+                rows_by_key=rows_by_key,
+                benchmark=benchmark,
+                runtime_column=runtime_column,
+            )
+        ]
+        skipped = total_benchmarks - len(benchmarks)
+        if skipped > 0:
+            print(f"Skipped {skipped} benchmark(s) with missing codex execution runtime.")
+
+    if not benchmarks:
+        raise SystemExit("No benchmarks left to plot after filtering missing codex execution runtime.")
+
+    labels = [benchmark_label(name) for name in benchmarks]
+
+    exec_values, exec_missing = collect_metric_values(
+        rows_by_key=rows_by_key,
+        benchmarks=benchmarks,
+        variants=variants,
+        column=runtime_column,
+    )
+
+    plt.rcParams.update(
+        {
+            "font.family": "DejaVu Sans",
+            "axes.facecolor": "white",
+            "figure.facecolor": "white",
+        }
+    )
+    fig, ax = plt.subplots(1, 1, figsize=(24, 3.2))
+    draw_grouped_bars(
+        ax=ax,
+        benchmarks=benchmarks,
+        labels=labels,
+        variants=variants,
+        values=exec_values,
+        missing=exec_missing,
+        ylabel="Execution Time (s)",
+        use_log_scale=True,
+        hatch_label="N/A (failed or missing run)",
+        force_ymax=2e3,
+    )
+    fig.tight_layout(pad=0.8)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(args.output, dpi=args.dpi, bbox_inches="tight")
+    print(f"Saved figure to {args.output}")
+
+    if args.show:
+        plt.show()
+    else:
+        plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()

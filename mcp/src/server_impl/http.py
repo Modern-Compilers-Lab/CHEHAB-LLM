@@ -14,6 +14,8 @@ from .core import ChehabMCPServer
 def create_app(config: ServerConfig):
     """Build a FastAPI app exposing the MCP endpoint at /mcp."""
     try:
+        from contextlib import asynccontextmanager
+
         from fastapi import FastAPI, Request, Response
         from fastapi.responses import JSONResponse
     except ImportError as exc:  # pragma: no cover - exercised when HTTP deps are missing.
@@ -21,12 +23,14 @@ def create_app(config: ServerConfig):
             "HTTP mode requires extra dependencies. Install with: uv sync --extra http"
         ) from exc
 
-    app = FastAPI(title="CHEHAB MCP Server", version="0.1.0")
     server = ChehabMCPServer(config)
 
-    @app.on_event("shutdown")
-    def _shutdown_server() -> None:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        yield
         server.close()
+
+    app = FastAPI(title="CHEHAB MCP Server", version="0.1.0", lifespan=lifespan)
 
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):

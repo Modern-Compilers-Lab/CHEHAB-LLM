@@ -39,6 +39,7 @@ class ChehabMCPServer(CompletionMixin):
         self.jobs = JobManager(max_workers=config.max_workers)
         self.resources = ResourceProvider(self.runner, self.jobs)
         self.prompts = PromptProvider()
+        self._initialize_received = False
         self._initialized = False
         self._tools = self._build_tool_registry()
 
@@ -70,15 +71,21 @@ class ChehabMCPServer(CompletionMixin):
             params = message.get("params", {})
             request_id = message.get("id")
 
-            if method == "notifications/initialized":
-                self._initialized = True
-                return None
-
             if method == "initialize":
                 result = self._handle_initialize(params)
+                self._initialize_received = True
                 if request_id is None:
                     return None
                 return make_result(request_id, result)
+
+            if method == "notifications/initialized":
+                if not self._initialize_received:
+                    raise JsonRpcError(
+                        INVALID_REQUEST,
+                        "notifications/initialized received before initialize.",
+                    )
+                self._initialized = True
+                return None
 
             if method == "ping":
                 if request_id is None:
@@ -160,7 +167,13 @@ class ChehabMCPServer(CompletionMixin):
 
     def _handle_initialize(self, params: Any) -> dict[str, Any]:
         param_map = require_dict(params)
-        _ = param_map.get("protocolVersion")
+        client_version = param_map.get("protocolVersion")
+        if client_version is not None and client_version != self.config.protocol_version:
+            raise JsonRpcError(
+                INVALID_PARAMS,
+                f"Unsupported protocol version: {client_version!r}. "
+                f"Server supports {self.config.protocol_version!r}.",
+            )
         return {
             "protocolVersion": self.config.protocol_version,
             "serverInfo": {
