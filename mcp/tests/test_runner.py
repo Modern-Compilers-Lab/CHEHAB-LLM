@@ -187,6 +187,13 @@ echo "veclang_codegen_success"
     assert result["he_metrics"]["execution_time_ms"] == 1.23
     assert result["he_metrics"]["remaining_noise_budget"] == 42
 
+    run_root = Path(result["run_root"])
+    vectorized_lines = (run_root / "vectorized_code.txt").read_text(encoding="utf-8").splitlines()
+    assert vectorized_lines[-1] == "4 4 1 0"
+
+    io_header = (Path(result["bench_dir"]) / "fhe_io_example.txt").read_text(encoding="utf-8").splitlines()[0]
+    assert io_header.startswith("1 ")
+
 
 def test_run_veclang_expression_repeated_computes_mean(fake_workspace: Path) -> None:
     runner = _make_runner(fake_workspace)

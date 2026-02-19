@@ -7,6 +7,7 @@ For the `fhe-optimizer` skill, use only this CHEHAB MCP tool:
 1. `chehab.run_veclang_expression`
 
 Do not call other MCP tools in this workflow, including:
+
 - `tools/list`
 - `chehab.configure_build`
 - `chehab.build`
@@ -16,16 +17,25 @@ Do not call other MCP tools in this workflow, including:
 
 ## Evaluation Context Calibration
 
-When calling `chehab.run_veclang_expression`, keep runtime context consistent
-across baseline and candidates:
+When calling `chehab.run_veclang_expression`, keep runtime context consistent.
 
-1. If benchmark name ends with `_<N>` (for example `dot_product_32`,
-   `lin_reg_16`), pass:
-   - `vector_width = N`
-   - `input_slot_count = N`
-2. Pass the same `default_input_value` (or explicit `input_values`) for all
+Use this deterministic calibration order:
+
+1. Choose `input_slot_count`:
+   - If benchmark id matches `tree_<regime>-<depth>_poly`, use `input_slot_count = 1`.
+   - Else, if benchmark id ends with `_<N>`, use `input_slot_count = N`.
+   - Else, if baseline expression is an outer `(Vec ...)`, use its lane count.
+   - Else, fallback to `input_slot_count = 1`.
+2. Choose `vector_width`:
+   - If user/prompt provides an explicit reference width, use it.
+   - Else, set `vector_width = input_slot_count`.
+   - Keep this width fixed for baseline and all candidate evaluations in the same run.
+3. Always pass both `vector_width` and `input_slot_count` explicitly to
+   `chehab.run_veclang_expression` (do not rely on MCP argument defaults).
+4. Pass the same `default_input_value` (or explicit `input_values`) for all
    candidates in the same comparison.
-3. Do not compare candidates evaluated under different slot/input settings.
+5. Do not compare candidates evaluated under different `input_slot_count`,
+   `vector_width`, or input settings.
 
 ## Actual-Metric Evaluation
 
@@ -95,11 +105,10 @@ Always perform at least one final actual check if feasible.
 
 ## Reporting Rule
 
-When MCP is used, set:
+For the lite schema used by this skill:
 
-- `mcp_tools_used = ["chehab.run_veclang_expression"]`
-
-Do not include any other MCP tool names for this skill.
+- Do not emit legacy fields such as `mcp_tools_used` or `equivalence_report`.
+- Keep rationale in `think` only.
 
 When output layout differs from baseline, include that fact explicitly in
-`equivalence_report.reason`.
+`think`.

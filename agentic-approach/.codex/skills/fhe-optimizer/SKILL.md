@@ -10,17 +10,17 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 
 ## Quick Reference
 
-| Task                                 | Action                                                                                             |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification |
+| Task                                 | Action                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification          |
 | Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression` with consistent `vector_width`/`input_slot_count` |
-| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost) |
-| Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path         |
-| Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                   |
-| Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)            |
-| Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                          |
-| Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                    |
-| Understand MCP workflow              | Read[references/mcp_workflow.md](references/mcp_workflow.md)                                          |
+| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost)       |
+| Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
+| Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                            |
+| Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                     |
+| Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                                   |
+| Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                             |
+| Understand MCP workflow              | Read[references/mcp_workflow.md](references/mcp_workflow.md)                                                   |
 
 ## Local Tools (tools/)
 
@@ -54,13 +54,25 @@ From `chehab.run_veclang_expression`, use returned HE metrics:
 
 If `remaining_noise_budget` is missing, treat it as unknown (not automatically invalid), and rely on runtime + proxy metrics.
 
-For fair baseline-vs-candidate comparison, keep execution context fixed:
+For fair baseline-vs-candidate comparison, keep execution context fixed.
+In this MCP-only skill flow, do not assume access to benchmark artifact files
+unless those values are provided explicitly in prompt/context.
 
-1. If benchmark id ends with `_<N>` (for example `dot_product_32`, `lin_reg_16`), pass:
-   - `vector_width = N`
-   - `input_slot_count = N`
-2. Use the same input policy (`default_input_value` or explicit `input_values`) across compared candidates.
-3. Do not compare candidates measured with different slot counts or input policies.
+Use this deterministic calibration order:
+
+1. Choose `input_slot_count`:
+   - If benchmark id matches `tree_<regime>-<depth>_poly`, use `input_slot_count = 1`.
+   - Else, if benchmark id ends with `_<N>`, use `input_slot_count = N`.
+   - Else, if baseline expression is an outer `(Vec ...)`, use its lane count.
+   - Else, fallback to `input_slot_count = 1`.
+2. Choose `vector_width`:
+   - If user/prompt provides an explicit reference width, use it.
+   - Else, set `vector_width = input_slot_count`.
+   - Keep this width fixed for baseline and all candidate evaluations in the same run.
+3. Always pass both `vector_width` and `input_slot_count` explicitly to
+   `chehab.run_veclang_expression` (do not rely on MCP argument defaults).
+4. Use the same input policy (`default_input_value` or explicit `input_values`) across compared candidates.
+5. Do not compare candidates measured with different `input_slot_count`, `vector_width`, or input policies.
 
 ## Hybrid Evaluation Policy (Actual vs Estimated)
 

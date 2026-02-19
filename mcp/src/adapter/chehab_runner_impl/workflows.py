@@ -374,12 +374,17 @@ class RunnerWorkflowMixin:
         he_dir.mkdir(parents=True, exist_ok=True)
 
         # Direct execution mode: do not invoke egraph/vectorizer, treat input as runtime expression.
-        slot_count = max(1, input_slot_count)
+        # Match shared benchmark-runner behavior:
+        # - IO/header slot count comes from input_slot_count.
+        # - vectorized_code footer uses vector width metadata.
+        io_slot_count = max(1, input_slot_count)
+        footer_width = max(1, vector_width)
         # Keep the 4-value footer expected by VecLang runtime parser:
         # slot_count, vector_size, stop_reached, iteration_marker.
+        # In shared benchmark runs, both first values are written as width metadata.
         runtime_metadata = {
-            "slot_count": slot_count,
-            "vector_size": slot_count,
+            "slot_count": footer_width,
+            "vector_size": footer_width,
             "stop_reached": 1,
             "iteration_marker": 0,
         }
@@ -398,7 +403,7 @@ class RunnerWorkflowMixin:
         self._write_seed_io_file(
             io_file=bench_dir / "fhe_io_example.txt",
             symbols=symbols,
-            input_slot_count=input_slot_count,
+            input_slot_count=io_slot_count,
             default_input_value=default_input_value,
             input_values=input_values,
         )
