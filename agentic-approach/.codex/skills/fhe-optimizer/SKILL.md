@@ -17,10 +17,10 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost)       |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
 | Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                            |
-| Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                     |
-| Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                                   |
-| Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                             |
-| Understand MCP workflow              | Read[references/mcp_workflow.md](references/mcp_workflow.md)                                                   |
+| Understand FHE optimization concepts | Read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                    |
+| Understand VecLang syntax            | Read [references/veclang_spec.md](references/veclang_spec.md)                                                  |
+| Understand cost metrics              | Read [references/metrics.md](references/metrics.md)                                                            |
+| Understand MCP workflow              | Read [references/mcp_workflow.md](references/mcp_workflow.md)                                                  |
 
 ## Local Tools (tools/)
 
@@ -32,6 +32,8 @@ Do **not** implement or use automated optimization logic in code.
 - `tools/metrics.py`: multiplicative depth, expression depth, op counts.
 - `tools/verify.py`: Random testing + SMT verification wrapper.
 - `tools/smt.py`: SMT equivalence checker (requires `z3-solver`).
+- `tools/proof_artifacts.py`: Persistent proof artifact writer.
+- `tools/replay_proof.py`: Replay checker for saved verification manifests.
 
 ## General FHE Concepts
 
@@ -130,19 +132,38 @@ SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
 from tools.parser import parse_sexpr
 from tools.semantics import validate_chehab
 from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.contracts import strict_contract, lane_contract, singleton_broadcast_contract
 from tools.verify import verify_equivalence
 
 expr = parse_sexpr("(Vec (+ a b) (+ c d))")
 validate_chehab(expr)
 metrics = compute_metrics(expr)
 proxy = weighted_proxy_cost(expr)
-eq = verify_equivalence("(+ a b)", "(+ b a)")
-eq_shape_change_strict = verify_equivalence("(+ a b)", "(Vec (+ a b) 0 0 0)")
+eq = verify_equivalence("(+ a b)", "(+ b a)", contract=strict_contract())
+eq_shape_change_strict = verify_equivalence(
+    "(+ a b)",
+    "(Vec (+ a b) 0 0 0)",
+    contract=strict_contract(),
+)
 eq_shape_change_lane0 = verify_equivalence(
     "(+ a b)",
     "(Vec (+ a b) 0 0 0)",
-    equivalence_mode="lane0_projection",
+    contract=lane_contract(0),
 )
+eq_shape_change_broadcast = verify_equivalence(
+    "(+ a b)",
+    "(Vec (+ a b) (+ a b) (+ a b))",
+    contract=singleton_broadcast_contract("left"),
+)
+eq_with_artifacts = verify_equivalence(
+    "(+ a b)",
+    "(+ b a)",
+    contract=strict_contract(),
+    smt_corroborate_with=("cvc5",),
+    proof_output_dir="/tmp/fhe_proofs",
+)
+# replay:
+# python -m tools.replay_proof /tmp/fhe_proofs/.../manifest.json
 ```
 
 ## Optimization Workflow (Manual)
@@ -209,16 +230,14 @@ Recommended defaults:
 
 Before returning the result:
 
-1. Verify the optimized expression is semantically equivalent to the input with strict semantics by default
-2. Use `tools/verify.py` for random testing + SMT checks
-3. Default strict policy:
-   - scalar<->scalar: exact equality
-   - vector<->vector: same width + lane-wise exact equality
-   - mismatched shapes: rejected as not equivalent
-4. Optional projection policy (only when explicitly intended by the user/benchmark contract):
-   - pass `equivalence_mode="lane0_projection"` to compare lane 0 on mismatched shapes
-5. For layout-changing candidates, try validating after an explicit normalization adapter (for example compensating rotations/permutations) when possible
-6. If equivalence cannot be fully confirmed but optimization gain is strong, set status conservatively and explain the uncertainty in `think`.
+1. Verify optimized expressions with explicit contracts using `tools/contracts.py`
+2. Use `tools/verify.py` (random contract checks -> exact symbolic normalization -> SMT fallback)
+3. Default policy: `strict_contract()` (full shape + lane equality after identity adapters)
+4. For shape-changing rewrites, use the benchmark-specific observation contract:
+   - `lane_contract(i)` only when the benchmark API observes lane `i` only
+   - `singleton_broadcast_contract(...)` for scalar/singleton-to-vector broadcast semantics
+   - custom adapters (`sum`, `permute`) for reduction/layout contracts
+5. If verification is inconclusive, keep status conservative and document uncertainty in `think`.
 
 ### Step 5: Return Results
 

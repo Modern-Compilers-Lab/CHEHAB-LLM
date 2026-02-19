@@ -147,7 +147,7 @@ def generate_random_assignments(
     expr: Expr, min_val: int = -100, max_val: int = 100, seed: Optional[int] = None
 ) -> Dict[str, int]:
     rng = random.Random(seed)
-    return {v: rng.randint(min_val, max_val) for v in collect_variables(expr)}
+    return {v: rng.randint(min_val, max_val) for v in sorted(collect_variables(expr))}
 
 
 def evaluate_expr(expr: Expr, env: Dict[str, Any]) -> Any:

@@ -4,6 +4,7 @@ import unittest
 from typing import Iterable
 
 from tools.ast import to_sexpr
+from tools.contracts import singleton_broadcast_contract, strict_contract
 from tools.metrics import compute_metrics
 from tools.parser import parse_sexpr
 from tools.semantics import evaluate_expr, generate_random_assignments, validate_chehab
@@ -88,10 +89,10 @@ class ResultsJsonToolingTests(unittest.TestCase):
                     verify_res = verify_equivalence(
                         actual,
                         optimized,
+                        contract=strict_contract(),
                         trials=20,
                         seed=0,
                         smt_timeout_ms=5000,
-                        equivalence_mode="strict",
                     )
                     self.assertTrue(verify_res.ok, verify_res.message)
 
@@ -99,54 +100,55 @@ class ResultsJsonToolingTests(unittest.TestCase):
                     smt_res = check_equivalence(
                         expr_a,
                         expr_b,
+                        contract=strict_contract(),
                         timeout_ms=5000,
-                        equivalence_mode="strict",
                     )
-                    self.assertTrue(smt_res.equivalent, smt_res.message)
+                    self.assertEqual(smt_res.status, "proved", smt_res.message)
             else:
+                singleton_side = "left" if (type_a.kind == "scalar" or type_a.vec_len == 1) else "right"
+                broadcast_contract = singleton_broadcast_contract(singleton_side)
+
                 with self.subTest(benchmark=benchmark, mode="strict_verify"):
                     verify_res = verify_equivalence(
                         actual,
                         optimized,
+                        contract=strict_contract(),
                         trials=20,
                         seed=0,
                         smt_timeout_ms=5000,
-                        equivalence_mode="strict",
                     )
-                    self.assertFalse(verify_res.ok)
-                    self.assertIn("Shape mismatch under strict equivalence", verify_res.message)
+                    self.assertEqual(verify_res.status, "invalid")
+                    self.assertIn("Contract/type validation failed", verify_res.message)
 
                 with self.subTest(benchmark=benchmark, mode="strict_smt"):
                     smt_res = check_equivalence(
                         expr_a,
                         expr_b,
+                        contract=strict_contract(),
                         timeout_ms=5000,
-                        equivalence_mode="strict",
                     )
-                    self.assertFalse(smt_res.equivalent)
-                    self.assertIn("Shape mismatch under strict equivalence", smt_res.message)
+                    self.assertEqual(smt_res.status, "invalid")
+                    self.assertIn("Contract resolution failed", smt_res.message)
 
-                with self.subTest(benchmark=benchmark, mode="lane0_verify"):
+                with self.subTest(benchmark=benchmark, mode="broadcast_verify"):
                     verify_res = verify_equivalence(
                         actual,
                         optimized,
+                        contract=broadcast_contract,
                         trials=20,
                         seed=0,
                         smt_timeout_ms=5000,
-                        equivalence_mode="lane0_projection",
                     )
                     self.assertTrue(verify_res.ok, verify_res.message)
-                    self.assertIn("lane0 projection", verify_res.message)
 
-                with self.subTest(benchmark=benchmark, mode="lane0_smt"):
+                with self.subTest(benchmark=benchmark, mode="broadcast_smt"):
                     smt_res = check_equivalence(
                         expr_a,
                         expr_b,
+                        contract=broadcast_contract,
                         timeout_ms=5000,
-                        equivalence_mode="lane0_projection",
                     )
-                    self.assertTrue(smt_res.equivalent, smt_res.message)
-                    self.assertIn("lane0 projection", smt_res.message)
+                    self.assertEqual(smt_res.status, "proved", smt_res.message)
 
 
 if __name__ == "__main__":

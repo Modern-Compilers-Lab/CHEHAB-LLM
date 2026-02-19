@@ -37,13 +37,13 @@ Notes:
 | Multiplication | `(* a b)`  | Binary only                      |
 | Subtraction    | `(- a b)`  | Binary                           |
 | Negation       | `(- a)`    | Unary. No separate `neg` token |
-| Rotation       | `(<< v k)` | `k` is an integer literal      |
 
 ## Vector Operations
 
 | Operator         | Form                   | Notes                                                            |
 | ---------------- | ---------------------- | ---------------------------------------------------------------- |
 | Pack             | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
+| Left rotate      | `(<< v k)`           | `k` is an integer literal                                      |
 | Vector add       | `(VecAdd v1 v2)`     |                                                                  |
 | Vector subtract  | `(VecMinus v1 v2)`   |                                                                  |
 | Vector multiply  | `(VecMul v1 v2)`     |                                                                  |
@@ -81,26 +81,34 @@ unless the user explicitly requires layout preservation.
 
 ## Verification Policy (Skill Tools)
 
-The default verifier policy is strict semantic equivalence.
+Equivalence is contract-based. A verifier checks:
 
-- Scalar <-> scalar: exact equality
-- Vector <-> vector: same width and lane-wise exact equality
-- Mismatched shapes (for example scalar <-> vector): not equivalent by default
+`A_left(actual_output) == A_right(optimized_output)`
 
-Optional mode:
+where `A_left` and `A_right` are explicit output adapters.
 
-- `equivalence_mode="lane0_projection"` can be used explicitly when a benchmark
-  contract defines correctness only on lane 0 for shape-changing rewrites.
+Default contract:
 
-This policy affects equivalence checking only (`tools/verify.py`,
-`tools/smt.py`). It does not relax expression syntax/typing validation.
+- `strict_contract()`:
+  - left adapter: identity
+  - right adapter: identity
+  - requires same output width and lane-wise equality
 
-Important limitation:
+Shape-changing contracts (must be explicit):
 
-- Layout-equivalent vectors with same width but different lane permutations are
-  not automatically considered equivalent by default.
-- To validate these cases, compare against a normalized/decoded form by adding
-  explicit compensating transforms before verification.
+- `lane_contract(i)` for lane-observation APIs
+- `singleton_broadcast_contract("left"|"right")` for singleton/scalar <-> vector broadcast semantics
+- custom adapters:
+  - `sum` (weighted reductions)
+  - `permute` (layout/permutation normalization)
+
+This policy affects equivalence checking only (`tools/verify.py`, `tools/smt.py`).
+It does not relax expression syntax/typing validation.
+
+Important guidance:
+
+- Do not use lane-only contracts unless benchmark semantics genuinely observe a single lane.
+- For layout-equivalent vectors, provide explicit permutation/normalization adapters in the contract.
 
 ## Fused Rotation Semantics (Vec*Rot)
 
