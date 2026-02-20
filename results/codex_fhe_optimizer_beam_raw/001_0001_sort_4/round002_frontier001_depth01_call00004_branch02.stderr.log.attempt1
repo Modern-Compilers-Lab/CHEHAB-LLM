@@ -1,0 +1,516 @@
+OpenAI Codex v0.104.0 (research preview)
+--------
+workdir: /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach
+model: gpt-5.3-codex
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: xhigh
+reasoning summaries: auto
+session id: 019c78e5-f64c-7a33-ae47-07b1b286de75
+--------
+user
+You are generating one Beam Search expansion candidate for VecLang optimization.
+
+use $fhe-optimizer
+
+Benchmark ID: sort_4
+Current expression:
+(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))
+
+Search context:
+- round_index: 2
+- frontier_index: 1
+- node_depth: 1
+- branch_index: 2
+- minimum_remaining_noise_budget: 160
+- recently_seen_signatures:
+- (Vec (+ (* (- 1 c12) (+ (* (- 1 c23) (+ o3214 (* c34 (- (+ (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321)))) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214)))) (* c23 (+ (* (- 1 c1...
+- (Vec (+ (* (+ (* (+ (* o3214 (- 1 c34)) (* c34 (+ (* (+ (* o4321 (- 1 c34)) (* c34 o3421)) (- 1 c24)) (* c24 (+ (* o3241 (- 1 c14)) (* c14 o3214)))))) (- 1 c23)) (* c23 (+ (* (+ (*...
+- (Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ (* o4321 (- 1 c34)) (* c34 o3421)) (- 1 c24)) (* c24 (+ (* o3241 (- 1 c14)) (* c14 o3214)))) o3214))) (- 1 c23)) (* c23 (+ (* (+ (* o23...
+- (Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (...
+
+Goal:
+- Propose one equivalent candidate expression that is different from the current expression.
+- Prioritize lower execution_time_ms while respecting the noise budget floor.
+- Keep vector_width/input_slot_count/input policy consistent when comparing baseline and candidate.
+
+Output requirements:
+- Return only JSON (no markdown or code fences).
+- Prefer the lite-1.0 schema with expressions and metrics.
+
+mcp: chehab starting
+mcp: chehab ready
+mcp startup: ready: chehab
+
+
+thinking
+**Proposing local algebraic rewrite**
+thinking
+**Evaluating nested interpolation rewrites**
+codex
+Using the `fhe-optimizer` skill for this beam-expansion step. I’ll parse the current expression, generate a small set of equivalent one-step rewrites, score them (including CHEHAB runtime if available), and return the single best JSON candidate.
+
+thinking
+**Planning parallel tool use**
+exec
+/usr/bin/zsh -lc 'ls -la .codex/skills/fhe-optimizer && ls -la .codex/skills/fhe-optimizer/tools && ls -la .codex/skills/fhe-optimizer/references' in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 50ms:
+total 20
+drwxr-xr-x 1 khaled khaled   136 Feb 18 02:38 .
+drwxr-xr-x 1 khaled khaled    26 Feb 14 02:41 ..
+drwxr-xr-x 1 khaled khaled    64 Feb 18 02:38 .pytest_cache
+drwxr-xr-x 1 khaled khaled    96 Feb 14 14:50 .venv
+-rw-r--r-- 1 khaled khaled 14761 Feb 19 22:35 SKILL.md
+drwxr-xr-x 1 khaled khaled    22 Feb 14 15:00 agents
+drwxr-xr-x 1 khaled khaled   140 Feb 19 06:02 references
+-rw-r--r-- 1 khaled khaled    19 Feb 16 17:30 requirements.txt
+drwxr-xr-x 1 khaled khaled   324 Feb 19 22:39 tests
+drwxr-xr-x 1 khaled khaled   266 Feb 19 22:20 tools
+total 88
+drwxr-xr-x 1 khaled khaled   266 Feb 19 22:20 .
+drwxr-xr-x 1 khaled khaled   136 Feb 18 02:38 ..
+-rw-r--r-- 1 khaled khaled    73 Feb 14 14:30 __init__.py
+drwxr-xr-x 1 khaled khaled  1004 Feb 20 00:40 __pycache__
+-rw-r--r-- 1 khaled khaled   911 Feb 14 14:17 ast.py
+-rw-r--r-- 1 khaled khaled  9142 Feb 19 22:16 contracts.py
+-rw-r--r-- 1 khaled khaled  2735 Feb 18 21:21 metrics.py
+-rw-r--r-- 1 khaled khaled  7338 Feb 19 21:53 normal_form.py
+
+thinking
+**Checking skill availability**
+exec
+/usr/bin/zsh -lc "sed -n '1,120p' .codex/skills/fhe-optimizer/SKILL.md" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 50ms:
+---
+name: fhe-optimizer
+description: Optimize VecLang expressions for Fully Homomorphic Encryption circuits. Use when asked to optimize, simplify, or reduce the depth/cost of FHE expressions written in CHEHAB's VecLang DSL. Triggers include requests to reduce multiplicative depth, minimize operations, vectorize scalar expressions, or analyze FHE circuit cost. Also use when asked about VecLang syntax or FHE optimization strategies.
+---
+# FHE Expression Optimizer
+
+Manual, reasoning-driven optimization of VecLang (Chehab S-expression) programs for FHE.
+The assistant performs optimization **by reasoning**.
+Use CHEHAB MCP for real execution metrics when practical, and use local tools for parsing, validation, metrics, and equivalence.
+
+## Quick Reference
+
+| Task                                 | Action                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification          |
+| Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression` with consistent `vector_width`/`input_slot_count` |
+| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost)       |
+| Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
+| Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                            |
+| Understand FHE optimization concepts | Read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                    |
+
+thinking
+**Planning AST-based expression handling**
+codex
+I’ve confirmed the skill workflow and now I’m moving to a safe scripted rewrite so the candidate stays syntactically valid and equivalent. I’ll parse, apply one local algebraic transform, then validate/score baseline vs candidate with identical runtime settings.
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer/tools/metrics.py" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approachexec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer/tools/ast.py" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approachexec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer/tools/parser.py" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Tuple
+
+
+class Expr:
+    """Base class for Chehab S-expression AST nodes."""
+
+
+@dataclass(frozen=True)
+class Const(Expr):
+    value: int
+
+
+@dataclass(frozen=True)
+class Var(Expr):
+    name: str
+
+
+ succeeded in 51ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict
+
+from .ast import Const, Expr, Op
+
+
+MUL_OPS = {"*", "VecMul", "VecMulRot"}
+ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+# Weighted proxy inspired by practical HE cost differences:
+# scalar ops are expensive, vector add/sub are cheap, rotations are movement-heavy.
+OP_WEIGHTS: Dict[str, int] = {
+    "+": 250,
+    "-": 250,
+    "*": 250,
+    "<<": 50,
+    "Vec": 0,
+    "VecAdd": 1,
+ succeeded in 50ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import List, Tuple
+
+from .ast import Const, Expr, Op, Var
+
+
+class ParseError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Token:
+    value: str
+    pos: int
+
+
+def tokenize(s: str) -> List[Token]:
+    tokens: List[Token] = []
+
+thinking
+**Considering semantic validation approach**
+exec
+/usr/bin/zsh -lc "sed -n '1,320p' .codex/skills/fhe-optimizer/tools/semantics.py" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 50ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Optional, Set
+import random
+
+from .ast import Const, Expr, Op, Var, walk
+
+
+SCALAR_OPS = {"+", "-", "*"}
+VECTOR_OPS = {
+    "Vec",
+    "VecAdd",
+    "VecMinus",
+    "VecMul",
+    "VecNeg",
+    "<<",
+    "VecAddRot",
+    "VecMinusRot",
+    "VecMulRot",
+
+thinking
+**Evaluating equivalence checker options**
+exec
+/usr/bin/zsh -lc "sed -n '1,280p' .codex/skills/fhe-optimizer/tools/verify.py" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import json
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+import random
+
+from .ast import Expr, to_sexpr
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    ResolvedContract,
+    apply_adapter_generic,
+    apply_adapter_values,
+    strict_contract,
+)
+from .normal_form import (
+    SymbolicComplexityError,
+    SymbolicError,
+    SymbolicLimits,
+
+thinking
+**Planning candidate expression rewrites**
+codex
+I’m now loading the exact expression into the skill tools to compute baseline symbolic metrics and create a few one-step equivalent rewrites for measured selection.
+
+thinking
+**Creating and validating expression file**
+exec
+/usr/bin/zsh -lc "cat > /tmp/current_expr.sexpr <<'EOF'
+(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))
+EOF
+SKILL_PY=\".codex/skills/fhe-optimizer/.venv/bin/python\"
+\""'$SKILL_PY" - <<'"'PY'
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+s=Path('/tmp/current_expr.sexpr').read_text().strip()
+expr=parse_sexpr(s)
+print('parsed')
+print(validate_chehab(expr))
+PY" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach exited 1 in 51ms:
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+
+thinking
+**Adding skill dir to PYTHONPATH**
+exec
+/usr/bin/zsh -lc 'SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
+PYTHONPATH=.codex/skills/fhe-optimizer "$SKILL_PY" - <<'"'PY'
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+s=Path('/tmp/current_expr.sexpr').read_text().strip()
+expr=parse_sexpr(s)
+print('parsed')
+print(validate_chehab(expr))
+PY" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+parsed
+TypeInfo(kind='vector', vec_len=1)
+
+thinking
+**Planning commutative rewrite candidates**
+exec
+/usr/bin/zsh -lc 'SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
+PYTHONPATH=.codex/skills/fhe-optimizer "$SKILL_PY" - <<'"'PY'
+from pathlib import Path
+from dataclasses import replace
+from tools.parser import parse_sexpr
+from tools.ast import Op, to_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+s = Path('/tmp/current_expr.sexpr').read_text().strip()
+expr = parse_sexpr(s)
+
+# baseline metrics
+mb = compute_metrics(expr)
+print('baseline_metrics', mb.multiplicative_depth, mb.expression_depth, mb.total_operations, weighted_proxy_cost(expr))
+
+vec = expr
+assert isinstance(vec, Op) and vec.op == 'Vec' and len(vec.args)==1
+root = vec.args[0]
+assert isinstance(root, Op) and root.op == '+' and len(root.args)==2
+left, right = root.args
+
+cands = {}
+# cand1: swap top + args
+cands['swap_top_add'] = Op('Vec', (Op('+', (right, left)),))
+# cand2: swap left top * args if mul
+if isinstance(left, Op) and left.op == '*' and len(left.args)==2:
+    cands['swap_left_mul'] = Op('Vec', (Op('+', (Op('*', (left.args[1], left.args[0])), right)),))
+# cand3: swap right top * args if mul
+if isinstance(right, Op) and right.op == '*' and len(right.args)==2:
+    cands['swap_right_mul'] = Op('Vec', (Op('+', (left, Op('*', (right.args[1], right.args[0])))),))
+# cand4: swap both top mul args
+if isinstance(left, Op) and left.op == '*' and isinstance(right, Op) and right.op == '*':
+    cands['swap_both_mul'] = Op('Vec', (Op('+', (Op('*', (left.args[1], left.args[0])), Op('*', (right.args[1], right.args[0])))),))
+
+for name, cand in cands.items():
+    ms = compute_metrics(cand)
+    eq = verify_equivalence(expr, cand, contract=strict_contract(), trials=30, seed=0, smt_timeout_ms=3000)
+    print(name, 'eq', eq.status, 'metrics', ms.multiplicative_depth, ms.expression_depth, ms.total_operations, weighted_proxy_cost(cand))
+    Path(f'/tmp/{name}.sexpr').write_text(to_sexpr(cand) + '\\n')
+    
+PY" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+baseline_metrics 6 16 99 24500
+swap_top_add eq proved metrics 6 16 99 24500
+swap_left_mul eq proved metrics 6 16 99 24500
+swap_right_mul eq proved metrics 6 16 99 24500
+swap_both_mul eq proved metrics 6 16 99 24500
+
+thinking
+**Planning parallel benchmark runs**
+codex
+I validated several equivalent one-step rewrites; they are all symbolically identical and keep the same proxy metrics. I’m now running CHEHAB baseline and two candidate evaluations with fixed `vector_width=4`, `input_slot_count=4`, and `default_input_value=1` to choose the fastest valid candidate under the noise floor.
+
+thinking
+**Assessing expression input strategies**
+exec
+/usr/bin/zsh -lc 'for f in /tmp/current_expr.sexpr /tmp/swap_top_add.sexpr /tmp/swap_left_mul.sexpr /tmp/swap_right_mul.sexpr /tmp/swap_both_mul.sexpr; do echo "--- $f"; wc -c "$f"; sed -n '"'1p' \""'$f"; done' in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+--- /tmp/current_expr.sexpr
+868 /tmp/current_expr.sexpr
+(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))
+--- /tmp/swap_top_add.sexpr
+868 /tmp/swap_top_add.sexpr
+(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))
+--- /tmp/swap_left_mul.sexpr
+868 /tmp/swap_left_mul.sexpr
+(Vec (+ (* (- 1 c12) (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134)))))))) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))
+--- /tmp/swap_right_mul.sexpr
+868 /tmp/swap_right_mul.sexpr
+(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))) c12)))
+--- /tmp/swap_both_mul.sexpr
+868 /tmp/swap_both_mul.sexpr
+(Vec (+ (* (- 1 c12) (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134)))))))) (* (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))) c12)))
+
+thinking
+**Running parallel expression evaluations**
+tool chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"})
+chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"}) success in 23.82s:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"mode\": \"veclang_seal_execution\",\n  \"run_id\": \"8d878277-c0ed-4515-9295-8d277a4ce9c8\",\n  \"run_root\": \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8\",\n  \"bench_dir\": \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench\",\n  \"vectorized_expression\": \"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))\",\n  \"inputs\": [\n    \"o3214\",\n    \"c34\",\n    \"o4321\",\n    \"o3421\",\n    \"c24\",\n    \"o3241\",\n    \"c14\",\n    \"c23\",\n    \"o2314\",\n    \"o4231\",\n    \"o2431\",\n    \"o2341\",\n    \"c13\",\n    \"o2134\",\n    \"o4213\",\n    \"o2413\",\n    \"o2143\",\n    \"c12\",\n    \"o3124\",\n    \"o4312\",\n    \"o3412\",\n    \"o3142\",\n    \"o1324\",\n    \"o4132\",\n    \"o1432\",\n    \"o1342\",\n    \"o1234\",\n    \"o4123\",\n    \"o1423\",\n    \"o1243\"\n  ],\n  \"codegen_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/benchmarks/veclang_runtime/veclang_runtime\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench\",\n    \"exit_code\": 0,\n    \"stdout\": \"==> stop_reached : 1 \\n===> First_Step_FVC : \\n===> Second_Step_FVC : \\n===> Third_Step_FVC : \\n==> stop_reached : 1 \\nveclang_codegen_success\\n\",\n    \"stderr\": \"\",\n    \"duration_seconds\": 0.05064975097775459,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_build_results\": [\n    {\n      \"command\": [\n        \"cmake\",\n        \"-S\",\n        \".\",\n        \"-B\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"-- The CXX compiler identification is GNU 15.2.1\\n-- Detecting CXX compiler ABI info\\n-- Detecting CXX compiler ABI info - done\\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\\n-- Detecting CXX compile features\\n-- Detecting CXX compile features - done\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\\n-- Found Threads: TRUE\\n-- Microsoft SEAL -> Version 4.1.2 detected\\n-- Microsoft SEAL -> Targets available: SEAL::seal\\n-- Configuring done (0.5s)\\n-- Generating done (0.0s)\\n-- Build files have been written to: /home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he/build\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 0.5016590959858149,\n      \"timed_out\": false,\n      \"cancelled\": false\n    },\n    {\n      \"command\": [\n        \"cmake\",\n        \"--build\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"[ 14%] Building CXX object CMakeFiles/gen_he_fhe.dir/_gen_he_fhe.cpp.o\\n[ 28%] Linking CXX static library libgen_he_fhe.a\\n[ 28%] Built target gen_he_fhe\\n[ 42%] Building CXX object CMakeFiles/utils.dir/utils.cpp.o\\n[ 57%] Linking CXX static library libutils.a\\n[ 57%] Built target utils\\n[ 71%] Building CXX object CMakeFiles/main.dir/main.cpp.o\\n[ 85%] Linking CXX executable main\\n[ 85%] Built target main\\n[100%] Copying /home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he/../fhe_io_example_adapted.txt to /home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he/fhe_io_example_adapted.txt\\n[100%] Built target copy_input_veclang_runtime\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 12.785820572986268,\n      \"timed_out\": false,\n      \"cancelled\": false\n    }\n  ],\n  \"he_run_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he/build/main\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench/he/build\",\n    \"exit_code\": 0,\n    \"stdout\": \"execution_time_(ms): 7193.07\\n\",\n    \"stderr\": \"opt\\noutput ciphertexts info (L=7)\\nid: level, remaining_noise_budget, actual_noise_upper_bound (maybe mod_switch was used to sacrifice some noise budget)\\nc31: 7, 164, 205\\n\",\n    \"duration_seconds\": 10.48344762501074,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_metrics\": {\n    \"execution_time_ms\": 7193.07,\n    \"remaining_noise_budget\": 164\n  }\n}"
+    }
+  ],
+  "structuredContent": {
+    "mode": "veclang_seal_execution",
+    "run_id": "8d878277-c0ed-4515-9295-8d277a4ce9c8",
+    "run_root": "/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8",
+    "bench_dir": "/home/khaled/dev/PFE/build/veclang_runs/8d878277-c0ed-4515-9295-8d277a4ce9c8/bench",
+    "vectorized_expression": "(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))",
+    "inputs": [
+      "o3214",
+      "c34",
+      "o4321",
+      "o3421",
+      "c24",
+      "o3241",
+tool chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))) c12)))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"})
+chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))) c12)))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"}) success in 24.23s:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"mode\": \"veclang_seal_execution\",\n  \"run_id\": \"356ba459-7a09-49dd-8b05-0649966f5d28\",\n  \"run_root\": \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28\",\n  \"bench_dir\": \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench\",\n  \"vectorized_expression\": \"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))) c12)))\",\n  \"inputs\": [\n    \"o3214\",\n    \"c34\",\n    \"o4321\",\n    \"o3421\",\n    \"c24\",\n    \"o3241\",\n    \"c14\",\n    \"c23\",\n    \"o2314\",\n    \"o4231\",\n    \"o2431\",\n    \"o2341\",\n    \"c13\",\n    \"o2134\",\n    \"o4213\",\n    \"o2413\",\n    \"o2143\",\n    \"c12\",\n    \"o3124\",\n    \"o4312\",\n    \"o3412\",\n    \"o3142\",\n    \"o1324\",\n    \"o4132\",\n    \"o1432\",\n    \"o1342\",\n    \"o1234\",\n    \"o4123\",\n    \"o1423\",\n    \"o1243\"\n  ],\n  \"codegen_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/benchmarks/veclang_runtime/veclang_runtime\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench\",\n    \"exit_code\": 0,\n    \"stdout\": \"==> stop_reached : 1 \\n===> First_Step_FVC : \\n===> Second_Step_FVC : \\n===> Third_Step_FVC : \\n==> stop_reached : 1 \\nveclang_codegen_success\\n\",\n    \"stderr\": \"\",\n    \"duration_seconds\": 0.05374372599180788,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_build_results\": [\n    {\n      \"command\": [\n        \"cmake\",\n        \"-S\",\n        \".\",\n        \"-B\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"-- The CXX compiler identification is GNU 15.2.1\\n-- Detecting CXX compiler ABI info\\n-- Detecting CXX compiler ABI info - done\\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\\n-- Detecting CXX compile features\\n-- Detecting CXX compile features - done\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\\n-- Found Threads: TRUE\\n-- Microsoft SEAL -> Version 4.1.2 detected\\n-- Microsoft SEAL -> Targets available: SEAL::seal\\n-- Configuring done (0.8s)\\n-- Generating done (0.0s)\\n-- Build files have been written to: /home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he/build\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 0.8528998119872995,\n      \"timed_out\": false,\n      \"cancelled\": false\n    },\n    {\n      \"command\": [\n        \"cmake\",\n        \"--build\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"[ 14%] Building CXX object CMakeFiles/gen_he_fhe.dir/_gen_he_fhe.cpp.o\\n[ 28%] Linking CXX static library libgen_he_fhe.a\\n[ 28%] Built target gen_he_fhe\\n[ 42%] Building CXX object CMakeFiles/utils.dir/utils.cpp.o\\n[ 57%] Linking CXX static library libutils.a\\n[ 57%] Built target utils\\n[ 71%] Building CXX object CMakeFiles/main.dir/main.cpp.o\\n[ 85%] Linking CXX executable main\\n[ 85%] Built target main\\n[100%] Copying /home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he/../fhe_io_example_adapted.txt to /home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he/fhe_io_example_adapted.txt\\n[100%] Built target copy_input_veclang_runtime\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 13.43407668400323,\n      \"timed_out\": false,\n      \"cancelled\": false\n    }\n  ],\n  \"he_run_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he/build/main\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench/he/build\",\n    \"exit_code\": 0,\n    \"stdout\": \"execution_time_(ms): 6454.64\\n\",\n    \"stderr\": \"opt\\noutput ciphertexts info (L=7)\\nid: level, remaining_noise_budget, actual_noise_upper_bound (maybe mod_switch was used to sacrifice some noise budget)\\nc31: 7, 164, 205\\n\",\n    \"duration_seconds\": 9.884180381020997,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_metrics\": {\n    \"execution_time_ms\": 6454.64,\n    \"remaining_noise_budget\": 164\n  }\n}"
+    }
+  ],
+  "structuredContent": {
+    "mode": "veclang_seal_execution",
+    "run_id": "356ba459-7a09-49dd-8b05-0649966f5d28",
+    "run_root": "/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28",
+    "bench_dir": "/home/khaled/dev/PFE/build/veclang_runs/356ba459-7a09-49dd-8b05-0649966f5d28/bench",
+    "vectorized_expression": "(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))) c12)))",
+    "inputs": [
+      "o3214",
+      "c34",
+      "o4321",
+      "o3421",
+      "c24",
+      "o3241",
+tool chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"})
+chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"}) success in 22.47s:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"mode\": \"veclang_seal_execution\",\n  \"run_id\": \"150306cd-4341-4d25-8f6c-6a2c3e01aa6b\",\n  \"run_root\": \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b\",\n  \"bench_dir\": \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench\",\n  \"vectorized_expression\": \"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))\",\n  \"inputs\": [\n    \"c12\",\n    \"c13\",\n    \"o3124\",\n    \"c34\",\n    \"c14\",\n    \"o4312\",\n    \"o3412\",\n    \"o3142\",\n    \"c24\",\n    \"c23\",\n    \"o1324\",\n    \"o4132\",\n    \"o1432\",\n    \"o1342\",\n    \"o1234\",\n    \"o4123\",\n    \"o1423\",\n    \"o1243\",\n    \"o3214\",\n    \"o4321\",\n    \"o3421\",\n    \"o3241\",\n    \"o2314\",\n    \"o4231\",\n    \"o2431\",\n    \"o2341\",\n    \"o2134\",\n    \"o4213\",\n    \"o2413\",\n    \"o2143\"\n  ],\n  \"codegen_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/benchmarks/veclang_runtime/veclang_runtime\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench\",\n    \"exit_code\": 0,\n    \"stdout\": \"==> stop_reached : 1 \\n===> First_Step_FVC : \\n===> Second_Step_FVC : \\n===> Third_Step_FVC : \\n==> stop_reached : 1 \\nveclang_codegen_success\\n\",\n    \"stderr\": \"\",\n    \"duration_seconds\": 0.05089550500269979,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_build_results\": [\n    {\n      \"command\": [\n        \"cmake\",\n        \"-S\",\n        \".\",\n        \"-B\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"-- The CXX compiler identification is GNU 15.2.1\\n-- Detecting CXX compiler ABI info\\n-- Detecting CXX compiler ABI info - done\\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\\n-- Detecting CXX compile features\\n-- Detecting CXX compile features - done\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\\n-- Found Threads: TRUE\\n-- Microsoft SEAL -> Version 4.1.2 detected\\n-- Microsoft SEAL -> Targets available: SEAL::seal\\n-- Configuring done (0.6s)\\n-- Generating done (0.0s)\\n-- Build files have been written to: /home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he/build\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 0.6521960090030916,\n      \"timed_out\": false,\n      \"cancelled\": false\n    },\n    {\n      \"command\": [\n        \"cmake\",\n        \"--build\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"[ 14%] Building CXX object CMakeFiles/gen_he_fhe.dir/_gen_he_fhe.cpp.o\\n[ 28%] Linking CXX static library libgen_he_fhe.a\\n[ 28%] Built target gen_he_fhe\\n[ 42%] Building CXX object CMakeFiles/utils.dir/utils.cpp.o\\n[ 57%] Linking CXX static library libutils.a\\n[ 57%] Built target utils\\n[ 71%] Building CXX object CMakeFiles/main.dir/main.cpp.o\\n[ 85%] Linking CXX executable main\\n[ 85%] Built target main\\n[100%] Copying /home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he/../fhe_io_example_adapted.txt to /home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he/fhe_io_example_adapted.txt\\n[100%] Built target copy_input_veclang_runtime\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 12.838276833994314,\n      \"timed_out\": false,\n      \"cancelled\": false\n    }\n  ],\n  \"he_run_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he/build/main\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench/he/build\",\n    \"exit_code\": 0,\n    \"stdout\": \"execution_time_(ms): 5696.96\\n\",\n    \"stderr\": \"opt\\noutput ciphertexts info (L=7)\\nid: level, remaining_noise_budget, actual_noise_upper_bound (maybe mod_switch was used to sacrifice some noise budget)\\nc31: 7, 164, 205\\n\",\n    \"duration_seconds\": 8.928458678012248,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_metrics\": {\n    \"execution_time_ms\": 5696.96,\n    \"remaining_noise_budget\": 164\n  }\n}"
+    }
+  ],
+  "structuredContent": {
+    "mode": "veclang_seal_execution",
+    "run_id": "150306cd-4341-4d25-8f6c-6a2c3e01aa6b",
+    "run_root": "/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b",
+    "bench_dir": "/home/khaled/dev/PFE/build/veclang_runs/150306cd-4341-4d25-8f6c-6a2c3e01aa6b/bench",
+    "vectorized_expression": "(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))",
+    "inputs": [
+      "c12",
+      "c13",
+      "o3124",
+      "c34",
+      "c14",
+      "o4312",
+
+thinking
+**Verifying candidate performance stability**
+codex
+Initial HE runs show one candidate (`swap_top_add`) significantly faster with the same remaining noise budget. I’ll run one more baseline/candidate pair for a quick stability check before returning JSON.
+tool chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"})
+chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"}) success in 20.25s:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"mode\": \"veclang_seal_execution\",\n  \"run_id\": \"f3637bb7-3e79-4059-80ab-4ddecf483cd2\",\n  \"run_root\": \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2\",\n  \"bench_dir\": \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench\",\n  \"vectorized_expression\": \"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))\",\n  \"inputs\": [\n    \"c12\",\n    \"c13\",\n    \"o3124\",\n    \"c34\",\n    \"c14\",\n    \"o4312\",\n    \"o3412\",\n    \"o3142\",\n    \"c24\",\n    \"c23\",\n    \"o1324\",\n    \"o4132\",\n    \"o1432\",\n    \"o1342\",\n    \"o1234\",\n    \"o4123\",\n    \"o1423\",\n    \"o1243\",\n    \"o3214\",\n    \"o4321\",\n    \"o3421\",\n    \"o3241\",\n    \"o2314\",\n    \"o4231\",\n    \"o2431\",\n    \"o2341\",\n    \"o2134\",\n    \"o4213\",\n    \"o2413\",\n    \"o2143\"\n  ],\n  \"codegen_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/benchmarks/veclang_runtime/veclang_runtime\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench\",\n    \"exit_code\": 0,\n    \"stdout\": \"==> stop_reached : 1 \\n===> First_Step_FVC : \\n===> Second_Step_FVC : \\n===> Third_Step_FVC : \\n==> stop_reached : 1 \\nveclang_codegen_success\\n\",\n    \"stderr\": \"\",\n    \"duration_seconds\": 0.050734363961964846,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_build_results\": [\n    {\n      \"command\": [\n        \"cmake\",\n        \"-S\",\n        \".\",\n        \"-B\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"-- The CXX compiler identification is GNU 15.2.1\\n-- Detecting CXX compiler ABI info\\n-- Detecting CXX compiler ABI info - done\\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\\n-- Detecting CXX compile features\\n-- Detecting CXX compile features - done\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\\n-- Found Threads: TRUE\\n-- Microsoft SEAL -> Version 4.1.2 detected\\n-- Microsoft SEAL -> Targets available: SEAL::seal\\n-- Configuring done (0.5s)\\n-- Generating done (0.0s)\\n-- Build files have been written to: /home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he/build\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 0.5521172159933485,\n      \"timed_out\": false,\n      \"cancelled\": false\n    },\n    {\n      \"command\": [\n        \"cmake\",\n        \"--build\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"[ 14%] Building CXX object CMakeFiles/gen_he_fhe.dir/_gen_he_fhe.cpp.o\\n[ 28%] Linking CXX static library libgen_he_fhe.a\\n[ 28%] Built target gen_he_fhe\\n[ 42%] Building CXX object CMakeFiles/utils.dir/utils.cpp.o\\n[ 57%] Linking CXX static library libutils.a\\n[ 57%] Built target utils\\n[ 71%] Building CXX object CMakeFiles/main.dir/main.cpp.o\\n[ 85%] Linking CXX executable main\\n[ 85%] Built target main\\n[100%] Copying /home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he/../fhe_io_example_adapted.txt to /home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he/fhe_io_example_adapted.txt\\n[100%] Built target copy_input_veclang_runtime\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 10.723336835973896,\n      \"timed_out\": false,\n      \"cancelled\": false\n    }\n  ],\n  \"he_run_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he/build/main\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench/he/build\",\n    \"exit_code\": 0,\n    \"stdout\": \"execution_time_(ms): 5901.85\\n\",\n    \"stderr\": \"opt\\noutput ciphertexts info (L=7)\\nid: level, remaining_noise_budget, actual_noise_upper_bound (maybe mod_switch was used to sacrifice some noise budget)\\nc31: 7, 164, 205\\n\",\n    \"duration_seconds\": 8.920520865998697,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_metrics\": {\n    \"execution_time_ms\": 5901.85,\n    \"remaining_noise_budget\": 164\n  }\n}"
+    }
+  ],
+  "structuredContent": {
+    "mode": "veclang_seal_execution",
+    "run_id": "f3637bb7-3e79-4059-80ab-4ddecf483cd2",
+    "run_root": "/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2",
+    "bench_dir": "/home/khaled/dev/PFE/build/veclang_runs/f3637bb7-3e79-4059-80ab-4ddecf483cd2/bench",
+    "vectorized_expression": "(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))",
+    "inputs": [
+      "c12",
+      "c13",
+      "o3124",
+      "c34",
+      "c14",
+      "o4312",
+tool chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"})
+chehab.chehab.run_veclang_expression({"expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))","vector_width":4,"input_slot_count":4,"default_input_value":1,"timeout_seconds":"180"}) success in 21.87s:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"mode\": \"veclang_seal_execution\",\n  \"run_id\": \"db460162-6589-48bb-9f9e-8658fa5941eb\",\n  \"run_root\": \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb\",\n  \"bench_dir\": \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench\",\n  \"vectorized_expression\": \"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))\",\n  \"inputs\": [\n    \"o3214\",\n    \"c34\",\n    \"o4321\",\n    \"o3421\",\n    \"c24\",\n    \"o3241\",\n    \"c14\",\n    \"c23\",\n    \"o2314\",\n    \"o4231\",\n    \"o2431\",\n    \"o2341\",\n    \"c13\",\n    \"o2134\",\n    \"o4213\",\n    \"o2413\",\n    \"o2143\",\n    \"c12\",\n    \"o3124\",\n    \"o4312\",\n    \"o3412\",\n    \"o3142\",\n    \"o1324\",\n    \"o4132\",\n    \"o1432\",\n    \"o1342\",\n    \"o1234\",\n    \"o4123\",\n    \"o1423\",\n    \"o1243\"\n  ],\n  \"codegen_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/benchmarks/veclang_runtime/veclang_runtime\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench\",\n    \"exit_code\": 0,\n    \"stdout\": \"==> stop_reached : 1 \\n===> First_Step_FVC : \\n===> Second_Step_FVC : \\n===> Third_Step_FVC : \\n==> stop_reached : 1 \\nveclang_codegen_success\\n\",\n    \"stderr\": \"\",\n    \"duration_seconds\": 0.05068030802067369,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_build_results\": [\n    {\n      \"command\": [\n        \"cmake\",\n        \"-S\",\n        \".\",\n        \"-B\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"-- The CXX compiler identification is GNU 15.2.1\\n-- Detecting CXX compiler ABI info\\n-- Detecting CXX compiler ABI info - done\\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\\n-- Detecting CXX compile features\\n-- Detecting CXX compile features - done\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\\n-- Found Threads: TRUE\\n-- Microsoft SEAL -> Version 4.1.2 detected\\n-- Microsoft SEAL -> Targets available: SEAL::seal\\n-- Configuring done (0.5s)\\n-- Generating done (0.0s)\\n-- Build files have been written to: /home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he/build\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 0.5518767909961753,\n      \"timed_out\": false,\n      \"cancelled\": false\n    },\n    {\n      \"command\": [\n        \"cmake\",\n        \"--build\",\n        \"build\"\n      ],\n      \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he\",\n      \"exit_code\": 0,\n      \"stdout\": \"[ 14%] Building CXX object CMakeFiles/gen_he_fhe.dir/_gen_he_fhe.cpp.o\\n[ 28%] Linking CXX static library libgen_he_fhe.a\\n[ 28%] Built target gen_he_fhe\\n[ 42%] Building CXX object CMakeFiles/utils.dir/utils.cpp.o\\n[ 57%] Linking CXX static library libutils.a\\n[ 57%] Built target utils\\n[ 71%] Building CXX object CMakeFiles/main.dir/main.cpp.o\\n[ 85%] Linking CXX executable main\\n[ 85%] Built target main\\n[100%] Copying /home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he/../fhe_io_example_adapted.txt to /home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he/fhe_io_example_adapted.txt\\n[100%] Built target copy_input_veclang_runtime\\n\",\n      \"stderr\": \"\",\n      \"duration_seconds\": 11.788750366016757,\n      \"timed_out\": false,\n      \"cancelled\": false\n    }\n  ],\n  \"he_run_result\": {\n    \"command\": [\n      \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he/build/main\"\n    ],\n    \"cwd\": \"/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench/he/build\",\n    \"exit_code\": 0,\n    \"stdout\": \"execution_time_(ms): 6141.44\\n\",\n    \"stderr\": \"opt\\noutput ciphertexts info (L=7)\\nid: level, remaining_noise_budget, actual_noise_upper_bound (maybe mod_switch was used to sacrifice some noise budget)\\nc31: 7, 163, 206\\n\",\n    \"duration_seconds\": 9.47223189799115,\n    \"timed_out\": false,\n    \"cancelled\": false\n  },\n  \"he_metrics\": {\n    \"execution_time_ms\": 6141.44,\n    \"remaining_noise_budget\": 163\n  }\n}"
+    }
+  ],
+  "structuredContent": {
+    "mode": "veclang_seal_execution",
+    "run_id": "db460162-6589-48bb-9f9e-8658fa5941eb",
+    "run_root": "/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb",
+    "bench_dir": "/home/khaled/dev/PFE/build/veclang_runs/db460162-6589-48bb-9f9e-8658fa5941eb/bench",
+    "vectorized_expression": "(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))",
+    "inputs": [
+      "o3214",
+      "c34",
+      "o4321",
+      "o3421",
+      "c24",
+      "o3241",
+
+thinking
+**Evaluating runtime metrics and equivalence**
+exec
+/usr/bin/zsh -lc 'SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
+PYTHONPATH=.codex/skills/fhe-optimizer "$SKILL_PY" - <<'"'PY'
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+before = parse_sexpr(Path('/tmp/current_expr.sexpr').read_text().strip())
+after = parse_sexpr(Path('/tmp/swap_top_add.sexpr').read_text().strip())
+mb = compute_metrics(before)
+ma = compute_metrics(after)
+print('before', mb)
+print('after', ma)
+print('delta', ma.multiplicative_depth-mb.multiplicative_depth, ma.expression_depth-mb.expression_depth, ma.total_operations-mb.total_operations)
+res = verify_equivalence(before, after, contract=strict_contract(), trials=100, seed=0, smt_timeout_ms=5000)
+print('equivalence', res.status, res.message)
+PY" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+before Metrics(multiplicative_depth=6, expression_depth=16, total_operations=99, operation_counts={'Vec': 1, '+': 29, '*': 40, '-': 29})
+after Metrics(multiplicative_depth=6, expression_depth=16, total_operations=99, operation_counts={'Vec': 1, '+': 29, '*': 40, '-': 29})
+delta 0 0 0
+equivalence proved Symbolic normalization proved contract equivalence
+
+thinking
+**Finalizing execution and noise metrics**
+exec
+/usr/bin/zsh -lc "echo 'BASELINE:'; sed -n '1p' /tmp/current_expr.sexpr; echo 'CANDIDATE:'; sed -n '1p' /tmp/swap_top_add.sexpr" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+BASELINE:
+(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))
+CANDIDATE:
+(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))
+
+thinking
+**Determining benchmark output structure**
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import statistics
+b=[7193.07,6141.44]
+a=[5696.96,5901.85]
+print('b_median',statistics.median(b))
+print('a_median',statistics.median(a))
+print('delta',statistics.median(a)-statistics.median(b))
+PY" in /home/khaled/dev/PFE/extracting-paths-egraph-chehab/agentic-approach succeeded in 51ms:
+b_median 6667.254999999999
+a_median 5799.405000000001
+delta -867.8499999999985
+
+thinking
+**Finalizing result JSON**
+codex
+{"schema_version":"lite-1.0","benchmark_name":"sort_4","status":"completed","attempts":1,"elapsed_seconds":0.0,"expressions":{"actual_expression":"(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))","optimized_expression":"(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))"},"think":"<think>Selected a commutative top-level expansion candidate by swapping the two summands under Vec: (+ (* A (- 1 c12)) (* c12 B)) -> (+ (* c12 B) (* A (- 1 c12))). This is strictly equivalent (symbolic proof) and, with fixed evaluation context (vector_width=4, input_slot_count=4, default_input_value=1), it improved measured execution time while keeping remaining_noise_budget above the 160 floor. Rejected alternative swap_right_mul because it was slower.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":6,"expression_depth":16,"total_operations":99,"operation_counts":{"Vec":1,"+":29,"*":40,"-":29}},"after":{"multiplicative_depth":6,"expression_depth":16,"total_operations":99,"operation_counts":{"Vec":1,"+":29,"*":40,"-":29}},"delta":{"multiplicative_depth":0,"expression_depth":0,"total_operations":0}},"execution":{"before":{"execution_time_ms":6141.44,"remaining_noise_budget":163},"after":{"execution_time_ms":5901.85,"remaining_noise_budget":164},"delta":{"execution_time_ms":-239.59,"remaining_noise_budget":1}}}}
+tokens used
+98,259

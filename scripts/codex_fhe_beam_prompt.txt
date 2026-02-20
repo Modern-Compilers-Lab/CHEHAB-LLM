@@ -1,0 +1,31 @@
+You are generating one Beam Search expansion candidate for VecLang optimization.
+
+use $fhe-optimizer
+
+Benchmark ID: {benchmark_name}
+Current expression:
+{expression}
+
+Search context:
+- round_index: {round_index}
+- frontier_index: {frontier_index}
+- node_depth: {node_depth}
+- branch_index: {branch_index}
+- execution_runs: {execution_runs}
+- minimum_remaining_noise_budget: {noise_floor}
+- recently_seen_signatures:
+{seen_signatures}
+
+Goal:
+- Propose one equivalent candidate expression that is different from the current expression.
+- Prioritize lower execution_time_ms while respecting the noise budget floor.
+- Keep vector_width/input_slot_count/input policy consistent when comparing baseline and candidate.
+- Use `chehab.run_veclang_expression_repeated` (not the single-run tool) for baseline and candidate checks.
+- Set `execution_runs` to the search-context value above.
+- Use the repeated-run result to populate `metrics.execution.before/after`:
+  - `execution_time_ms`: median across repeated runs (or mean if median cannot be computed)
+  - `remaining_noise_budget`: median across repeated runs
+
+Output requirements:
+- Return only JSON (no markdown or code fences).
+- Prefer the lite-1.0 schema with expressions and metrics.

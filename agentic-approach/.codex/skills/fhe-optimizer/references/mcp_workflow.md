@@ -1,10 +1,11 @@
 # MCP Workflow Reference
 
-## Single-Tool MCP Policy
+## Execution-Tool MCP Policy
 
-For the `fhe-optimizer` skill, use only this CHEHAB MCP tool:
+For the `fhe-optimizer` skill, use only these CHEHAB MCP tools:
 
 1. `chehab.run_veclang_expression`
+2. `chehab.run_veclang_expression_repeated`
 
 Do not call other MCP tools in this workflow, including:
 
@@ -17,7 +18,8 @@ Do not call other MCP tools in this workflow, including:
 
 ## Evaluation Context Calibration
 
-When calling `chehab.run_veclang_expression`, keep runtime context consistent.
+When calling `chehab.run_veclang_expression` or
+`chehab.run_veclang_expression_repeated`, keep runtime context consistent.
 
 Use this deterministic calibration order:
 
@@ -31,7 +33,8 @@ Use this deterministic calibration order:
    - Else, set `vector_width = input_slot_count`.
    - Keep this width fixed for baseline and all candidate evaluations in the same run.
 3. Always pass both `vector_width` and `input_slot_count` explicitly to
-   `chehab.run_veclang_expression` (do not rely on MCP argument defaults).
+   `chehab.run_veclang_expression` or `chehab.run_veclang_expression_repeated`
+   (do not rely on MCP argument defaults).
 4. Pass the same `default_input_value` (or explicit `input_values`) for all
    candidates in the same comparison.
 5. Do not compare candidates evaluated under different `input_slot_count`,
@@ -39,10 +42,13 @@ Use this deterministic calibration order:
 
 ## Actual-Metric Evaluation
 
-Use `chehab.run_veclang_expression` and read:
+Use one of:
 
-- `he_metrics.execution_time_ms`
-- `he_metrics.remaining_noise_budget`
+- `chehab.run_veclang_expression`: read `he_metrics.execution_time_ms` and
+  `he_metrics.remaining_noise_budget`
+- `chehab.run_veclang_expression_repeated`: read
+  `he_metrics_mean.execution_time_ms` and
+  `he_metrics_mean.remaining_noise_budget`
 
 Recommended ranking in actual mode:
 
@@ -71,7 +77,8 @@ When runtime is expensive, rank candidates with local proxy metrics:
 4. expensive op counts (`*`, rotations)
 
 Then run actual MCP execution on top candidates (usually top 2-3) before final recommendation.
-If you run an actual check, it must still use only `chehab.run_veclang_expression`.
+If you run an actual check, use only
+`chehab.run_veclang_expression` or `chehab.run_veclang_expression_repeated`.
 
 ## Smart Multi-Candidate Search
 

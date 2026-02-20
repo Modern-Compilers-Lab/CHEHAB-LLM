@@ -41,18 +41,20 @@ For compiler-agnostic reasoning about encrypted-compute optimization tradeoffs,
 read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)
 before large search decisions.
 
-## CHEHAB MCP Workflow (Single-Tool Policy)
+## CHEHAB MCP Workflow (Execution-Tool Policy)
 
-For this skill, MCP usage is restricted to one tool:
+For this skill, MCP execution usage is restricted to these tools:
 
 1. `chehab.run_veclang_expression`
+2. `chehab.run_veclang_expression_repeated`
 
 Do not call other MCP tools (`tools/list`, `chehab.configure_build`, `chehab.build`, `chehab.compile_benchmark`, `chehab.egraph_optimize`, etc.) in this skill workflow.
 
-From `chehab.run_veclang_expression`, use returned HE metrics:
+From these tools, use returned HE metrics:
 
-- `he_metrics.execution_time_ms`
-- `he_metrics.remaining_noise_budget`
+- `chehab.run_veclang_expression`: `he_metrics.execution_time_ms`, `he_metrics.remaining_noise_budget`
+- `chehab.run_veclang_expression_repeated`: `he_metrics_mean.execution_time_ms`, `he_metrics_mean.remaining_noise_budget`
+- Prefer the repeated tool for noisy benchmarks and finalist comparisons.
 
 If `remaining_noise_budget` is missing, treat it as unknown (not automatically invalid), and rely on runtime + proxy metrics.
 
@@ -72,7 +74,8 @@ Use this deterministic calibration order:
    - Else, set `vector_width = input_slot_count`.
    - Keep this width fixed for baseline and all candidate evaluations in the same run.
 3. Always pass both `vector_width` and `input_slot_count` explicitly to
-   `chehab.run_veclang_expression` (do not rely on MCP argument defaults).
+   `chehab.run_veclang_expression` or `chehab.run_veclang_expression_repeated`
+   (do not rely on MCP argument defaults).
 4. Use the same input policy (`default_input_value` or explicit `input_values`) across compared candidates.
 5. Do not compare candidates measured with different `input_slot_count`, `vector_width`, or input policies.
 

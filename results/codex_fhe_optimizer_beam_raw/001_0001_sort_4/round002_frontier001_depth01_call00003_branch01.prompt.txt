@@ -1,0 +1,27 @@
+You are generating one Beam Search expansion candidate for VecLang optimization.
+
+use $fhe-optimizer
+
+Benchmark ID: sort_4
+Current expression:
+(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))
+
+Search context:
+- round_index: 2
+- frontier_index: 1
+- node_depth: 1
+- branch_index: 1
+- minimum_remaining_noise_budget: 160
+- recently_seen_signatures:
+- (Vec (+ (* (+ (* (+ (* o3214 (- 1 c34)) (* c34 (+ (* (+ (* o4321 (- 1 c34)) (* c34 o3421)) (- 1 c24)) (* c24 (+ (* o3241 (- 1 c14)) (* c14 o3214)))))) (- 1 c23)) (* c23 (+ (* (+ (*...
+- (Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ (* o4321 (- 1 c34)) (* c34 o3421)) (- 1 c24)) (* c24 (+ (* o3241 (- 1 c14)) (* c14 o3214)))) o3214))) (- 1 c23)) (* c23 (+ (* (+ (* o23...
+- (Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (...
+
+Goal:
+- Propose one equivalent candidate expression that is different from the current expression.
+- Prioritize lower execution_time_ms while respecting the noise budget floor.
+- Keep vector_width/input_slot_count/input policy consistent when comparing baseline and candidate.
+
+Output requirements:
+- Return only JSON (no markdown or code fences).
+- Prefer the lite-1.0 schema with expressions and metrics.

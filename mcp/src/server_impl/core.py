@@ -8,7 +8,7 @@ from pydantic import ValidationError as PydanticValidationError
 
 from adapter.chehab_runner_impl import ChehabRunner
 from config import ServerConfig
-from constants import SERVER_NAME, SERVER_VERSION
+from constants import ACCEPTED_PROTOCOL_VERSIONS, SERVER_NAME, SERVER_VERSION, SUPPORTED_PROTOCOL_VERSION
 from errors import JsonRpcError, ToolExecutionError, ValidationError
 from jobs import JobManager
 from jsonrpc import (
@@ -168,14 +168,19 @@ class ChehabMCPServer(CompletionMixin):
     def _handle_initialize(self, params: Any) -> dict[str, Any]:
         param_map = require_dict(params)
         client_version = param_map.get("protocolVersion")
-        if client_version is not None and client_version != self.config.protocol_version:
+        accepted = ACCEPTED_PROTOCOL_VERSIONS
+        if client_version is not None and client_version not in accepted:
             raise JsonRpcError(
                 INVALID_PARAMS,
                 f"Unsupported protocol version: {client_version!r}. "
-                f"Server supports {self.config.protocol_version!r}.",
+                f"Server supports {SUPPORTED_PROTOCOL_VERSION!r}.",
             )
+        # Respond with the client's requested version when it is accepted so the
+        # client does not reject the handshake response (e.g. OpenAI Codex sends
+        # the older 2025-06-18 version and expects it back).
+        negotiated_version = client_version if client_version in accepted else SUPPORTED_PROTOCOL_VERSION
         return {
-            "protocolVersion": self.config.protocol_version,
+            "protocolVersion": negotiated_version,
             "serverInfo": {
                 "name": SERVER_NAME,
                 "version": SERVER_VERSION,
