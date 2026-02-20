@@ -200,10 +200,7 @@ Mandatory policy for benchmark optimization runs:
 
 1. Keep 4-8 active candidates per round (unless fewer valid candidates exist after validation/deduplication).
 2. Run actual HE checks on top 2-3 candidates each round using `chehab.run_veclang_expression`.
-3. Before returning `no_more_actions`, evaluate at least one diverse candidate from each applicable class:
-   - algebraic reassociation/factoring
-   - SIMD vectorized/fused form
-   - layout/rotation-assisted form
+3. Choose candidate generation strategy end-to-end based on measured objective and verification constraints.
 
 At each search round:
 
@@ -227,7 +224,7 @@ Recommended defaults:
 - Prefer SIMD vectorization when it does not worsen execution time and remaining_noise_budget.
 - Allow temporary regressions when they unlock stronger follow-up improvements
 - Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → total_operations → expression_depth → weighted_proxy_cost → trace length
-- Return `no_more_actions` only when all tested diverse finalists are not better than baseline beyond a noise margin (for example <= 3% runtime difference).
+- Return `no_more_actions` only when tested finalists are not better than baseline beyond a noise margin (for example <= 3% runtime difference).
 
 ### Step 4: Verify Equivalence
 
@@ -247,7 +244,7 @@ Before returning the result:
 Report:
 
 - Actual and optimized expressions (canonical prefix VecLang)
-- Compact `<think>...</think>` rationale (what changed, why selected, what was rejected)
+- Detailed `<think>...</think>` optimization trace (what changed, why selected, what was rejected, and verification evidence)
 - Symbolic and execution metrics before/after/delta
 
 ## Output Format
@@ -265,7 +262,7 @@ Return a compact JSON object only (no markdown) using this schema:
     "actual_expression": "<canonical VecLang input/baseline expression>",
     "optimized_expression": "<canonical VecLang optimized expression>"
   },
-  "think": "<think>brief explanation of why the chosen optimization was selected and what was rejected</think>",
+  "think": "<think>full optimization trace: objective/constraints, baseline analysis, explored candidates, rejected alternatives, verification checks, and final selection rationale</think>",
   "metrics": {
     "symbolic": {
       "before": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
@@ -285,10 +282,18 @@ Canonical requirements:
 
 1. Keep only the fields above; do not emit `transformation_trace`, `equivalence_report`, `evaluation_mode`, `mcp_tools_used`, `candidate_evaluations`, or legacy candidate fields.
 2. `think` must be wrapped in `<think>...</think>`.
-3. Use canonical prefix VecLang for both expressions.
-4. `metrics.symbolic.before/after/delta` are baseline vs selected optimized proxy metrics.
-5. `metrics.execution.before/after/delta` are baseline vs selected optimized real execution metrics when available; use `null` for unknown values.
-6. `delta` values must be `after - before`.
+3. `think` must include a full, explicit optimization trace for the complete run:
+   - objective and constraints,
+   - baseline metric interpretation,
+   - candidate exploration steps and selected transformations,
+   - strongest rejected alternatives with reasons,
+   - equivalence/validation evidence and uncertainty handling,
+   - final decision rationale.
+   - keep the trace evidence-based and explicit; do not refer to hidden/internal-only deliberation.
+4. Use canonical prefix VecLang for both expressions.
+5. `metrics.symbolic.before/after/delta` are baseline vs selected optimized proxy metrics.
+6. `metrics.execution.before/after/delta` are baseline vs selected optimized real execution metrics when available; use `null` for unknown values.
+7. `delta` values must be `after - before`.
 
 ## Guidelines
 
