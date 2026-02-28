@@ -25,7 +25,7 @@ class ResultsJsonToolingTests(unittest.TestCase):
             yield benchmark, row["actual_expression"], row["optimized_expression"]
 
     def test_dataset_shape_and_uniqueness(self) -> None:
-        self.assertEqual(len(self.rows), 45, "Expected fixed benchmark suite size")
+        self.assertEqual(len(self.rows), 55, "Expected fixed benchmark suite size")
         names = [row["benchmark_name"] for row in self.rows]
         self.assertEqual(len(names), len(set(names)), "Benchmark names must be unique")
 

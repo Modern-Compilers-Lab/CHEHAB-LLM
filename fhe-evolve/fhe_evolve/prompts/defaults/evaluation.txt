@@ -1,0 +1,19 @@
+Evaluate the following veclang FHE expression on a scale of 0.0 to 1.0 for the following metrics:
+1. Correctness: Does the expression compute the intended function?
+2. Efficiency: How efficient is the expression (multiplicative depth, number of operations)?
+3. Simplicity: How concise and readable is the expression?
+
+For each metric, provide a score between 0.0 and 1.0, where 1.0 is best.
+
+Expression to evaluate:
+```veclang
+{current_program}
+```
+
+Return your evaluation as a JSON object with the following format:
+{{
+    "correctness": [score],
+    "efficiency": [score],
+    "simplicity": [score],
+    "reasoning": "[brief explanation of scores]"
+}}

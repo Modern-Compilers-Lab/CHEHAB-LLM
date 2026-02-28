@@ -1,0 +1,43 @@
+# Evaluation Metrics
+{metrics}
+
+Combined fitness: {fitness_score}
+Feature coordinates: {feature_coords}
+
+{improvement_areas}
+
+{artifacts}
+
+# Evolution History
+{evolution_history}
+
+# Current Expression
+```{language}
+{current_program}
+```
+
+# Rewrite Instructions
+
+{optimization_focus}
+
+Produce a single, complete VecLang expression that is semantically equivalent to the current expression but has better FHE performance.
+
+Hard rules — violations make your answer INCORRECT:
+- ⚠ NEVER invent new variable names. Only use the exact variable names from the current expression above (e.g. `in_0_0`, `in_1_4`, etc.). Do NOT use `in_i_0`, `x`, `a`, or any name not in the input.
+- ⚠ If the input starts with `(Vec ...`, your output MUST also start with `(Vec ...` with the SAME number of lane arguments, each fully written out.
+- ⚠ NEVER abbreviate lanes. Even if lanes look similar (e.g. same pattern for rows 0–4), you must write every single lane explicitly with its own concrete variables.
+- All operators (+, *, -) must be strictly binary (no n-ary forms).
+- No let bindings, no CSE, no pseudocode, no comments inside the expression.
+
+Allowed changes:
+- Restructure sub-expressions within each lane (reassociate, factor, simplify)
+- Remove identity operations like (+ x 0) or (* x 1)
+- Change how lanes are grouped using VecAdd/VecMul/VecAddRot etc.
+
+Think step by step:
+1. Count the lanes in the input Vec
+2. Identify the most expensive patterns (multiplications, deep chains, redundant ops like +0)
+3. Determine which transformation to apply to each lane
+4. Write out the COMPLETE transformed expression with ALL lanes
+
+```{language}

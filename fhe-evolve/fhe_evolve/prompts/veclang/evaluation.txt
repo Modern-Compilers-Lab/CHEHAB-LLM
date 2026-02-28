@@ -1,0 +1,17 @@
+Evaluate this VecLang FHE expression. Score each dimension from 0.0 to 1.0:
+
+1. Correctness: Does it implement the intended computation?
+2. Efficiency: Is the multiplicative depth minimal? Are redundant operations removed?
+3. Vectorization: Does it use SIMD vector operations where beneficial?
+
+```veclang
+{current_program}
+```
+
+Return JSON only:
+{{
+    "correctness": [0.0-1.0],
+    "efficiency": [0.0-1.0],
+    "vectorization": [0.0-1.0],
+    "reasoning": "[brief explanation]"
+}}

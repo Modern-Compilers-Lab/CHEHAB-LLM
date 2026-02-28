@@ -1,0 +1,94 @@
+# FHE-Evolve default configuration
+# Evolutionary optimisation for FHE veclang expressions
+
+# Global settings
+max_iterations: 100
+checkpoint_interval: 10
+log_level: "INFO"
+language: "veclang"
+file_suffix: ".vec"
+max_expression_length: 100000
+
+# Pluggable modules (set to null for built-in defaults)
+expression_validator_module: null
+
+# LLM configuration
+llm:
+  api_base: "https://api.openai.com/v1"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 4096
+  timeout: 120
+  retries: 3
+  retry_delay: 5
+  models:
+    - name: "gpt-4"
+      weight: 0.7
+    - name: "gpt-3.5-turbo"
+      weight: 0.3
+  evaluator_models:
+    - name: "gpt-4"
+      weight: 1.0
+
+# Prompt configuration
+prompt:
+  # Path is relative to this config file's directory
+  template_dir: "../fhe_evolve/prompts/veclang"
+  system_message: "system_message"
+  num_top_programs: 3
+  num_diverse_programs: 2
+  include_artifacts: true
+  use_template_stochasticity: true
+  template_variations:
+    optimization_focus:
+      - "Focus on reducing **multiplicative depth** — this is the single most impactful optimization for FHE performance. Look for multiplication chains that can be shortened by factoring, reassociating, or distributing."
+      - "Focus on **eliminating redundant operations** — remove identity ops like (+ x 0), (* x 1), double negations, and unnecessary nesting. Every operation removed is one less encrypted computation."
+      - "Focus on **vectorization** — look for lanes that compute structurally similar expressions on shifted inputs. Pack them into a single vector and use VecAdd/VecMul with rotations to process all lanes in one SIMD operation."
+      - "Focus on **tree balancing and reassociation** — flatten left-leaning or right-leaning chains into balanced binary trees. A balanced tree of N additions has depth log2(N) instead of N-1."
+      - "Focus on **algebraic simplification** — apply commutativity, associativity, and distributivity to find simpler equivalent forms. Look for patterns like (+ (+ a b) (+ a c)) which equals (+ (* 2 a) (+ b c)) — but only when the algebraic form actually reduces depth or ops."
+      - "Focus on **rotation fusion** — if the expression rotates a vector and then adds/multiplies it, use VecAddRot/VecMulRot instead. Each fused op saves one rotation step."
+  max_artifact_bytes: 32768
+  artifact_security_filter: true
+  code_length_threshold: 10000
+  suggest_simplification_after_chars: 10000
+  include_changes_under_chars: 500
+  concise_implementation_max_lines: 10
+  comprehensive_implementation_min_lines: 50
+
+# Database configuration
+database:
+  population_size: 200
+  archive_size: 50
+  num_islands: 4
+  feature_dimensions:
+    - "raw_mul_depth"
+    - "raw_total_ops"
+  feature_bins: 10
+  exploration_ratio: 0.3
+  exploitation_ratio: 0.4
+  elite_selection_ratio: 0.3
+  migration_interval: 10
+  migration_rate: 0.1
+  dedup_enabled: true
+  db_path: null
+  log_prompts: false
+  cleanup_old_artifacts: true
+  artifact_retention_days: 7
+
+# Evaluator configuration
+evaluator:
+  parallel_evaluations: 4
+  timeout: 300
+  cascade_stages: 1
+  evaluation_budget: null
+  llm_feedback: false
+
+# Evolution trace
+evolution_trace:
+  enabled: false
+  format: "jsonl"
+  output_path: null
+  include_code: true
+  include_prompts: false
+  buffer_size: 100
+  compress: false
