@@ -1,7 +1,7 @@
 # FHE-Evolve test configuration for veclang evaluator
 # Minimal config for verifying the evaluator works correctly
 
-max_iterations: 3
+max_iterations: 20
 checkpoint_interval: 1
 log_level: "DEBUG"
 language: "veclang"
@@ -14,15 +14,15 @@ llm:
   api_base: "https://openrouter.ai/api/v1"
   temperature: 0.7
   top_p: 0.95
-  max_tokens: 4096
-  timeout: 120
+  max_tokens: 16384
+  timeout: 300
   retries: 2
   retry_delay: 5
   models:
-    - name: "gpt-4"
+    - name: "qwen/qwen3-235b-a22b-2507"
       weight: 1.0
   evaluator_models:
-    - name: "gpt-4"
+    - name: "qwen/qwen3-235b-a22b-2507"
       weight: 1.0
 
 prompt:
@@ -33,15 +33,6 @@ prompt:
   num_top_programs: 3
   num_diverse_programs: 2
   include_artifacts: true
-  use_template_stochasticity: true
-  template_variations:
-    optimization_focus:
-      - "Focus on reducing **multiplicative depth** — this is the single most impactful optimization for FHE performance. Look for multiplication chains that can be shortened by factoring, reassociating, or distributing."
-      - "Focus on **eliminating redundant operations** — remove identity ops like (+ x 0), (* x 1), double negations, and unnecessary nesting. Every operation removed is one less encrypted computation."
-      - "Focus on **vectorization** — look for lanes that compute structurally similar expressions on shifted inputs. Pack them into a single vector and use VecAdd/VecMul with rotations to process all lanes in one SIMD operation."
-      - "Focus on **tree balancing and reassociation** — flatten left-leaning or right-leaning chains into balanced binary trees. A balanced tree of N additions has depth log2(N) instead of N-1."
-      - "Focus on **algebraic simplification** — apply commutativity, associativity, and distributivity to find simpler equivalent forms. Look for patterns like (+ (+ a b) (+ a c)) which equals (+ (* 2 a) (+ b c)) — but only when the algebraic form actually reduces depth or ops."
-      - "Focus on **rotation fusion** — if the expression rotates a vector and then adds/multiplies it, use VecAddRot/VecMulRot instead. Each fused op saves one rotation step."
   max_artifact_bytes: 32768
   artifact_security_filter: true
   code_length_threshold: 10000
@@ -51,12 +42,12 @@ prompt:
   comprehensive_implementation_min_lines: 50
 
 database:
-  population_size: 10
-  archive_size: 5
+  population_size: 20
+  archive_size: 10
   num_islands: 2
   feature_dimensions:
-    - "raw_mul_depth"
     - "raw_weighted_cost"
+    - "raw_mul_depth"
   feature_bins: 5
   exploration_ratio: 0.3
   exploitation_ratio: 0.4
@@ -65,14 +56,15 @@ database:
   migration_rate: 0.1
   dedup_enabled: true
   db_path: null
-  log_prompts: false
+  log_prompts: true
   cleanup_old_artifacts: true
   artifact_retention_days: 7
 
 evaluator:
   parallel_evaluations: 2
-  timeout: 60
-  cascade_stages: 1
+  timeout: 1500
+  cascade_evaluation: false
+  cascade_stages: 0
   evaluation_budget: null
   llm_feedback: false
 

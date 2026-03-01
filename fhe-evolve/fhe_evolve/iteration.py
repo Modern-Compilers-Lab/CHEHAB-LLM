@@ -85,9 +85,15 @@ async def run_iteration_with_shared_db(
         iteration_start = time.time()
 
         # Generate new expression
+        llm_seed = (
+            int(config.random_seed) + int(iteration)
+            if config.random_seed is not None
+            else None
+        )
         llm_response = await llm_ensemble.generate_with_context(
             system_message=prompt["system"],
             messages=[{"role": "user", "content": prompt["user"]}],
+            seed=llm_seed,
         )
 
         # Parse full expression from LLM response

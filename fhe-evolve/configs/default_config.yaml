@@ -61,8 +61,10 @@ database:
   archive_size: 50
   num_islands: 4
   feature_dimensions:
-    - "raw_mul_depth"
+    - "raw_weighted_cost"
     - "raw_total_ops"
+    - "raw_expression_depth"
+    - "raw_mul_depth"
   feature_bins: 10
   exploration_ratio: 0.3
   exploitation_ratio: 0.4

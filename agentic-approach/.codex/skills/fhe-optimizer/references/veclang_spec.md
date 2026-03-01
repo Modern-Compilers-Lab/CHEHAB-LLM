@@ -31,12 +31,12 @@ Notes:
 
 ## Scalar Operations (prefix S-expression)
 
-| Operator       | Form         | Notes                            |
-| -------------- | ------------ | -------------------------------- |
-| Addition       | `(+ a b)`  | Binary only                      |
-| Multiplication | `(* a b)`  | Binary only                      |
-| Subtraction    | `(- a b)`  | Binary                           |
-| Negation       | `(- a)`    | Unary. No separate `neg` token |
+| Operator       | Form        | Notes                            |
+| -------------- | ----------- | -------------------------------- |
+| Addition       | `(+ a b)` | Binary only                      |
+| Multiplication | `(* a b)` | Binary only                      |
+| Subtraction    | `(- a b)` | Binary                           |
+| Negation       | `(- a)`   | Unary. No separate `neg` token |
 
 ## Vector Operations
 

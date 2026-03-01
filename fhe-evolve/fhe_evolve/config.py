@@ -179,7 +179,14 @@ class DatabaseConfig:
     exploration_ratio: float = 0.2
     exploitation_ratio: float = 0.7
     diversity_metric: str = "edit_distance"
-    feature_dimensions: List[str] = field(default_factory=lambda: ["complexity", "diversity"])
+    feature_dimensions: List[str] = field(
+        default_factory=lambda: [
+            "raw_weighted_cost",
+            "raw_total_ops",
+            "raw_expression_depth",
+            "raw_mul_depth",
+        ]
+    )
     feature_bins: Union[int, Dict[str, int]] = 10
     diversity_reference_size: int = 20
     migration_interval: int = 50

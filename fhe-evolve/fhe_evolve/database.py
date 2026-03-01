@@ -490,7 +490,15 @@ class ProgramDatabase:
                     num_bins = self.feature_bins_per_dim.get("score", self.feature_bins)
                     coords.append(max(0, min(num_bins - 1, int(scaled * num_bins))))
             else:
-                raise ValueError(f"Feature dimension '{dim}' not found in metrics or built-ins.")
+                # Feature dimension not found in metrics or built-ins.
+                # Default to bin 0 (e.g. when compiler metrics are unavailable
+                # for failed programs).
+                logger.warning(
+                    "Feature dimension '%s' missing from metrics for program %s; "
+                    "defaulting to bin 0.",
+                    dim, program.id,
+                )
+                coords.append(0)
         return coords
 
     def _calculate_complexity_bin(self, complexity):

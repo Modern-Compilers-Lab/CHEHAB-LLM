@@ -186,10 +186,17 @@ def _run_iteration_worker(
 
         # Generate code modification (sync wrapper for async)
         try:
+            # Fuzz LLM seed by iteration to avoid identical rewrites across generations.
+            llm_seed = (
+                int(_worker_config.random_seed) + int(iteration)
+                if _worker_config.random_seed is not None
+                else None
+            )
             llm_response = asyncio.run(
                 _worker_llm_ensemble.generate_with_context(
                     system_message=prompt["system"],
                     messages=[{"role": "user", "content": prompt["user"]}],
+                    seed=llm_seed,
                 )
             )
         except Exception as e:

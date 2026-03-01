@@ -18,26 +18,26 @@ Feature coordinates: {feature_coords}
 
 # Rewrite Instructions
 
-{optimization_focus}
+This is a **single-step mutation** task.
+Produce one **single, complete** VecLang expression semantically equivalent to the current expression with better combined fitness.
 
-Produce a single, complete VecLang expression that is semantically equivalent to the current expression but has better FHE performance.
+Metric priorities for this mutation:
+1. Lower `raw_mul_depth` (highest priority).
+2. Lower `raw_total_ops` and `raw_expression_depth` without regressing (1).
+3. Lower `raw_weighted_cost` as runtime-oriented tie-break.
+4. Improve `execution_time_ms` when improvement is likely stable (not noise).
 
-Hard rules — violations make your answer INCORRECT:
-- ⚠ NEVER invent new variable names. Only use the exact variable names from the current expression above (e.g. `in_0_0`, `in_1_4`, etc.). Do NOT use `in_i_0`, `x`, `a`, or any name not in the input.
-- ⚠ If the input starts with `(Vec ...`, your output MUST also start with `(Vec ...` with the SAME number of lane arguments, each fully written out.
-- ⚠ NEVER abbreviate lanes. Even if lanes look similar (e.g. same pattern for rows 0–4), you must write every single lane explicitly with its own concrete variables.
-- All operators (+, *, -) must be strictly binary (no n-ary forms).
-- No let bindings, no CSE, no pseudocode, no comments inside the expression.
+Noise guidance:
+- Treat `remaining_noise_budget` as a safety constraint; avoid rewrites likely to reduce it.
+- Do not increase multiplication chains unless there is a strong structural gain that still improves fitness.
 
-Allowed changes:
-- Restructure sub-expressions within each lane (reassociate, factor, simplify)
-- Remove identity operations like (+ x 0) or (* x 1)
-- Change how lanes are grouped using VecAdd/VecMul/VecAddRot etc.
-
-Think step by step:
-1. Count the lanes in the input Vec
-2. Identify the most expensive patterns (multiplications, deep chains, redundant ops like +0)
-3. Determine which transformation to apply to each lane
-4. Write out the COMPLETE transformed expression with ALL lanes
+Hard constraints (violations make the answer INVALID):
+- Use only variable names from the current expression — do NOT invent new names.
+- Write every node explicitly — no abbreviations, ellipsis, pseudocode, or comments.
+- Same number of output lanes as the input. Count before and after — must be identical.
+- Semantic equivalence: same output values in the same lane positions for all inputs.
+- Output exactly one candidate expression (no alternatives, no search plan).
 
 ```{language}
+
+```

@@ -137,7 +137,7 @@ class VecLangRunnerConfig:
     default_input_value: int = 1
     input_values: Optional[Dict[str, Any]] = None
     timeout_seconds: float = 120.0
-    execution_runs: int = 3
+    execution_runs: int = 10
     cleanup: bool = False
 
     def __post_init__(self) -> None:

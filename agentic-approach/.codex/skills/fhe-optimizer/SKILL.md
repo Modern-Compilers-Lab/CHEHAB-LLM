@@ -17,10 +17,10 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost)       |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
 | Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                            |
-| Understand FHE optimization concepts | Read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                    |
-| Understand VecLang syntax            | Read [references/veclang_spec.md](references/veclang_spec.md)                                                  |
-| Understand cost metrics              | Read [references/metrics.md](references/metrics.md)                                                            |
-| Understand MCP workflow              | Read [references/mcp_workflow.md](references/mcp_workflow.md)                                                  |
+| Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                     |
+| Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                                   |
+| Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                             |
+| Understand MCP workflow              | Read[references/mcp_workflow.md](references/mcp_workflow.md)                                                   |
 
 ## Local Tools (tools/)
 
