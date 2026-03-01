@@ -146,6 +146,14 @@ class Evaluator:
         """
         start_time = time.time()
         program_id_str = f" {program_id}" if program_id else ""
+        logger.info(
+            "Evaluation start | program_id=%s code_chars=%d cascade=%s timeout=%ss max_retries=%d",
+            program_id if program_id else "<none>",
+            len(program_code),
+            self.config.cascade_evaluation,
+            self.config.timeout,
+            self.config.max_retries,
+        )
 
         # Check if artifacts are enabled
         artifacts_enabled = os.environ.get("ENABLE_ARTIFACTS", "true").lower() == "true"
@@ -153,6 +161,12 @@ class Evaluator:
         # Retry logic for evaluation
         last_exception = None
         for attempt in range(self.config.max_retries + 1):
+            logger.info(
+                "Evaluation attempt | program_id=%s attempt=%d/%d",
+                program_id if program_id else "<none>",
+                attempt + 1,
+                self.config.max_retries + 1,
+            )
             # Create a temporary file for the program
             with tempfile.NamedTemporaryFile(suffix=self.program_suffix, delete=False) as temp_file:
                 temp_file.write(program_code.encode("utf-8"))

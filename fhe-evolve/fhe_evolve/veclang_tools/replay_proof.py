@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
+
+from fhe_evolve.logging_utils import ensure_console_logging
 
 from .contracts import apply_adapter_values
 from .contracts import contract_from_dict
@@ -14,12 +17,17 @@ from .semantics import evaluate_expr, validate_chehab
 from .smt import _run_external_solver
 from .verify import verify_equivalence
 
+logger = logging.getLogger(__name__)
+
 
 def _read_manifest(path: Path) -> Dict[str, Any]:
+    logger.info("Reading verification manifest | path=%s", path)
     if not path.exists():
+        logger.error("Manifest file does not exist | path=%s", path)
         raise ValueError(f"Manifest does not exist: {path}")
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
+        logger.error("Manifest is not a JSON object | path=%s", path)
         raise ValueError("Manifest must be a JSON object")
     return raw
 
@@ -113,9 +121,11 @@ def _counterexample_match(
 
 def replay_manifest(manifest_path: str | Path) -> Dict[str, Any]:
     manifest_file = Path(manifest_path)
+    logger.info("Replaying proof manifest | path=%s", manifest_file)
     manifest = _read_manifest(manifest_file)
     schema = manifest.get("schema_version")
     if schema != ARTIFACT_SCHEMA_VERSION:
+        logger.error("Unsupported manifest schema | schema=%r", schema)
         raise ValueError(f"Unsupported schema_version: {schema!r}")
 
     inputs = _require_map(manifest, "inputs")
@@ -154,6 +164,11 @@ def replay_manifest(manifest_path: str | Path) -> Dict[str, Any]:
         smt_corroborate_with=corroborate_with,
         proof_output_dir=None,
     )
+    logger.info(
+        "Replay verify_equivalence finished | expected_status=%s replayed_status=%s",
+        expected.get("status"),
+        replay.status,
+    )
 
     query_replay: List[Dict[str, Any]] = []
     query_name = files.get("smt2_query")
@@ -174,6 +189,13 @@ def replay_manifest(manifest_path: str | Path) -> Dict[str, Any]:
         contract_raw,
     )
 
+    logger.info(
+        "Replay checks complete | status_match=%s query_solver_match=%s counterexample_match=%s",
+        replay.status == expected.get("status"),
+        query_match,
+        counterexample_match,
+    )
+
     return {
         "schema_version": schema,
         "manifest_path": str(manifest_file),
@@ -192,6 +214,7 @@ def replay_manifest(manifest_path: str | Path) -> Dict[str, Any]:
 
 
 def _main() -> int:
+    ensure_console_logging(logging.INFO)
     parser = argparse.ArgumentParser(description="Replay and validate a saved verification manifest.")
     parser.add_argument("manifest", help="Path to manifest.json produced by verify_equivalence")
     args = parser.parse_args()
@@ -205,6 +228,7 @@ def _main() -> int:
         and report["query_solver_match"] is not False
         and report["counterexample_match"] is not False
     )
+    logger.info("Replay proof completed | ok=%s", ok)
     return 0 if ok else 1
 
 

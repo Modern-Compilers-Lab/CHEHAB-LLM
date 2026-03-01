@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 from typing import List, Tuple
 
 from .ast import Const, Expr, Op, Var
+
+logger = logging.getLogger(__name__)
 
 
 class ParseError(ValueError):
@@ -36,14 +39,22 @@ def tokenize(s: str) -> List[Token]:
 
 
 def parse_sexpr(s: str) -> Expr:
+    logger.debug("Parsing s-expression | chars=%d", len(s))
     tokens = tokenize(s)
     if not tokens:
+        logger.warning("Parse failed: empty input")
         raise ParseError("Empty input")
     expr, idx = _parse_tokens(tokens, 0)
     if idx != len(tokens):
         trailing = tokens[idx:]
         pos = trailing[0].pos
+        logger.warning(
+            "Parse failed: trailing tokens | position=%d trailing=%s",
+            pos,
+            [t.value for t in trailing],
+        )
         raise ParseError(f"Unexpected trailing tokens at position {pos}: {[t.value for t in trailing]}")
+    logger.debug("S-expression parsed successfully")
     return expr
 
 

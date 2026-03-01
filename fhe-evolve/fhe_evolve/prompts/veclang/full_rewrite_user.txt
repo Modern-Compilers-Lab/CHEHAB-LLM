@@ -20,23 +20,13 @@ Feature coordinates: {feature_coords}
 
 This is a **single-step mutation** task.
 Produce one **single, complete** VecLang expression semantically equivalent to the current expression with better combined fitness.
+The system values diversity across feature-space dimensions: {feature_dimensions}.
 
-Metric priorities for this mutation:
-1. Lower `raw_mul_depth` (highest priority).
-2. Lower `raw_total_ops` and `raw_expression_depth` without regressing (1).
-3. Lower `raw_weighted_cost` as runtime-oriented tie-break.
-4. Improve `execution_time_ms` when improvement is likely stable (not noise).
-
-Noise guidance:
-- Treat `remaining_noise_budget` as a safety constraint; avoid rewrites likely to reduce it.
-- Do not increase multiplication chains unless there is a strong structural gain that still improves fitness.
-
-Hard constraints (violations make the answer INVALID):
-- Use only variable names from the current expression — do NOT invent new names.
-- Write every node explicitly — no abbreviations, ellipsis, pseudocode, or comments.
-- Same number of output lanes as the input. Count before and after — must be identical.
-- Semantic equivalence: same output values in the same lane positions for all inputs.
-- Output exactly one candidate expression (no alternatives, no search plan).
+Diversity and anti-collapse guidance:
+- Avoid trivial restatements of the same expression form.
+- Do not return the same normalized expression as the current one.
+- Do not copy the dominant structure from recent attempts in evolution history unless it clearly improves fitness.
+- Internally consider at least 3 structurally different rewrites, then output only the best single candidate.
 
 ```{language}
 

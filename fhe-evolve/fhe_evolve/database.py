@@ -88,6 +88,17 @@ class Program:
         return cls(**filtered_data)
 
 
+@dataclass
+class AddProgramResult:
+    """Result of attempting to add a program to the population."""
+
+    program_id: str
+    accepted: bool
+    island_idx: int
+    reason: str
+    expression_hash: Optional[str] = None
+
+
 class ProgramDatabase:
     """
     Database for storing and sampling programs during evolution.
@@ -155,43 +166,25 @@ class ProgramDatabase:
     # Hash-based deduplication (replaces embedding novelty)
     # ------------------------------------------------------------------
 
-    def _is_novel(self, program_id: str, island_idx: int) -> bool:
-        """Check novelty via normalized expression hash.
+    def _get_expression_hash(self, code: str) -> str:
+        return expression_hash(code)
 
-        Returns True if the expression is novel (not a duplicate) for the island.
-        """
+    def _is_novel_hash(self, expr_hash: str, island_idx: int) -> bool:
+        """Check novelty via normalized expression hash for an island."""
         if not self.config.dedup_enabled:
             return True
-
-        program = self.programs.get(program_id)
-        if program is None:
-            return True
-
-        expr_hash = expression_hash(program.code)
-
-        if expr_hash in self._expression_hashes[island_idx]:
-            logger.debug(
-                f"Program {program_id} is a duplicate (hash collision) on island {island_idx}"
-            )
-            return False
-
-        # Register hash
-        self._expression_hashes[island_idx].add(expr_hash)
-        return True
+        return expr_hash not in self._expression_hashes[island_idx]
 
     # ------------------------------------------------------------------
     # Core CRUD
     # ------------------------------------------------------------------
 
-    def add(
+    def add_with_status(
         self, program: Program, iteration: int = None, target_island: Optional[int] = None
-    ) -> str:
+    ) -> AddProgramResult:
         if iteration is not None:
             program.iteration_found = iteration
             self.last_iteration = max(self.last_iteration, iteration)
-
-        self.programs[program.id] = program
-        feature_coords = self._calculate_feature_coords(program)
 
         # Determine target island
         if target_island is None and program.parent_id:
@@ -206,13 +199,32 @@ class ProgramDatabase:
             island_idx = self.current_island
 
         island_idx = island_idx % len(self.islands)
+        program.metadata["island"] = island_idx
+
+        expr_hash = self._get_expression_hash(program.code)
 
         # Hash-based novelty check
-        if not self._is_novel(program.id, island_idx):
+        if not self._is_novel_hash(expr_hash, island_idx):
             logger.debug(
-                f"Program {program.id} failed novelty check (duplicate) on island {island_idx}"
+                "Program %s rejected | reason=duplicate_hash island=%d parent=%s hash=%s",
+                program.id,
+                island_idx,
+                program.parent_id,
+                expr_hash,
             )
-            return program.id
+            return AddProgramResult(
+                program_id=program.id,
+                accepted=False,
+                island_idx=island_idx,
+                reason="duplicate_hash",
+                expression_hash=expr_hash,
+            )
+
+        if self.config.dedup_enabled:
+            self._expression_hashes[island_idx].add(expr_hash)
+
+        self.programs[program.id] = program
+        feature_coords = self._calculate_feature_coords(program)
 
         # MAP-Elites feature map update
         feature_key = self._feature_coords_to_key(feature_coords)
@@ -239,7 +251,6 @@ class ProgramDatabase:
             island_feature_map[feature_key] = program.id
 
         self.islands[island_idx].add(program.id)
-        program.metadata["island"] = island_idx
         self._update_archive(program)
         self._enforce_population_limit(exclude_program_id=program.id)
         self._update_best_program(program)
@@ -249,7 +260,23 @@ class ProgramDatabase:
             self._save_program(program)
 
         logger.debug(f"Added program {program.id} to island {island_idx}")
-        return program.id
+        return AddProgramResult(
+            program_id=program.id,
+            accepted=True,
+            island_idx=island_idx,
+            reason="accepted",
+            expression_hash=expr_hash,
+        )
+
+    def add(
+        self, program: Program, iteration: int = None, target_island: Optional[int] = None
+    ) -> str:
+        result = self.add_with_status(
+            program,
+            iteration=iteration,
+            target_island=target_island,
+        )
+        return result.program_id
 
     def get(self, program_id: str) -> Optional[Program]:
         return self.programs.get(program_id)
@@ -416,12 +443,14 @@ class ProgramDatabase:
         if len(self.island_best_programs) != len(self.islands):
             self.island_best_programs = [None] * len(self.islands)
 
-        # Rebuild hash sets from loaded programs
+        # Rebuild hash sets from active island members only.
+        # This avoids treating stale/unassigned programs as live novelty blockers.
         self._expression_hashes = [set() for _ in range(len(self.islands))]
-        for program in self.programs.values():
-            island_idx = program.metadata.get("island", 0)
-            if island_idx < len(self._expression_hashes):
-                self._expression_hashes[island_idx].add(expression_hash(program.code))
+        for island_idx, island in enumerate(self.islands):
+            for program_id in island:
+                program = self.programs.get(program_id)
+                if program is not None:
+                    self._expression_hashes[island_idx].add(self._get_expression_hash(program.code))
 
         logger.info(f"Loaded database with {len(self.programs)} programs from {path}")
         self.log_island_status()
@@ -576,16 +605,9 @@ class ProgramDatabase:
         current_island_programs = self.islands[self.current_island]
         if not current_island_programs:
             if self.best_program_id and self.best_program_id in self.programs:
-                best = self.programs[self.best_program_id]
-                copy = Program(
-                    id=str(uuid.uuid4()), code=best.code,
-                    language=best.language, parent_id=best.id,
-                    generation=best.generation, metrics=best.metrics.copy(),
-                    metadata={"island": self.current_island},
-                )
-                self.programs[copy.id] = copy
-                self.islands[self.current_island].add(copy.id)
-                return copy
+                # Use the best known parent directly; do not inject clones into the
+                # database, which bypasses novelty checks and amplifies duplicates.
+                return self.programs[self.best_program_id]
             return next(iter(self.programs.values()))
         valid = [pid for pid in current_island_programs if pid in self.programs]
         if not valid:
@@ -604,6 +626,14 @@ class ProgramDatabase:
     def _sample_random_parent(self):
         if not self.programs:
             raise ValueError("No programs available")
+
+        active_ids = set()
+        for island in self.islands:
+            active_ids.update(pid for pid in island if pid in self.programs)
+
+        if active_ids:
+            return self.programs[random.choice(list(active_ids))]
+
         return self.programs[random.choice(list(self.programs.keys()))]
 
     def _sample_from_island_weighted(self, island_id):

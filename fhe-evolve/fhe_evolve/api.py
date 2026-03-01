@@ -4,6 +4,7 @@ High-level API for using FHE-Evolve as a library.
 
 import asyncio
 import inspect
+import logging
 import os
 import tempfile
 import uuid
@@ -14,6 +15,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 from fhe_evolve.controller import FHEEvolve
 from fhe_evolve.config import Config, load_config, LLMModelConfig
 from fhe_evolve.database import Program
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -52,6 +55,15 @@ def run_evolution(
     Returns:
         EvolutionResult with best expression and metrics
     """
+    logger.info(
+        "run_evolution invoked | initial_program_type=%s evaluator_type=%s config_type=%s iterations=%s output_dir=%s cleanup=%s",
+        type(initial_program).__name__,
+        type(evaluator).__name__,
+        type(config).__name__ if config is not None else None,
+        iterations,
+        output_dir,
+        cleanup,
+    )
     return asyncio.run(
         _run_evolution_async(initial_program, evaluator, config, iterations, output_dir, cleanup)
     )
@@ -75,8 +87,15 @@ async def _run_evolution_async(
             config_obj = config
         else:
             config_obj = load_config(str(config))
+        logger.info(
+            "Resolved evolution config | source=%s model_count=%d evaluator_model_count=%d",
+            "default" if config is None else type(config).__name__,
+            len(config_obj.llm.models),
+            len(config_obj.llm.evaluator_models),
+        )
 
         if not config_obj.llm.models:
+            logger.error("Evolution aborted: no LLM models configured")
             raise ValueError(
                 "No LLM models configured. Please provide a config with LLM models."
             )
@@ -84,12 +103,20 @@ async def _run_evolution_async(
         if output_dir is None and cleanup:
             temp_dir = tempfile.mkdtemp(prefix="fhe_evolve_")
             actual_output_dir = temp_dir
+            logger.info("Created temporary output directory | path=%s", actual_output_dir)
         else:
             actual_output_dir = output_dir or "fhe_evolve_output"
             os.makedirs(actual_output_dir, exist_ok=True)
+            logger.info("Using persistent output directory | path=%s", actual_output_dir)
 
         program_path = _prepare_program(initial_program, temp_dir, temp_files)
         evaluator_path = _prepare_evaluator(evaluator, temp_dir, temp_files)
+        logger.info(
+            "Prepared evolution inputs | program_path=%s evaluator_path=%s temp_files=%d",
+            program_path,
+            evaluator_path,
+            len(temp_files),
+        )
 
         controller = FHEEvolve(
             initial_program_path=program_path,
@@ -113,6 +140,13 @@ async def _run_evolution_async(
                 if numeric_metrics:
                     best_score = sum(numeric_metrics) / len(numeric_metrics)
 
+        logger.info(
+            "Evolution finished | best_program_id=%s best_score=%.6f metrics_count=%d",
+            best_program.id if best_program else None,
+            best_score,
+            len(metrics),
+        )
+
         return EvolutionResult(
             best_program=best_program,
             best_score=best_score,
@@ -123,17 +157,22 @@ async def _run_evolution_async(
 
     finally:
         if cleanup:
+            logger.info(
+                "Cleaning temporary evolution resources | temp_file_count=%d temp_dir=%s",
+                len(temp_files),
+                temp_dir,
+            )
             for temp_file in temp_files:
                 try:
                     os.unlink(temp_file)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("Failed to remove temp file | path=%s error=%s", temp_file, exc)
             if temp_dir and os.path.exists(temp_dir):
                 import shutil
                 try:
                     shutil.rmtree(temp_dir)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("Failed to remove temp directory | path=%s error=%s", temp_dir, exc)
 
 
 def _prepare_program(
@@ -141,6 +180,7 @@ def _prepare_program(
 ) -> str:
     if isinstance(initial_program, (str, Path)):
         if os.path.exists(str(initial_program)):
+            logger.debug("Initial program provided as file path | path=%s", initial_program)
             return str(initial_program)
 
     if isinstance(initial_program, list):
@@ -155,6 +195,7 @@ def _prepare_program(
     with open(program_file, "w") as f:
         f.write(code)
     temp_files.append(program_file)
+    logger.debug("Wrote temporary initial program file | path=%s chars=%d", program_file, len(code))
     return program_file
 
 
@@ -163,6 +204,7 @@ def _prepare_evaluator(
 ) -> str:
     if isinstance(evaluator, (str, Path)):
         if os.path.exists(str(evaluator)):
+            logger.debug("Evaluator provided as file path | path=%s", evaluator)
             return str(evaluator)
 
     if callable(evaluator):
@@ -189,6 +231,7 @@ def evaluate(program_path):
     with open(eval_file, "w") as f:
         f.write(evaluator_code)
     temp_files.append(eval_file)
+    logger.debug("Wrote temporary evaluator file | path=%s chars=%d", eval_file, len(evaluator_code))
     return eval_file
 
 

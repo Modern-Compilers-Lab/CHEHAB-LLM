@@ -11,6 +11,7 @@ from typing import Dict, List, Optional
 
 from fhe_evolve import FHEEvolve
 from fhe_evolve.config import Config, load_config
+from fhe_evolve.logging_utils import ensure_console_logging
 
 logger = logging.getLogger(__name__)
 
@@ -40,16 +41,27 @@ def parse_args() -> argparse.Namespace:
 
 async def main_async() -> int:
     args = parse_args()
+    ensure_console_logging(args.log_level or logging.INFO)
+    logger.info(
+        "CLI start | initial_program=%s evaluation_file=%s output=%s iterations=%s target_score=%s checkpoint=%s",
+        args.initial_program,
+        args.evaluation_file,
+        args.output,
+        args.iterations,
+        args.target_score,
+        args.checkpoint,
+    )
 
     if not os.path.exists(args.initial_program):
-        print(f"Error: Initial expression file '{args.initial_program}' not found")
+        logger.error("Initial expression file not found | path=%s", args.initial_program)
         return 1
 
     if not os.path.exists(args.evaluation_file):
-        print(f"Error: Evaluation file '{args.evaluation_file}' not found")
+        logger.error("Evaluation file not found | path=%s", args.evaluation_file)
         return 1
 
     config = load_config(args.config)
+    logger.info("Loaded configuration | config_path=%s log_level=%s", args.config, config.log_level)
 
     if args.api_base or args.primary_model or args.secondary_model:
         if args.api_base:
@@ -60,9 +72,9 @@ async def main_async() -> int:
             config.llm.secondary_model = args.secondary_model
         if args.primary_model or args.secondary_model:
             config.llm.rebuild_models()
-            print("Applied CLI model overrides:")
+            logger.info("Applied CLI model overrides")
             for i, model in enumerate(config.llm.models):
-                print(f"  Model {i+1}: {model.name} (weight: {model.weight})")
+                logger.info("Model override | index=%d name=%s weight=%s", i + 1, model.name, model.weight)
 
     try:
         fhe_evolve = FHEEvolve(
@@ -74,19 +86,25 @@ async def main_async() -> int:
 
         if args.checkpoint:
             if not os.path.exists(args.checkpoint):
-                print(f"Error: Checkpoint directory '{args.checkpoint}' not found")
+                logger.error("Checkpoint directory not found | path=%s", args.checkpoint)
                 return 1
-            print(f"Loading checkpoint from {args.checkpoint}")
+            logger.info("Loading checkpoint | path=%s", args.checkpoint)
             fhe_evolve.database.load(args.checkpoint)
-            print(f"Checkpoint loaded (iteration {fhe_evolve.database.last_iteration})")
+            logger.info("Checkpoint loaded | iteration=%d", fhe_evolve.database.last_iteration)
 
         if args.log_level:
             logging.getLogger().setLevel(getattr(logging, args.log_level))
+            logger.info("Applied CLI log level override | level=%s", args.log_level)
 
         best_program = await fhe_evolve.run(
             iterations=args.iterations,
             target_score=args.target_score,
             checkpoint_path=args.checkpoint,
+        )
+        logger.info(
+            "Evolution run finished | best_program_id=%s output_dir=%s",
+            best_program.id if best_program else None,
+            fhe_evolve.output_dir,
         )
 
         checkpoint_dir = os.path.join(fhe_evolve.output_dir, "checkpoints")
@@ -104,7 +122,8 @@ async def main_async() -> int:
 
         print("\nEvolution complete!")
         print("Best expression metrics:")
-        for name, value in best_program.metrics.items():
+        best_metrics = best_program.metrics if best_program else {}
+        for name, value in best_metrics.items():
             if isinstance(value, (int, float)):
                 print(f"  {name}: {value:.4f}")
             else:
@@ -117,9 +136,7 @@ async def main_async() -> int:
         return 0
 
     except Exception as e:
-        print(f"Error: {str(e)}")
-        import traceback
-        traceback.print_exc()
+        logger.exception("CLI execution failed: %s", e)
         return 1
 
 

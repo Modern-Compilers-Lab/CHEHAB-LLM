@@ -3,12 +3,15 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import logging
 from pathlib import Path
 import platform
 import uuid
 from typing import Any, Dict, Mapping, Optional
 
 from .contracts import EquivalenceContract, contract_to_dict
+
+logger = logging.getLogger(__name__)
 
 
 ARTIFACT_SCHEMA_VERSION = "fhe-proof-v1"
@@ -47,6 +50,7 @@ def create_artifact_dir(base_dir: str | Path) -> Path:
     dirname = f"verify_{stamp}_{uuid.uuid4().hex[:8]}"
     out = root / dirname
     out.mkdir(parents=True, exist_ok=False)
+    logger.info("Created proof artifact directory | path=%s", out)
     return out
 
 
@@ -66,6 +70,14 @@ def write_artifacts(
     symbolic_certificate: Optional[Mapping[str, Any]],
     counterexample: Optional[Mapping[str, Any]],
 ) -> Dict[str, str]:
+    logger.info(
+        "Writing proof artifacts | base_dir=%s status=%s has_smt2=%s has_symbolic_certificate=%s has_counterexample=%s",
+        base_dir,
+        verify_status,
+        smt2_query is not None,
+        symbolic_certificate is not None,
+        counterexample is not None,
+    )
     out_dir = create_artifact_dir(base_dir)
     files: Dict[str, str] = {}
 
@@ -114,6 +126,8 @@ def write_artifacts(
         },
     }
     _write_json(manifest_path, manifest)
+
+    logger.info("Proof artifacts written | artifact_dir=%s manifest=%s", out_dir, manifest_path)
 
     return {
         "artifact_dir": str(out_dir),

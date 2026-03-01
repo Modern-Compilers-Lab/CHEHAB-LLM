@@ -67,24 +67,6 @@ Notes:
 4. Vector ops (`VecAdd`, `VecMinus`, `VecMul`, `VecNeg`, `VecAddRot`, `VecMinusRot`, `VecMulRot`, `<<`) operate lane-wise and preserve the lane count of their inputs.
 5. The output must have exactly the same number of lanes as the input.
 
-**Critical — Vec lane semantics:**
-`(Vec e0 e1 e2)` is a 3-lane vector where lane 0 = e0, lane 1 = e1, lane 2 = e2. The lanes are INDEPENDENT — they are NOT summed. Merging two lanes with `+`, e.g. `(Vec (+ e0 e1) e2)`, produces a DIFFERENT 2-lane vector: lane 0 = e0+e1, lane 1 = e2. That is NOT equivalent to the original 3-lane form.
-
-## Fused Rotation Semantics (Vec*Rot)
-
-`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
-
-```
-rot = (<< v k)
-result = op(v, rot)
-```
-
-When used for vectorization, `v` is typically a packed vector of length `2N` and `k = N`, so the rotation aligns the two halves lane-wise.
-
-## SIMD Batching
-
-If SIMD batching is claimed, it must be explicit in the expression. The optimized form must contain vector operations (`VecAdd`, `VecMinus`, `VecMul`, `VecNeg`, `VecAddRot`, `VecMinusRot`, `VecMulRot`, `<<`) or intermediate `Vec(...)` packing beyond just the outermost result vector.
-
 ---
 
 ## FHE Metrics Context
@@ -93,6 +75,9 @@ Optimization objective: improve combined fitness by reducing structural cost fir
 
 Primary structural metrics:
 - `raw_mul_depth`: maximum number of multiplication nodes (`*`, `VecMul`, `VecMulRot`) on any leaf-to-root path. Lower is best.
+- `raw_rotation_count`: total number of rotation operators (`<<`, `VecAddRot`, `VecMinusRot`, `VecMulRot`). Lower is better.
+
+Secondary diagnostics:
 - `raw_total_ops`: count of all operator nodes. Lower is generally better.
 - `raw_expression_depth`: maximum expression tree depth (leaves count as depth 1). Lower is generally better.
 - `raw_weighted_cost`: weighted proxy of HE runtime cost:
@@ -107,15 +92,7 @@ Runtime/safety metrics:
 
 Priority for a single mutation:
 1. Reduce `raw_mul_depth`.
-2. Reduce `raw_total_ops` and `raw_expression_depth` without hurting (1).
-3. Reduce `raw_weighted_cost` as runtime-oriented tie-break.
+2. Reduce `raw_rotation_count` without hurting (1).
+3. Reduce `raw_total_ops`, `raw_expression_depth`, and `raw_weighted_cost` as tie-breaks.
 4. Improve `execution_time_ms` when likely stable.
 
-Tradeoff guidelines:
-- A rewrite that lowers `raw_mul_depth` is usually worthwhile, even if `raw_total_ops` rises slightly.
-- Vectorization/fused ops may raise node count but still improve weighted/runtime cost; this is acceptable if correctness and depth are preserved.
-- Layout-changing rewrites are allowed if lane count and lane semantics are preserved.
-
-Mutation-only behavior:
-- Produce one complete mutated expression.
-- Do not propose multi-candidate search, rounds, frontier management, or planning workflow.

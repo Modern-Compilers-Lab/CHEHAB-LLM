@@ -30,6 +30,7 @@ OP_WEIGHTS: Dict[str, int] = {
 @dataclass(frozen=True)
 class Metrics:
     multiplicative_depth: int
+    rotation_count: int
     expression_depth: int
     total_operations: int
     operation_counts: Dict[str, int]
@@ -40,8 +41,10 @@ def compute_metrics(expr: Expr) -> Metrics:
     depth = _expression_depth(expr)
     mdepth = _multiplicative_depth(expr)
     total_ops = _count_ops(expr, op_counts)
+    rotations = count_rotations(expr)
     return Metrics(
         multiplicative_depth=mdepth,
+        rotation_count=rotations,
         expression_depth=depth,
         total_operations=total_ops,
         operation_counts=op_counts,
@@ -56,6 +59,14 @@ def score_expr(expr: Expr) -> tuple[int, int, int]:
 
 def weighted_proxy_cost(expr: Expr) -> int:
     return _weighted_cost(expr)
+
+
+def count_rotations(expr: Expr) -> int:
+    """Count rotation-like operators in an expression tree."""
+    if not isinstance(expr, Op):
+        return 0
+    node_count = 1 if expr.op in ROTATION_OPS else 0
+    return node_count + sum(count_rotations(a) for a in expr.args)
 
 
 def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:

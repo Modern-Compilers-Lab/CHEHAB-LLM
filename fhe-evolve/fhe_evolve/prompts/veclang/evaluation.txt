@@ -2,7 +2,7 @@ Evaluate this VecLang expression as a single mutation candidate.
 
 Objectives (higher score = better):
 1. **correctness** (0.0–1.0): semantic equivalence and valid lane behavior.
-2. **structural_efficiency** (0.0–1.0): prioritize lower `raw_mul_depth`, then lower `raw_total_ops`, lower `raw_expression_depth`, and lower `raw_weighted_cost`.
+2. **structural_efficiency** (0.0–1.0): prioritize lower `raw_mul_depth`, then lower `raw_rotation_count`.
 3. **runtime_stability_efficiency** (0.0–1.0): likely runtime benefit when improvement is meaningful and not just measurement variance.
 4. **noise_safety** (0.0–1.0): likely preservation of `remaining_noise_budget`; penalize patterns that risk noise collapse.
 

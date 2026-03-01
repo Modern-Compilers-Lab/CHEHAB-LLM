@@ -7,6 +7,7 @@ Configuration handling for FHE-Evolve.
 - Default language is "veclang".
 """
 
+import logging
 import os
 import re
 from dataclasses import asdict, dataclass, field
@@ -18,6 +19,8 @@ import yaml
 
 if TYPE_CHECKING:
     from fhe_evolve.llm.base import LLMInterface
+
+logger = logging.getLogger(__name__)
 
 
 _ENV_VAR_PATTERN = re.compile(r"^\$\{([^}]+)\}$")
@@ -34,6 +37,7 @@ def _resolve_env_var(value: Optional[str]) -> Optional[str]:
     env_value = os.environ.get(var_name)
     if env_value is None:
         raise ValueError(f"Environment variable {var_name} is not set")
+    logger.debug("Resolved environment variable reference | variable=%s", var_name)
     return env_value
 
 
@@ -272,6 +276,7 @@ class Config:
     @classmethod
     def from_yaml(cls, path: Union[str, Path]) -> "Config":
         config_path = Path(path).resolve()
+        logger.info("Loading config from YAML | path=%s", config_path)
         with open(config_path, "r") as f:
             config_dict = yaml.safe_load(f)
         config = cls.from_dict(config_dict)
@@ -287,10 +292,16 @@ class Config:
                 p = Path(val)
                 if not p.is_absolute():
                     setattr(config, attr, str((config_path.parent / p).resolve()))
+        logger.info(
+            "Loaded config from YAML | template_dir=%s validator_module=%s",
+            config.prompt.template_dir,
+            config.expression_validator_module,
+        )
         return config
 
     @classmethod
     def from_dict(cls, config_dict: Dict[str, Any]) -> "Config":
+        removed_legacy_fields: List[str] = []
         if "llm" in config_dict:
             if "temperature" in config_dict["llm"] and config_dict["llm"]["temperature"] is None:
                 del config_dict["llm"]["temperature"]
@@ -305,10 +316,14 @@ class Config:
             "metrics_module",
             "objective_module",
         ):
-            config_dict.pop(legacy, None)
+            if legacy in config_dict:
+                removed_legacy_fields.append(legacy)
+                config_dict.pop(legacy, None)
         db = config_dict.get("database", {})
         for legacy_db in ("embedding_model", "similarity_threshold", "novelty_llm"):
-            db.pop(legacy_db, None)
+            if legacy_db in db:
+                removed_legacy_fields.append(f"database.{legacy_db}")
+                db.pop(legacy_db, None)
 
         config: Config = dacite.from_dict(
             data_class=cls,
@@ -317,6 +332,18 @@ class Config:
         )
         if config.database.random_seed is None and config.random_seed is not None:
             config.database.random_seed = config.random_seed
+        if removed_legacy_fields:
+            logger.info(
+                "Ignored deprecated config fields | fields=%s",
+                ",".join(sorted(removed_legacy_fields)),
+            )
+        logger.info(
+            "Config object constructed | models=%d evaluator_models=%d islands=%d workers=%d",
+            len(config.llm.models),
+            len(config.llm.evaluator_models),
+            config.database.num_islands,
+            config.evaluator.parallel_evaluations,
+        )
         return config
 
     def to_dict(self) -> Dict[str, Any]:
@@ -331,11 +358,21 @@ def load_config(config_path: Optional[Union[str, Path]] = None) -> Config:
     """Load configuration from a YAML file or use defaults"""
     if config_path and os.path.exists(config_path):
         config = Config.from_yaml(config_path)
+        logger.info("Using YAML config | path=%s", config_path)
     else:
         config = Config()
         api_key = os.environ.get("OPENAI_API_KEY")
         api_base = os.environ.get("OPENAI_API_BASE", "https://api.openai.com/v1")
         config.llm.update_model_params({"api_key": api_key, "api_base": api_base})
+        logger.info(
+            "Using default config with environment overrides | api_base=%s api_key_set=%s",
+            api_base,
+            bool(api_key),
+        )
 
     config.llm.update_model_params({"system_message": config.prompt.system_message})
+    logger.debug(
+        "Applied shared system message to model configs | system_message=%s",
+        config.prompt.system_message,
+    )
     return config

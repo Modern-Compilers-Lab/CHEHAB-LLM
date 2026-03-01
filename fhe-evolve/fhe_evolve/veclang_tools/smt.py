@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import logging
 import shutil
 import subprocess
 from typing import Any, Dict, List, Literal, Optional, Sequence
@@ -8,6 +9,8 @@ from typing import Any, Dict, List, Literal, Optional, Sequence
 from .ast import Const, Expr, Op, Var
 from .contracts import ContractError, EquivalenceContract, apply_adapter_generic, strict_contract
 from .semantics import TypeInfo, ValidationError, validate_chehab
+
+logger = logging.getLogger(__name__)
 
 
 class SmtError(RuntimeError):
@@ -230,9 +233,16 @@ def _solver_version(solver: str) -> Optional[str]:
 
 
 def _run_external_solver(solver: str, smt2_query: str, timeout_ms: int) -> ExternalSolverResult:
+    logger.debug(
+        "Running external solver corroboration | solver=%s timeout_ms=%d query_chars=%d",
+        solver,
+        timeout_ms,
+        len(smt2_query),
+    )
     cmd = _solver_command(solver)
     version = _solver_version(solver)
     if cmd is None:
+        logger.warning("Unsupported external solver requested | solver=%s", solver)
         return ExternalSolverResult(
             solver=solver,
             status="error",
@@ -240,6 +250,7 @@ def _run_external_solver(solver: str, smt2_query: str, timeout_ms: int) -> Exter
             version=version,
         )
     if shutil.which(cmd[0]) is None:
+        logger.info("External solver unavailable | solver=%s binary=%s", solver, cmd[0])
         return ExternalSolverResult(
             solver=solver,
             status="unavailable",
@@ -258,13 +269,16 @@ def _run_external_solver(solver: str, smt2_query: str, timeout_ms: int) -> Exter
             check=False,
         )
     except subprocess.TimeoutExpired:
+        logger.warning("External solver timed out | solver=%s timeout_ms=%d", solver, timeout_ms)
         return ExternalSolverResult(solver=solver, status="timeout", error="timeout", version=version)
     except Exception as exc:
+        logger.warning("External solver invocation failed | solver=%s error=%s", solver, exc)
         return ExternalSolverResult(solver=solver, status="error", error=str(exc), version=version)
 
     combined = "\n".join(part for part in [proc.stdout, proc.stderr] if part).strip()
     parsed = _parse_solver_output(combined)
     if parsed in {"sat", "unsat", "unknown"}:
+        logger.debug("External solver completed | solver=%s status=%s", solver, parsed)
         return ExternalSolverResult(
             solver=solver,
             status=parsed,
@@ -273,6 +287,12 @@ def _run_external_solver(solver: str, smt2_query: str, timeout_ms: int) -> Exter
         )
 
     status: ExternalSolverStatus = "error" if proc.returncode != 0 else "unknown"
+    logger.warning(
+        "External solver returned unrecognized output | solver=%s exit=%d status=%s",
+        solver,
+        proc.returncode,
+        status,
+    )
     return ExternalSolverResult(
         solver=solver,
         status=status,
@@ -321,23 +341,33 @@ def check_equivalence(
     timeout_ms: int = 5000,
     corroborate_with: Optional[Sequence[str]] = ("cvc5",),
 ) -> SmtResult:
+    logger.info(
+        "SMT check start | timeout_ms=%d corroborate_with=%s",
+        timeout_ms,
+        list(corroborate_with) if corroborate_with is not None else [],
+    )
     if contract is None:
         contract = strict_contract()
     if not isinstance(contract, EquivalenceContract):
+        logger.warning("SMT check invalid contract type=%s", type(contract).__name__)
         return SmtResult("invalid", "contract must be an EquivalenceContract")
     if not isinstance(timeout_ms, int) or timeout_ms < 0:
+        logger.warning("SMT check invalid timeout_ms=%r", timeout_ms)
         return SmtResult("invalid", f"timeout_ms must be a non-negative int, got {timeout_ms!r}")
     if corroborate_with is None:
         corroborate_with = ()
     if isinstance(corroborate_with, (str, bytes)) or not isinstance(corroborate_with, Sequence):
+        logger.warning("SMT check invalid corroborate_with type=%s", type(corroborate_with).__name__)
         return SmtResult("invalid", "corroborate_with must be a sequence of solver names")
     if not all(isinstance(name, str) for name in corroborate_with):
+        logger.warning("SMT check invalid corroborate_with entries")
         return SmtResult("invalid", "corroborate_with entries must be strings")
 
     try:
         type_a = validate_chehab(expr_a)
         type_b = validate_chehab(expr_b)
     except ValidationError as exc:
+        logger.warning("SMT check type validation failed: %s", exc)
         return SmtResult("invalid", f"Validation failed: {exc}")
 
     width_a = _type_width(type_a)
@@ -345,6 +375,7 @@ def check_equivalence(
     try:
         resolved = contract.resolve(width_a, width_b)
     except ContractError as exc:
+        logger.warning("SMT check contract resolution failed: %s", exc)
         return SmtResult(
             "invalid",
             (
@@ -356,6 +387,7 @@ def check_equivalence(
     try:
         z3 = _require_z3()
     except SmtError as exc:
+        logger.warning("SMT check unavailable: %s", exc)
         return SmtResult("inconclusive", f"SMT unavailable: {exc}")
 
     env: Dict[str, Any] = {}
@@ -363,6 +395,7 @@ def check_equivalence(
         a_enc = encode_expr(expr_a, env, z3)
         b_enc = encode_expr(expr_b, env, z3)
     except SmtError as exc:
+        logger.warning("SMT encoding error: %s", exc)
         return SmtResult("invalid", f"Encoding error: {exc}")
 
     try:
@@ -381,9 +414,11 @@ def check_equivalence(
             zero_fn=lambda: z3.IntVal(0),
         )
     except ContractError as exc:
+        logger.warning("SMT adapter application error: %s", exc)
         return SmtResult("invalid", f"Adapter application error: {exc}")
 
     if len(a_obs) != len(b_obs):
+        logger.warning("SMT internal adapter output mismatch | left=%d right=%d", len(a_obs), len(b_obs))
         return SmtResult(
             "invalid",
             f"Internal error: adapter output width mismatch ({len(a_obs)} vs {len(b_obs)})",
@@ -402,11 +437,17 @@ def check_equivalence(
 
     res = solver.check()
     corroboration = _run_corroboration(corroborate_with, smt2_query, timeout_ms)
+    logger.info(
+        "SMT solver finished | z3_result=%s corroboration_count=%d",
+        res,
+        len(corroboration),
+    )
     corroboration_msg = _format_corroboration(corroboration)
     corroboration_suffix = f"; corroboration: {corroboration_msg}" if corroboration_msg else ""
 
     if res == z3.unsat:
         if _has_corroboration_conflict("proved", corroboration):
+            logger.warning("SMT corroboration conflict for proved result")
             return SmtResult(
                 "inconclusive",
                 (
@@ -428,6 +469,7 @@ def check_equivalence(
     if res == z3.sat:
         cex = _extract_counterexample(solver, env)
         if _has_corroboration_conflict("disproved", corroboration):
+            logger.warning("SMT corroboration conflict for disproved result")
             return SmtResult(
                 "inconclusive",
                 (
@@ -455,6 +497,7 @@ def check_equivalence(
     except Exception:
         reason = None
     if reason:
+        logger.info("SMT returned unknown with reason | reason=%s", reason)
         return SmtResult(
             "inconclusive",
             (
@@ -465,6 +508,7 @@ def check_equivalence(
             smt2_query=smt2_query,
             corroboration=corroboration,
         )
+    logger.info("SMT returned unknown without reason")
     return SmtResult(
         "inconclusive",
         f"SMT returned unknown under contract '{contract.name}'{corroboration_suffix}",

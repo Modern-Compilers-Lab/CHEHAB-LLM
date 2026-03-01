@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 import json
+import logging
 from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
 import random
 
@@ -28,6 +29,8 @@ from .parser import ParseError, parse_sexpr
 from .proof_artifacts import sha256_text, write_artifacts
 from .semantics import ValidationError, collect_variables, evaluate_expr, validate_chehab
 from .smt import SmtResult, check_equivalence
+
+logger = logging.getLogger(__name__)
 
 
 VerifyStatus = Literal["proved", "disproved", "inconclusive", "invalid"]
@@ -200,6 +203,7 @@ def _attach_artifacts(
             proof_manifest_path=paths["manifest_path"],
         )
     except Exception as exc:
+        logger.warning("Proof artifact emission failed | output_dir=%s error=%s", proof_output_dir, exc)
         return replace(
             result,
             message=f"{result.message}; proof artifact emission failed: {exc}",
@@ -217,28 +221,45 @@ def verify_equivalence(
     smt_corroborate_with: Optional[Sequence[str]] = ("cvc5",),
     proof_output_dir: Optional[str] = None,
 ) -> VerifyResult:
+    logger.info(
+        "verify_equivalence start | trials=%d seed=%d smt_timeout_ms=%d proof_output_dir=%s",
+        trials,
+        seed,
+        smt_timeout_ms,
+        proof_output_dir,
+    )
     if contract is None:
         contract = strict_contract()
     if not isinstance(contract, EquivalenceContract):
+        logger.warning("verify_equivalence invalid contract type=%s", type(contract).__name__)
         return VerifyResult("invalid", "contract must be an EquivalenceContract")
     if not isinstance(trials, int) or trials < 0:
+        logger.warning("verify_equivalence invalid trials=%r", trials)
         return VerifyResult("invalid", f"trials must be a non-negative int, got {trials!r}")
     if not isinstance(seed, int):
+        logger.warning("verify_equivalence invalid seed=%r", seed)
         return VerifyResult("invalid", f"seed must be an int, got {seed!r}")
     if not isinstance(smt_timeout_ms, int) or smt_timeout_ms < 0:
+        logger.warning("verify_equivalence invalid smt_timeout_ms=%r", smt_timeout_ms)
         return VerifyResult("invalid", f"smt_timeout_ms must be a non-negative int, got {smt_timeout_ms!r}")
     if smt_corroborate_with is not None:
         if isinstance(smt_corroborate_with, (str, bytes)) or not isinstance(
             smt_corroborate_with, Sequence
         ):
+            logger.warning(
+                "verify_equivalence invalid smt_corroborate_with type=%s",
+                type(smt_corroborate_with).__name__,
+            )
             return VerifyResult("invalid", "smt_corroborate_with must be a sequence of solver names")
         if not all(isinstance(name, str) for name in smt_corroborate_with):
+            logger.warning("verify_equivalence invalid smt_corroborate_with entries")
             return VerifyResult("invalid", "smt_corroborate_with entries must be strings")
 
     try:
         a = parse_sexpr(expr_a) if isinstance(expr_a, str) else expr_a
         b = parse_sexpr(expr_b) if isinstance(expr_b, str) else expr_b
     except ParseError as exc:
+        logger.warning("verify_equivalence parse error: %s", exc)
         return VerifyResult("invalid", f"Parse error: {exc}")
 
     expr_a_text = to_sexpr(a)
@@ -269,6 +290,7 @@ def verify_equivalence(
     try:
         resolved = _resolve_contract(a, b, contract)
     except (ValidationError, ContractError) as exc:
+        logger.warning("verify_equivalence contract/type validation failed: %s", exc)
         result = VerifyResult("invalid", f"Contract/type validation failed: {exc}")
         return _attach_artifacts(
             result,
@@ -303,6 +325,7 @@ def verify_equivalence(
             left_obs = apply_adapter_values(resolved.left, va)
             right_obs = apply_adapter_values(resolved.right, vb)
         except Exception as exc:
+            logger.warning("verify_equivalence random stage failed | trial=%d error=%s", i + 1, exc)
             random_stage.update({"status": "invalid", "executed_trials": i + 1})
             result = VerifyResult("invalid", f"Evaluation failed on trial {i + 1}: {exc}")
             return _attach_artifacts(
@@ -319,6 +342,7 @@ def verify_equivalence(
                 symbolic_certificate=symbolic_certificate,
             )
         if left_obs != right_obs:
+            logger.info("verify_equivalence disproved in random stage | trial=%d", i + 1)
             random_stage.update(
                 {
                     "status": "disproved",
@@ -357,6 +381,7 @@ def verify_equivalence(
         symbolic_stage["status"] = "running"
         symbolic_res, symbolic_certificate = _symbolic_check(a, b, resolved, symbolic_limits)
         symbolic_stage.update({"status": symbolic_res.status, "message": symbolic_res.message})
+        logger.info("verify_equivalence symbolic stage result | status=%s", symbolic_res.status)
         if symbolic_res.status in {"proved", "disproved", "invalid"}:
             return _attach_artifacts(
                 symbolic_res,
@@ -374,9 +399,11 @@ def verify_equivalence(
     except SymbolicComplexityError as exc:
         symbolic_skip_reason = f"symbolic path skipped due to complexity: {exc}"
         symbolic_stage.update({"status": "skipped", "reason": symbolic_skip_reason})
+        logger.info("verify_equivalence symbolic stage skipped due to complexity: %s", exc)
     except SymbolicError as exc:
         symbolic_skip_reason = f"symbolic path skipped: {exc}"
         symbolic_stage.update({"status": "skipped", "reason": symbolic_skip_reason})
+        logger.info("verify_equivalence symbolic stage skipped: %s", exc)
 
     smt_res = check_equivalence(
         a,
@@ -384,6 +411,12 @@ def verify_equivalence(
         contract=contract,
         timeout_ms=smt_timeout_ms,
         corroborate_with=smt_corroborate_with,
+    )
+    logger.info(
+        "verify_equivalence SMT stage result | status=%s backend=%s reason_unknown=%s",
+        smt_res.status,
+        smt_res.backend,
+        smt_res.reason_unknown,
     )
     smt2_query = smt_res.smt2_query
     smt_stage = {
@@ -419,6 +452,7 @@ def verify_equivalence(
             smt_result=smt_res,
         )
 
+    logger.info("verify_equivalence completed | final_status=%s", result.status)
     return _attach_artifacts(
         result,
         proof_output_dir=proof_output_dir,

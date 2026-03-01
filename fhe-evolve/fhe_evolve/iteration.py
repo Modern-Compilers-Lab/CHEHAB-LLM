@@ -19,6 +19,8 @@ from fhe_evolve.llm.ensemble import LLMEnsemble
 from fhe_evolve.prompt.sampler import PromptSampler
 from fhe_evolve.utils.code_utils import parse_full_expression
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass
 class Result:
@@ -48,15 +50,25 @@ async def run_iteration_with_shared_db(
     Always generates a full expression (no diff patches).
     Validates expression before evaluation.
     """
-    logger = logging.getLogger(__name__)
-
     if validate_expression is None:
         validate_expression = default_validate_expression
 
     try:
+        logger.info(
+            "Iteration start | iteration=%d current_island=%d programs=%d",
+            iteration,
+            database.current_island,
+            len(database.programs),
+        )
         # Sample parent and inspirations from database
         parent, inspirations = database.sample(
             num_inspirations=config.prompt.num_top_programs
+        )
+        logger.debug(
+            "Iteration sampled parent | iteration=%d parent_id=%s inspirations=%d",
+            iteration,
+            parent.id,
+            len(inspirations),
         )
 
         # Get artifacts for the parent program if available
@@ -80,6 +92,12 @@ async def run_iteration_with_shared_db(
             program_artifacts=parent_artifacts if parent_artifacts else None,
             feature_dimensions=database.config.feature_dimensions,
         )
+        logger.debug(
+            "Iteration prompt built | iteration=%d system_chars=%d user_chars=%d",
+            iteration,
+            len(prompt.get("system", "")),
+            len(prompt.get("user", "")),
+        )
 
         result = Result(parent=parent)
         iteration_start = time.time()
@@ -94,6 +112,11 @@ async def run_iteration_with_shared_db(
             system_message=prompt["system"],
             messages=[{"role": "user", "content": prompt["user"]}],
             seed=llm_seed,
+        )
+        logger.info(
+            "Iteration LLM response received | iteration=%d response_chars=%d",
+            iteration,
+            len(llm_response) if llm_response else 0,
         )
 
         # Parse full expression from LLM response
@@ -124,6 +147,12 @@ async def run_iteration_with_shared_db(
         # Evaluate the child expression
         child_id = str(uuid.uuid4())
         result.child_metrics = await evaluator.evaluate_program(new_expression, child_id)
+        logger.info(
+            "Iteration evaluation complete | iteration=%d child_id=%s metrics_count=%d",
+            iteration,
+            child_id,
+            len(result.child_metrics) if result.child_metrics else 0,
+        )
 
         # Handle artifacts if they exist
         artifacts = evaluator.get_pending_artifacts(child_id)
@@ -159,6 +188,13 @@ async def run_iteration_with_shared_db(
         result.artifacts = artifacts
         result.iteration_time = time.time() - iteration_start
         result.iteration = iteration
+        logger.info(
+            "Iteration complete | iteration=%d parent_id=%s child_id=%s elapsed=%.2fs",
+            iteration,
+            parent.id,
+            child_id,
+            result.iteration_time,
+        )
 
         return result
 

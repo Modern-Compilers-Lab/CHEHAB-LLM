@@ -327,11 +327,20 @@ def run_veclang_expression(
     run_root = config.build_dir / "veclang_runs" / run_id
     bench_dir = run_root / "bench"
     he_dir = bench_dir / "he"
+    logger.info(
+        "VecLang run start | run_id=%s workspace_root=%s build_dir=%s timeout=%.2fs execution_runs=%d",
+        run_id,
+        config.workspace_root,
+        config.build_dir,
+        config.timeout_seconds,
+        config.execution_runs,
+    )
     try:
         run_root.mkdir(parents=True, exist_ok=True)
         bench_dir.mkdir(parents=True, exist_ok=True)
         he_dir.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
+        logger.error("VecLang run setup failed | run_id=%s error=%s", run_id, exc)
         return RunResult(success=False, error=f"Directory creation failed: {exc}", error_stage="setup")
 
     # --- Write vectorized_code.txt ---
@@ -362,14 +371,35 @@ def run_veclang_expression(
     # --- Run veclang_runtime (code-generation) ---
     runtime_exe = config.build_dir / "benchmarks" / "veclang_runtime" / "veclang_runtime"
     if not runtime_exe.exists():
+        logger.error("VecLang codegen binary missing | run_id=%s path=%s", run_id, runtime_exe)
         return RunResult(
             success=False,
             error=f"veclang_runtime executable not found: {runtime_exe}",
             error_stage="codegen",
         )
 
+    logger.info(
+        "VecLang stage start | run_id=%s stage=codegen cwd=%s command=%s",
+        run_id,
+        bench_dir,
+        [str(runtime_exe)],
+    )
     codegen = _run_command([str(runtime_exe)], bench_dir, config.timeout_seconds)
+    logger.info(
+        "VecLang stage end | run_id=%s stage=codegen exit_code=%d duration=%.2fs timed_out=%s stdout_bytes=%d stderr_bytes=%d",
+        run_id,
+        codegen.exit_code,
+        codegen.duration_seconds,
+        codegen.timed_out,
+        len(codegen.stdout),
+        len(codegen.stderr),
+    )
     if codegen.exit_code != 0:
+        logger.warning(
+            "VecLang stage failed | run_id=%s stage=codegen exit_code=%d",
+            run_id,
+            codegen.exit_code,
+        )
         return RunResult(
             success=False,
             error=f"veclang_runtime codegen failed (exit {codegen.exit_code}): {codegen.stderr[:500]}",
@@ -379,10 +409,30 @@ def run_veclang_expression(
         )
 
     # --- cmake configure ---
+    logger.info(
+        "VecLang stage start | run_id=%s stage=he_configure cwd=%s command=%s",
+        run_id,
+        he_dir,
+        ["cmake", "-S", ".", "-B", "build"],
+    )
     cmake_configure = _run_command(
         ["cmake", "-S", ".", "-B", "build"], he_dir, config.timeout_seconds,
     )
+    logger.info(
+        "VecLang stage end | run_id=%s stage=he_configure exit_code=%d duration=%.2fs timed_out=%s stdout_bytes=%d stderr_bytes=%d",
+        run_id,
+        cmake_configure.exit_code,
+        cmake_configure.duration_seconds,
+        cmake_configure.timed_out,
+        len(cmake_configure.stdout),
+        len(cmake_configure.stderr),
+    )
     if cmake_configure.exit_code != 0:
+        logger.warning(
+            "VecLang stage failed | run_id=%s stage=he_configure exit_code=%d",
+            run_id,
+            cmake_configure.exit_code,
+        )
         return RunResult(
             success=False,
             error=f"cmake configure failed (exit {cmake_configure.exit_code}): {cmake_configure.stderr[:500]}",
@@ -393,10 +443,30 @@ def run_veclang_expression(
         )
 
     # --- cmake build ---
+    logger.info(
+        "VecLang stage start | run_id=%s stage=he_build cwd=%s command=%s",
+        run_id,
+        he_dir,
+        ["cmake", "--build", "build"],
+    )
     cmake_build = _run_command(
         ["cmake", "--build", "build"], he_dir, config.timeout_seconds,
     )
+    logger.info(
+        "VecLang stage end | run_id=%s stage=he_build exit_code=%d duration=%.2fs timed_out=%s stdout_bytes=%d stderr_bytes=%d",
+        run_id,
+        cmake_build.exit_code,
+        cmake_build.duration_seconds,
+        cmake_build.timed_out,
+        len(cmake_build.stdout),
+        len(cmake_build.stderr),
+    )
     if cmake_build.exit_code != 0:
+        logger.warning(
+            "VecLang stage failed | run_id=%s stage=he_build exit_code=%d",
+            run_id,
+            cmake_build.exit_code,
+        )
         return RunResult(
             success=False,
             error=f"cmake build failed (exit {cmake_build.exit_code}): {cmake_build.stderr[:500]}",
@@ -409,6 +479,7 @@ def run_veclang_expression(
     # --- Run HE binary ---
     he_main = he_dir / "build" / "main"
     if not he_main.exists():
+        logger.error("VecLang HE binary missing | run_id=%s path=%s", run_id, he_main)
         return RunResult(
             success=False,
             error=f"HE executable not produced: {he_main}",
@@ -418,8 +489,28 @@ def run_veclang_expression(
             he_build_results=[cmake_configure.to_dict(), cmake_build.to_dict()],
         )
 
+    logger.info(
+        "VecLang stage start | run_id=%s stage=he_execution cwd=%s command=%s",
+        run_id,
+        he_main.parent,
+        [str(he_main)],
+    )
     he_run = _run_command([str(he_main)], he_main.parent, config.timeout_seconds)
+    logger.info(
+        "VecLang stage end | run_id=%s stage=he_execution exit_code=%d duration=%.2fs timed_out=%s stdout_bytes=%d stderr_bytes=%d",
+        run_id,
+        he_run.exit_code,
+        he_run.duration_seconds,
+        he_run.timed_out,
+        len(he_run.stdout),
+        len(he_run.stderr),
+    )
     if he_run.exit_code != 0:
+        logger.warning(
+            "VecLang stage failed | run_id=%s stage=he_execution exit_code=%d",
+            run_id,
+            he_run.exit_code,
+        )
         return RunResult(
             success=False,
             error=f"HE execution failed (exit {he_run.exit_code}): {he_run.stderr[:500]}",
@@ -433,6 +524,12 @@ def run_veclang_expression(
     # --- Parse metrics ---
     combined_output = f"{he_run.stdout}\n{he_run.stderr}"
     metrics = parse_he_metrics(combined_output)
+    logger.info(
+        "VecLang run success | run_id=%s execution_time_ms=%s remaining_noise_budget=%s",
+        run_id,
+        metrics.get("execution_time_ms"),
+        metrics.get("remaining_noise_budget"),
+    )
 
     return RunResult(
         success=True,
@@ -458,10 +555,20 @@ def run_veclang_expression_repeated(
     Returns a ``RepeatedRunResult`` — **never raises** on execution failure.
     """
     execution_runs = max(2, config.execution_runs)
+    logger.info(
+        "VecLang repeated run start | requested_runs=%d effective_runs=%d",
+        config.execution_runs,
+        execution_runs,
+    )
 
     # --- First run: full pipeline (build + execute) ---
     first = run_veclang_expression(expression, config)
     if not first.success:
+        logger.warning(
+            "VecLang repeated run aborted | reason=%s stage=%s",
+            first.error,
+            first.error_stage,
+        )
         return RepeatedRunResult(
             success=False,
             error=first.error,
@@ -477,6 +584,7 @@ def run_veclang_expression_repeated(
     run_root = Path(first.run_root)
     he_main = run_root / "bench" / "he" / "build" / "main"
     if not he_main.exists():
+        logger.error("VecLang repeated run missing HE binary | run_root=%s path=%s", first.run_root, he_main)
         return RepeatedRunResult(
             success=False,
             error=f"HE executable missing after initial run: {he_main}",
@@ -485,7 +593,22 @@ def run_veclang_expression_repeated(
         )
 
     for i in range(execution_runs - 1):
+        logger.info(
+            "VecLang repeated stage start | run_root=%s stage=he_execution_repeat pass=%d/%d",
+            first.run_root,
+            i + 2,
+            execution_runs,
+        )
         he_run = _run_command([str(he_main)], he_main.parent, config.timeout_seconds)
+        logger.info(
+            "VecLang repeated stage end | run_root=%s stage=he_execution_repeat pass=%d/%d exit_code=%d duration=%.2fs timed_out=%s",
+            first.run_root,
+            i + 2,
+            execution_runs,
+            he_run.exit_code,
+            he_run.duration_seconds,
+            he_run.timed_out,
+        )
         if he_run.exit_code != 0:
             logger.warning(
                 "Repeated HE run %d/%d failed (exit %d)",
@@ -502,16 +625,24 @@ def run_veclang_expression_repeated(
     # --- Compute means (ignoring None values) ---
     valid_times = [t for t in exec_times if t is not None]
     valid_budgets = [b for b in noise_budgets if b is not None]
+    mean_execution_time = sum(valid_times) / len(valid_times) if valid_times else None
+    mean_noise_budget = sum(valid_budgets) / len(valid_budgets) if valid_budgets else None
+
+    logger.info(
+        "VecLang repeated run complete | run_root=%s runs=%d valid_time_samples=%d valid_noise_samples=%d mean_execution_time_ms=%s mean_remaining_noise_budget=%s",
+        first.run_root,
+        execution_runs,
+        len(valid_times),
+        len(valid_budgets),
+        mean_execution_time,
+        mean_noise_budget,
+    )
 
     return RepeatedRunResult(
         success=True,
         execution_runs=execution_runs,
-        mean_execution_time_ms=(
-            sum(valid_times) / len(valid_times) if valid_times else None
-        ),
-        mean_remaining_noise_budget=(
-            sum(valid_budgets) / len(valid_budgets) if valid_budgets else None
-        ),
+        mean_execution_time_ms=mean_execution_time,
+        mean_remaining_noise_budget=mean_noise_budget,
         per_run_execution_time_ms=exec_times,
         per_run_remaining_noise_budget=noise_budgets,
         run_root=first.run_root,

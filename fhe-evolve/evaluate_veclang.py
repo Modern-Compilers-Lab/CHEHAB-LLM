@@ -9,10 +9,8 @@ Scoring philosophy (penalty-based):
     penalty score (``combined_score = 0.0``).
   - **Single objective**: ``combined_score``, derived from static structure
     metrics plus a variance-aware runtime term:
-      * ``raw_weighted_cost``   -- lower is better.
-      * ``raw_total_ops``       -- lower is better.
-      * ``raw_expression_depth``-- lower is better.
       * ``raw_mul_depth``       -- lower is better.
+      * ``raw_rotation_count``  -- lower is better.
       * ``execution_time_ms``   -- lower is better, confidence-weighted by
         runtime stability (CV) to suppress noisy differences.
     Static metrics are normalized against the reference expression.
@@ -182,10 +180,8 @@ def _check_equivalence_symbolic(candidate: Expr, reference_polys: list) -> bool:
 
 # Static complexity weights (sum to 1.0).
 # Lower complexity yields higher combined_score.
-WCOST_WEIGHT: float = 0.55
-TOTAL_OPS_WEIGHT: float = 0.20
-EXPR_DEPTH_WEIGHT: float = 0.15
-MUL_DEPTH_WEIGHT: float = 0.10
+MUL_DEPTH_WEIGHT: float = 0.70
+ROTATION_COUNT_WEIGHT: float = 0.30
 
 # Final blend: structure remains dominant, runtime breaks ties.
 STRUCTURAL_SCORE_WEIGHT: float = 0.90
@@ -199,66 +195,50 @@ TIME_CV_SCALE: float = 0.05
 def _safe_ratio(value: float, baseline: float) -> float:
     if baseline > 0:
         return float(value) / float(baseline)
-    # If the reference baseline is zero (e.g. mul depth), fall back to absolute.
+    # If the reference baseline is zero, fall back to absolute.
     return float(value)
 
 
 def _compute_combined_score(
-    raw_weighted_cost: Optional[float],
-    raw_total_ops: Optional[float],
-    raw_expression_depth: Optional[float],
     raw_mul_depth: Optional[float],
+    raw_rotation_count: Optional[float],
     *,
-    ref_weighted_cost: Optional[float],
-    ref_total_ops: Optional[float],
-    ref_expression_depth: Optional[float],
     ref_mul_depth: Optional[float],
+    ref_rotation_count: Optional[float],
 ) -> float:
     """
     Compute the combined fitness score from static structural metrics only.
 
     Formula::
 
-        wc_ratio   = raw_weighted_cost    / ref_weighted_cost
-        ops_ratio  = raw_total_ops        / ref_total_ops
-        expr_ratio = raw_expression_depth / ref_expression_depth
         mul_ratio  = raw_mul_depth        / ref_mul_depth   (or absolute if ref=0)
+        rot_ratio  = raw_rotation_count   / ref_rotation_count (or absolute if ref=0)
 
         weighted_complexity =
-            WCOST_WEIGHT      * wc_ratio   +
-            TOTAL_OPS_WEIGHT  * ops_ratio  +
-            EXPR_DEPTH_WEIGHT * expr_ratio +
-            MUL_DEPTH_WEIGHT  * mul_ratio
+            MUL_DEPTH_WEIGHT     * mul_ratio +
+            ROTATION_COUNT_WEIGHT * rot_ratio
 
         combined_score = 100 / (1 + weighted_complexity)
 
     Returns 0.0 when required metrics are unavailable or invalid.
     """
     values = (
-        raw_weighted_cost,
-        raw_total_ops,
-        raw_expression_depth,
         raw_mul_depth,
-        ref_weighted_cost,
-        ref_total_ops,
-        ref_expression_depth,
+        raw_rotation_count,
         ref_mul_depth,
+        ref_rotation_count,
     )
     if any(v is None for v in values):
         return 0.0
-    if raw_weighted_cost < 0 or raw_total_ops < 0 or raw_expression_depth < 0 or raw_mul_depth < 0:
+    if raw_mul_depth < 0 or raw_rotation_count < 0:
         return 0.0
 
-    wc_ratio = _safe_ratio(raw_weighted_cost, ref_weighted_cost)
-    ops_ratio = _safe_ratio(raw_total_ops, ref_total_ops)
-    expr_ratio = _safe_ratio(raw_expression_depth, ref_expression_depth)
     mul_ratio = _safe_ratio(raw_mul_depth, ref_mul_depth)
+    rot_ratio = _safe_ratio(raw_rotation_count, ref_rotation_count)
 
     weighted_complexity = (
-        WCOST_WEIGHT * wc_ratio
-        + TOTAL_OPS_WEIGHT * ops_ratio
-        + EXPR_DEPTH_WEIGHT * expr_ratio
-        + MUL_DEPTH_WEIGHT * mul_ratio
+        MUL_DEPTH_WEIGHT * mul_ratio
+        + ROTATION_COUNT_WEIGHT * rot_ratio
     )
     score = 100.0 / (1.0 + weighted_complexity)
     return max(float(score), 0.0)
@@ -399,10 +379,8 @@ def evaluate(program_path: str) -> Dict[str, Any]:
 
     The fitness score (``combined_score``) is derived from:
 
-    * ``raw_weighted_cost``    -- lower is better.
-    * ``raw_total_ops``        -- lower is better.
-    * ``raw_expression_depth`` -- lower is better.
     * ``raw_mul_depth``        -- lower is better.
+    * ``raw_rotation_count``   -- lower is better.
     * ``execution_time_ms``    -- lower is better; weighted by runtime
       confidence derived from run-to-run variance (CV).
 
@@ -413,7 +391,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
     Returns:
         Dict with ``combined_score``, static metrics, and diagnostic keys.
     """
-    ref_expr, ref_metrics, ref_polys, ref_wcost = _load_reference()
+    ref_expr, ref_metrics, ref_polys, _ = _load_reference()
 
     # --- Read candidate ---
     try:
@@ -435,14 +413,10 @@ def evaluate(program_path: str) -> Dict[str, Any]:
         cand_metrics = compute_metrics(candidate_expr)
         cand_wcost = weighted_proxy_cost(candidate_expr)
         structural_score = _compute_combined_score(
-            raw_weighted_cost=float(cand_wcost),
-            raw_total_ops=float(cand_metrics.total_operations),
-            raw_expression_depth=float(cand_metrics.expression_depth),
             raw_mul_depth=float(cand_metrics.multiplicative_depth),
-            ref_weighted_cost=float(ref_wcost),
-            ref_total_ops=float(ref_metrics.total_operations),
-            ref_expression_depth=float(ref_metrics.expression_depth),
+            raw_rotation_count=float(cand_metrics.rotation_count),
             ref_mul_depth=float(ref_metrics.multiplicative_depth),
+            ref_rotation_count=float(ref_metrics.rotation_count),
         )
         # Keep penalty paths safely below fully valid programs.
         proxy_base_score = structural_score / 100.0
@@ -460,6 +434,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
             proxy_base_score, PENALTY_COEFF_TYPE_ERROR, f"type error: {e}",
             raw_weighted_cost=float(cand_wcost) if cand_wcost is not None else None,
             raw_mul_depth=float(cand_metrics.multiplicative_depth) if cand_metrics else None,
+            raw_rotation_count=float(cand_metrics.rotation_count) if cand_metrics else None,
             raw_total_ops=float(cand_metrics.total_operations) if cand_metrics else None,
             raw_expression_depth=float(cand_metrics.expression_depth) if cand_metrics else None,
         )
@@ -475,6 +450,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
             "semantic mismatch",
             raw_weighted_cost=cand_wcost,
             raw_mul_depth=float(cand_metrics.multiplicative_depth),
+            raw_rotation_count=float(cand_metrics.rotation_count),
             raw_total_ops=float(cand_metrics.total_operations),
             raw_expression_depth=float(cand_metrics.expression_depth),
         )
@@ -490,6 +466,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
             "compiler_evaluated": False,
             "raw_weighted_cost": float(cand_wcost),
             "raw_mul_depth": float(cand_metrics.multiplicative_depth),
+            "raw_rotation_count": float(cand_metrics.rotation_count),
             "raw_total_ops": float(cand_metrics.total_operations),
             "raw_expression_depth": float(cand_metrics.expression_depth),
         }
@@ -509,6 +486,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
             f"compiler failure ({run_result.error_stage}): {run_result.error}",
             raw_weighted_cost=cand_wcost,
             raw_mul_depth=float(cand_metrics.multiplicative_depth),
+            raw_rotation_count=float(cand_metrics.rotation_count),
             raw_total_ops=float(cand_metrics.total_operations),
             raw_expression_depth=float(cand_metrics.expression_depth),
         )
@@ -533,6 +511,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
             f"noise budget exceeded: remaining={remaining_noise_budget}",
             raw_weighted_cost=cand_wcost,
             raw_mul_depth=float(cand_metrics.multiplicative_depth),
+            raw_rotation_count=float(cand_metrics.rotation_count),
             raw_total_ops=float(cand_metrics.total_operations),
             raw_expression_depth=float(cand_metrics.expression_depth),
             execution_time_ms=execution_time_ms,
@@ -545,14 +524,10 @@ def evaluate(program_path: str) -> Dict[str, Any]:
 
     # --- Phase 6: Final score ---
     structural_score = _compute_combined_score(
-        raw_weighted_cost=float(cand_wcost),
-        raw_total_ops=float(cand_metrics.total_operations),
-        raw_expression_depth=float(cand_metrics.expression_depth),
         raw_mul_depth=float(cand_metrics.multiplicative_depth),
-        ref_weighted_cost=float(ref_wcost),
-        ref_total_ops=float(ref_metrics.total_operations),
-        ref_expression_depth=float(ref_metrics.expression_depth),
+        raw_rotation_count=float(cand_metrics.rotation_count),
         ref_mul_depth=float(ref_metrics.multiplicative_depth),
+        ref_rotation_count=float(ref_metrics.rotation_count),
     )
     reference_time_ms = _load_reference_time_ms(runner_config, ref_expr)
     time_component, runtime_confidence = _compute_runtime_component(
@@ -571,6 +546,7 @@ def evaluate(program_path: str) -> Dict[str, Any]:
         "compiler_evaluated": True,
         "raw_weighted_cost": float(cand_wcost),
         "raw_mul_depth": float(cand_metrics.multiplicative_depth),
+        "raw_rotation_count": float(cand_metrics.rotation_count),
         "raw_total_ops": float(cand_metrics.total_operations),
         "raw_expression_depth": float(cand_metrics.expression_depth),
         "runtime_component": round(time_component, 6),
@@ -600,6 +576,7 @@ def _penalty_result(
     *,
     raw_weighted_cost: Optional[float] = None,
     raw_mul_depth: Optional[float] = None,
+    raw_rotation_count: Optional[float] = None,
     raw_total_ops: Optional[float] = None,
     raw_expression_depth: Optional[float] = None,
     execution_time_ms: Optional[float] = None,
@@ -630,6 +607,8 @@ def _penalty_result(
         result["raw_weighted_cost"] = raw_weighted_cost
     if raw_mul_depth is not None:
         result["raw_mul_depth"] = raw_mul_depth
+    if raw_rotation_count is not None:
+        result["raw_rotation_count"] = raw_rotation_count
     if raw_total_ops is not None:
         result["raw_total_ops"] = raw_total_ops
     if raw_expression_depth is not None:
@@ -641,6 +620,7 @@ def _penalty_result(
     result.setdefault("raw_total_ops", 0.0)
     result.setdefault("raw_expression_depth", 0.0)
     result.setdefault("raw_mul_depth", 0.0)
+    result.setdefault("raw_rotation_count", 0.0)
     if execution_time_ms is not None:
         result.setdefault("execution_time_ms", execution_time_ms)
     if remaining_noise_budget is not None:

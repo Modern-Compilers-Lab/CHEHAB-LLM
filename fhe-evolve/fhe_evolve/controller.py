@@ -22,6 +22,7 @@ from fhe_evolve.evaluator import Evaluator
 from fhe_evolve.evolution_trace import EvolutionTracer
 from fhe_evolve.expression_validator import load_expression_validator
 from fhe_evolve.llm.ensemble import LLMEnsemble
+from fhe_evolve.logging_utils import configure_root_logging
 from fhe_evolve.process_parallel import ProcessParallelController
 from fhe_evolve.prompt.sampler import PromptSampler
 from fhe_evolve.utils.format_utils import format_improvement_safe, format_metrics_safe
@@ -161,19 +162,13 @@ class FHEEvolve:
         log_dir = self.config.log_dir or os.path.join(self.output_dir, "logs")
         os.makedirs(log_dir, exist_ok=True)
 
-        root_logger = logging.getLogger()
-        root_logger.setLevel(getattr(logging, self.config.log_level))
-
         log_file = os.path.join(log_dir, f"fhe_evolve_{time.strftime('%Y%m%d_%H%M%S')}.log")
-        file_handler = logging.FileHandler(log_file)
-        file_handler.setFormatter(
-            logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+        configure_root_logging(
+            level=self.config.log_level,
+            log_file=log_file,
+            add_console=True,
+            reset_managed_handlers=True,
         )
-        root_logger.addHandler(file_handler)
-
-        console_handler = logging.StreamHandler()
-        console_handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
-        root_logger.addHandler(console_handler)
 
         logger.info(f"Logging to {log_file}")
 
@@ -193,7 +188,13 @@ class FHEEvolve:
 
     def _load_initial_program(self) -> str:
         with open(self.initial_program_path, "r") as f:
-            return f.read()
+            program = f.read()
+        logger.info(
+            "Loaded initial program | path=%s chars=%d",
+            self.initial_program_path,
+            len(program),
+        )
+        return program
 
     async def run(
         self,
@@ -203,6 +204,15 @@ class FHEEvolve:
     ) -> Optional[Program]:
         """Run the evolution process."""
         max_iterations = iterations or self.config.max_iterations
+        logger.info(
+            "Run configuration | requested_iterations=%s resolved_iterations=%s target_score=%s workers=%s islands=%s checkpoint_interval=%s",
+            iterations,
+            max_iterations,
+            target_score,
+            self.config.evaluator.parallel_evaluations,
+            self.config.database.num_islands,
+            self.config.checkpoint_interval,
+        )
 
         start_iteration = 0
         if checkpoint_path and os.path.exists(checkpoint_path):
@@ -222,8 +232,15 @@ class FHEEvolve:
             logger.info("Adding initial expression to database")
             initial_program_id = str(uuid.uuid4())
 
+            initial_eval_start = time.time()
             initial_metrics = await self.evaluator.evaluate_program(
                 self.initial_program_code, initial_program_id
+            )
+            logger.info(
+                "Initial expression evaluation complete | program_id=%s elapsed=%.2fs metrics=%s",
+                initial_program_id,
+                time.time() - initial_eval_start,
+                format_metrics_safe(initial_metrics),
             )
 
             initial_program = Program(
