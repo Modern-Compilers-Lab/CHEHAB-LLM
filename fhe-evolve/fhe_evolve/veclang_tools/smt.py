@@ -7,7 +7,13 @@ import subprocess
 from typing import Any, Dict, List, Literal, Optional, Sequence
 
 from .ast import Const, Expr, Op, Var
-from .contracts import ContractError, EquivalenceContract, apply_adapter_generic, strict_contract
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    apply_adapter_generic,
+    input_projection_contract,
+    strict_contract,
+)
 from .semantics import TypeInfo, ValidationError, validate_chehab
 
 logger = logging.getLogger(__name__)
@@ -347,7 +353,7 @@ def check_equivalence(
         list(corroborate_with) if corroborate_with is not None else [],
     )
     if contract is None:
-        contract = strict_contract()
+        contract = input_projection_contract()
     if not isinstance(contract, EquivalenceContract):
         logger.warning("SMT check invalid contract type=%s", type(contract).__name__)
         return SmtResult("invalid", "contract must be an EquivalenceContract")

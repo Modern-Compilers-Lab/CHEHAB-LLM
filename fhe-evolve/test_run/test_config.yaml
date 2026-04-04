@@ -1,14 +1,21 @@
-# FHE-Evolve test configuration for veclang evaluator
-# Minimal config for verifying the evaluator works correctly
+# FHE-Evolve production configuration for veclang evaluator
+# Parameters tuned from AlphaEvolve, CodeEvolve, ShinkaEvolve, AdaEvolve research
 
-max_iterations: 20
-checkpoint_interval: 1
-log_level: "DEBUG"
+# ShinkaEvolve: 50-150 gens; CodeEvolve: 100-200. 200 is solid for FHE optimization.
+max_iterations: 200
+checkpoint_interval: 10
+log_level: "INFO"
 language: "veclang"
 file_suffix: ".vec"
 max_expression_length: 100000
 
 expression_validator_module: null
+
+# Early stopping: CodeEvolve uses patience=20; OpenEvolve example=30.
+# 40 gives enough runway for the breakthrough model (10% weight) to fire ~20 times.
+early_stopping_patience: 40
+convergence_threshold: 0.001
+early_stopping_metric: "combined_score"
 
 llm:
   api_base: "https://openrouter.ai/api/v1"
@@ -18,42 +25,65 @@ llm:
   timeout: 300
   retries: 2
   retry_delay: 5
+  # Ensemble: AlphaEvolve-style two-tier architecture
+  # - Bulk explorer (70%): Gemini 2.5 Flash — cheap, 1M context, built-in thinking
+  # - Diversity explorer (20%): DeepSeek V3.2 — ultra-cheap, different mutation style
+  # - Breakthrough model (10%): Gemini 2.5 Pro — top-tier reasoning for hard cases
   models:
-    - name: "qwen/qwen3-235b-a22b-thinking-2507"
-      weight: 1.0
+    - name: "google/gemini-2.5-flash"
+      weight: 0.7
+      temperature: 0.8
+      max_tokens: 16384
+    - name: "deepseek/deepseek-v3.2"
+      weight: 0.2
+      temperature: 0.9
+      max_tokens: 16384
+    - name: "google/gemini-2.5-pro"
+      weight: 0.1
+      temperature: 0.6
+      max_tokens: 16384
   evaluator_models:
-    - name: "qwen/qwen3-235b-a22b-thinking-2507"
+    - name: "google/gemini-2.5-flash"
       weight: 1.0
+      temperature: 0.3
 
 prompt:
-  # Use the custom veclang prompt templates (overrides defaults)
-  # Path is relative to this config file's directory
   template_dir: "../fhe_evolve/prompts/veclang"
   system_message: "system_message"
+  # ShinkaEvolve: top_k=2, archive=2-4. OpenEvolve: top=3, diverse=2.
+  # 3+3 gives the LLM a richer picture of the optimization landscape.
   num_top_programs: 3
-  num_diverse_programs: 2
+  num_diverse_programs: 3
   include_artifacts: true
   max_artifact_bytes: 32768
   artifact_security_filter: true
-  code_length_threshold: 10000
-  suggest_simplification_after_chars: 10000
+  suggest_simplification_after_chars: 8000
   include_changes_under_chars: 500
   concise_implementation_max_lines: 10
   comprehensive_implementation_min_lines: 50
+  use_template_stochasticity: true
 
 database:
-  population_size: 20
-  archive_size: 10
-  num_islands: 2
+  # CodeEvolve: 6-40/island. ShinkaEvolve: archive=20-50. OpenEvolve: 1000/100.
+  # 40/40 matches ShinkaEvolve's sweet spot for our problem scale.
+  population_size: 40
+  archive_size: 40
+  # CodeEvolve: 5 islands. ShinkaEvolve: 2-4. 4 balances diversity vs convergence.
+  num_islands: 4
   feature_dimensions:
     - "raw_weighted_cost"
     - "raw_mul_depth"
-  feature_bins: 5
-  exploration_ratio: 0.3
-  exploitation_ratio: 0.4
-  elite_selection_ratio: 0.3
-  migration_interval: 5
+  # 10 bins x 2 dims = 100 cells, plenty for archive_size=40
+  feature_bins: 10
+  # OpenEvolve: 0.2/0.7/0.1. CodeEvolve: 0.3 exploration (adaptive 0.2-0.5).
+  # Balanced consensus for FHE: enough exploration to escape local optima.
+  exploration_ratio: 0.25
+  exploitation_ratio: 0.60
+  elite_selection_ratio: 0.15
+  # CodeEvolve: interval=40, rate=0.1. ShinkaEvolve: interval=10.
+  migration_interval: 25
   migration_rate: 0.1
+  diversity_reference_size: 20
   dedup_enabled: true
   db_path: null
   log_prompts: true
@@ -61,11 +91,12 @@ database:
   artifact_retention_days: 7
 
 evaluator:
-  parallel_evaluations: 2
+  # 4 parallel evals = one per island concurrently
+  parallel_evaluations: 4
   timeout: 1500
-  cascade_evaluation: false
-  cascade_stages: 0
-  evaluation_budget: null
+  # Cascade filters bad programs early (OpenEvolve default thresholds)
+  cascade_evaluation: true
+  cascade_thresholds: [0.5, 0.75, 0.9]
   llm_feedback: false
 
 evolution_trace:

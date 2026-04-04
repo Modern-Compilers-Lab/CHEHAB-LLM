@@ -15,10 +15,25 @@ logger = logging.getLogger(__name__)
 
 
 class LLMEnsemble:
-    """Ensemble of LLMs"""
+    """Ensemble of LLMs with weighted random model selection."""
 
     def __init__(self, models_cfg: List[LLMModelConfig]):
+        if not models_cfg:
+            raise ValueError("LLMEnsemble requires at least one model configuration.")
+
         self.models_cfg = models_cfg
+
+        # Validate weights: must be non-negative with at least one positive
+        raw_weights = [model.weight for model in models_cfg]
+        if any(w < 0 for w in raw_weights):
+            raise ValueError(
+                f"Model weights must be non-negative, got: {raw_weights}"
+            )
+        total = sum(raw_weights)
+        if total <= 0:
+            raise ValueError(
+                f"Sum of model weights must be positive, got: {raw_weights}"
+            )
 
         # Initialize models from the configuration
         self.models = [
@@ -26,14 +41,11 @@ class LLMEnsemble:
             for model_cfg in models_cfg
         ]
 
-        # Extract and normalize model weights
-        self.weights = [model.weight for model in models_cfg]
-        total = sum(self.weights)
-        self.weights = [w / total for w in self.weights]
+        # Normalize model weights
+        self.weights = [w / total for w in raw_weights]
 
         # Set up random state for deterministic model selection
         self.random_state = random.Random()
-        # Initialize with seed from first model's config if available
         if (
             models_cfg
             and hasattr(models_cfg[0], "random_seed")
@@ -71,7 +83,8 @@ class LLMEnsemble:
         """Sample a model from the ensemble based on weights"""
         index = self.random_state.choices(range(len(self.models)), weights=self.weights, k=1)[0]
         sampled_model = self.models[index]
-        logger.info(f"Sampled model: {vars(sampled_model)['model']}")
+        model_name = getattr(sampled_model, "model", None) or self.models_cfg[index].name
+        logger.debug(f"Sampled model: {model_name}")
         return sampled_model
 
     async def generate_multiple(self, prompt: str, n: int, **kwargs) -> List[str]:
@@ -86,8 +99,8 @@ class LLMEnsemble:
 
     async def generate_all_with_context(
         self, system_message: str, messages: List[Dict[str, str]], **kwargs
-    ) -> str:
-        """Generate text using a all available models and average their returned metrics"""
+    ) -> List[str]:
+        """Generate text using all available models and return their responses."""
         responses = []
         for model in self.models:
             responses.append(await model.generate_with_context(system_message, messages, **kwargs))

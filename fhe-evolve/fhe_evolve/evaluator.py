@@ -7,22 +7,17 @@ import importlib.util
 import json
 import logging
 import os
-import subprocess
 import sys
 import tempfile
 import time
 import traceback
-import uuid
-from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
-import traceback
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from fhe_evolve.config import EvaluatorConfig
 from fhe_evolve.database import ProgramDatabase
 from fhe_evolve.evaluation_result import EvaluationResult
-from fhe_evolve.database import ProgramDatabase
 from fhe_evolve.llm.ensemble import LLMEnsemble
-from fhe_evolve.utils.async_utils import TaskPool, run_in_executor
+from fhe_evolve.utils.async_utils import TaskPool
 from fhe_evolve.prompt.sampler import PromptSampler
 from fhe_evolve.utils.format_utils import format_metrics_safe
 
@@ -126,7 +121,7 @@ class Evaluator:
                 )
             else:
                 logger.debug(
-                    f"Cascade evaluation properly configured with available stage functions"
+                    "Cascade evaluation properly configured with available stage functions"
                 )
 
     async def evaluate_program(

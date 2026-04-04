@@ -7,13 +7,11 @@ Prompt sampling for FHE-Evolve.
 
 import logging
 import random
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Union
 
 from fhe_evolve.config import PromptConfig
 from fhe_evolve.prompt.templates import TemplateManager
-from fhe_evolve.utils.format_utils import format_metrics_safe
 from fhe_evolve.utils.metrics_utils import (
-    safe_numeric_average,
     get_fitness_score,
     format_feature_coordinates,
 )
@@ -98,9 +96,12 @@ class PromptSampler:
         feature_dimensions = feature_dimensions or []
         fitness_score = get_fitness_score(program_metrics, feature_dimensions)
         feature_coords = format_feature_coordinates(program_metrics, feature_dimensions)
+        mode_context = str(kwargs.pop("mode_context", ""))
+        guidance_section = str(kwargs.pop("guidance_section", ""))
 
         user_message = user_template.format(
             metrics=metrics_str,
+            mode_context=mode_context,
             fitness_score=f"{fitness_score:.4f}",
             feature_coords=feature_coords,
             feature_dimensions=", ".join(feature_dimensions) if feature_dimensions else "None",
@@ -109,6 +110,7 @@ class PromptSampler:
             current_program=current_program,
             language=language,
             artifacts=artifacts_section,
+            guidance_section=guidance_section,
             **kwargs,
         )
 

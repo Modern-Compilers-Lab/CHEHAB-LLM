@@ -1,72 +1,43 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Iterable, List, Literal, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
 
 
 class ContractError(ValueError):
     pass
 
 
-AdapterKind = Literal["identity", "lane", "broadcast", "sum", "permute"]
+AdapterKind = Literal["identity", "input_projection"]
 
 
 @dataclass(frozen=True)
 class OutputAdapter:
     kind: AdapterKind
-    lane: Optional[int] = None
     width: Optional[int] = None
-    coeffs: Optional[Tuple[int, ...]] = None
-    perm: Optional[Tuple[int, ...]] = None
 
     def output_width(self, input_width: int) -> int:
         if input_width <= 0:
             raise ContractError(f"Input width must be positive, got {input_width}")
 
         if self.kind == "identity":
+            if self.width is not None:
+                raise ContractError("identity adapter does not accept 'width'")
             return input_width
 
-        if self.kind == "lane":
-            if self.lane is None:
-                raise ContractError("lane adapter requires 'lane'")
-            if self.lane < 0 or self.lane >= input_width:
-                raise ContractError(f"lane index {self.lane} out of range for width {input_width}")
-            return 1
-
-        if self.kind == "broadcast":
-            if input_width != 1:
-                raise ContractError(f"broadcast adapter requires singleton input, got width {input_width}")
+        if self.kind == "input_projection":
             if self.width is None or self.width <= 0:
-                raise ContractError("broadcast adapter requires positive 'width'")
-            return self.width
-
-        if self.kind == "sum":
-            if self.coeffs is None:
-                return 1
-            if len(self.coeffs) != input_width:
+                raise ContractError("input_projection adapter requires positive 'width'")
+            if self.width > input_width:
                 raise ContractError(
-                    f"sum adapter coeffs length mismatch: expected {input_width}, got {len(self.coeffs)}"
+                    f"input_projection width {self.width} exceeds input width {input_width}"
                 )
-            return 1
-
-        if self.kind == "permute":
-            if self.perm is None or len(self.perm) == 0:
-                raise ContractError("permute adapter requires non-empty 'perm'")
-            for idx in self.perm:
-                if idx < 0 or idx >= input_width:
-                    raise ContractError(f"permute index {idx} out of range for width {input_width}")
-            return len(self.perm)
+            return self.width
 
         raise ContractError(f"Unknown adapter kind '{self.kind}'")
 
     def with_width(self, width: int) -> "OutputAdapter":
-        return OutputAdapter(
-            kind=self.kind,
-            lane=self.lane,
-            width=width,
-            coeffs=self.coeffs,
-            perm=self.perm,
-        )
+        return OutputAdapter(kind=self.kind, width=width)
 
 
 @dataclass(frozen=True)
@@ -85,32 +56,20 @@ class EquivalenceContract:
     def resolve(self, left_width: int, right_width: int) -> ResolvedContract:
         if left_width <= 0 or right_width <= 0:
             raise ContractError(f"Widths must be positive, got {left_width} and {right_width}")
+        if left_width > right_width:
+            raise ContractError(
+                f"input projection requires left_width <= right_width, got {left_width} > {right_width}"
+            )
 
         left = self.left
         right = self.right
+        projected_width = left_width
 
-        left_static = _static_output_width(left, left_width)
-        right_static = _static_output_width(right, right_width)
+        if left.kind == "input_projection" and left.width is None:
+            left = left.with_width(projected_width)
 
-        if left.kind == "broadcast" and left.width is None:
-            if left_width != 1:
-                raise ContractError(
-                    f"Left broadcast adapter requires singleton input, got width {left_width}"
-                )
-            if right_static is None:
-                raise ContractError(
-                    "Cannot infer broadcast width: right adapter output width is not statically known"
-                )
-            left = left.with_width(right_static)
-
-        if right.kind == "broadcast" and right.width is None:
-            if right_width != 1:
-                raise ContractError(
-                    f"Right broadcast adapter requires singleton input, got width {right_width}"
-                )
-            if left_static is None:
-                left_static = left.output_width(left_width)
-            right = right.with_width(left_static)
+        if right.kind == "input_projection" and right.width is None:
+            right = right.with_width(projected_width)
 
         left_out = left.output_width(left_width)
         right_out = right.output_width(right_width)
@@ -121,12 +80,6 @@ class EquivalenceContract:
         return ResolvedContract(left=left, right=right, output_width=left_out)
 
 
-def _static_output_width(adapter: OutputAdapter, input_width: int) -> Optional[int]:
-    if adapter.kind == "broadcast" and adapter.width is None:
-        return None
-    return adapter.output_width(input_width)
-
-
 def strict_contract() -> EquivalenceContract:
     return EquivalenceContract(
         left=OutputAdapter("identity"),
@@ -135,25 +88,11 @@ def strict_contract() -> EquivalenceContract:
     )
 
 
-def lane_contract(lane: int = 0) -> EquivalenceContract:
-    return EquivalenceContract(
-        left=OutputAdapter("lane", lane=lane),
-        right=OutputAdapter("lane", lane=lane),
-        name=f"lane[{lane}]",
-    )
-
-
-def singleton_broadcast_contract(singleton_side: Literal["left", "right"]) -> EquivalenceContract:
-    if singleton_side == "left":
-        return EquivalenceContract(
-            left=OutputAdapter("broadcast", width=None),
-            right=OutputAdapter("identity"),
-            name="singleton_broadcast_left",
-        )
+def input_projection_contract() -> EquivalenceContract:
     return EquivalenceContract(
         left=OutputAdapter("identity"),
-        right=OutputAdapter("broadcast", width=None),
-        name="singleton_broadcast_right",
+        right=OutputAdapter("input_projection", width=None),
+        name="input_projection",
     )
 
 
@@ -171,14 +110,8 @@ def contract_from_dict(raw: Mapping[str, Any]) -> EquivalenceContract:
 
 def adapter_to_dict(adapter: OutputAdapter) -> Dict[str, Any]:
     out: Dict[str, Any] = {"kind": adapter.kind}
-    if adapter.lane is not None:
-        out["lane"] = adapter.lane
     if adapter.width is not None:
         out["width"] = adapter.width
-    if adapter.coeffs is not None:
-        out["coeffs"] = list(adapter.coeffs)
-    if adapter.perm is not None:
-        out["perm"] = list(adapter.perm)
     return out
 
 
@@ -196,31 +129,21 @@ def adapter_from_dict(raw: Mapping[str, Any]) -> OutputAdapter:
     kind = raw.get("kind")
     if not isinstance(kind, str):
         raise ContractError("Adapter requires string field 'kind'")
+    if kind not in {"identity", "input_projection"}:
+        raise ContractError(f"Unknown adapter kind '{kind}'")
 
-    lane = raw.get("lane")
+    extra_fields = set(raw.keys()) - {"kind", "width"}
+    if extra_fields:
+        extras = ", ".join(sorted(extra_fields))
+        raise ContractError(f"Unknown adapter fields: {extras}")
+
     width = raw.get("width")
-    coeffs = raw.get("coeffs")
-    perm = raw.get("perm")
-
-    if lane is not None and not isinstance(lane, int):
-        raise ContractError("Adapter field 'lane' must be int")
     if width is not None and not isinstance(width, int):
         raise ContractError("Adapter field 'width' must be int")
-    if coeffs is not None:
-        if not isinstance(coeffs, (list, tuple)) or not all(isinstance(c, int) for c in coeffs):
-            raise ContractError("Adapter field 'coeffs' must be list[int]")
-        coeffs = tuple(coeffs)
-    if perm is not None:
-        if not isinstance(perm, (list, tuple)) or not all(isinstance(i, int) for i in perm):
-            raise ContractError("Adapter field 'perm' must be list[int]")
-        perm = tuple(perm)
 
     return OutputAdapter(
         kind=kind,  # type: ignore[arg-type]
-        lane=lane,
         width=width,
-        coeffs=coeffs,
-        perm=perm,
     )
 
 
@@ -232,32 +155,17 @@ def apply_adapter_generic(
     mul_const_fn: Callable[[int, Any], Any],
     zero_fn: Callable[[], Any],
 ) -> List[Any]:
+    del add_fn, mul_const_fn, zero_fn
+
     width = len(values)
     adapter.output_width(width)
 
     if adapter.kind == "identity":
         return list(values)
 
-    if adapter.kind == "lane":
-        assert adapter.lane is not None
-        return [values[adapter.lane]]
-
-    if adapter.kind == "broadcast":
+    if adapter.kind == "input_projection":
         assert adapter.width is not None
-        return [values[0] for _ in range(adapter.width)]
-
-    if adapter.kind == "sum":
-        coeffs = adapter.coeffs
-        if coeffs is None:
-            coeffs = tuple(1 for _ in range(width))
-        acc = zero_fn()
-        for c, v in zip(coeffs, values):
-            acc = add_fn(acc, mul_const_fn(c, v))
-        return [acc]
-
-    if adapter.kind == "permute":
-        assert adapter.perm is not None
-        return [values[i] for i in adapter.perm]
+        return list(values[: adapter.width])
 
     raise ContractError(f"Unhandled adapter kind '{adapter.kind}'")
 

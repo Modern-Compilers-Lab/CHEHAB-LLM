@@ -13,7 +13,7 @@ from .contracts import (
     ResolvedContract,
     apply_adapter_generic,
     apply_adapter_values,
-    strict_contract,
+    input_projection_contract,
 )
 from .normal_form import (
     SymbolicComplexityError,
@@ -229,7 +229,7 @@ def verify_equivalence(
         proof_output_dir,
     )
     if contract is None:
-        contract = strict_contract()
+        contract = input_projection_contract()
     if not isinstance(contract, EquivalenceContract):
         logger.warning("verify_equivalence invalid contract type=%s", type(contract).__name__)
         return VerifyResult("invalid", "contract must be an EquivalenceContract")

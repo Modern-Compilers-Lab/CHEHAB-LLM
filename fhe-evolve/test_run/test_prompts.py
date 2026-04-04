@@ -62,10 +62,12 @@ def main():
     assert "binary" in sys_msg.lower(), "System message should mention binary operators"
     print(f"  ✓ System message has VecLang domain content")
 
-    # Verify user template has the stochastic placeholder
+    # Verify user template reflects the guided rewrite format
     user_tmpl = tm.get_template("full_rewrite_user")
-    assert "{optimization_focus}" in user_tmpl, "User template should have {optimization_focus} placeholder"
-    print(f"  ✓ User template has {{optimization_focus}} stochastic slot")
+    assert "{mode_context}" in user_tmpl, "User template should have {mode_context} placeholder"
+    assert "{guidance_section}" in user_tmpl, "User template should have {guidance_section} placeholder"
+    assert "<thought_process>" in user_tmpl, "User template should require thought_process output"
+    print(f"  ✓ User template has guided rewrite placeholders")
 
     # Test a full prompt render
     print(f"\n{SEPARATOR}")
@@ -112,10 +114,14 @@ def main():
     assert "veclang" in prompt["user"].lower(), "User message should contain language"
     assert sample_expr in prompt["user"], "User message should contain the expression"
     assert "VecLang" in prompt["system"], "System should contain VecLang"
+    assert "<thought_process>" in prompt["user"], "User message should require thought_process output"
     print(f"\n  ✓ Prompt rendered successfully")
 
-    # Test stochasticity: render multiple times and check we get different optimization_focus
+    # Test stochasticity only when the template still includes stochastic placeholders
     if config.prompt.use_template_stochasticity:
+        if "{optimization_focus}" not in user_tmpl:
+            print("\n  ✓ Template stochasticity configured but no optimization_focus placeholder is present")
+            return
         focus_variants = set()
         for _ in range(20):
             p = sampler.build_prompt(

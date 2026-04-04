@@ -1,9 +1,13 @@
-# Evaluation Metrics
-{metrics}
+{mode_context}
 
-Combined fitness: {fitness_score}
+# Evaluation Snapshot
+Combined score: {fitness_score}
 Feature coordinates: {feature_coords}
 
+# Metrics
+{metrics}
+
+# Focus Areas
 {improvement_areas}
 
 {artifacts}
@@ -16,18 +20,26 @@ Feature coordinates: {feature_coords}
 {current_program}
 ```
 
-# Rewrite Instructions
+{guidance_section}
 
-This is a **single-step mutation** task.
-Produce one **single, complete** VecLang expression semantically equivalent to the current expression with better combined fitness.
-The system values diversity across feature-space dimensions: {feature_dimensions}.
+# Rewrite Task
+Produce one single-step mutation: a complete VecLang expression that is semantically equivalent and likely to improve combined score.
+The system values diversity across: {feature_dimensions}.
 
-Diversity and anti-collapse guidance:
-- Avoid trivial restatements of the same expression form.
-- Do not return the same normalized expression as the current one.
-- Do not copy the dominant structure from recent attempts in evolution history unless it clearly improves fitness.
-- Internally consider at least 3 structurally different rewrites, then output only the best single candidate.
+## Instructions
+1. Think step-by-step inside `<thought_process>` tags:
+   - What is the dominant cost driver in the current expression? (mul-depth? rotations? slot waste?)
+   - What specific transformation will reduce that cost?
+   - Will this transformation preserve exact semantic equivalence?
+2. Then output the complete rewritten expression in a fenced `{language}` code block.
+3. Keep strict VecLang syntax: binary `+`/`*`, unary or binary `-`, integer shifts for rotation operators.
+4. Preserve all input symbols. Do not invent new variable names.
+5. Make a meaningful structural change - avoid trivial reformatting or near-duplicates.
+
+<thought_process>
+(your step-by-step reasoning here)
+</thought_process>
 
 ```{language}
-
+(your rewritten expression here)
 ```

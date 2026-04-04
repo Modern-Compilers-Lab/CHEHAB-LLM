@@ -1,10 +1,10 @@
 Evaluate this VecLang expression as a single mutation candidate.
 
 Objectives (higher score = better):
-1. **correctness** (0.0–1.0): semantic equivalence and valid lane behavior.
-2. **structural_efficiency** (0.0–1.0): prioritize lower `raw_mul_depth`, then lower `raw_rotation_count`.
-3. **runtime_stability_efficiency** (0.0–1.0): likely runtime benefit when improvement is meaningful and not just measurement variance.
-4. **noise_safety** (0.0–1.0): likely preservation of `remaining_noise_budget`; penalize patterns that risk noise collapse.
+1. **correctness** (0.0–1.0): semantic equivalence and valid VecLang behavior.
+2. **structural_efficiency** (0.0–1.0): algorithmically efficient structure with low depth/cost pressure.
+3. **runtime_stability_efficiency** (0.0–1.0): likely baseline-relative runtime gain (`execution_time_ms`) that is meaningful and stable, including vectorization opportunities when applicable.
+4. **execution_safety** (0.0–1.0): low risk of compile/runtime failure or noise-budget exhaustion (`remaining_noise_budget <= 0`).
 
 ```veclang
 {current_program}
@@ -15,6 +15,6 @@ Return JSON only:
     "correctness": 0.0,
     "structural_efficiency": 0.0,
     "runtime_stability_efficiency": 0.0,
-    "noise_safety": 0.0,
+    "execution_safety": 0.0,
     "reasoning": "[one sentence]"
 }}
