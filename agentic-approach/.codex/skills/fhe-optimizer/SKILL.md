@@ -17,6 +17,7 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost)       |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
 | Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                            |
+| Plan slot layout                     | Compare dense packing vs controlled-gap (zero/non-zero) layouts; pick the lowest-rotation compatible plan |
 | Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                     |
 | Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                                   |
 | Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                             |
@@ -40,6 +41,19 @@ Do **not** implement or use automated optimization logic in code.
 For compiler-agnostic reasoning about encrypted-compute optimization tradeoffs,
 read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)
 before large search decisions.
+
+## Slot Assignment Objective (Primary)
+
+Treat slot assignment as a first-class optimization decision.
+
+For each meaningful candidate family, evaluate:
+
+1. **Dense packing**: maximize useful slot occupancy when it preserves downstream compatibility and avoids extra realignment.
+2. **Controlled-gap packing**: intentionally keep zero/non-zero gaps when this reduces future rotations, conversions, or repacking.
+3. **Compatibility pressure**: prefer layouts whose outputs match likely consumer alignment to prevent rotation chains.
+4. **Measured balance**: choose by runtime/noise evidence, not by slot utilization alone.
+
+Slot-efficiency and rotation-efficiency can conflict. This skill explicitly explores both and selects the best tradeoff.
 
 ## CHEHAB MCP Workflow (Execution-Tool Policy)
 
@@ -96,16 +110,20 @@ Ranking guidance:
 1. Actual mode primary objective: minimize `execution_time_ms`.
 2. Actual mode constraint: maintain acceptable `remaining_noise_budget` (if provided by user or available from execution).
 3. For noisy benchmarks, compare finalists by median runtime over repeated calls (not a single sample).
+4. When candidates differ mainly by slot layout, prefer the one with better rotation behavior under measured runtime/noise.
 
 ## Optimization Objective (Layout-Flexible)
 
 Default objective for this skill is performance optimization, not layout preservation.
 
-1. You may explore and keep candidates that change packing, lane ordering, lane grouping, vector width, or intermediate data layout...
-2. Treat layout as an optimization degree of freedom.
-3. Preserve exact output layout only when the user explicitly asks for a fixed layout contract.
-4. If final output layout differs from input layout, document that clearly inside the `think` text.
-5. Do not reject a candidate solely because its data layout differs.
+1. You may explore and keep candidates that change packing, lane ordering, lane grouping, vector width, or intermediate data layout.
+2. Controlled gaps are allowed optimization tools:
+   - zero gaps: intentionally empty lanes to simplify downstream alignments,
+   - non-zero gaps: lanes holding valid intermediates that are currently irrelevant but useful for later reuse/fusion.
+3. Treat layout as an optimization degree of freedom, including dense and gap-aware slot assignment.
+4. Preserve exact output layout only when the user explicitly asks for a fixed layout contract.
+5. If final output layout differs from input layout, document that clearly inside the `think` text.
+6. Do not reject a candidate solely because its data layout differs.
 
 ## Dependencies
 
@@ -135,7 +153,7 @@ SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
 from tools.parser import parse_sexpr
 from tools.semantics import validate_chehab
 from tools.metrics import compute_metrics, weighted_proxy_cost
-from tools.contracts import strict_contract, lane_contract, singleton_broadcast_contract
+from tools.contracts import input_projection_contract, strict_contract
 from tools.verify import verify_equivalence
 
 expr = parse_sexpr("(Vec (+ a b) (+ c d))")
@@ -148,15 +166,10 @@ eq_shape_change_strict = verify_equivalence(
     "(Vec (+ a b) 0 0 0)",
     contract=strict_contract(),
 )
-eq_shape_change_lane0 = verify_equivalence(
+eq_shape_change_projection = verify_equivalence(
     "(+ a b)",
     "(Vec (+ a b) 0 0 0)",
-    contract=lane_contract(0),
-)
-eq_shape_change_broadcast = verify_equivalence(
-    "(+ a b)",
-    "(Vec (+ a b) (+ a b) (+ a b))",
-    contract=singleton_broadcast_contract("left"),
+    contract=input_projection_contract(),
 )
 eq_with_artifacts = verify_equivalence(
     "(+ a b)",
@@ -191,6 +204,7 @@ Compute these metrics for the input expression:
 - **total_operations**: count of all operator nodes
 - **operation_counts**: per-operator breakdown (`+`, `*`, `-`, `<<`, `Vec`, `VecAdd`, etc.)
 - **weighted_proxy_cost**: runtime-oriented tie-break metric that emphasizes expensive scalar ops and rotations
+- **slot-layout notes**: dense-vs-gap profile and likely compatibility friction points for downstream stages
 
 ### Step 3: Explore Search Space Efficiently
 
@@ -200,7 +214,8 @@ Mandatory policy for benchmark optimization runs:
 
 1. Keep 4-8 active candidates per round (unless fewer valid candidates exist after validation/deduplication).
 2. Run actual HE checks on top 2-3 candidates each round using `chehab.run_veclang_expression`.
-3. Choose candidate generation strategy end-to-end based on measured objective and verification constraints.
+3. Generate both dense-pack and controlled-gap slot-assignment candidates when feasible.
+4. Choose candidate generation strategy end-to-end based on measured objective and verification constraints.
 
 At each search round:
 
@@ -209,6 +224,7 @@ At each search round:
 3. **Score** with actual HE metrics.
 4. **Prune** dominated candidates, then keep a bounded active candidate set.
 5. **Record** selected move and strongest rejected alternative.
+6. **Track slot rationale**: for each finalist, record whether gains came from denser packing or deliberate gaps.
 
 Recommended defaults:
 
@@ -222,6 +238,8 @@ Recommended defaults:
 
 - Multiplicative depth reductions are highest priority (this directly affects FHE noise budget)
 - Prefer SIMD vectorization when it does not worsen execution time and remaining_noise_budget.
+- For layout-sensitive ties, prefer slot assignments that reduce rotation and conversion pressure over raw occupancy alone.
+- Keep both dense and gap-aware hypotheses alive until measured evidence separates them.
 - Allow temporary regressions when they unlock stronger follow-up improvements
 - Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → total_operations → expression_depth → weighted_proxy_cost → trace length
 - Return `no_more_actions` only when tested finalists are not better than baseline beyond a noise margin (for example <= 3% runtime difference).
@@ -234,9 +252,7 @@ Before returning the result:
 2. Use `tools/verify.py` (random contract checks -> exact symbolic normalization -> SMT fallback)
 3. Default policy: `strict_contract()` (full shape + lane equality after identity adapters)
 4. For shape-changing rewrites, use the benchmark-specific observation contract:
-   - `lane_contract(i)` only when the benchmark API observes lane `i` only
-   - `singleton_broadcast_contract(...)` for scalar/singleton-to-vector broadcast semantics
-   - custom adapters (`sum`, `permute`) for reduction/layout contracts
+   - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
 5. If verification is inconclusive, keep status conservative and document uncertainty in `think`.
 
 ### Step 5: Return Results
@@ -285,6 +301,7 @@ Canonical requirements:
 3. `think` must include a full, explicit optimization trace for the complete run:
    - objective and constraints,
    - baseline metric interpretation,
+   - chosen slot-assignment strategy (dense vs controlled-gap) and why,
    - candidate exploration steps and selected transformations,
    - strongest rejected alternatives with reasons,
    - equivalence/validation evidence and uncertainty handling,

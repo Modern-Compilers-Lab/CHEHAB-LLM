@@ -4,13 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import smt as smt_module
-from tools.contracts import (
-    EquivalenceContract,
-    OutputAdapter,
-    lane_contract,
-    singleton_broadcast_contract,
-    strict_contract,
-)
+from tools.contracts import input_projection_contract, strict_contract
 from tools.normal_form import SymbolicComplexityError
 from tools.parser import parse_sexpr
 from tools.smt import check_equivalence
@@ -69,58 +63,60 @@ class ContractVerifierTests(unittest.TestCase):
         self.assertEqual(verify_res.status, "invalid")
         self.assertIn("Contract/type validation failed", verify_res.message)
 
-    def test_lane_contract_accepts_matching_lane(self) -> None:
+    def test_input_projection_contract_accepts_matching_scalar_prefix(self) -> None:
         expr_a = parse_sexpr("(+ a b)")
         expr_b = parse_sexpr("(Vec (+ a b) 7 9)")
 
-        smt_res = check_equivalence(expr_a, expr_b, contract=lane_contract(0))
+        smt_res = check_equivalence(expr_a, expr_b, contract=input_projection_contract())
         self.assertEqual(smt_res.status, "proved")
 
-        verify_res = verify_equivalence("(+ a b)", "(Vec (+ a b) 7 9)", contract=lane_contract(0))
+        verify_res = verify_equivalence(
+            "(+ a b)",
+            "(Vec (+ a b) 7 9)",
+            contract=input_projection_contract(),
+        )
         self.assertTrue(verify_res.ok)
 
-    def test_lane_contract_rejects_mismatched_lane(self) -> None:
+    def test_input_projection_contract_rejects_mismatched_scalar_prefix(self) -> None:
         expr_a = parse_sexpr("(+ a b)")
         expr_b = parse_sexpr("(Vec (+ (+ a b) 1) 7 9)")
 
-        smt_res = check_equivalence(expr_a, expr_b, contract=lane_contract(0))
+        smt_res = check_equivalence(expr_a, expr_b, contract=input_projection_contract())
         self.assertEqual(smt_res.status, "disproved")
         self.assertIn("counterexample", smt_res.message)
 
         verify_res = verify_equivalence(
             "(+ a b)",
             "(Vec (+ (+ a b) 1) 7 9)",
-            contract=lane_contract(0),
+            contract=input_projection_contract(),
         )
         self.assertEqual(verify_res.status, "disproved")
 
-    def test_singleton_broadcast_accepts_full_broadcast(self) -> None:
-        expr_a = parse_sexpr("(+ a b)")
-        expr_b = parse_sexpr("(Vec (+ a b) (+ a b) (+ a b))")
-        contract = singleton_broadcast_contract("left")
+    def test_input_projection_contract_accepts_matching_vector_prefix(self) -> None:
+        expr_a = parse_sexpr("(Vec a b c d)")
+        expr_b = parse_sexpr("(Vec a b c d u v)")
 
-        smt_res = check_equivalence(expr_a, expr_b, contract=contract)
+        smt_res = check_equivalence(expr_a, expr_b, contract=input_projection_contract())
         self.assertEqual(smt_res.status, "proved")
 
         verify_res = verify_equivalence(
-            "(+ a b)",
-            "(Vec (+ a b) (+ a b) (+ a b))",
-            contract=contract,
+            "(Vec a b c d)",
+            "(Vec a b c d u v)",
+            contract=input_projection_contract(),
         )
         self.assertTrue(verify_res.ok)
 
-    def test_singleton_broadcast_rejects_partial_mismatch(self) -> None:
-        expr_a = parse_sexpr("(+ a b)")
-        expr_b = parse_sexpr("(Vec (+ a b) (+ (+ a b) 1) (+ a b))")
-        contract = singleton_broadcast_contract("left")
+    def test_input_projection_contract_rejects_mismatched_vector_prefix(self) -> None:
+        expr_a = parse_sexpr("(Vec a b c d)")
+        expr_b = parse_sexpr("(Vec a b (+ c 1) d u v)")
 
-        smt_res = check_equivalence(expr_a, expr_b, contract=contract)
+        smt_res = check_equivalence(expr_a, expr_b, contract=input_projection_contract())
         self.assertEqual(smt_res.status, "disproved")
 
         verify_res = verify_equivalence(
-            "(+ a b)",
-            "(Vec (+ a b) (+ (+ a b) 1) (+ a b))",
-            contract=contract,
+            "(Vec a b c d)",
+            "(Vec a b (+ c 1) d u v)",
+            contract=input_projection_contract(),
         )
         self.assertEqual(verify_res.status, "disproved")
 
@@ -133,44 +129,6 @@ class ContractVerifierTests(unittest.TestCase):
 
         verify_res = verify_equivalence("(Vec x y)", "(Vec x (+ y 1))", contract=strict_contract())
         self.assertEqual(verify_res.status, "disproved")
-
-    def test_sum_adapter_contract_proves_weighted_reduction(self) -> None:
-        expr_a = parse_sexpr("(+ (+ a b) (* 2 c))")
-        expr_b = parse_sexpr("(Vec a b c)")
-        contract = EquivalenceContract(
-            left=OutputAdapter("identity"),
-            right=OutputAdapter("sum", coeffs=(1, 1, 2)),
-            name="weighted_sum",
-        )
-
-        smt_res = check_equivalence(expr_a, expr_b, contract=contract)
-        self.assertEqual(smt_res.status, "proved")
-
-        verify_res = verify_equivalence(
-            "(+ (+ a b) (* 2 c))",
-            "(Vec a b c)",
-            contract=contract,
-        )
-        self.assertTrue(verify_res.ok)
-
-    def test_permute_adapter_contract_proves_layout_equivalence(self) -> None:
-        expr_a = parse_sexpr("(Vec a b c d)")
-        expr_b = parse_sexpr("(<< (Vec a b c d) 1)")
-        contract = EquivalenceContract(
-            left=OutputAdapter("identity"),
-            right=OutputAdapter("permute", perm=(3, 0, 1, 2)),
-            name="undo_left_rotate_1",
-        )
-
-        smt_res = check_equivalence(expr_a, expr_b, contract=contract)
-        self.assertEqual(smt_res.status, "proved")
-
-        verify_res = verify_equivalence(
-            "(Vec a b c d)",
-            "(<< (Vec a b c d) 1)",
-            contract=contract,
-        )
-        self.assertTrue(verify_res.ok)
 
     def test_missing_z3_is_inconclusive(self) -> None:
         expr_a = parse_sexpr("(+ a b)")

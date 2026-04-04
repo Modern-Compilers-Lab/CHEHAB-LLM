@@ -113,7 +113,7 @@ def test_rl_optimize_from_expression(fake_workspace: Path) -> None:
     assert result["tokenizer_type"] == "dynamic"
 
 
-def test_run_veclang_expression_skips_egraph(fake_workspace: Path) -> None:
+def test_run_veclang_expression_runs_egraph_before_codegen(fake_workspace: Path) -> None:
     runner = _make_runner(fake_workspace)
 
     runtime_exe = fake_workspace / "build" / "benchmarks" / "veclang_runtime" / "veclang_runtime"
@@ -138,6 +138,17 @@ echo "veclang_codegen_success"
 
     def fake_run(command, cwd, timeout_seconds, cancel_event):  # noqa: ANN001
         seen_commands.append(list(command))
+        if command[:5] == ["cargo", "run", "--release", "--bin", "egraphs-vectorization"]:
+            return CommandResult(
+                command=list(command),
+                cwd=str(cwd),
+                exit_code=0,
+                stdout="(VecAdd (Vec a c) (Vec b d))\n4 4 1 7\n",
+                stderr="egg ok\n",
+                duration_seconds=0.01,
+                timed_out=False,
+                cancelled=False,
+            )
         if command[:2] == ["cmake", "--build"]:
             he_main = cwd / "build" / "main"
             he_main.parent.mkdir(parents=True, exist_ok=True)
@@ -181,15 +192,22 @@ echo "veclang_codegen_success"
         timeout_seconds=10,
     )
 
-    assert not any(cmd and cmd[0] == "cargo" for cmd in seen_commands)
-    assert "egraph_result" not in result
-    assert "egraph_metadata" not in result
+    assert seen_commands[0][:5] == ["cargo", "run", "--release", "--bin", "egraphs-vectorization"]
+    assert result["egraph_result"]["command"][:5] == ["cargo", "run", "--release", "--bin", "egraphs-vectorization"]
+    assert result["egraph_metadata"] == {
+        "slot_count": 4,
+        "vector_size": 4,
+        "stop_reached": 1,
+        "egraph_iteration": 7,
+    }
+    assert result["vectorized_expression"] == "(VecAdd (Vec a c) (Vec b d))"
     assert result["he_metrics"]["execution_time_ms"] == 1.23
     assert result["he_metrics"]["remaining_noise_budget"] == 42
 
     run_root = Path(result["run_root"])
+    assert (run_root / "expression.txt").read_text(encoding="utf-8") == "(Vec (+ a b))\n"
     vectorized_lines = (run_root / "vectorized_code.txt").read_text(encoding="utf-8").splitlines()
-    assert vectorized_lines[-1] == "4 4 1 0"
+    assert vectorized_lines == ["(VecAdd (Vec a c) (Vec b d))", "4 4 1 7"]
 
     io_header = (Path(result["bench_dir"]) / "fhe_io_example.txt").read_text(encoding="utf-8").splitlines()[0]
     assert io_header.startswith("1 ")
@@ -211,6 +229,17 @@ def test_run_veclang_expression_repeated_computes_mean(fake_workspace: Path) -> 
     run_index = {"value": 0}
 
     def fake_run(command, cwd, timeout_seconds, cancel_event):  # noqa: ANN001
+        if command[:5] == ["cargo", "run", "--release", "--bin", "egraphs-vectorization"]:
+            return CommandResult(
+                command=list(command),
+                cwd=str(cwd),
+                exit_code=0,
+                stdout="(VecAdd (Vec a c) (Vec b d))\n4 4 1 7\n",
+                stderr="egg ok\n",
+                duration_seconds=0.01,
+                timed_out=False,
+                cancelled=False,
+            )
         if command[:2] == ["cmake", "--build"]:
             he_main = cwd / "build" / "main"
             he_main.parent.mkdir(parents=True, exist_ok=True)
@@ -265,3 +294,5 @@ def test_run_veclang_expression_repeated_computes_mean(fake_workspace: Path) -> 
     assert len(result["he_metrics_runs"]) == 3
     assert result["he_metrics_mean"]["execution_time_ms"] == 2.0
     assert result["he_metrics_mean"]["remaining_noise_budget"] == 38.0
+    assert result["egraph_metadata"]["egraph_iteration"] == 7
+    assert result["egraph_result"]["command"][:5] == ["cargo", "run", "--release", "--bin", "egraphs-vectorization"]

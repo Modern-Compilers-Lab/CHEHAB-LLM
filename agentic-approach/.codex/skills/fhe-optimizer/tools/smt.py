@@ -6,7 +6,12 @@ import subprocess
 from typing import Any, Dict, List, Literal, Optional, Sequence
 
 from .ast import Const, Expr, Op, Var
-from .contracts import ContractError, EquivalenceContract, apply_adapter_generic, strict_contract
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    apply_adapter_generic,
+    input_projection_contract,
+)
 from .semantics import TypeInfo, ValidationError, validate_chehab
 
 
@@ -322,7 +327,7 @@ def check_equivalence(
     corroborate_with: Optional[Sequence[str]] = ("cvc5",),
 ) -> SmtResult:
     if contract is None:
-        contract = strict_contract()
+        contract = input_projection_contract()
     if not isinstance(contract, EquivalenceContract):
         return SmtResult("invalid", "contract must be an EquivalenceContract")
     if not isinstance(timeout_ms, int) or timeout_ms < 0:

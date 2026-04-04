@@ -15,6 +15,7 @@ from errors import ValidationError
 from security import resolve_workspace_path
 from adapter.process import CommandResult
 from .parsing import (
+    extract_egraph_stdout_payload,
     extract_expression_symbols,
     parse_compile_metrics,
     parse_he_metrics,
@@ -33,6 +34,33 @@ def _require_result(result: CommandResult | None, artifact_name: str) -> Command
 
 class RunnerWorkflowMixin:
     """Tool-facing workflows implemented by ChehabRunner."""
+
+    def _run_egraph_vectorizer(
+        self,
+        input_path: Path,
+        vector_width: int,
+        initial_ruleset: int,
+        timeout_seconds: float,
+        cancel_event: threading.Event | None = None,
+    ) -> tuple[CommandResult, str, str, dict[str, Any]]:
+        egraphs_dir = self.config.egraphs_dir
+        if not egraphs_dir.exists():
+            raise ValidationError(f"Egraphs directory does not exist: {egraphs_dir}")
+
+        command = [
+            "cargo",
+            "run",
+            "--release",
+            "--bin",
+            "egraphs-vectorization",
+            "--",
+            str(input_path),
+            str(vector_width),
+            str(initial_ruleset),
+        ]
+        result = self._run(command, egraphs_dir, timeout_seconds, cancel_event)
+        vectorized_expression, metadata_line, metadata = extract_egraph_stdout_payload(result.stdout)
+        return result, vectorized_expression, metadata_line, metadata
 
     def list_benchmarks(self) -> list[str]:
         top_cmake = self.config.workspace_root / "CMakeLists.txt"
@@ -233,10 +261,6 @@ class RunnerWorkflowMixin:
         timeout_seconds: float,
         cancel_event: threading.Event | None = None,
     ) -> dict[str, Any]:
-        egraphs_dir = self.config.egraphs_dir
-        if not egraphs_dir.exists():
-            raise ValidationError(f"Egraphs directory does not exist: {egraphs_dir}")
-
         temp_path: Path | None = None
         try:
             if input_file is not None:
@@ -245,17 +269,13 @@ class RunnerWorkflowMixin:
                 temp_path = self._create_temp_expression_file(expression or "")
                 input_path = temp_path
 
-            command = [
-                "cargo",
-                "run",
-                "--bin",
-                "egraphs-vectorization",
-                "--",
-                str(input_path),
-                str(vector_width),
-                str(initial_ruleset),
-            ]
-            result = self._run(command, egraphs_dir, timeout_seconds, cancel_event)
+            result, _, _, _ = self._run_egraph_vectorizer(
+                input_path=input_path,
+                vector_width=vector_width,
+                initial_ruleset=initial_ruleset,
+                timeout_seconds=timeout_seconds,
+                cancel_event=cancel_event,
+            )
             with self._state_lock:
                 self._global_logs["egraph_optimize"] = result
 
@@ -369,31 +389,21 @@ class RunnerWorkflowMixin:
         run_root = self.config.build_dir / "veclang_runs" / run_id
         bench_dir = run_root / "bench"
         he_dir = bench_dir / "he"
+        expression_file = run_root / "expression.txt"
+        vectorized_code_file = run_root / "vectorized_code.txt"
         run_root.mkdir(parents=True, exist_ok=True)
         bench_dir.mkdir(parents=True, exist_ok=True)
         he_dir.mkdir(parents=True, exist_ok=True)
+        expression_file.write_text(f"{expression_stripped}\n", encoding="utf-8")
 
-        # Direct execution mode: do not invoke egraph/vectorizer, treat input as runtime expression.
-        # Match shared benchmark-runner behavior:
-        # - IO/header slot count comes from input_slot_count.
-        # - vectorized_code footer uses vector width metadata.
-        io_slot_count = max(1, input_slot_count)
-        footer_width = max(1, vector_width)
-        # Keep the 4-value footer expected by VecLang runtime parser:
-        # slot_count, vector_size, stop_reached, iteration_marker.
-        # In shared benchmark runs, both first values are written as width metadata.
-        runtime_metadata = {
-            "slot_count": footer_width,
-            "vector_size": footer_width,
-            "stop_reached": 1,
-            "iteration_marker": 0,
-        }
-        metadata_line = (
-            f"{runtime_metadata['slot_count']} {runtime_metadata['vector_size']} "
-            f"{runtime_metadata['stop_reached']} {runtime_metadata['iteration_marker']}"
+        egraph_result, vectorized_expression, metadata_line, egraph_metadata = self._run_egraph_vectorizer(
+            input_path=expression_file,
+            vector_width=vector_width,
+            initial_ruleset=initial_ruleset,
+            timeout_seconds=timeout_seconds,
+            cancel_event=cancel_event,
         )
-        vectorized_expression = expression_stripped
-        (run_root / "vectorized_code.txt").write_text(
+        vectorized_code_file.write_text(
             f"{vectorized_expression}\n{metadata_line}\n",
             encoding="utf-8",
         )
@@ -403,7 +413,7 @@ class RunnerWorkflowMixin:
         self._write_seed_io_file(
             io_file=bench_dir / "fhe_io_example.txt",
             symbols=symbols,
-            input_slot_count=io_slot_count,
+            input_slot_count=input_slot_count,
             default_input_value=default_input_value,
             input_values=input_values,
         )
@@ -441,6 +451,8 @@ class RunnerWorkflowMixin:
             "run_root": str(run_root),
             "bench_dir": str(bench_dir),
             "vectorized_expression": vectorized_expression,
+            "egraph_result": egraph_result.to_dict(),
+            "egraph_metadata": egraph_metadata,
             "inputs": symbols,
             "codegen_result": codegen_result.to_dict(),
             "he_build_results": [he_configure_result.to_dict(), he_build_result.to_dict()],
@@ -520,6 +532,8 @@ class RunnerWorkflowMixin:
             "run_root": single_run["run_root"],
             "bench_dir": single_run["bench_dir"],
             "vectorized_expression": single_run["vectorized_expression"],
+            "egraph_result": single_run["egraph_result"],
+            "egraph_metadata": single_run["egraph_metadata"],
             "inputs": single_run["inputs"],
             "codegen_result": single_run["codegen_result"],
             "he_build_results": single_run["he_build_results"],

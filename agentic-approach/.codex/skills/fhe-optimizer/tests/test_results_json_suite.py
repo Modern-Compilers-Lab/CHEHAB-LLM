@@ -4,7 +4,7 @@ import unittest
 from typing import Iterable
 
 from tools.ast import to_sexpr
-from tools.contracts import singleton_broadcast_contract, strict_contract
+from tools.contracts import input_projection_contract, strict_contract
 from tools.metrics import compute_metrics
 from tools.parser import parse_sexpr
 from tools.semantics import evaluate_expr, generate_random_assignments, validate_chehab
@@ -73,7 +73,7 @@ class ResultsJsonToolingTests(unittest.TestCase):
                     else:
                         self.assertIsInstance(value, int)
 
-    def test_strict_and_lane0_equivalence_policies_over_dataset(self) -> None:
+    def test_strict_and_input_projection_equivalence_policies_over_dataset(self) -> None:
         for benchmark, actual, optimized in self._all_expression_pairs():
             expr_a = parse_sexpr(actual)
             expr_b = parse_sexpr(optimized)
@@ -105,8 +105,7 @@ class ResultsJsonToolingTests(unittest.TestCase):
                     )
                     self.assertEqual(smt_res.status, "proved", smt_res.message)
             else:
-                singleton_side = "left" if (type_a.kind == "scalar" or type_a.vec_len == 1) else "right"
-                broadcast_contract = singleton_broadcast_contract(singleton_side)
+                projection_contract = input_projection_contract()
 
                 with self.subTest(benchmark=benchmark, mode="strict_verify"):
                     verify_res = verify_equivalence(
@@ -130,22 +129,22 @@ class ResultsJsonToolingTests(unittest.TestCase):
                     self.assertEqual(smt_res.status, "invalid")
                     self.assertIn("Contract resolution failed", smt_res.message)
 
-                with self.subTest(benchmark=benchmark, mode="broadcast_verify"):
+                with self.subTest(benchmark=benchmark, mode="input_projection_verify"):
                     verify_res = verify_equivalence(
                         actual,
                         optimized,
-                        contract=broadcast_contract,
+                        contract=projection_contract,
                         trials=20,
                         seed=0,
                         smt_timeout_ms=5000,
                     )
                     self.assertTrue(verify_res.ok, verify_res.message)
 
-                with self.subTest(benchmark=benchmark, mode="broadcast_smt"):
+                with self.subTest(benchmark=benchmark, mode="input_projection_smt"):
                     smt_res = check_equivalence(
                         expr_a,
                         expr_b,
-                        contract=broadcast_contract,
+                        contract=projection_contract,
                         timeout_ms=5000,
                     )
                     self.assertEqual(smt_res.status, "proved", smt_res.message)

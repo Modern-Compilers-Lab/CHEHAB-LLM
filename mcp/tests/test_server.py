@@ -268,12 +268,20 @@ def test_run_veclang_expression_tool(fake_workspace: Path) -> None:
 
     def fake_run(**kwargs):
         observed["vector_width"] = kwargs["vector_width"]
+        observed["initial_ruleset"] = kwargs["initial_ruleset"]
         return {
             "mode": "veclang_seal_execution",
             "run_id": "abc123",
             "run_root": str(fake_workspace / "build" / "veclang_runs" / "abc123"),
             "bench_dir": str(fake_workspace / "build" / "veclang_runs" / "abc123" / "bench"),
             "vectorized_expression": "(VecAdd (Vec x1 x3) (Vec x2 x4))",
+            "egraph_result": _ok_command_result(fake_workspace),
+            "egraph_metadata": {
+                "slot_count": 4,
+                "vector_size": 4,
+                "stop_reached": 1,
+                "egraph_iteration": 2,
+            },
             "inputs": ["x1", "x2", "x3", "x4"],
             "codegen_result": _ok_command_result(fake_workspace),
             "he_build_results": [_ok_command_result(fake_workspace), _ok_command_result(fake_workspace)],
@@ -306,6 +314,7 @@ def test_run_veclang_expression_tool(fake_workspace: Path) -> None:
     assert structured["mode"] == "veclang_seal_execution"
     assert structured["he_metrics"]["remaining_noise_budget"] == 33
     assert observed["vector_width"] == 4
+    assert observed["initial_ruleset"] == 2
 
     server.close()
 
@@ -367,6 +376,13 @@ def test_run_veclang_expression_repeated_tool(fake_workspace: Path) -> None:
             "run_root": str(fake_workspace / "build" / "veclang_runs" / "rep123"),
             "bench_dir": str(fake_workspace / "build" / "veclang_runs" / "rep123" / "bench"),
             "vectorized_expression": "(VecAdd (Vec x1 x3) (Vec x2 x4))",
+            "egraph_result": _ok_command_result(fake_workspace),
+            "egraph_metadata": {
+                "slot_count": 4,
+                "vector_size": 4,
+                "stop_reached": 1,
+                "egraph_iteration": 2,
+            },
             "inputs": ["x1", "x2", "x3", "x4"],
             "codegen_result": _ok_command_result(fake_workspace),
             "he_build_results": [_ok_command_result(fake_workspace), _ok_command_result(fake_workspace)],

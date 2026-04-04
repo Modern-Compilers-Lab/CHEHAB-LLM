@@ -96,19 +96,20 @@ Default contract:
 
 Shape-changing contracts (must be explicit):
 
-- `lane_contract(i)` for lane-observation APIs
-- `singleton_broadcast_contract("left"|"right")` for singleton/scalar <-> vector broadcast semantics
-- custom adapters:
-  - `sum` (weighted reductions)
-  - `permute` (layout/permutation normalization)
+- `input_projection_contract()`:
+  - left adapter: `identity`
+  - right adapter: `input_projection`
+  - requires `left_width <= right_width`
+  - resolves to `N = left_width`
+  - keeps only right-side lanes `0..N-1`, so the optimized wider output is projected back to the original width
 
 This policy affects equivalence checking only (`tools/verify.py`, `tools/smt.py`).
 It does not relax expression syntax/typing validation.
 
 Important guidance:
 
-- Do not use lane-only contracts unless benchmark semantics genuinely observe a single lane.
-- For layout-equivalent vectors, provide explicit permutation/normalization adapters in the contract.
+- Treat `left_width > right_width` as a contract error.
+- Do not use `input_projection_contract()` unless benchmark semantics genuinely observe only the original-width prefix on the right.
 
 ## Fused Rotation Semantics (Vec*Rot)
 
