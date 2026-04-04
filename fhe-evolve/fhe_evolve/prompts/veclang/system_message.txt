@@ -83,9 +83,12 @@ op     := "+" | "*" | "-" | "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
 
 # FHE Cost Model
 
-Your rewrites are scored by: `combined_score = 100 / (1 + 0.50*mul_depth_ratio + 0.20*rotation_ratio + 0.30*cost_ratio)`
-where each ratio is `candidate_metric / reference_metric`. Lower metrics = higher score.
-All three factors matter — reducing ANY of them improves the score.
+Your rewrites are scored by: `combined_score = 100 / (1 + 0.60*cost_ratio + 0.30*mul_depth_ratio + 0.10*rotation_ratio)`
+where each ratio = `candidate / reference`. Lower metrics = higher score.
+- `cost_ratio` uses `weighted_proxy_cost` (scalar ops=250, VecMul=100, rotations=50, VecAdd=1).
+- `mul_depth_ratio` counts the longest chain of `*`/`VecMul` operations.
+- `rotation_ratio` counts `<<`/`Vec*Rot` operations.
+Reducing ANY of these improves the score. Cost is the dominant signal (60%).
 
 ## Cost Driver 1: Multiplicative Depth (HIGHEST IMPACT)
 
