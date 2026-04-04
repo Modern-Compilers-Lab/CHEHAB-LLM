@@ -32,10 +32,11 @@ Environment variables:
   REFERENCE_EXPRESSION_PATH   -- path to the reference .vec file
   CHEHAB_WORKSPACE_ROOT       -- root of the CHEHAB repository (for the runner)
   CHEHAB_BUILD_DIR            -- pre-built build directory (optional)
-  VECLANG_VECTOR_WIDTH        -- CKKS vector width (default 4096)
-  VECLANG_INPUT_SLOT_COUNT    -- number of slots (default 4096)
-  VECLANG_EXECUTION_RUNS      -- repeated execution count (default 10)
-  VECLANG_TIMEOUT_SECONDS     -- per-subprocess timeout (default 120)
+  VECLANG_VECTOR_WIDTH        -- optional explicit vector width; when unset,
+                                 infer it from the expression
+  VECLANG_INPUT_SLOT_COUNT    -- number of slots (default 1)
+  VECLANG_EXECUTION_RUNS      -- repeated execution count (default 3)
+  VECLANG_TIMEOUT_SECONDS     -- per-subprocess timeout (default 180)
   VECLANG_SKIP_COMPILER       -- set to "1" to skip compiler execution (fast mode)
 """
 
@@ -90,9 +91,9 @@ logger = logging.getLogger(__name__)
 #
 # The sum of all penalty coefficients equals 1.0.
 # ---------------------------------------------------------------------------
-PENALTY_COEFF_PARSE_ERROR = 0.35    # Cannot even parse the expression
-PENALTY_COEFF_TYPE_ERROR = 0.25     # Parses but fails type-checking
-PENALTY_COEFF_INCORRECT = 0.20      # Valid syntax but semantically wrong
+PENALTY_COEFF_PARSE_ERROR = 1.00    # Cannot even parse the expression -> score 0
+PENALTY_COEFF_TYPE_ERROR = 0.95     # Parses but fails type-checking -> near 0
+PENALTY_COEFF_INCORRECT = 0.90      # Valid syntax but semantically wrong -> near 0
 PENALTY_COEFF_COMPILER_FAIL = 0.15  # Correct expression but compiler pipeline fails
 PENALTY_COEFF_NOISE_EXCEEDED = 0.05 # Compiled but noise budget <= 0
 
@@ -180,8 +181,9 @@ def _check_equivalence_symbolic(candidate: Expr, reference_polys: list) -> bool:
 
 # Static complexity weights (sum to 1.0).
 # Lower complexity yields higher combined_score.
-MUL_DEPTH_WEIGHT: float = 0.70
-ROTATION_COUNT_WEIGHT: float = 0.30
+MUL_DEPTH_WEIGHT: float = 0.50
+ROTATION_COUNT_WEIGHT: float = 0.20
+WEIGHTED_COST_WEIGHT: float = 0.30  # Proxy for total operation cost
 
 # Final blend: structure remains dominant, runtime breaks ties.
 STRUCTURAL_SCORE_WEIGHT: float = 0.90
@@ -202,33 +204,33 @@ def _safe_ratio(value: float, baseline: float) -> float:
 def _compute_combined_score(
     raw_mul_depth: Optional[float],
     raw_rotation_count: Optional[float],
+    raw_weighted_cost: Optional[float] = None,
     *,
     ref_mul_depth: Optional[float],
     ref_rotation_count: Optional[float],
+    ref_weighted_cost: Optional[float] = None,
 ) -> float:
     """
-    Compute the combined fitness score from static structural metrics only.
+    Compute the combined fitness score from static structural metrics.
 
     Formula::
 
         mul_ratio  = raw_mul_depth        / ref_mul_depth   (or absolute if ref=0)
         rot_ratio  = raw_rotation_count   / ref_rotation_count (or absolute if ref=0)
+        cost_ratio = raw_weighted_cost    / ref_weighted_cost  (or absolute if ref=0)
 
         weighted_complexity =
-            MUL_DEPTH_WEIGHT     * mul_ratio +
-            ROTATION_COUNT_WEIGHT * rot_ratio
+            MUL_DEPTH_WEIGHT      * mul_ratio +
+            ROTATION_COUNT_WEIGHT * rot_ratio +
+            WEIGHTED_COST_WEIGHT  * cost_ratio
 
         combined_score = 100 / (1 + weighted_complexity)
 
     Returns 0.0 when required metrics are unavailable or invalid.
     """
-    values = (
-        raw_mul_depth,
-        raw_rotation_count,
-        ref_mul_depth,
-        ref_rotation_count,
-    )
-    if any(v is None for v in values):
+    if raw_mul_depth is None or raw_rotation_count is None:
+        return 0.0
+    if ref_mul_depth is None or ref_rotation_count is None:
         return 0.0
     if raw_mul_depth < 0 or raw_rotation_count < 0:
         return 0.0
@@ -236,9 +238,17 @@ def _compute_combined_score(
     mul_ratio = _safe_ratio(raw_mul_depth, ref_mul_depth)
     rot_ratio = _safe_ratio(raw_rotation_count, ref_rotation_count)
 
+    cost_ratio = 0.0
+    if raw_weighted_cost is not None and ref_weighted_cost is not None and ref_weighted_cost > 0:
+        cost_ratio = float(raw_weighted_cost) / float(ref_weighted_cost)
+    elif raw_weighted_cost is not None:
+        # Normalize large absolute costs to a reasonable range
+        cost_ratio = float(raw_weighted_cost) / max(float(raw_weighted_cost), 1.0)
+
     weighted_complexity = (
         MUL_DEPTH_WEIGHT * mul_ratio
         + ROTATION_COUNT_WEIGHT * rot_ratio
+        + WEIGHTED_COST_WEIGHT * cost_ratio
     )
     score = 100.0 / (1.0 + weighted_complexity)
     return max(float(score), 0.0)
@@ -345,6 +355,28 @@ def _load_reference_time_ms(
 _RUNNER_CONFIG: Optional[VecLangRunnerConfig] = None
 
 
+def _read_optional_positive_int_env(name: str) -> Optional[int]:
+    raw = os.environ.get(name)
+    if raw is None:
+        return None
+    stripped = raw.strip()
+    if not stripped:
+        return None
+    value = int(stripped)
+    return max(1, value)
+
+
+def _read_positive_int_env(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    stripped = raw.strip()
+    if not stripped:
+        return default
+    value = int(stripped)
+    return max(1, value)
+
+
 def _get_runner_config() -> VecLangRunnerConfig:
     """Create or return cached VecLangRunnerConfig from environment."""
     global _RUNNER_CONFIG
@@ -359,8 +391,8 @@ def _get_runner_config() -> VecLangRunnerConfig:
     _RUNNER_CONFIG = VecLangRunnerConfig(
         workspace_root=Path(workspace_root),
         build_dir=Path(build_dir) if build_dir else None,
-        vector_width=int(os.environ.get("VECLANG_VECTOR_WIDTH", "4096")),
-        input_slot_count=int(os.environ.get("VECLANG_INPUT_SLOT_COUNT", "4096")),
+        vector_width=_read_optional_positive_int_env("VECLANG_VECTOR_WIDTH"),
+        input_slot_count=_read_positive_int_env("VECLANG_INPUT_SLOT_COUNT", 1),
         default_input_value=1,
         timeout_seconds=float(os.environ.get("VECLANG_TIMEOUT_SECONDS", "180")),
         execution_runs=int(os.environ.get("VECLANG_EXECUTION_RUNS", "3")),
@@ -415,8 +447,10 @@ def evaluate(program_path: str) -> Dict[str, Any]:
         structural_score = _compute_combined_score(
             raw_mul_depth=float(cand_metrics.multiplicative_depth),
             raw_rotation_count=float(cand_metrics.rotation_count),
+            raw_weighted_cost=float(cand_wcost),
             ref_mul_depth=float(ref_metrics.multiplicative_depth),
             ref_rotation_count=float(ref_metrics.rotation_count),
+            ref_weighted_cost=float(_REFERENCE_WCOST) if _REFERENCE_WCOST else None,
         )
         # Keep penalty paths safely below fully valid programs.
         proxy_base_score = structural_score / 100.0
@@ -526,8 +560,10 @@ def evaluate(program_path: str) -> Dict[str, Any]:
     structural_score = _compute_combined_score(
         raw_mul_depth=float(cand_metrics.multiplicative_depth),
         raw_rotation_count=float(cand_metrics.rotation_count),
+        raw_weighted_cost=float(cand_wcost),
         ref_mul_depth=float(ref_metrics.multiplicative_depth),
         ref_rotation_count=float(ref_metrics.rotation_count),
+        ref_weighted_cost=float(_REFERENCE_WCOST) if _REFERENCE_WCOST else None,
     )
     reference_time_ms = _load_reference_time_ms(runner_config, ref_expr)
     time_component, runtime_confidence = _compute_runtime_component(

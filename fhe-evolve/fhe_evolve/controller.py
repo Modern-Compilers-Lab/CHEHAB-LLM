@@ -6,7 +6,6 @@ Always full-expression mode (no diffs). Loads pluggable
 validator via config.
 """
 
-import asyncio
 import logging
 import os
 import shutil
@@ -14,9 +13,9 @@ import signal
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Optional
 
-from fhe_evolve.config import Config, load_config
+from fhe_evolve.config import Config
 from fhe_evolve.database import Program, ProgramDatabase
 from fhe_evolve.evaluator import Evaluator
 from fhe_evolve.evolution_trace import EvolutionTracer
@@ -25,7 +24,7 @@ from fhe_evolve.llm.ensemble import LLMEnsemble
 from fhe_evolve.logging_utils import configure_root_logging
 from fhe_evolve.process_parallel import ProcessParallelController
 from fhe_evolve.prompt.sampler import PromptSampler
-from fhe_evolve.utils.format_utils import format_improvement_safe, format_metrics_safe
+from fhe_evolve.utils.format_utils import format_metrics_safe
 
 logger = logging.getLogger(__name__)
 
@@ -91,9 +90,10 @@ class FHEEvolve:
 
             logger.info(f"Set random seed to {self.config.random_seed}")
 
-        # Load initial program
+        # Load initial program and set it as the evaluator's reference expression
         self.initial_program_path = initial_program_path
         self.initial_program_code = self._load_initial_program()
+        os.environ["REFERENCE_EXPRESSION_PATH"] = str(Path(initial_program_path).resolve())
 
         # Default language is veclang; override from config
         if not self.config.language:

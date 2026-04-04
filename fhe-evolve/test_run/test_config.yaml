@@ -34,14 +34,17 @@ llm:
       weight: 0.7
       temperature: 0.8
       max_tokens: 16384
+      timeout: 300
     - name: "deepseek/deepseek-v3.2"
       weight: 0.2
       temperature: 0.9
       max_tokens: 16384
+      timeout: 120
     - name: "google/gemini-2.5-pro"
       weight: 0.1
       temperature: 0.6
       max_tokens: 16384
+      timeout: 600
   evaluator_models:
     - name: "google/gemini-2.5-flash"
       weight: 1.0
@@ -94,9 +97,8 @@ evaluator:
   # 4 parallel evals = one per island concurrently
   parallel_evaluations: 4
   timeout: 1500
-  # Cascade filters bad programs early (OpenEvolve default thresholds)
-  cascade_evaluation: true
-  cascade_thresholds: [0.5, 0.75, 0.9]
+  # evaluate_veclang.py doesn't implement cascade stages — must be false
+  cascade_evaluation: false
   llm_feedback: false
 
 evolution_trace:

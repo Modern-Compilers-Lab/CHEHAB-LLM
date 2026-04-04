@@ -7,9 +7,8 @@ Prompt templates for FHE-Evolve.
 
 import json
 import logging
-import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 

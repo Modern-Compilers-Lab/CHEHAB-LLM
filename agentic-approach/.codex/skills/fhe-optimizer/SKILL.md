@@ -76,22 +76,29 @@ For fair baseline-vs-candidate comparison, keep execution context fixed.
 In this MCP-only skill flow, do not assume access to benchmark artifact files
 unless those values are provided explicitly in prompt/context.
 
-Use this deterministic calibration order:
+Keep evaluation context fixed across compared candidates:
 
-1. Choose `input_slot_count`:
-   - If benchmark id matches `tree_<regime>-<depth>_poly`, use `input_slot_count = 1`.
-   - Else, if benchmark id ends with `_<N>`, use `input_slot_count = N`.
-   - Else, if baseline expression is an outer `(Vec ...)`, use its lane count.
-   - Else, fallback to `input_slot_count = 1`.
-2. Choose `vector_width`:
-   - If user/prompt provides an explicit reference width, use it.
-   - Else, set `vector_width = input_slot_count`.
-   - Keep this width fixed for baseline and all candidate evaluations in the same run.
-3. Always pass both `vector_width` and `input_slot_count` explicitly to
-   `chehab.run_veclang_expression` or `chehab.run_veclang_expression_repeated`
-   (do not rely on MCP argument defaults).
-4. Use the same input policy (`default_input_value` or explicit `input_values`) across compared candidates.
-5. Do not compare candidates measured with different `input_slot_count`, `vector_width`, or input policies.
+1. Same `vector_width`
+2. Same `input_slot_count`
+3. Same input policy (`default_input_value` or explicit `input_values`)
+
+Use self-contained calibration, not benchmark-name suffix heuristics:
+
+1. Set `input_slot_count` from the input-symbol semantics visible in the prompt
+   or expression:
+   - if symbols like `in_<row>_<col>`, `v_i`, or similar each denote one
+     logical scalar input, use `input_slot_count = 1`
+   - only use `input_slot_count > 1` when the prompt explicitly states that
+     each symbol already carries packed lanes or provides per-symbol slot
+     vectors
+2. Set `vector_width` from explicit task context or expression semantics, then
+   keep it fixed for baseline and all candidate evaluations in the same run.
+3. Never infer `input_slot_count` from a trailing benchmark suffix like `_<N>`.
+4. Do not vary `input_slot_count` and `vector_width` as ad hoc calibration once
+   the prompt or expression semantics determine them; keep them fixed for all
+   candidate comparisons in the run.
+5. Use the same input policy (`default_input_value` or explicit `input_values`)
+   across compared candidates.
 
 ## Hybrid Evaluation Policy (Actual vs Estimated)
 

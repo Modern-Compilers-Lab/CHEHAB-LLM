@@ -18,15 +18,16 @@ codebase.  It:
 from __future__ import annotations
 
 import logging
-import os
 import re
 import shutil
 import subprocess
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
+
+from .ast import Expr, Op, walk
+from .parser import parse_sexpr
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +48,39 @@ _NOISE_RE = re.compile(r"Remaining_noise_budget:\s*(-?[0-9]+)")
 _CIPHERTEXT_NOISE_LINE_RE = re.compile(
     r"^[^:\s]+:\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*$", re.MULTILINE,
 )
+
+
+def _infer_vector_width(expr: Expr) -> int:
+    """Infer vector width from the expression AST.
+
+    For pure scalar expressions, fall back to width 1. For vector expressions,
+    require a single consistent Vec width across the tree.
+    """
+    if isinstance(expr, Op) and expr.op == "Vec":
+        width = len(expr.args)
+        if width < 1:
+            raise ValueError("Outer Vec must contain at least one lane")
+        return width
+
+    widths: List[int] = []
+    for node in walk(expr):
+        if isinstance(node, Op) and node.op == "Vec":
+            widths.append(len(node.args))
+
+    if not widths:
+        return 1
+
+    unique_widths = sorted(set(widths))
+    if len(unique_widths) > 1:
+        raise ValueError(
+            f"Ambiguous vector_width from Vec widths {unique_widths}. "
+            "Ensure the expression uses a consistent vector width."
+        )
+
+    inferred = unique_widths[0]
+    if inferred < 1:
+        raise ValueError("Vec width must be >= 1")
+    return inferred
 
 
 # ---------------------------------------------------------------------------
@@ -120,7 +154,8 @@ class VecLangRunnerConfig:
         workspace_root:  Root of the CHEHAB repository (contains ``build/``,
                          ``benchmarks/``).
         build_dir:       Pre-built build directory (default: ``workspace_root / "build"``).
-        vector_width:    CKKS/BFV vector width for the expression footer.
+        vector_width:    Optional vector width for the expression footer. When
+                         omitted, infer it from the expression.
         input_slot_count: Number of input ciphertext slots.
         default_input_value: Default plaintext value for each slot.
         input_values:    Optional per-symbol overrides for slot values.
@@ -132,8 +167,8 @@ class VecLangRunnerConfig:
     """
     workspace_root: Path
     build_dir: Optional[Path] = None
-    vector_width: int = 4096
-    input_slot_count: int = 4096
+    vector_width: Optional[int] = None
+    input_slot_count: int = 1
     default_input_value: int = 1
     input_values: Optional[Dict[str, Any]] = None
     timeout_seconds: float = 120.0
@@ -322,6 +357,17 @@ def run_veclang_expression(
     if not expression_stripped:
         return RunResult(success=False, error="Empty expression", error_stage="validation")
 
+    try:
+        parsed_expr = parse_sexpr(expression_stripped)
+        inferred_vector_width = _infer_vector_width(parsed_expr)
+    except Exception as exc:
+        logger.error("VecLang vector_width inference failed: %s", exc)
+        return RunResult(
+            success=False,
+            error=f"Vector width inference failed: {exc}",
+            error_stage="validation",
+        )
+
     # --- Directory setup ---
     run_id = str(uuid4())
     run_root = config.build_dir / "veclang_runs" / run_id
@@ -343,9 +389,22 @@ def run_veclang_expression(
         logger.error("VecLang run setup failed | run_id=%s error=%s", run_id, exc)
         return RunResult(success=False, error=f"Directory creation failed: {exc}", error_stage="setup")
 
-    # --- Write vectorized_code.txt ---
+    # Keep the default execution context slot-first: scalar inputs unless the
+    # caller explicitly provides packed-lane semantics.
     io_slot_count = max(1, config.input_slot_count)
-    footer_width = max(1, config.vector_width)
+    footer_width = (
+        max(1, config.vector_width)
+        if config.vector_width is not None
+        else inferred_vector_width
+    )
+    logger.info(
+        "VecLang run params | input_slot_count=%d | vector_width=%d%s",
+        io_slot_count,
+        footer_width,
+        "" if config.vector_width is not None else " (inferred)",
+    )
+
+    # --- Write vectorized_code.txt ---
     metadata_line = f"{footer_width} {footer_width} 1 0"
     (run_root / "vectorized_code.txt").write_text(
         f"{expression_stripped}\n{metadata_line}\n", encoding="utf-8",
@@ -559,6 +618,11 @@ def run_veclang_expression_repeated(
         "VecLang repeated run start | requested_runs=%d effective_runs=%d",
         config.execution_runs,
         execution_runs,
+    )
+    logger.info(
+        "VecLang repeated run | input_slot_count=%d | vector_width=%s",
+        max(1, config.input_slot_count),
+        config.vector_width if config.vector_width is not None else "infer-from-expression",
     )
 
     # --- First run: full pipeline (build + execute) ---

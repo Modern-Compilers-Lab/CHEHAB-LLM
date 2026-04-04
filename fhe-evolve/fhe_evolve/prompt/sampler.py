@@ -172,6 +172,14 @@ class PromptSampler:
             msg = self.template_manager.get_fragment("code_too_long", threshold=threshold)
             improvement_areas.append(msg)
 
+        # Warn about large expressions that are hard to rewrite correctly
+        if len(current_program) > 5000:
+            improvement_areas.append(
+                f"LARGE EXPRESSION ({len(current_program)} chars). Do NOT rewrite from scratch. "
+                f"Copy the full expression and make ONE small surgical edit to a specific sub-tree. "
+                f"The Vec must keep exactly the same number of lanes."
+            )
+
         if not improvement_areas:
             improvement_areas.append(self.template_manager.get_fragment("no_specific_guidance"))
 
@@ -248,23 +256,22 @@ class PromptSampler:
             key_features = program.get("key_features", [])
             if not key_features:
                 key_features = []
-                for name, value in program.get("metrics", {}).items():
-                    if isinstance(value, (int, float)):
-                        try:
-                            key_features.append(
-                                self.template_manager.get_fragment("top_program_metrics_prefix")
-                                + f" {name} ({value:.4f})"
-                            )
-                        except (ValueError, TypeError):
-                            key_features.append(
-                                self.template_manager.get_fragment("top_program_metrics_prefix")
-                                + f" {name} ({value})"
-                            )
-                    else:
-                        key_features.append(
-                            self.template_manager.get_fragment("top_program_metrics_prefix")
-                            + f" {name} ({value})"
-                        )
+                metrics = program.get("metrics", {})
+                # Only show numeric metrics as key features; skip error strings
+                for name, value in metrics.items():
+                    if not isinstance(value, (int, float)):
+                        continue
+                    try:
+                        key_features.append(f"{name}={value:.4f}")
+                    except (ValueError, TypeError):
+                        key_features.append(f"{name}={value}")
+                # Prepend correctness status if present
+                correctness = metrics.get("correctness", None)
+                error = metrics.get("error", None)
+                if correctness == 1.0:
+                    key_features.insert(0, "CORRECT")
+                elif error:
+                    key_features.insert(0, f"INCORRECT ({error})")
             key_features_str = ", ".join(key_features)
 
             top_programs_str += (

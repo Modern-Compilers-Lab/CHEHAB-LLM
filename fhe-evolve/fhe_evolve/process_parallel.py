@@ -614,7 +614,17 @@ class ProcessParallelController:
         # Early stopping tracking
         early_stopping_enabled = self.config.early_stopping_patience is not None
         if early_stopping_enabled:
+            # Initialize best_score from the database's current best (e.g. initial program)
+            # instead of -inf, so early stopping tracks improvement over the baseline.
             best_score = float("-inf")
+            if self.database and self.database.programs:
+                metric_name = self.config.early_stopping_metric or "combined_score"
+                for p in self.database.programs.values():
+                    s = p.metrics.get(metric_name)
+                    if s is not None and isinstance(s, (int, float)) and s > best_score:
+                        best_score = s
+                if best_score > float("-inf"):
+                    logger.info(f"Early stopping: initialized best_score={best_score:.4f} from existing programs")
             iterations_without_improvement = 0
             if self.config.early_stopping_patience < 0:
                 logger.info(

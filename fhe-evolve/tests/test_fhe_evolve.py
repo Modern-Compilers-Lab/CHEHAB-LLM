@@ -58,6 +58,30 @@ add(mul(x, y), rotate(z, 1))
         # At minimum, it should not crash
         assert isinstance(result, (str, type(None)))
 
+    def test_parse_full_expression_recovers_raw_veclang_from_prose(self):
+        from fhe_evolve.utils.code_utils import parse_full_expression
+
+        response = """1. Analyze the current expression.
+2. Reduce rotations.
+
+(Vec (+ in_0_0 in_0_1) (+ in_1_0 in_1_1))
+"""
+        result = parse_full_expression(response, "veclang")
+        assert result == "(Vec (+ in_0_0 in_0_1) (+ in_1_0 in_1_1))"
+
+    def test_parse_full_expression_recovers_veclang_from_code_block_with_extra_text(self):
+        from fhe_evolve.utils.code_utils import parse_full_expression
+
+        response = """Here is the rewrite:
+
+```veclang
+1. Analyze the current expression.
+(Vec (+ in_0_0 in_0_1) (+ in_1_0 in_1_1))
+```
+"""
+        result = parse_full_expression(response, "veclang")
+        assert result == "(Vec (+ in_0_0 in_0_1) (+ in_1_0 in_1_1))"
+
     def test_normalize_expression(self):
         from fhe_evolve.utils.code_utils import normalize_expression
 
