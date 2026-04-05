@@ -49,6 +49,21 @@ llm:
     - name: "google/gemini-2.5-flash"
       weight: 1.0
       temperature: 0.3
+    # Mutation-time tool-calling (agentic self-verification)
+  tools:
+    enabled: true
+    max_tool_rounds: 4           # Max tool call rounds per LLM generation
+    tool_call_timeout: 20.0      # Per-tool timeout in seconds
+    fail_open: false             # If true, retry without tools on failure
+    syntax_tool_enabled: true    # verify_syntax: parse + type-check + variable safety
+    random_semantics_tool_enabled: true  # verify_random_semantics: randomized equivalence testing
+    random_semantics:
+      trials: 24                 # Number of random test cases
+      min_value: -16             # Min random value for test environments
+      max_value: 16              # Max random value
+      max_failures_reported: 3   # Max failing examples shown to LLM
+      default_min_pass_rate: 1.0 # Require 100% pass rate by default
+
 
 prompt:
   template_dir: "../fhe_evolve/prompts/veclang"
@@ -92,6 +107,34 @@ database:
   log_prompts: true
   cleanup_old_artifacts: true
   artifact_retention_days: 7
+
+
+# Adaptive evolution (AdaEvolve + ShinkaEvolve mechanisms)
+adaptive:
+  enabled: true
+  # Level 1: exploration intensity range
+  i_min: 0.10           # minimum exploration probability (full exploit)
+  i_max: 0.70           # maximum exploration probability (full explore)
+  rho: 0.92             # decay factor for moving averages
+  # Level 2: UCB island selection
+  ucb_c: 1.414          # UCB exploration constant (sqrt(2))
+  stagnation_spawn_threshold: 0.02  # spawn new island when all G_t below this
+  max_islands: 8        # max islands (dynamic spawning capped here)
+  # Level 3: meta-guidance
+  meta_stagnation_threshold: 0.12
+  meta_pattern_window: 50
+  max_meta_hints: 3
+  # Crossover mutation (ShinkaEvolve-inspired)
+  crossover_probability: 0.15
+  # Retry on parse/type failures (Reflexion)
+  max_retries_on_parse_fail: 2
+  # Adaptive temperature (tied to exploration intensity)
+  temp_min: 0.4
+  temp_max: 1.0
+  # ShinkaEvolve offspring penalty in parent selection
+  offspring_penalty_enabled: true
+  sigmoid_lambda: 5.0
+
 
 evaluator:
   # 4 parallel evals = one per island concurrently

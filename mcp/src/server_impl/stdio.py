@@ -51,10 +51,15 @@ def read_jsonrpc_message(stream, max_content_length: int | None = None) -> Any |
     if max_content_length is not None and content_length_int > max_content_length:
         raise ValueError(f"Content-Length {content_length_int} exceeds max {max_content_length}")
 
-    body = stream.read(content_length_int)
-    if not body:
-        return None
-    return json.loads(body.decode("utf-8"))
+    body = bytearray()
+    remaining = content_length_int
+    while remaining > 0:
+        chunk = stream.read(remaining)
+        if not chunk:
+            return None
+        body.extend(chunk)
+        remaining -= len(chunk)
+    return json.loads(bytes(body).decode("utf-8"))
 
 
 def write_jsonrpc_message(stream, payload: dict[str, Any]) -> None:

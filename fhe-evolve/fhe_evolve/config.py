@@ -42,6 +42,33 @@ def _resolve_env_var(value: Optional[str]) -> Optional[str]:
 
 
 @dataclass
+class LLMRandomSemanticsToolConfig:
+    """Configuration for the random semantics verification tool."""
+
+    enabled: bool = True
+    trials: int = 24
+    min_value: int = -16
+    max_value: int = 16
+    max_failures_reported: int = 3
+    default_min_pass_rate: float = 1.0
+
+
+@dataclass
+class LLMToolsConfig:
+    """Configuration for mutation-time tool-calling (agentic verification)."""
+
+    enabled: bool = True
+    max_tool_rounds: int = 3
+    tool_call_timeout: Optional[float] = 20.0
+    fail_open: bool = False  # If True, retry without tools on tool-related failure
+    syntax_tool_enabled: bool = True
+    random_semantics_tool_enabled: bool = True
+    random_semantics: LLMRandomSemanticsToolConfig = field(
+        default_factory=LLMRandomSemanticsToolConfig
+    )
+
+
+@dataclass
 class LLMModelConfig:
     """Configuration for a single LLM model"""
 
@@ -86,6 +113,7 @@ class LLMConfig(LLMModelConfig):
     secondary_model_weight: float = None
     reasoning_effort: Optional[str] = None
     manual_mode: bool = False
+    tools: LLMToolsConfig = field(default_factory=LLMToolsConfig)
 
     def __post_init__(self):
         super().__post_init__()
@@ -237,6 +265,49 @@ class EvolutionTraceConfig:
 
 
 @dataclass
+class AdaptiveEvolutionConfig:
+    """Configuration for adaptive evolution mechanisms (AdaEvolve + ShinkaEvolve)."""
+
+    enabled: bool = True
+
+    # Level 1: exploration intensity
+    i_min: float = 0.10
+    i_max: float = 0.70
+    rho: float = 0.92
+    epsilon: float = 1e-8
+
+    # Level 2: UCB island selection
+    ucb_c: float = 1.414
+    stagnation_spawn_threshold: float = 0.02
+    max_islands: int = 8
+
+    # Level 3: meta-guidance
+    meta_stagnation_threshold: float = 0.12
+    meta_pattern_window: int = 50
+    max_meta_hints: int = 3
+
+    # Crossover
+    crossover_probability: float = 0.15
+
+    # Retry on parse/type failures
+    max_retries_on_parse_fail: int = 2
+
+    # Adaptive temperature
+    temp_min: float = 0.4
+    temp_max: float = 1.0
+
+    # ShinkaEvolve offspring penalty
+    offspring_penalty_enabled: bool = True
+    sigmoid_lambda: float = 5.0
+
+    # LLM-based reflection on improvements (uses evaluator_models)
+    reflection_enabled: bool = True
+    reflection_timeout: float = 15.0
+    reflection_min_delta: float = 0.5  # Min fitness improvement to trigger reflection
+    reflection_max_per_window: int = 10  # Rate limit per meta_pattern_window
+
+
+@dataclass
 class Config:
     """Master configuration for FHE-Evolve.
 
@@ -258,6 +329,7 @@ class Config:
     database: DatabaseConfig = field(default_factory=DatabaseConfig)
     evaluator: EvaluatorConfig = field(default_factory=EvaluatorConfig)
     evolution_trace: EvolutionTraceConfig = field(default_factory=EvolutionTraceConfig)
+    adaptive: AdaptiveEvolutionConfig = field(default_factory=AdaptiveEvolutionConfig)
 
     # Expression length limit
     max_expression_length: int = 50000

@@ -223,38 +223,73 @@ class ProgramDatabase:
         if self.config.dedup_enabled:
             self._expression_hashes[island_idx].add(expr_hash)
 
+        # Two-layer memory design (inspired by AVO):
+        #
+        # Layer 1 - "Committed lineage" (islands + archive + MAP-Elites):
+        #   Only correct programs participate in parent selection and MAP-Elites.
+        #   This prevents cascading bad mutations where incorrect programs breed
+        #   more incorrect children, contaminating entire islands.
+        #
+        # Layer 2 - "Diagnostic context" (self.programs dict):
+        #   ALL programs are stored in self.programs for prompt context.
+        #   The prompt builder shows recent attempts (including failures) so the
+        #   LLM can learn what transformations break correctness.
+        #
+        # This mirrors AVO's architecture: a curated committed lineage (only
+        # improving/correct programs) + conversation history (all attempts for
+        # in-context learning).  The difference from a hard rejection gate is
+        # that failures are STORED for learning but never SELECTED as parents.
+
         self.programs[program.id] = program
-        feature_coords = self._calculate_feature_coords(program)
 
-        # MAP-Elites feature map update
-        feature_key = self._feature_coords_to_key(feature_coords)
-        island_feature_map = self.island_feature_maps[island_idx]
-        should_replace = feature_key not in island_feature_map
+        # Check if this program passes the correctness gate for the evolutionary pool
+        correctness = program.metrics.get("correctness") if program.metrics else None
+        is_correct = correctness is None or correctness >= 1.0
 
-        if not should_replace:
-            existing_program_id = island_feature_map[feature_key]
-            if existing_program_id not in self.programs:
-                should_replace = True
-            else:
-                should_replace = self._is_better(program, self.programs[existing_program_id])
+        if is_correct:
+            # Layer 1: correct program → full evolutionary participation
+            feature_coords = self._calculate_feature_coords(program)
 
-        if should_replace:
-            coords_dict = {
-                self.config.feature_dimensions[i]: feature_coords[i]
-                for i in range(len(feature_coords))
-            }
-            if feature_key not in island_feature_map:
-                logger.info("New MAP-Elites cell occupied in island %d: %s", island_idx, coords_dict)
-            else:
+            # MAP-Elites feature map update
+            feature_key = self._feature_coords_to_key(feature_coords)
+            island_feature_map = self.island_feature_maps[island_idx]
+            should_replace = feature_key not in island_feature_map
+
+            if not should_replace:
                 existing_program_id = island_feature_map[feature_key]
-                self.islands[island_idx].discard(existing_program_id)
-            island_feature_map[feature_key] = program.id
+                if existing_program_id not in self.programs:
+                    should_replace = True
+                else:
+                    should_replace = self._is_better(program, self.programs[existing_program_id])
 
-        self.islands[island_idx].add(program.id)
-        self._update_archive(program)
+            if should_replace:
+                coords_dict = {
+                    self.config.feature_dimensions[i]: feature_coords[i]
+                    for i in range(len(feature_coords))
+                }
+                if feature_key not in island_feature_map:
+                    logger.info("New MAP-Elites cell occupied in island %d: %s", island_idx, coords_dict)
+                else:
+                    existing_program_id = island_feature_map[feature_key]
+                    self.islands[island_idx].discard(existing_program_id)
+                island_feature_map[feature_key] = program.id
+
+            self.islands[island_idx].add(program.id)
+            self._update_archive(program)
+            self._update_best_program(program)
+            self._update_island_best_program(program, island_idx)
+        else:
+            # Layer 2 only: incorrect program stored for diagnostic context
+            # but excluded from islands, archive, MAP-Elites, and parent selection.
+            logger.debug(
+                "Program %s stored as diagnostic only | island=%d correctness=%s error=%s",
+                program.id,
+                island_idx,
+                correctness,
+                program.metrics.get("error", "unknown"),
+            )
+
         self._enforce_population_limit(exclude_program_id=program.id)
-        self._update_best_program(program)
-        self._update_island_best_program(program, island_idx)
 
         if self.config.db_path:
             self._save_program(program)
@@ -264,7 +299,7 @@ class ProgramDatabase:
             program_id=program.id,
             accepted=True,
             island_idx=island_idx,
-            reason="accepted",
+            reason="accepted" if is_correct else "diagnostic_only",
             expression_hash=expr_hash,
         )
 
@@ -290,17 +325,36 @@ class ProgramDatabase:
         return parent, inspirations
 
     def sample_from_island(
-        self, island_id: int, num_inspirations: Optional[int] = None
+        self, island_id: int, num_inspirations: Optional[int] = None,
+        exploration_intensity: Optional[float] = None,
+        adaptive_controller: Optional[Any] = None,
     ) -> Tuple[Program, List[Program]]:
+        """
+        Sample a parent and inspirations from an island.
+
+        When adaptive_controller is provided, uses AdaEvolve-style adaptive
+        exploration intensity and ShinkaEvolve-style performance×novelty weighting.
+        Otherwise falls back to the static exploration/exploitation ratios.
+        """
         island_id = island_id % len(self.islands)
         island_programs = list(self.islands[island_id])
 
         if not island_programs:
             return self.sample(num_inspirations)
 
+        # Determine exploration probability: adaptive or static
+        if exploration_intensity is not None:
+            explore_prob = exploration_intensity
+        else:
+            explore_prob = self.config.exploration_ratio
+
         rand_val = random.random()
-        if rand_val < self.config.exploration_ratio:
+        if rand_val < explore_prob:
+            # Exploration: random parent from island
             parent = self._sample_from_island_random(island_id)
+        elif adaptive_controller is not None:
+            # Exploitation with ShinkaEvolve-style weighting
+            parent = self._sample_adaptive_weighted(island_id, adaptive_controller)
         elif rand_val < self.config.exploration_ratio + self.config.exploitation_ratio:
             parent = self._sample_from_archive_for_island(island_id)
         else:
@@ -308,6 +362,8 @@ class ProgramDatabase:
 
         if num_inspirations is None:
             num_inspirations = 5
+
+        # Inspirations: mix of top performers and diverse samples
         other_programs = [pid for pid in island_programs if pid != parent.id]
         if len(other_programs) < num_inspirations:
             inspiration_ids = other_programs
@@ -315,6 +371,42 @@ class ProgramDatabase:
             inspiration_ids = random.sample(other_programs, num_inspirations)
         inspirations = [self.programs[pid] for pid in inspiration_ids if pid in self.programs]
         return parent, inspirations
+
+    def sample_crossover_parents(
+        self, island_id: int, adaptive_controller: Optional[Any] = None,
+    ) -> Tuple[Program, Program, List[Program]]:
+        """
+        Sample two parents from an island for crossover mutation.
+        Parent 1: best-weighted. Parent 2: diverse (different region of feature space).
+        """
+        island_id = island_id % len(self.islands)
+        island_programs = [pid for pid in self.islands[island_id] if pid in self.programs]
+
+        if len(island_programs) < 2:
+            # Not enough programs for crossover; fall back to single parent
+            parent, insps = self.sample_from_island(island_id, num_inspirations=3,
+                                                     adaptive_controller=adaptive_controller)
+            return parent, parent, insps
+
+        if adaptive_controller is not None:
+            parent1 = self._sample_adaptive_weighted(island_id, adaptive_controller)
+        else:
+            parent1 = self._sample_from_island_weighted(island_id)
+
+        # Parent 2: sample from a different fitness tier for diversity
+        remaining = [pid for pid in island_programs if pid != parent1.id]
+        if not remaining:
+            return parent1, parent1, []
+
+        # Pick parent2 preferring programs with different feature coordinates
+        parent2 = self.programs[random.choice(remaining)]
+
+        inspirations = []
+        best_id = self.island_best_programs[island_id]
+        if best_id and best_id not in (parent1.id, parent2.id) and best_id in self.programs:
+            inspirations.append(self.programs[best_id])
+
+        return parent1, parent2, inspirations
 
     def get_best_program(self, metric: Optional[str] = None) -> Optional[Program]:
         if not self.programs:
@@ -635,6 +727,31 @@ class ProgramDatabase:
             return self.programs[random.choice(list(active_ids))]
 
         return self.programs[random.choice(list(self.programs.keys()))]
+
+    def _sample_adaptive_weighted(self, island_id, adaptive_controller):
+        """
+        ShinkaEvolve-style weighted sampling: performance sigmoid × offspring penalty.
+        Programs above median fitness get higher weight; programs with many offspring
+        get penalized to encourage diversity in parent selection.
+        """
+        island_programs = list(self.islands[island_id % len(self.islands)])
+        if not island_programs:
+            return self._sample_random_parent()
+        objs = [self.programs[pid] for pid in island_programs if pid in self.programs]
+        if not objs:
+            return self._sample_random_parent()
+
+        fitnesses = [get_fitness_score(p.metrics, self.config.feature_dimensions) for p in objs]
+        median_fitness = sorted(fitnesses)[len(fitnesses) // 2] if fitnesses else 0.0
+
+        weights = []
+        for p, f in zip(objs, fitnesses):
+            w = adaptive_controller.compute_parent_weight(f, p.id, median_fitness)
+            weights.append(max(w, 0.001))  # floor to avoid zero weights
+
+        total = sum(weights)
+        weights = [w / total for w in weights] if total > 0 else [1 / len(objs)] * len(objs)
+        return random.choices(objs, weights=weights, k=1)[0]
 
     def _sample_from_island_weighted(self, island_id):
         island_programs = list(self.islands[island_id % len(self.islands)])

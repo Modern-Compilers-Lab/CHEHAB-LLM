@@ -252,6 +252,21 @@ class FHEEvolve:
             )
             self.database.add(initial_program)
 
+            # Seed every island with the initial program so no island starts empty.
+            # Empty islands get contaminated by the first (often bad) mutation.
+            for island_idx in range(1, self.config.database.num_islands):
+                seed_id = str(uuid.uuid4())
+                seed_program = Program(
+                    id=seed_id,
+                    code=self.initial_program_code,
+                    language=self.config.language,
+                    metrics=dict(initial_metrics),  # copy
+                    iteration_found=start_iteration,
+                )
+                self.database.add_with_status(
+                    seed_program, iteration=start_iteration, target_island=island_idx
+                )
+
             if "combined_score" not in initial_metrics:
                 numeric_metrics = [
                     v for v in initial_metrics.values()
@@ -345,6 +360,13 @@ class FHEEvolve:
 
         self.database.save(checkpoint_path, iteration)
 
+        # Save adaptive controller state if active
+        if hasattr(self, "parallel_controller") and self.parallel_controller.adaptive_controller:
+            import json
+            adaptive_path = os.path.join(checkpoint_path, "adaptive_state.json")
+            with open(adaptive_path, "w") as f:
+                json.dump(self.parallel_controller.adaptive_controller.to_dict(), f, indent=2)
+
         best_program = None
         if self.database.best_program_id:
             best_program = self.database.get(self.database.best_program_id)
@@ -381,6 +403,16 @@ class FHEEvolve:
             raise FileNotFoundError(f"Checkpoint directory {checkpoint_path} not found")
         logger.info(f"Loading checkpoint from {checkpoint_path}")
         self.database.load(checkpoint_path)
+
+        # Restore adaptive controller state if available
+        adaptive_state_path = os.path.join(checkpoint_path, "adaptive_state.json")
+        if os.path.exists(adaptive_state_path) and hasattr(self, "parallel_controller") and self.parallel_controller.adaptive_controller:
+            import json
+            with open(adaptive_state_path, "r") as f:
+                adaptive_data = json.load(f)
+            self.parallel_controller.adaptive_controller.load_dict(adaptive_data)
+            logger.info("Restored adaptive controller state from checkpoint")
+
         logger.info(f"Checkpoint loaded (iteration {self.database.last_iteration})")
 
     async def _run_evolution_with_checkpoints(

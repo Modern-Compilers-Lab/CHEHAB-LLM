@@ -1,12 +1,13 @@
 """HTTP transport for CHEHAB MCP server (JSON-RPC over POST)."""
 
 import argparse
+import asyncio
 from pathlib import Path
 from typing import Any
 
 from config import ServerConfig
 from constants import DEFAULT_MAX_CONTENT_LENGTH
-from jsonrpc import PARSE_ERROR, make_error
+from jsonrpc import INVALID_REQUEST, PARSE_ERROR, make_error
 
 from .core import ChehabMCPServer
 
@@ -34,13 +35,29 @@ def create_app(config: ServerConfig):
 
     @app.post("/mcp")
     async def mcp_endpoint(request: Request):
+        content_length = request.headers.get("content-length")
+        if content_length is not None:
+            try:
+                cl_int = int(content_length)
+            except ValueError:
+                cl_int = 0
+            if cl_int > config.max_content_length:
+                return JSONResponse(
+                    make_error(
+                        None,
+                        INVALID_REQUEST,
+                        f"Content-Length {cl_int} exceeds max {config.max_content_length}",
+                    ),
+                    status_code=413,
+                )
+
         try:
             message: Any = await request.json()
         except Exception as exc:  # pylint: disable=broad-except
             # JSON-RPC parse errors are returned as payload errors, not HTTP 4xx.
             return JSONResponse(make_error(None, PARSE_ERROR, "Parse error", {"details": str(exc)}))
 
-        responses = server.handle_jsonrpc_message(message)
+        responses = await asyncio.to_thread(server.handle_jsonrpc_message, message)
         if not responses:
             return Response(status_code=204)
 

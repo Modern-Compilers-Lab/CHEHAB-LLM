@@ -70,11 +70,14 @@ class ChehabMCPServer(CompletionMixin):
             method = message["method"]
             params = message.get("params", {})
             request_id = message.get("id")
+            is_notification = "id" not in message
 
             if method == "initialize":
+                if self._initialize_received:
+                    raise JsonRpcError(INVALID_REQUEST, "initialize already received.")
                 result = self._handle_initialize(params)
                 self._initialize_received = True
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, result)
 
@@ -87,8 +90,12 @@ class ChehabMCPServer(CompletionMixin):
                 self._initialized = True
                 return None
 
+            if method == "notifications/cancelled":
+                self._handle_cancelled(params)
+                return None
+
             if method == "ping":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, {})
 
@@ -99,27 +106,27 @@ class ChehabMCPServer(CompletionMixin):
                 )
 
             if method == "tools/list":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, {"tools": self._list_tools()})
 
             if method == "tools/call":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, self._handle_tools_call(params))
 
             if method == "resources/list":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, {"resources": self.resources.list_resources()})
 
             if method == "resources/templates/list":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, {"resourceTemplates": self.resources.list_templates()})
 
             if method == "resources/read":
-                if request_id is None:
+                if is_notification:
                     return None
                 uri = require_dict(params).get("uri")
                 if not isinstance(uri, str):
@@ -131,12 +138,12 @@ class ChehabMCPServer(CompletionMixin):
                 return make_result(request_id, {"contents": [content.to_payload()]})
 
             if method == "prompts/list":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, {"prompts": self.prompts.list_prompts()})
 
             if method == "prompts/get":
-                if request_id is None:
+                if is_notification:
                     return None
                 param_map = require_dict(params)
                 name = param_map.get("name")
@@ -152,7 +159,7 @@ class ChehabMCPServer(CompletionMixin):
                 return make_result(request_id, prompt)
 
             if method == "completion/complete":
-                if request_id is None:
+                if is_notification:
                     return None
                 return make_result(request_id, self._handle_completion(params))
 
@@ -160,10 +167,27 @@ class ChehabMCPServer(CompletionMixin):
 
         except JsonRpcError as exc:
             request_id = message.get("id") if isinstance(message, dict) else None
+            # JSON-RPC 2.0: never respond to notifications (no "id" field).
+            if isinstance(message, dict) and "id" not in message:
+                return None
             return make_error(request_id, exc.code, exc.message, exc.data)
         except Exception as exc:  # pylint: disable=broad-except
             request_id = message.get("id") if isinstance(message, dict) else None
+            if isinstance(message, dict) and "id" not in message:
+                return None
             return make_error(request_id, INTERNAL_ERROR, str(exc))
+
+    def _handle_cancelled(self, params: Any) -> None:
+        """Handle notifications/cancelled - best-effort cancel of a running job."""
+        if not isinstance(params, dict):
+            return
+        request_id = params.get("requestId")
+        reason = params.get("reason", "Client cancelled")
+        # MCP cancellation targets a request id, but this server dispatches
+        # long-running work via the background job system.  There is no 1:1
+        # mapping from JSON-RPC request ids to jobs, so this is a no-op for
+        # now.  Clients should use the chehab.cancel_job tool instead.
+        _ = request_id, reason
 
     def _handle_initialize(self, params: Any) -> dict[str, Any]:
         param_map = require_dict(params)

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from constants import ALLOWED_ARTIFACTS
 
 
 class StrictModel(BaseModel):
@@ -114,6 +116,13 @@ class CancelJobArgs(StrictModel):
 class GetArtifactArgs(StrictModel):
     benchmark: str
     artifact: str
+
+    @field_validator("artifact")
+    @classmethod
+    def validate_artifact(cls, v: str) -> str:
+        if v not in ALLOWED_ARTIFACTS:
+            raise ValueError(f"Unknown artifact {v!r}. Allowed: {sorted(ALLOWED_ARTIFACTS)}")
+        return v
 
 
 class ProjectDetailsArgs(StrictModel):

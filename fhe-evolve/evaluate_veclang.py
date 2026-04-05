@@ -180,24 +180,32 @@ def _check_equivalence_symbolic(candidate: Expr, reference_polys: list) -> bool:
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
-# Scoring weights
+# Scoring
 #
-# The score combines three independent ratios (candidate / reference).
-# weighted_proxy_cost already encodes mul costs (weight=250 per *) and
-# rotation costs, but we keep mul_depth and rotation_count as separate
-# terms because they capture *depth* (chain length) which proxy cost
-# only counts as flat node weight.
+# score = 100 / (1 + cost_ratio + MUL_DEPTH_ALPHA * mul_depth_penalty)
 #
-# Score = 100 / (1 + w_cost * cost_ratio + w_mul * mul_ratio + w_rot * rot_ratio)
+# Two signals only:
+#   1. cost_ratio  = candidate_weighted_cost / reference_weighted_cost
+#      weighted_proxy_cost already encodes the full FHE cost model:
+#      scalar +/*  = 250, VecMul = 100, rotations = 50, VecAdd = 1.
+#      Rotations, total ops, and operation mix are all captured here.
+#      No separate rotation_count ratio needed (was double-counting AND
+#      had a zero-baseline bug: any rotation penalized infinitely when
+#      the reference had zero rotations, making vectorization impossible).
+#
+#   2. mul_depth_penalty  = secondary signal for multiplication chain depth.
+#      Mul depth determines FHE parameter sizes (polynomial degree, modulus
+#      chain length) which affect everything.  Two expressions with the same
+#      cost can have different mul depths -- the shallower one is strictly
+#      better because it allows smaller parameters.
 #
 # Score ranges:
-#   - candidate == reference  →  score = 100 / (1 + w_cost + w_mul + w_rot)  ≈ 50
-#   - candidate is 2x better  →  score ≈ 67-77
-#   - candidate is 10x better →  score ≈ 91-95
+#   candidate == reference  →  ~43  (leaves room for improvement)
+#   candidate 2x cheaper    →  ~60
+#   candidate 10x cheaper   →  ~83
+#   candidate 100x cheaper  →  ~97
 # ---------------------------------------------------------------------------
-COST_WEIGHT: float = 0.60   # weighted_proxy_cost is the richest signal
-MUL_DEPTH_WEIGHT: float = 0.30  # mul depth determines parameter sizes
-ROTATION_WEIGHT: float = 0.10   # rotations are expensive but less dominant
+MUL_DEPTH_ALPHA: float = 0.3  # mul_depth weight relative to cost
 
 # Final blend with runtime when compiler results are available.
 STRUCTURAL_SCORE_WEIGHT: float = 0.90
@@ -206,16 +214,6 @@ TIME_SCORE_WEIGHT: float = 0.10
 # Runtime sensitivity/confidence parameters.
 TIME_RELATIVE_SCALE: float = 0.05
 TIME_CV_SCALE: float = 0.05
-
-
-def _safe_ratio(value: float, baseline: float) -> float:
-    """Compute value/baseline, handling zero-baseline gracefully."""
-    if baseline > 0:
-        return float(value) / float(baseline)
-    if value == 0:
-        return 0.0  # 0/0 = no penalty
-    # baseline is zero but candidate is not: penalize proportionally
-    return float(value)
 
 
 def _compute_combined_score(
@@ -228,41 +226,38 @@ def _compute_combined_score(
     ref_weighted_cost: Optional[float] = None,
 ) -> float:
     """
-    Compute the combined fitness score from structural metrics.
+    Compute the combined fitness score.
 
-    Score = 100 / (1 + COST_WEIGHT * cost_ratio
-                     + MUL_DEPTH_WEIGHT * mul_ratio
-                     + ROTATION_WEIGHT * rot_ratio)
+    score = 100 / (1 + cost_ratio + MUL_DEPTH_ALPHA * md_penalty)
 
-    A candidate identical to the reference scores ~50.
-    Lower candidate metrics → higher score.
-    Returns 0.0 when required metrics are unavailable.
+    where cost_ratio = cand_cost / ref_cost, and md_penalty handles
+    zero-baseline gracefully (small fixed penalty per level when ref=0).
+
+    raw_rotation_count is accepted for API compatibility but not used
+    in the score -- rotations are already captured inside weighted_cost.
     """
-    if raw_mul_depth is None or ref_mul_depth is None:
-        return 0.0
-    if raw_rotation_count is None or ref_rotation_count is None:
-        return 0.0
-    if raw_mul_depth < 0 or raw_rotation_count < 0:
+    if raw_weighted_cost is None or ref_weighted_cost is None:
         return 0.0
 
-    mul_ratio = _safe_ratio(raw_mul_depth, ref_mul_depth)
-    rot_ratio = _safe_ratio(raw_rotation_count, ref_rotation_count)
+    # Cost ratio: primary signal
+    if ref_weighted_cost > 0:
+        cost_ratio = float(raw_weighted_cost) / float(ref_weighted_cost)
+    elif raw_weighted_cost == 0:
+        cost_ratio = 0.0
+    else:
+        cost_ratio = float(raw_weighted_cost) / 1000.0
 
-    cost_ratio = 1.0  # default: same as reference
-    if raw_weighted_cost is not None and ref_weighted_cost is not None:
-        if ref_weighted_cost > 0:
-            cost_ratio = float(raw_weighted_cost) / float(ref_weighted_cost)
-        elif raw_weighted_cost == 0:
-            cost_ratio = 0.0
-        else:
-            cost_ratio = 1.0 + float(raw_weighted_cost) / 1000.0
+    # Mul depth penalty: secondary signal
+    md_penalty = 0.0
+    if raw_mul_depth is not None and ref_mul_depth is not None:
+        if ref_mul_depth > 0:
+            md_penalty = float(raw_mul_depth) / float(ref_mul_depth)
+        elif raw_mul_depth > 0:
+            # ref has 0 depth but candidate introduces multiplications:
+            # small fixed penalty per level (~30% cost equivalent each)
+            md_penalty = float(raw_mul_depth) * 0.3
 
-    weighted_complexity = (
-        COST_WEIGHT * cost_ratio
-        + MUL_DEPTH_WEIGHT * mul_ratio
-        + ROTATION_WEIGHT * rot_ratio
-    )
-    score = 100.0 / (1.0 + weighted_complexity)
+    score = 100.0 / (1.0 + cost_ratio + MUL_DEPTH_ALPHA * md_penalty)
     return max(float(score), 0.0)
 
 

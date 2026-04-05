@@ -45,6 +45,9 @@ class SerializableResult:
     response_chars: int = 0
     llm_generation_time: float = 0.0
     evaluation_time: float = 0.0
+    # Adaptive evolution metadata
+    mutation_type: str = "full_rewrite"  # "full_rewrite" or "crossover"
+    retries_used: int = 0
 
 
 def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = None) -> None:
@@ -80,6 +83,17 @@ def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = Non
     llm_dict = config_dict["llm"].copy()
     llm_dict["models"] = models
     llm_dict["evaluator_models"] = evaluator_models
+
+    # Reconstruct tools config
+    from fhe_evolve.config import LLMToolsConfig, LLMRandomSemanticsToolConfig
+    tools_raw = llm_dict.pop("tools", {})
+    if tools_raw and isinstance(tools_raw, dict):
+        rs_raw = tools_raw.pop("random_semantics", {})
+        rs_config = LLMRandomSemanticsToolConfig(**rs_raw) if rs_raw else LLMRandomSemanticsToolConfig()
+        llm_dict["tools"] = LLMToolsConfig(**tools_raw, random_semantics=rs_config)
+    else:
+        llm_dict["tools"] = LLMToolsConfig()
+
     llm_config = LLMConfig(**llm_dict)
 
     # Create other configs
@@ -87,16 +101,23 @@ def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = Non
     database_config = DatabaseConfig(**config_dict["database"])
     evaluator_config = EvaluatorConfig(**config_dict["evaluator"])
 
+    # Filter out nested dataclass configs that are handled separately
+    extra_kwargs = {
+        k: v
+        for k, v in config_dict.items()
+        if k not in ["llm", "prompt", "database", "evaluator", "adaptive", "evolution_trace"]
+    }
+    # Reconstruct adaptive config if present
+    from fhe_evolve.config import AdaptiveEvolutionConfig
+    adaptive_config = AdaptiveEvolutionConfig(**config_dict["adaptive"]) if "adaptive" in config_dict else AdaptiveEvolutionConfig()
+
     _worker_config = Config(
         llm=llm_config,
         prompt=prompt_config,
         database=database_config,
         evaluator=evaluator_config,
-        **{
-            k: v
-            for k, v in config_dict.items()
-            if k not in ["llm", "prompt", "database", "evaluator"]
-        },
+        adaptive=adaptive_config,
+        **extra_kwargs,
     )
     _worker_evaluation_file = evaluation_file
 
@@ -178,7 +199,13 @@ def _lazy_init_worker_components():
 def _run_iteration_worker(
     iteration: int, db_snapshot: Dict[str, Any], parent_id: str, inspiration_ids: List[str]
 ) -> SerializableResult:
-    """Run a single iteration in a worker process"""
+    """
+    Run a single iteration in a worker process.
+
+    Supports adaptive features via db_snapshot keys:
+    - "adaptive_params": dict with temperature_override, evaluation_feedback,
+      meta_hints, is_crossover, crossover_parent_id, max_retries
+    """
     try:
         import os
 
@@ -187,8 +214,22 @@ def _run_iteration_worker(
         worker_start = time.time()
         sampling_island = db_snapshot.get("sampling_island")
 
+        # Adaptive parameters (injected by main process)
+        adaptive_params = db_snapshot.get("adaptive_params", {})
+        is_crossover = adaptive_params.get("is_crossover", False)
+        crossover_parent_id = adaptive_params.get("crossover_parent_id")
+        temperature_override = adaptive_params.get("temperature_override")
+        evaluation_feedback = adaptive_params.get("evaluation_feedback", "")
+        meta_hints = adaptive_params.get("meta_hints", "")
+        max_retries = adaptive_params.get("max_retries", 0)
+
         # Lazy initialization
         _lazy_init_worker_components()
+
+        # Apply adaptive temperature override if provided
+        if temperature_override is not None:
+            for model in _worker_llm_ensemble.models:
+                model.temperature = temperature_override
 
         # Reconstruct programs from snapshot
         programs = {pid: Program(**prog_dict) for pid, prog_dict in db_snapshot["programs"].items()}
@@ -205,8 +246,10 @@ def _run_iteration_worker(
             programs[pid] for pid in db_snapshot["islands"][parent_island] if pid in programs
         ]
 
+        mutation_type = "crossover" if is_crossover else "full_rewrite"
+
         logger.info(
-            "Worker iteration start | iteration=%d worker=%s(pid=%d) sampling_island=%s parent=%s parent_island=%s inspirations=%d programs_snapshot=%d island_population=%d",
+            "Worker iteration start | iteration=%d worker=%s(pid=%d) sampling_island=%s parent=%s parent_island=%s inspirations=%d programs_snapshot=%d island_population=%d mutation=%s temp=%.2f",
             iteration,
             worker_name,
             worker_pid,
@@ -216,6 +259,8 @@ def _run_iteration_worker(
             len(inspirations),
             len(programs),
             len(island_programs),
+            mutation_type,
+            temperature_override or _worker_config.llm.temperature or 0.7,
         )
 
         # Sort by metrics for top programs
@@ -224,115 +269,233 @@ def _run_iteration_worker(
             reverse=True,
         )
 
-        # Use config values for limits instead of hardcoding
-        # Programs for LLM display (includes both top and diverse for inspiration)
         programs_for_prompt = island_programs[
             : _worker_config.prompt.num_top_programs + _worker_config.prompt.num_diverse_programs
         ]
-        # Best programs only (for previous attempts section, focused on top performers)
         best_programs_only = island_programs[: _worker_config.prompt.num_top_programs]
 
-        # Build prompt (always full-expression mode)
+        # Build prompt — crossover or standard rewrite
         prompt_start = time.time()
-        prompt = _worker_prompt_sampler.build_prompt(
-            current_program=parent.code,
-            parent_program=parent.code,
-            program_metrics=parent.metrics,
-            previous_programs=[p.to_dict() for p in best_programs_only],
-            top_programs=[p.to_dict() for p in programs_for_prompt],
-            inspirations=[p.to_dict() for p in inspirations],
-            language=_worker_config.language,
-            evolution_round=iteration,
-            program_artifacts=parent_artifacts,
-            feature_dimensions=db_snapshot.get("feature_dimensions", []),
-        )
+
+        if is_crossover and crossover_parent_id and crossover_parent_id in programs:
+            parent2 = programs[crossover_parent_id]
+            prompt = _worker_prompt_sampler.build_crossover_prompt(
+                parent1_code=parent.code,
+                parent2_code=parent2.code,
+                parent1_metrics=parent.metrics,
+                parent2_metrics=parent2.metrics,
+                language=_worker_config.language,
+                feature_dimensions=db_snapshot.get("feature_dimensions", []),
+                evaluation_feedback=evaluation_feedback,
+                meta_hints=meta_hints,
+            )
+            changes_summary = "Crossover mutation"
+        else:
+            # Standard full-rewrite with adaptive enhancements
+            prompt = _worker_prompt_sampler.build_prompt(
+                current_program=parent.code,
+                parent_program=parent.code,
+                program_metrics=parent.metrics,
+                previous_programs=[p.to_dict() for p in best_programs_only],
+                top_programs=[p.to_dict() for p in programs_for_prompt],
+                inspirations=[p.to_dict() for p in inspirations],
+                language=_worker_config.language,
+                evolution_round=iteration,
+                program_artifacts=parent_artifacts,
+                feature_dimensions=db_snapshot.get("feature_dimensions", []),
+                evaluation_feedback=evaluation_feedback,
+                meta_hints=meta_hints,
+            )
+            changes_summary = "Full expression rewrite"
+            mutation_type = "full_rewrite"
+
         prompt_build_time = time.time() - prompt_start
         prompt_chars = len(prompt.get("system", "")) + len(prompt.get("user", ""))
         logger.info(
-            "Worker prompt built | iteration=%d worker=%s(pid=%d) parent_island=%s prompt_chars=%d build_time=%.2fs top_context=%d inspirations=%d",
-            iteration,
-            worker_name,
-            worker_pid,
-            parent_island,
-            prompt_chars,
-            prompt_build_time,
-            len(programs_for_prompt),
-            len(inspirations),
+            "Worker prompt built | iteration=%d worker=%s(pid=%d) parent_island=%s prompt_chars=%d build_time=%.2fs mutation=%s",
+            iteration, worker_name, worker_pid, parent_island, prompt_chars, prompt_build_time, mutation_type,
         )
 
         llm_generation_time = 0.0
         evaluation_time = 0.0
+        retries_used = 0
 
-        # Generate code modification (sync wrapper for async)
+        from fhe_evolve.utils.code_utils import parse_full_expression
+
+        child_code = None
+        llm_response = None
         llm_seed = None
+
+        # --- Tool-calling setup (agentic verification) ---
+        tools_cfg = getattr(_worker_config.llm, "tools", None)
+        tools_enabled = bool(tools_cfg and tools_cfg.enabled)
+        llm_kwargs: Dict[str, Any] = {}
+        llm_system_message = prompt["system"]
+
+        if tools_enabled:
+            from fhe_evolve.llm.mutation_tools import (
+                MutationToolRuntimeConfig,
+                build_mutation_tools_and_executor,
+            )
+            from fhe_evolve.llm.base import LLMToolCallContext
+
+            runtime_cfg = MutationToolRuntimeConfig(
+                trials=max(1, int(tools_cfg.random_semantics.trials)),
+                min_value=int(tools_cfg.random_semantics.min_value),
+                max_value=int(tools_cfg.random_semantics.max_value),
+                max_failures_reported=int(tools_cfg.random_semantics.max_failures_reported),
+                default_min_pass_rate=float(tools_cfg.random_semantics.default_min_pass_rate),
+            )
+            tool_specs, tool_executor = build_mutation_tools_and_executor(
+                parent_expression=parent.code,
+                runtime_cfg=runtime_cfg,
+                seed=llm_seed,
+                syntax_tool_enabled=bool(tools_cfg.syntax_tool_enabled),
+                random_semantics_tool_enabled=bool(tools_cfg.random_semantics_tool_enabled),
+            )
+            llm_system_message += (
+                "\n\nTool usage policy for this request:\n"
+                "- Use verify_syntax on your candidate before finalizing.\n"
+                "- If syntax fails, repair and re-check.\n"
+                "- Do not invent or rename variables; keep candidate variables within the parent variable set.\n"
+                "- Vector ops (VecAdd/VecMinus/VecMul/Vec*Rot) require vector operands; build vectors explicitly with Vec(...).\n"
+                "- Never use lane-extraction/indexing syntax like (expr)_0 or (expr)[0]; VecLang does not support it.\n"
+                "- Use verify_random_semantics with explicit left_adapter and right_adapter (identity/input_projection).\n"
+                "- If semantic checks fail, retry with a different adapter combination.\n"
+                "- Fix failing semantic cases before your final answer.\n"
+                "- Final response must be only the final candidate expression."
+            )
+            llm_kwargs.update({
+                "tools": tool_specs,
+                "tool_executor": tool_executor,
+                "tool_context": LLMToolCallContext(
+                    iteration=iteration,
+                    parent_expression=parent.code,
+                    seed=llm_seed,
+                    metadata={"language": _worker_config.language},
+                ),
+                "max_tool_rounds": int(tools_cfg.max_tool_rounds),
+                "tool_call_timeout": tools_cfg.tool_call_timeout,
+            })
+            logger.info(
+                "Worker tools enabled | iteration=%d syntax=%s semantics=%s max_rounds=%d",
+                iteration, tools_cfg.syntax_tool_enabled,
+                tools_cfg.random_semantics_tool_enabled, tools_cfg.max_tool_rounds,
+            )
+
+        # --- LLM generation ---
         llm_start = time.time()
         try:
             llm_response = asyncio.run(
                 _worker_llm_ensemble.generate_with_context(
-                    system_message=prompt["system"],
+                    system_message=llm_system_message,
                     messages=[{"role": "user", "content": prompt["user"]}],
+                    **llm_kwargs,
                 )
             )
             llm_generation_time = time.time() - llm_start
             logger.info(
-                "Worker LLM complete | iteration=%d worker=%s(pid=%d) seed=%s response_chars=%d llm_time=%.2fs",
-                iteration,
-                worker_name,
-                worker_pid,
-                llm_seed,
+                "Worker LLM complete | iteration=%d worker=%s(pid=%d) response_chars=%d llm_time=%.2fs tools=%s",
+                iteration, worker_name, worker_pid,
                 len(llm_response) if llm_response else 0,
-                llm_generation_time,
+                llm_generation_time, tools_enabled,
             )
         except Exception as e:
-            logger.error(f"LLM generation failed: {e}")
-            return SerializableResult(
-                error=f"LLM generation failed: {str(e)}",
-                iteration=iteration,
-                target_island=sampling_island,
-                parent_island=parent_island,
-                worker_pid=worker_pid,
-                worker_name=worker_name,
-                inspiration_count=len(inspirations),
-                llm_seed=llm_seed,
-                prompt_chars=prompt_chars,
-                llm_generation_time=time.time() - llm_start,
-            )
+            llm_generation_time = time.time() - llm_start
 
-        # Check for None response
+            # fail_open: retry without tools if tool-related failure
+            if tools_enabled and tools_cfg and tools_cfg.fail_open:
+                logger.warning(
+                    "Worker tool-enabled LLM failed; retrying without tools | iteration=%d error=%s",
+                    iteration, e,
+                )
+                try:
+                    llm_start2 = time.time()
+                    llm_response = asyncio.run(
+                        _worker_llm_ensemble.generate_with_context(
+                            system_message=prompt["system"],
+                            messages=[{"role": "user", "content": prompt["user"]}],
+                        )
+                    )
+                    llm_generation_time += time.time() - llm_start2
+                    retries_used = 1
+                except Exception as e2:
+                    llm_generation_time += time.time() - llm_start2
+                    return SerializableResult(
+                        error=f"LLM generation failed (with and without tools): {e2}",
+                        iteration=iteration, target_island=sampling_island,
+                        parent_island=parent_island, worker_pid=worker_pid,
+                        worker_name=worker_name, inspiration_count=len(inspirations),
+                        prompt_chars=prompt_chars, llm_generation_time=llm_generation_time,
+                        mutation_type=mutation_type, retries_used=retries_used,
+                    )
+            else:
+                return SerializableResult(
+                    error=f"LLM generation failed: {e}",
+                    iteration=iteration, target_island=sampling_island,
+                    parent_island=parent_island, worker_pid=worker_pid,
+                    worker_name=worker_name, inspiration_count=len(inspirations),
+                    prompt_chars=prompt_chars, llm_generation_time=llm_generation_time,
+                    mutation_type=mutation_type, retries_used=retries_used,
+                )
+
         if llm_response is None:
             return SerializableResult(
                 error="LLM returned None response",
-                iteration=iteration,
-                target_island=sampling_island,
-                parent_island=parent_island,
-                worker_pid=worker_pid,
-                worker_name=worker_name,
-                inspiration_count=len(inspirations),
-                llm_seed=llm_seed,
-                prompt_chars=prompt_chars,
-                llm_generation_time=llm_generation_time,
+                iteration=iteration, target_island=sampling_island,
+                parent_island=parent_island, worker_pid=worker_pid,
+                worker_name=worker_name, inspiration_count=len(inspirations),
+                prompt_chars=prompt_chars, llm_generation_time=llm_generation_time,
+                mutation_type=mutation_type, retries_used=retries_used,
             )
 
-        # Parse response (always full expression mode)
-        from fhe_evolve.utils.code_utils import parse_full_expression
-
+        # Parse response
         child_code = parse_full_expression(llm_response, _worker_config.language)
+
+        # Fallback retry if parse fails and tools were not used (or tools didn't help)
+        if not child_code and max_retries > 0:
+            for attempt in range(max_retries):
+                retries_used += 1
+                error_msg = "No valid expression could be parsed from your response. Check syntax."
+                retry_prompt = _worker_prompt_sampler.build_retry_prompt(
+                    original_prompt=prompt,
+                    error_message=error_msg,
+                    failed_code=llm_response[:2000] if llm_response else "",
+                    language=_worker_config.language,
+                )
+                logger.info(
+                    "Fallback retry | iteration=%d attempt=%d/%d worker=%s(pid=%d)",
+                    iteration, attempt + 1, max_retries, worker_name, worker_pid,
+                )
+                retry_start = time.time()
+                try:
+                    llm_response = asyncio.run(
+                        _worker_llm_ensemble.generate_with_context(
+                            system_message=retry_prompt["system"],
+                            messages=[{"role": "user", "content": retry_prompt["user"]}],
+                        )
+                    )
+                    llm_generation_time += time.time() - retry_start
+                except Exception:
+                    llm_generation_time += time.time() - retry_start
+                    continue
+
+                if llm_response:
+                    child_code = parse_full_expression(llm_response, _worker_config.language)
+                    if child_code:
+                        break
+
         if not child_code:
             return SerializableResult(
-                error="No valid expression found in response",
-                iteration=iteration,
-                target_island=sampling_island,
-                parent_island=parent_island,
-                worker_pid=worker_pid,
-                worker_name=worker_name,
-                inspiration_count=len(inspirations),
-                llm_seed=llm_seed,
+                error=f"No valid expression found after generation (tools={tools_enabled}, retries={retries_used})",
+                iteration=iteration, target_island=sampling_island,
+                parent_island=parent_island, worker_pid=worker_pid,
+                worker_name=worker_name, inspiration_count=len(inspirations),
                 prompt_chars=prompt_chars,
-                response_chars=len(llm_response),
+                response_chars=len(llm_response) if llm_response else 0,
                 llm_generation_time=llm_generation_time,
+                mutation_type=mutation_type, retries_used=retries_used,
             )
-
-        changes_summary = "Full expression rewrite"
 
         # Check expression length
         max_len = getattr(_worker_config, "max_expression_length", 100000)
@@ -345,10 +508,11 @@ def _run_iteration_worker(
                 worker_pid=worker_pid,
                 worker_name=worker_name,
                 inspiration_count=len(inspirations),
-                llm_seed=llm_seed,
                 prompt_chars=prompt_chars,
-                response_chars=len(llm_response),
+                response_chars=len(llm_response) if llm_response else 0,
                 llm_generation_time=llm_generation_time,
+                mutation_type=mutation_type,
+                retries_used=retries_used,
             )
 
         # Evaluate the child program
@@ -376,27 +540,19 @@ def _run_iteration_worker(
                 "changes": changes_summary,
                 "parent_metrics": parent.metrics,
                 "island": parent_island,
+                "mutation_type": mutation_type,
+                "retries_used": retries_used,
             },
         )
 
         iteration_time = time.time() - worker_start
-
-        # Get target island from snapshot (where child should be placed)
         target_island = sampling_island
 
         logger.info(
-            "Worker iteration complete | iteration=%d worker=%s(pid=%d) parent=%s parent_island=%s target_island=%s child=%s metrics_keys=%d llm_time=%.2fs eval_time=%.2fs total_time=%.2fs",
-            iteration,
-            worker_name,
-            worker_pid,
-            parent.id,
-            parent_island,
-            target_island,
-            child_id,
-            len(child_metrics) if child_metrics else 0,
-            llm_generation_time,
-            evaluation_time,
-            iteration_time,
+            "Worker iteration complete | iteration=%d worker=%s(pid=%d) parent=%s parent_island=%s target_island=%s child=%s mutation=%s retries=%d metrics_keys=%d llm_time=%.2fs eval_time=%.2fs total_time=%.2fs",
+            iteration, worker_name, worker_pid, parent.id, parent_island, target_island,
+            child_id, mutation_type, retries_used, len(child_metrics) if child_metrics else 0,
+            llm_generation_time, evaluation_time, iteration_time,
         )
 
         return SerializableResult(
@@ -414,9 +570,11 @@ def _run_iteration_worker(
             inspiration_count=len(inspirations),
             llm_seed=llm_seed,
             prompt_chars=prompt_chars,
-            response_chars=len(llm_response),
+            response_chars=len(llm_response) if llm_response else 0,
             llm_generation_time=llm_generation_time,
             evaluation_time=evaluation_time,
+            mutation_type=mutation_type,
+            retries_used=retries_used,
         )
 
     except Exception as e:
@@ -456,12 +614,74 @@ class ProcessParallelController:
         self.num_islands = config.database.num_islands
         self._iteration_context: Dict[int, Dict[str, Any]] = {}
 
+        # Initialize reflection engine (LLM-based mutation analysis)
+        self.reflection_engine = None
+
+        # Initialize adaptive controller (AdaEvolve + ShinkaEvolve mechanisms)
+        self.adaptive_controller = None
+        if getattr(config, "adaptive", None) and config.adaptive.enabled:
+            from fhe_evolve.adaptive import AdaptiveConfig, AdaptiveController
+
+            adaptive_cfg = AdaptiveConfig(
+                i_min=config.adaptive.i_min,
+                i_max=config.adaptive.i_max,
+                rho=config.adaptive.rho,
+                epsilon=getattr(config.adaptive, "epsilon", 1e-8),
+                ucb_c=config.adaptive.ucb_c,
+                stagnation_spawn_threshold=config.adaptive.stagnation_spawn_threshold,
+                max_islands=config.adaptive.max_islands,
+                meta_stagnation_threshold=config.adaptive.meta_stagnation_threshold,
+                meta_pattern_window=config.adaptive.meta_pattern_window,
+                max_meta_hints=config.adaptive.max_meta_hints,
+                crossover_probability=config.adaptive.crossover_probability,
+                max_retries_on_parse_fail=config.adaptive.max_retries_on_parse_fail,
+                temp_min=config.adaptive.temp_min,
+                temp_max=config.adaptive.temp_max,
+                base_temperature=config.llm.temperature or 0.7,
+                offspring_penalty_enabled=config.adaptive.offspring_penalty_enabled,
+                sigmoid_lambda=config.adaptive.sigmoid_lambda,
+            )
+            self.adaptive_controller = AdaptiveController(adaptive_cfg, self.num_islands)
+            logger.info(
+                "Adaptive evolution enabled | i_range=[%.2f,%.2f] ucb_c=%.3f crossover=%.0f%% retries=%d",
+                adaptive_cfg.i_min, adaptive_cfg.i_max, adaptive_cfg.ucb_c,
+                adaptive_cfg.crossover_probability * 100, adaptive_cfg.max_retries_on_parse_fail,
+            )
+        else:
+            logger.info("Adaptive evolution disabled (using static ratios)")
+
+        # Initialize LLM reflection engine (uses evaluator_models for cheap analysis)
+        if (
+            getattr(config, "adaptive", None)
+            and getattr(config.adaptive, "reflection_enabled", False)
+            and config.llm.evaluator_models
+        ):
+            from fhe_evolve.reflection import ReflectionConfig, ReflectionEngine
+            from fhe_evolve.llm.ensemble import LLMEnsemble
+
+            reflection_cfg = ReflectionConfig(
+                enabled=True,
+                timeout=getattr(config.adaptive, "reflection_timeout", 15.0),
+                min_delta_for_reflection=getattr(config.adaptive, "reflection_min_delta", 0.5),
+                max_reflections_per_window=getattr(config.adaptive, "reflection_max_per_window", 10),
+            )
+            reflection_llm = LLMEnsemble(config.llm.evaluator_models)
+            self.reflection_engine = ReflectionEngine(reflection_llm, reflection_cfg)
+            logger.info(
+                "LLM reflection enabled | timeout=%.1fs min_delta=%.1f max_per_window=%d model=%s",
+                reflection_cfg.timeout, reflection_cfg.min_delta_for_reflection,
+                reflection_cfg.max_reflections_per_window,
+                config.llm.evaluator_models[0].name if config.llm.evaluator_models else "?",
+            )
+        else:
+            logger.info("LLM reflection disabled")
+
         logger.info(f"Initialized process parallel controller with {self.num_workers} workers")
 
     def _serialize_config(self, config: Config) -> dict:
         """Serialize config object to a dictionary that can be pickled"""
 
-        return {
+        result = {
             "llm": {
                 "models": [asdict(m) for m in config.llm.models],
                 "evaluator_models": [asdict(m) for m in config.llm.evaluator_models],
@@ -473,6 +693,7 @@ class ProcessParallelController:
                 "timeout": config.llm.timeout,
                 "retries": config.llm.retries,
                 "retry_delay": config.llm.retry_delay,
+                "tools": asdict(config.llm.tools) if hasattr(config.llm, "tools") else {},
             },
             "prompt": asdict(config.prompt),
             "database": asdict(config.database),
@@ -486,6 +707,11 @@ class ProcessParallelController:
             "language": config.language,
             "file_suffix": self.file_suffix,
         }
+        # Adaptive config is not needed in workers (adaptive decisions are made in main process)
+        # but we include it to avoid KeyError when reconstructing Config
+        if hasattr(config, "adaptive"):
+            result["adaptive"] = asdict(config.adaptive)
+        return result
 
     def start(self) -> None:
         """Start the process pool"""
@@ -594,14 +820,26 @@ class ProcessParallelController:
         island_pending: Dict[int, List[int]] = {i: [] for i in range(self.num_islands)}
         batch_size = min(self.num_workers * 2, max_iterations)
 
-        # Submit initial batch - distribute across islands
+        # Initialize adaptive controller state from existing database
+        if self.adaptive_controller:
+            best = self.database.get_best_program()
+            if best:
+                best_fitness = best.metrics.get("combined_score", 0.0)
+                for i in range(self.num_islands):
+                    self.adaptive_controller.initialize_island_fitness(i, best_fitness)
+                logger.info(
+                    "Adaptive controller initialized from database | global_best=%.4f islands=%d",
+                    best_fitness, self.num_islands,
+                )
+
+        # Submit initial batch - distribute across islands using UCB or round-robin
         batch_per_island = max(1, batch_size // self.num_islands) if batch_size > 0 else 0
         current_iteration = start_iteration
 
-        # Round-robin distribution across islands
         for island_id in range(self.num_islands):
             for _ in range(batch_per_island):
                 if current_iteration < total_iterations:
+                    # For initial batch, use round-robin to seed all islands
                     future = self._submit_iteration(current_iteration, island_id)
                     if future:
                         pending_futures[current_iteration] = future
@@ -872,12 +1110,65 @@ class ProcessParallelController:
                                 )
                                 self._warned_about_combined_score = True
 
+                        # Update adaptive state
+                        if self.adaptive_controller and child_program.metrics:
+                            child_fitness = child_program.metrics.get("combined_score", 0.0)
+                            effective_island = add_result.island_idx
+                            delta = self.adaptive_controller.update_state(
+                                effective_island, child_fitness, parent_id=result.parent_id
+                            )
+                            # Record improvement for meta-guidance
+                            if delta > 0 and result.parent_id and result.parent_id in self.database.programs:
+                                parent_prog = self.database.programs[result.parent_id]
+
+                                # LLM reflection: structural analysis of what changed and why
+                                llm_reflection = None
+                                if (
+                                    self.reflection_engine
+                                    and self.reflection_engine.should_reflect(delta)
+                                ):
+                                    metric_summary = self.adaptive_controller._reflect_on_improvement(
+                                        parent_prog.code, child_program.code,
+                                        parent_prog.metrics, child_program.metrics,
+                                        parent_prog.metrics.get("combined_score", 0.0),
+                                        child_fitness,
+                                    )
+                                    llm_reflection = self.reflection_engine.reflect_sync(
+                                        parent_code=parent_prog.code,
+                                        child_code=child_program.code,
+                                        parent_metrics=parent_prog.metrics,
+                                        child_metrics=child_program.metrics,
+                                        metric_delta_summary=metric_summary,
+                                    )
+
+                                self.adaptive_controller.record_improvement(
+                                    island_idx=effective_island,
+                                    parent_code=parent_prog.code,
+                                    child_code=child_program.code,
+                                    parent_fitness=parent_prog.metrics.get("combined_score", 0.0),
+                                    child_fitness=child_fitness,
+                                    changes_description=child_program.changes_description,
+                                    iteration=completed_iteration,
+                                    parent_metrics=parent_prog.metrics,
+                                    child_metrics=child_program.metrics,
+                                    llm_reflection=llm_reflection,
+                                )
+
                         # Check for new best
                         if self.database.best_program_id == child_program.id:
                             logger.info(
                                 f"🌟 New best solution found at iteration {completed_iteration}: "
                                 f"{child_program.id}"
                             )
+
+                        # Reset reflection window periodically
+                        if (
+                            self.reflection_engine
+                            and self.adaptive_controller
+                            and completed_iteration > 0
+                            and completed_iteration % self.adaptive_controller.config.meta_pattern_window == 0
+                        ):
+                            self.reflection_engine.reset_window(completed_iteration)
 
                         # Checkpoint callback
                         # Don't checkpoint at iteration 0 (that's just the initial program)
@@ -988,19 +1279,66 @@ class ProcessParallelController:
                     iteration_list.remove(completed_iteration)
                     break
 
-            # Submit next iterations maintaining island balance
-            for island_id in range(self.num_islands):
-                if (
-                    len(island_pending[island_id]) < batch_per_island
-                    and next_iteration < total_iterations
-                    and not self.shutdown_event.is_set()
-                ):
-                    future = self._submit_iteration(next_iteration, island_id)
+            # Submit next iteration — UCB island selection or round-robin fallback
+            if next_iteration < total_iterations and not self.shutdown_event.is_set():
+                if self.adaptive_controller:
+                    # UCB-based island selection (AdaEvolve Level 2)
+                    selected_island = self.adaptive_controller.select_island()
+
+                    # Dynamic island spawning on deep stagnation
+                    if self.adaptive_controller.should_spawn_island():
+                        new_idx = self.adaptive_controller.spawn_island()
+                        # Add new island to database
+                        if new_idx >= len(self.database.islands):
+                            self.database.islands.append(set())
+                            self.database.island_feature_maps.append({})
+                            self.database.island_best_programs.append(None)
+                            self.database.island_generations.append(0)
+                            self.database._expression_hashes.append(set())
+                            self.num_islands = len(self.database.islands)
+                            island_pending[new_idx] = []
+                            # Seed with global best
+                            best = self.database.get_best_program()
+                            if best:
+                                import uuid as _uuid
+                                seed = Program(
+                                    id=str(_uuid.uuid4()), code=best.code,
+                                    language=best.language, parent_id=best.id,
+                                    generation=best.generation,
+                                    metrics=best.metrics.copy(),
+                                    metadata={**best.metadata, "island": new_idx, "spawned": True},
+                                )
+                                self.database.add(seed, target_island=new_idx)
+                                # Initialize adaptive state for new island
+                                self.adaptive_controller.initialize_island_fitness(
+                                    new_idx, best.metrics.get("combined_score", 0.0)
+                                )
+                            logger.info("Spawned new island %d in database", new_idx)
+                        selected_island = new_idx
+
+                    # Ensure island_pending exists for selected island
+                    if selected_island not in island_pending:
+                        island_pending[selected_island] = []
+
+                    future = self._submit_iteration(next_iteration, selected_island)
                     if future:
                         pending_futures[next_iteration] = future
-                        island_pending[island_id].append(next_iteration)
+                        island_pending[selected_island].append(next_iteration)
                         next_iteration += 1
-                        break  # Only submit one iteration per completion to maintain balance
+                else:
+                    # Fallback: round-robin island balance
+                    for island_id in range(self.num_islands):
+                        if (
+                            len(island_pending.get(island_id, [])) < batch_per_island
+                            and next_iteration < total_iterations
+                            and not self.shutdown_event.is_set()
+                        ):
+                            future = self._submit_iteration(next_iteration, island_id)
+                            if future:
+                                pending_futures[next_iteration] = future
+                                island_pending[island_id].append(next_iteration)
+                                next_iteration += 1
+                                break
 
         # Handle shutdown
         if self.shutdown_event.is_set():
@@ -1026,16 +1364,72 @@ class ProcessParallelController:
             # Use specified island or current island
             target_island = island_id if island_id is not None else self.database.current_island
 
-            # Use thread-safe sampling that doesn't modify shared state
-            # This fixes the race condition from GitHub issue #246
-            parent, inspirations = self.database.sample_from_island(
-                island_id=target_island, num_inspirations=self.config.prompt.num_top_programs
-            )
+            # Adaptive parameters for the worker
+            adaptive_params = {}
+            is_crossover = False
+            crossover_parent2 = None
+
+            if self.adaptive_controller:
+                ac = self.adaptive_controller
+
+                # Compute exploration intensity for this island
+                exploration_intensity = ac.compute_exploration_intensity(target_island)
+                temperature = ac.compute_adaptive_temperature(target_island)
+
+                # Decide crossover vs rewrite
+                is_crossover = ac.should_crossover()
+
+                # Get evaluation feedback from island best — include reference metrics for context
+                eval_feedback = ""
+                best_id = self.database.island_best_programs[target_island] if target_island < len(self.database.island_best_programs) else None
+                if best_id and best_id in self.database.programs:
+                    from fhe_evolve.adaptive import AdaptiveController as AC
+                    best_prog = self.database.programs[best_id]
+                    # Use global best as reference for relative comparison
+                    ref_metrics = None
+                    global_best = self.database.get_best_program()
+                    if global_best and global_best.id != best_id:
+                        ref_metrics = global_best.metrics
+                    eval_feedback = AC.synthesize_evaluation_feedback(
+                        best_prog.metrics,
+                        reference_metrics=ref_metrics,
+                    )
+
+                # Get meta hints
+                meta_hints_list = ac.get_meta_hints()
+                meta_hints = "\n".join(f"- {h}" for h in meta_hints_list) if meta_hints_list else ""
+
+                adaptive_params = {
+                    "temperature_override": temperature,
+                    "evaluation_feedback": eval_feedback,
+                    "meta_hints": meta_hints,
+                    "is_crossover": is_crossover,
+                    "max_retries": ac.config.max_retries_on_parse_fail,
+                }
+            else:
+                exploration_intensity = None
+
+            # Sample parent (with adaptive weighting if available)
+            if is_crossover:
+                parent, crossover_parent2, inspirations = self.database.sample_crossover_parents(
+                    island_id=target_island,
+                    adaptive_controller=self.adaptive_controller,
+                )
+                adaptive_params["crossover_parent_id"] = crossover_parent2.id if crossover_parent2 else None
+            else:
+                parent, inspirations = self.database.sample_from_island(
+                    island_id=target_island,
+                    num_inspirations=self.config.prompt.num_top_programs,
+                    exploration_intensity=exploration_intensity,
+                    adaptive_controller=self.adaptive_controller,
+                )
 
             parent_island = parent.metadata.get("island", self.database.current_island)
             inspiration_ids = [insp.id for insp in inspirations]
+
+            mutation_type = "crossover" if is_crossover else "rewrite"
             logger.info(
-                "Submitting iteration | iteration=%d target_island=%s parent=%s parent_island=%s inspirations=%d island_population=%d total_programs=%d",
+                "Submitting iteration | iteration=%d target_island=%s parent=%s parent_island=%s inspirations=%d island_population=%d total_programs=%d mutation=%s",
                 iteration,
                 target_island,
                 parent.id,
@@ -1043,11 +1437,13 @@ class ProcessParallelController:
                 len(inspiration_ids),
                 len(self.database.islands[target_island]) if target_island < len(self.database.islands) else 0,
                 len(self.database.programs),
+                mutation_type,
             )
 
             # Create database snapshot
             db_snapshot = self._create_database_snapshot()
-            db_snapshot["sampling_island"] = target_island  # Mark which island this is for
+            db_snapshot["sampling_island"] = target_island
+            db_snapshot["adaptive_params"] = adaptive_params
 
             # Submit to process pool
             future = self.executor.submit(
@@ -1065,6 +1461,7 @@ class ProcessParallelController:
                 "parent_island": parent_island,
                 "inspiration_count": len(inspiration_ids),
                 "worker_hint": "process-pool",
+                "mutation_type": mutation_type,
             }
 
             return future

@@ -99,6 +99,16 @@ class PromptSampler:
         mode_context = str(kwargs.pop("mode_context", ""))
         guidance_section = str(kwargs.pop("guidance_section", ""))
 
+        # Adaptive enhancements: evaluation feedback + meta-guidance hints
+        evaluation_feedback = str(kwargs.pop("evaluation_feedback", ""))
+        meta_hints = str(kwargs.pop("meta_hints", ""))
+
+        if evaluation_feedback:
+            improvement_areas += f"\n- EVALUATION FEEDBACK: {evaluation_feedback}"
+
+        if meta_hints:
+            guidance_section = (guidance_section + "\n" + meta_hints).strip() if guidance_section else meta_hints
+
         user_message = user_template.format(
             metrics=metrics_str,
             mode_context=mode_context,
@@ -438,6 +448,91 @@ class PromptSampler:
 
         feature_limit = self.config.num_top_programs
         return ", ".join(features[:feature_limit])
+
+    def build_crossover_prompt(
+        self,
+        parent1_code: str,
+        parent2_code: str,
+        parent1_metrics: Dict[str, float],
+        parent2_metrics: Dict[str, float],
+        language: str = "veclang",
+        feature_dimensions: Optional[List[str]] = None,
+        **kwargs: Any,
+    ) -> Dict[str, str]:
+        """
+        Build a crossover mutation prompt (ShinkaEvolve-inspired).
+        Shows two parents and asks the LLM to combine the best structural ideas.
+        """
+        # System message (same as regular mutation)
+        if self.system_template_override:
+            system_message = self.template_manager.get_template(self.system_template_override)
+        else:
+            system_message = self.config.system_message
+            if system_message in self.template_manager.templates:
+                system_message = self.template_manager.get_template(system_message)
+
+        feature_dimensions = feature_dimensions or []
+        score1 = get_fitness_score(parent1_metrics, feature_dimensions)
+        score2 = get_fitness_score(parent2_metrics, feature_dimensions)
+        metrics1_str = self._format_metrics(parent1_metrics)
+        metrics2_str = self._format_metrics(parent2_metrics)
+
+        eval_feedback = kwargs.pop("evaluation_feedback", "")
+        meta_hints = kwargs.pop("meta_hints", "")
+
+        user_message = (
+            f"You are performing CROSSOVER mutation: combine the best structural ideas from two parent expressions.\n\n"
+            f"## Parent 1 (score: {score1:.4f})\n"
+            f"Metrics:\n{metrics1_str}\n\n"
+            f"```{language}\n{parent1_code}\n```\n\n"
+            f"## Parent 2 (score: {score2:.4f})\n"
+            f"Metrics:\n{metrics2_str}\n\n"
+            f"```{language}\n{parent2_code}\n```\n\n"
+            f"## Instructions\n"
+            f"Create a NEW expression that combines the best structural optimizations from both parents.\n"
+            f"- If Parent 1 has better mul_depth, keep that structure.\n"
+            f"- If Parent 2 has better vectorization, incorporate that pattern.\n"
+            f"- The result MUST be semantically equivalent to BOTH parents (they compute the same function).\n"
+            f"- Do NOT simply copy one parent. Actually merge structural improvements.\n"
+        )
+
+        if eval_feedback:
+            user_message += f"\n## Evaluation Feedback\n{eval_feedback}\n"
+
+        if meta_hints:
+            user_message += f"\n## Strategy Hints\n{meta_hints}\n"
+
+        user_message += (
+            f"\nOutput only the rewritten {language} expression.\n"
+            f"Do not include explanations or prose.\n"
+        )
+
+        return {"system": system_message, "user": user_message}
+
+    def build_retry_prompt(
+        self,
+        original_prompt: Dict[str, str],
+        error_message: str,
+        failed_code: str,
+        language: str = "veclang",
+    ) -> Dict[str, str]:
+        """
+        Build a retry prompt with error feedback (ShinkaEvolve Idea 3 / Reflexion).
+        Used when the LLM's output fails parse or type-check.
+        """
+        retry_user = (
+            f"{original_prompt['user']}\n\n"
+            f"---\n"
+            f"## CORRECTION NEEDED\n"
+            f"Your previous attempt failed with this error:\n"
+            f"```\n{error_message}\n```\n\n"
+            f"Your previous (broken) output was:\n"
+            f"```{language}\n{failed_code}\n```\n\n"
+            f"Fix the error and output a corrected {language} expression.\n"
+            f"Pay close attention to the error message above.\n"
+        )
+
+        return {"system": original_prompt["system"], "user": retry_user}
 
     def _apply_template_variations(self, template: str) -> str:
         result = template

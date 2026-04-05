@@ -83,12 +83,13 @@ op     := "+" | "*" | "-" | "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
 
 # FHE Cost Model
 
-Your rewrites are scored by: `combined_score = 100 / (1 + 0.60*cost_ratio + 0.30*mul_depth_ratio + 0.10*rotation_ratio)`
-where each ratio = `candidate / reference`. Lower metrics = higher score.
-- `cost_ratio` uses `weighted_proxy_cost` (scalar ops=250, VecMul=100, rotations=50, VecAdd=1).
-- `mul_depth_ratio` counts the longest chain of `*`/`VecMul` operations.
-- `rotation_ratio` counts `<<`/`Vec*Rot` operations.
-Reducing ANY of these improves the score. Cost is the dominant signal (60%).
+Your rewrites are scored by: `combined_score = 100 / (1 + cost_ratio + 0.3 * mul_depth_penalty)`
+where `cost_ratio = candidate_weighted_cost / reference_weighted_cost`.
+- `weighted_cost` sums per-op weights: scalar `+`/`*` = 250, `VecMul` = 100, rotations = 50, `VecAdd` = 1.
+- Vectorizing scalar ops into `VecAdd` (weight 1) saves massively over scalar `+` (weight 250).
+- `mul_depth_penalty` is the longest `*`/`VecMul` chain ratio. Shallower = smaller FHE parameters.
+- Rotations are already penalized inside `weighted_cost` (50 each) — no separate rotation penalty.
+- Lower cost is the dominant signal. Vectorization is the biggest optimization opportunity.
 
 ## Cost Driver 1: Multiplicative Depth (HIGHEST IMPACT)
 
