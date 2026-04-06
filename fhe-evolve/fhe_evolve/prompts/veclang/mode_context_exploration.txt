@@ -1,0 +1,18 @@
+## Mode Context: Exploration
+
+This parent was chosen to push into new regions of the search space.
+
+Guidance:
+- Try a structurally different expression family, not just a local tweak.
+- Explore alternatives with meaningful net impact on structure and runtime.
+- Consider vectorization/fused vector forms when lane patterns allow it.
+- Prefer novel forms that still preserve exact semantics and strict syntax validity.
+- Runtime-oriented changes are useful when likely to reduce baseline-relative execution time.
+- Avoid risky forms that may trigger execution failure (e.g., noise budget collapse).
+
+Parent metrics:
+```
+{metrics}
+```
+
+Objective: discover a new high-potential structure that can improve the archive.

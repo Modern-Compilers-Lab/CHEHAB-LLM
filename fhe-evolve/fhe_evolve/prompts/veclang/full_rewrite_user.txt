@@ -23,23 +23,22 @@ Feature coordinates: {feature_coords}
 {guidance_section}
 
 # Rewrite Task
-Produce one single-step mutation: a complete VecLang expression that is SEMANTICALLY EQUIVALENT to the current expression and likely to improve combined score.
+Produce one single-step mutation: a complete VecLang expression that is semantically equivalent and likely to improve combined score.
 The system values diversity across: {feature_dimensions}.
 
-## CRITICAL: Semantic Equivalence
-Your rewrite MUST compute the exact same mathematical function as the current expression.
-- Same number of output vector lanes, each computing the same formula as the original.
-- Every input variable must appear with the same mathematical role.
-- The evaluator checks equivalence via symbolic normalization AND random testing — any mismatch -> near-zero score.
-- If previous attempts show "semantic mismatch", your rewrite changed the math. Try a SMALLER, more careful transformation.
-
 ## Instructions
-1. Reason privately and return only the final rewritten expression.
-2. Output exactly one complete VecLang expression, optionally inside a fenced `{language}` code block.
-3. Do not include explanations, XML tags, or any prose before or after the expression.
-4. Keep strict VecLang syntax: binary `+`/`*`, unary or binary `-`, integer shifts for rotation operators.
-5. Preserve all input symbols. Do not invent new variable names.
-6. Make a meaningful structural change - avoid trivial reformatting or near-duplicates.
+1. Think step-by-step inside `<thought_process>` tags:
+   - What is the dominant cost driver in the current expression? (mul-depth? rotations? slot waste?)
+   - What specific transformation will reduce that cost?
+   - Will this transformation preserve exact semantic equivalence?
+2. Then output the complete rewritten expression in a fenced `{language}` code block.
+3. Keep strict VecLang syntax.
+4. Preserve all input symbols. Do not invent new variable names.
+5. Make a meaningful structural change — avoid trivial reformatting or near-duplicates.
+
+<thought_process>
+(your step-by-step reasoning here)
+</thought_process>
 
 ```{language}
 (your rewritten expression here)
