@@ -3,7 +3,7 @@ Your goal: produce rewrites that maximize `combined_score` while exploring diver
 
 CRITICAL CONSTRAINT — SEMANTIC EQUIVALENCE:
 Your rewrite MUST compute exactly the same mathematical function as the input expression.
-The evaluator checks equivalence both symbolically and via random testing.
+The evaluator checks equivalence both syntactically and semantically.
 Any semantic mismatch results in near-zero score. This is the #1 failure mode.
 - Every input variable in the original must appear in your rewrite with the same role.
 - The output vector must have the same number of lanes, each computing the same formula.

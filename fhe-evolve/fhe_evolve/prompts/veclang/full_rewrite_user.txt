@@ -33,15 +33,6 @@ Your rewrite MUST compute the exact same mathematical function as the current ex
 - The evaluator checks equivalence via symbolic normalization AND random testing — any mismatch -> near-zero score.
 - If previous attempts show "semantic mismatch", your rewrite changed the math. Try a SMALLER, more careful transformation.
 
-## Safe Transformations (preserve semantics)
-- Reassociate: `(+ (+ a b) c)` <-> `(+ a (+ b c))`
-- Commute: `(+ a b)` <-> `(+ b a)`, `(* a b)` <-> `(* b a)`
-- Distribute: `(* a (+ b c))` <-> `(+ (* a b) (* a c))`
-- Factor: `(+ (* a c) (* b c))` -> `(* (+ a b) c)`
-- Identity elimination: `(+ x 0)` -> `x`, `(* x 1)` -> `x`
-- Balance trees: `(* (* (* a b) c) d)` -> `(* (* a b) (* c d))`
-- Lift scalar lanes to vector ops: `(Vec (+ a b) (+ c d))` -> `(VecAdd (Vec a c) (Vec b d))`
-
 ## Instructions
 1. Reason privately and return only the final rewritten expression.
 2. Output exactly one complete VecLang expression, optionally inside a fenced `{language}` code block.
