@@ -1,19 +1,24 @@
-Evaluate the following veclang FHE expression on a scale of 0.0 to 1.0 for the following metrics:
-1. Correctness: Does the expression compute the intended function?
-2. Efficiency: How efficient is the expression (multiplicative depth, number of operations)?
-3. Simplicity: How concise and readable is the expression?
+Evaluate this VecLang expression as a single mutation candidate.
 
-For each metric, provide a score between 0.0 and 1.0, where 1.0 is best.
+Objectives (lower is better for both):
+1. **multiplicative_depth** (integer): longest `*`/`VecMul` chain — determines FHE parameter sizes.
+2. **weighted_cost** (integer): FHE-calibrated execution cost (mul=200, rotation=150, add=1).
 
-Expression to evaluate:
+Assessment criteria (0.0-1.0 each):
+1. **correctness**: semantic equivalence and valid VecLang syntax/types.
+2. **depth_quality**: how well the expression minimises multiplicative depth.
+3. **cost_quality**: how well the expression minimises weighted execution cost.
+4. **execution_safety**: low risk of compile/runtime failure or noise-budget exhaustion.
+
 ```veclang
 {current_program}
 ```
 
-Return your evaluation as a JSON object with the following format:
+Return JSON only:
 {{
-    "correctness": [score],
-    "efficiency": [score],
-    "simplicity": [score],
-    "reasoning": "[brief explanation of scores]"
+    "correctness": 0.0,
+    "depth_quality": 0.0,
+    "cost_quality": 0.0,
+    "execution_safety": 0.0,
+    "reasoning": "[one sentence]"
 }}

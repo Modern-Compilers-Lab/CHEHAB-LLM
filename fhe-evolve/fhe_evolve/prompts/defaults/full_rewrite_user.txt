@@ -1,11 +1,18 @@
-# Current Expression Information
-- Fitness: {fitness_score}
-- Feature coordinates: {feature_coords}
-- Focus areas: {improvement_areas}
+{mode_context}
+
+# Evaluation Snapshot
+Combined score: {fitness_score}
+Feature coordinates: {feature_coords}
+
+# Metrics
+{metrics}
+
+# Focus Areas
+{improvement_areas}
 
 {artifacts}
 
-# Expression Evolution History
+# Evolution History
 {evolution_history}
 
 # Current Expression
@@ -13,17 +20,21 @@
 {current_program}
 ```
 
-# Task
-Rewrite the expression to improve its FITNESS SCORE.
-The system maintains diversity across these dimensions: {feature_dimensions}
-Different solutions with similar fitness but different features are valuable.
-Provide the complete new expression.
+{guidance_section}
 
-IMPORTANT: The rewritten expression must be semantically equivalent to the original
+# Rewrite Task
+Produce one single-step mutation: a complete VecLang expression that is
+semantically equivalent and improves at least one objective.
+
+Two objectives (both minimised, lower is better):
+1. **Multiplicative depth** — longest `*`/`VecMul` chain.
+2. **Weighted execution cost** — FHE-calibrated cost (mul=200, rotation=150, add=1).
+
+The archive values diversity across: {feature_dimensions}.
+
+IMPORTANT: The rewritten expression must be semantically equivalent
 (same inputs and outputs) but with improved performance characteristics.
-Focus on: reducing multiplicative depth, minimizing ciphertext operations,
-and improving noise budget utilization.
 
 ```{language}
-# Your rewritten expression here
+(your rewritten expression here)
 ```

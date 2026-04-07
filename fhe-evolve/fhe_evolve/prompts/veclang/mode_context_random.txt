@@ -1,12 +1,15 @@
 ## Mode Context: Random Exploration
 
-This parent was selected randomly to inject diversity.
+This parent was selected randomly to inject diversity into the archive.
 
 Guidance:
 - Take a creative direction while preserving semantics and syntax.
-- Prefer one bold structural change with clear score potential.
-- Target at least one high-impact evaluator driver (structure or stable runtime).
-- Vectorization is encouraged when it expresses repeated lane structure cleanly.
+- Prefer one bold structural change with clear potential to improve at least
+  one objective (multiplicative depth or weighted cost).
+- Consider radically different expression shapes: if the parent is scalar, try
+  vectorization; if the parent is rotation-heavy, try a rotation-free form.
+- Landing in a new archive cell (different vec_ratio / rotation_share) is
+  valuable even if the objectives are not yet optimal for that cell.
 - Avoid expression shapes likely to fail compilation/runtime or noise safety.
 
 Parent metrics:
@@ -14,4 +17,5 @@ Parent metrics:
 {metrics}
 ```
 
-Objective: generate a valid, meaningfully different candidate that can open new search directions.
+Objective: generate a valid, meaningfully different candidate that can open new
+search directions or fill an under-explored archive cell.

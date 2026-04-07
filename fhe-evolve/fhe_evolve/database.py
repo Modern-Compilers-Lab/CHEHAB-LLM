@@ -611,6 +611,11 @@ class ProgramDatabase:
     def _reconstruct_islands(self, saved_islands):
         num_islands = max(len(saved_islands), self.config.num_islands)
         self.islands = [set() for _ in range(num_islands)]
+        # Ensure MOQD data structures match island count
+        while len(self.island_feature_maps) < num_islands:
+            self.island_feature_maps.append({})
+        while len(self.island_cell_objectives) < num_islands:
+            self.island_cell_objectives.append({})
         for island_idx, program_ids in enumerate(saved_islands):
             if island_idx >= len(self.islands):
                 continue

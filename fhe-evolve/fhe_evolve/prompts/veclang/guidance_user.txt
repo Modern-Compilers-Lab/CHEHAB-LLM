@@ -19,14 +19,19 @@ Generate 3-5 distinct rewrite guidance ideas to help break stagnation.
 Each idea should:
 - Be semantically valid for the same computation.
 - Be implementable as a single-step rewrite.
-- Target a clear score bottleneck.
+- Target a clear bottleneck in multiplicative depth, weighted cost, or both.
 - Be meaningfully different from recent failed directions.
-- Explain why it could improve `combined_score`.
+- Explain which objective(s) it is expected to improve and whether it trades
+  off one objective for the other.
 
-Prefer ideas that map to real evaluator levers:
-- Net impact across structure and runtime, not one-metric-only improvements.
-- Runtime: baseline-relative `execution_time_ms` where improvements are likely stable.
-- Vectorization/fused-vector operations when repeated lane-level scalar patterns can be lifted.
+Prefer ideas that address the real FHE cost hierarchy:
+- Removing multiplications (weight 200) or rotations (weight 150) has far more
+  impact than removing additions (weight 1).
+- Multiplying by a plaintext constant (weight 15) is much cheaper than
+  ciphertext × ciphertext (weight 200); restructuring to expose constant
+  operands can help.
+- Depth reduction is valuable even if it adds operations — it enables smaller
+  encryption parameters.
 - Safety: avoid moves likely to cause execution failure or noise-budget exhaustion.
 
 ## Output Format
@@ -36,9 +41,9 @@ Return a JSON array:
   {{
     "idea": "Short title",
     "description": "Concrete implementation direction",
-    "target_metric": "raw_mul_depth | raw_rotation_count | raw_expression_depth | raw_weighted_cost | execution_time_ms",
-    "cautions": "main risk or edge case",
-    "approach_type": "tree_balancing | rotation_folding | factoring | vectorization | identity_elimination | cost_reduction | runtime_optimization | other"
+    "target_objective": "mul_depth | weighted_cost | both",
+    "trade_off": "none | increases_cost | increases_depth",
+    "cautions": "main risk or edge case"
   }}
 ]
 ```

@@ -1,8 +1,11 @@
 """
 Prompt templates for FHE-Evolve.
 
-- DIFF_USER_TEMPLATE removed (full expression only).
-- Templates oriented toward veclang/FHE expression evolution.
+The authoritative templates live in ``prompts/defaults/*.txt`` and are
+overridden by ``prompts/veclang/*.txt`` (or any custom template directory).
+The Python constants below are kept ONLY for backward compatibility with
+tests that import ``DEFAULT_TEMPLATES``.  They are never used at runtime —
+``TemplateManager`` loads from the filesystem.
 """
 
 import json
@@ -12,110 +15,21 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-# Base system message template for expression evolution
-BASE_SYSTEM_TEMPLATE = """You are an expert in Fully Homomorphic Encryption (FHE) expression optimization.
-Your task is to iteratively improve veclang expressions to maximize the FITNESS SCORE
-while exploring diverse solutions across feature dimensions.
-The system maintains a collection of diverse expressions - both high fitness AND diversity are valuable.
-Focus on optimizing ciphertext operations, minimizing noise growth, and maximizing throughput.
-"""
+# -----------------------------------------------------------------------
+# Legacy Python constants (not used at runtime — .txt files are canonical)
+# -----------------------------------------------------------------------
 
-BASE_EVALUATOR_SYSTEM_TEMPLATE = """You are an expert FHE expression reviewer.
-Your job is to evaluate the provided expression systematically."""
+BASE_SYSTEM_TEMPLATE = "(loaded from prompts/defaults/system_message.txt)"
+BASE_EVALUATOR_SYSTEM_TEMPLATE = "(loaded from prompts/defaults/evaluator_system_message.txt)"
+FULL_REWRITE_USER_TEMPLATE = "(loaded from prompts/defaults/full_rewrite_user.txt)"
+EVOLUTION_HISTORY_TEMPLATE = "(loaded from prompts/defaults/evolution_history.txt)"
+PREVIOUS_ATTEMPT_TEMPLATE = "(loaded from prompts/defaults/previous_attempt.txt)"
+TOP_PROGRAM_TEMPLATE = "(loaded from prompts/defaults/top_program.txt)"
+INSPIRATIONS_SECTION_TEMPLATE = "(loaded from prompts/defaults/inspirations_section.txt)"
+INSPIRATION_PROGRAM_TEMPLATE = "(loaded from prompts/defaults/inspiration_program.txt)"
+EVALUATION_TEMPLATE = "(loaded from prompts/defaults/evaluation.txt)"
 
-# User message template for full expression rewrite (the only mode)
-FULL_REWRITE_USER_TEMPLATE = """# Current Expression Information
-- Current performance metrics: {metrics}
-- Areas identified for improvement: {improvement_areas}
-
-{artifacts}
-
-# Expression Evolution History
-{evolution_history}
-
-# Current Expression
-```{language}
-{current_program}
-```
-
-# Task
-Rewrite the expression to improve its performance on the specified metrics.
-Provide the complete new expression.
-
-IMPORTANT: The rewritten expression must be semantically equivalent
-(same inputs and outputs) but with improved performance characteristics.
-
-```{language}
-# Your rewritten expression here
-```
-"""
-
-# Template for formatting evolution history
-EVOLUTION_HISTORY_TEMPLATE = """## Previous Attempts
-
-{previous_attempts}
-
-## Top Performing Expressions
-
-{top_programs}
-
-{inspirations_section}
-"""
-
-# Template for formatting a previous attempt
-PREVIOUS_ATTEMPT_TEMPLATE = """### Attempt {attempt_number}
-- Changes: {changes}
-- Performance: {performance}
-- Outcome: {outcome}
-"""
-
-# Template for formatting a top program
-TOP_PROGRAM_TEMPLATE = """### Expression {program_number} (Score: {score})
-```{language}
-{program_snippet}
-```
-Key features: {key_features}
-"""
-
-# Template for formatting inspirations section
-INSPIRATIONS_SECTION_TEMPLATE = """## Inspiration Expressions
-
-These expressions represent diverse approaches that may inspire new ideas:
-
-{inspiration_programs}
-"""
-
-# Template for formatting an individual inspiration program
-INSPIRATION_PROGRAM_TEMPLATE = """### Inspiration {program_number} (Score: {score}, Type: {program_type})
-```{language}
-{program_snippet}
-```
-Unique approach: {unique_features}
-"""
-
-# Template for evaluating an expression via an LLM
-EVALUATION_TEMPLATE = """Evaluate the following FHE expression on a scale of 0.0 to 1.0 for the following metrics:
-1. Efficiency: How efficient is the expression in terms of multiplicative depth and operations?
-2. Noise budget: How well does the expression manage noise growth?
-3. Correctness: Does the expression maintain semantic equivalence?
-
-For each metric, provide a score between 0.0 and 1.0, where 1.0 is best.
-
-Expression to evaluate:
-```{language}
-{current_program}
-```
-
-Return your evaluation as a JSON object with the following format:
-{{
-    "efficiency": [score],
-    "noise_budget": [score],
-    "correctness": [score],
-    "reasoning": "[brief explanation of scores]"
-}}
-"""
-
-# Default templates dictionary (no diff template)
+# Kept for backward compatibility with tests that check key membership.
 DEFAULT_TEMPLATES = {
     "system_message": BASE_SYSTEM_TEMPLATE,
     "evaluator_system_message": BASE_EVALUATOR_SYSTEM_TEMPLATE,

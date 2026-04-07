@@ -482,16 +482,17 @@ class PromptSampler:
 
         user_message = (
             f"You are performing CROSSOVER mutation: combine the best structural ideas from two parent expressions.\n\n"
-            f"## Parent 1 (score: {score1:.4f})\n"
+            f"## Parent 1 (fitness: {score1:.4f})\n"
             f"Metrics:\n{metrics1_str}\n\n"
             f"```{language}\n{parent1_code}\n```\n\n"
-            f"## Parent 2 (score: {score2:.4f})\n"
+            f"## Parent 2 (fitness: {score2:.4f})\n"
             f"Metrics:\n{metrics2_str}\n\n"
             f"```{language}\n{parent2_code}\n```\n\n"
             f"## Instructions\n"
             f"Create a NEW expression that combines the best structural optimizations from both parents.\n"
-            f"- If Parent 1 has better mul_depth, keep that structure.\n"
-            f"- If Parent 2 has better vectorization, incorporate that pattern.\n"
+            f"Two objectives (both minimised): multiplicative depth and weighted execution cost.\n"
+            f"- If Parent 1 has lower mul_depth, keep that structure.\n"
+            f"- If Parent 2 has lower weighted cost, incorporate that pattern.\n"
             f"- The result MUST be semantically equivalent to BOTH parents (they compute the same function).\n"
             f"- Do NOT simply copy one parent. Actually merge structural improvements.\n"
         )

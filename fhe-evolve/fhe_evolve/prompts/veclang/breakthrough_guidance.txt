@@ -4,14 +4,14 @@ Search has stalled. Apply this guidance in the current mutation:
 
 - **IDEA:** {idea}
 - **IMPLEMENTATION DIRECTION:** {description}
-- **PRIMARY TARGET:** {target_metric}
+- **PRIMARY TARGET:** {target_objective}
+- **TRADE-OFF:** {trade_off}
 - **CAUTIONS:** {cautions}
-- **APPROACH TYPE:** {approach_type}
 
 ### Requirements
 - Apply the guidance concretely in the output expression.
 - Keep strict semantic equivalence and valid VecLang syntax.
 - Make a real structural change, not a cosmetic rewrite.
-- Prefer net evaluator gain over single-metric minimization.
-- If vectorization guidance conflicts with strict rotation minimization, follow the path with better expected overall score impact.
+- Focus on improving the targeted objective. A trade-off that slightly worsens
+  the other objective is acceptable if the net improvement is meaningful.
 - If exact application is impossible, use the closest valid adaptation aimed at the same target.

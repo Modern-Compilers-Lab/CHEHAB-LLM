@@ -161,50 +161,24 @@ def hypervolume_2d(
     if not front:
         return 0.0
 
-    # Filter to points that dominate the reference
+    # Filter to points that dominate the reference on both objectives
     valid = [p for p in front if p[0] <= ref[0] and p[1] <= ref[1]]
     if not valid:
         return 0.0
 
-    # Sort by first objective ascending
+    # Sort by obj1 ascending then extract the 2-D non-dominated subset
     valid.sort(key=lambda p: p[0])
-
-    hv = 0.0
-    prev_y = ref[1]
-    for p in valid:
-        width = ref[0] - p[0]
-        if width <= 0:
-            continue
-        # The height contribution is (prev_y - p[1]) if positive
-        # But we sweep from left, tracking the lowest y seen
-        height = prev_y - p[1]
-        if height > 0:
-            # Actually, for 2D HV we do a standard sweep:
-            pass
-
-    # Standard 2D hypervolume via sweep
-    valid.sort(key=lambda p: p[0])
-    hv = 0.0
-    prev_x = valid[0][0]
-    # Track the "frontier y" as we sweep from left to right
-    # For each strip between consecutive x values, height = ref[1] - min_y_so_far
-    # But this is the standard algorithm for dominated hypervolume:
-    #
-    # Sort by obj1 ascending, then sweep.
-    # Area = sum of rectangles (ref[0] - x_i) * (y_{i} - y_{i-1}) in sorted-by-x order,
-    # but only using non-dominated subset.
-
-    # Cleaner implementation: sort by obj1, compute via inclusion-exclusion
     valid_nd = _extract_2d_front(valid)
     if not valid_nd:
         return 0.0
 
+    # Sweep: each point contributes a rectangle extending rightward to the
+    # next point (or the reference) and upward to the reference.
     hv = 0.0
     for i, p in enumerate(valid_nd):
         x_right = valid_nd[i + 1][0] if i + 1 < len(valid_nd) else ref[0]
-        y_top = ref[1]
         width = x_right - p[0]
-        height = y_top - p[1]
+        height = ref[1] - p[1]
         if width > 0 and height > 0:
             hv += width * height
 
