@@ -1292,6 +1292,7 @@ class ProcessParallelController:
                         if new_idx >= len(self.database.islands):
                             self.database.islands.append(set())
                             self.database.island_feature_maps.append({})
+                            self.database.island_cell_objectives.append({})
                             self.database.island_best_programs.append(None)
                             self.database.island_generations.append(0)
                             self.database._expression_hashes.append(set())
