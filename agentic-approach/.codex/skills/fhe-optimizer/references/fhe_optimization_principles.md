@@ -71,12 +71,15 @@ This balances exploration quality with search cost.
 
 ## 6) Ranking and Decision Rules
 
-When only proxy metrics are available, prioritize:
+When only proxy metrics are available, use two objectives (both minimised):
 
-1. Lower multiplicative chain length
-2. Lower movement-heavy overhead
-3. Lower total expensive-op count
-4. Lower overall expression depth / size
+1. **Multiplicative chain length** — strongest cost predictor; determines parameter sizes.
+2. **Weighted execution cost** — captures the mix of expensive operations (multiplications,
+   rotations) and cheap ones (additions), weighted by their real FHE cost ratios.
+
+A candidate that improves one objective without worsening the other is always
+preferred. When candidates trade off (better depth, worse cost or vice versa),
+keep both alive until real execution can arbitrate.
 
 When real execution metrics are available, prioritize:
 

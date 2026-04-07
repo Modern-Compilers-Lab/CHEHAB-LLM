@@ -9,27 +9,66 @@ from .ast import Const, Expr, Op
 MUL_OPS = {"*", "VecMul", "VecMulRot"}
 ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
 
-# Weighted proxy inspired by practical HE cost differences:
-# scalar ops are expensive, vector add/sub are cheap, rotations are movement-heavy.
-OP_WEIGHTS: Dict[str, int] = {
-    "+": 250,
-    "-": 250,
-    "*": 250,
-    "<<": 50,
+# ---------------------------------------------------------------------------
+# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+#
+# These weights approximate per-ciphertext-operation cost ratios derived from
+# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+#
+# Cost hierarchy (add = 1 baseline):
+#   add/sub/negate              ~7 us   -> weight 1
+#   multiply_plain (pt x ct)    ~100 us -> weight 15
+#   multiply (ct x ct) + relin  ~3.5 ms -> weight 200
+#   rotate_rows (key switching)  ~3 ms  -> weight 150
+#
+# Two multiplication tiers reflect the CHEHAB compiler's own distinction
+# (constants.hpp lines 81-82): `evaluator.multiply()` requires relinearization
+# while `evaluator.multiply_plain()` does not.
+# ---------------------------------------------------------------------------
+
+# Ciphertext x ciphertext multiplication (tensor product + relinearization)
+_WEIGHT_MUL_CT_CT: int = 200
+
+# Plaintext x ciphertext multiplication (no relinearization needed)
+_WEIGHT_MUL_PT_CT: int = 15
+
+# Rotation / key switching (comparable to relinearization)
+_WEIGHT_ROTATION: int = 150
+
+# Addition / subtraction / negation (polynomial add, cheapest real operation)
+_WEIGHT_ADD: int = 1
+
+OP_WEIGHTS_CT_CT: Dict[str, int] = {
+    "+": _WEIGHT_ADD,
+    "-": _WEIGHT_ADD,
+    "*": _WEIGHT_MUL_CT_CT,
+    "<<": _WEIGHT_ROTATION,
     "Vec": 0,
-    "VecAdd": 1,
-    "VecMinus": 1,
-    "VecNeg": 1,
-    "VecMul": 100,
-    "VecAddRot": 2,
-    "VecMinusRot": 2,
-    "VecMulRot": 120,
+    "VecAdd": _WEIGHT_ADD,
+    "VecMinus": _WEIGHT_ADD,
+    "VecNeg": _WEIGHT_ADD,
+    "VecMul": _WEIGHT_MUL_CT_CT,
+    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMinusRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
 }
+
+OP_WEIGHTS_PT_CT: Dict[str, int] = {
+    "*": _WEIGHT_MUL_PT_CT,
+    "VecMul": _WEIGHT_MUL_PT_CT,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+}
+
+# Legacy alias
+OP_WEIGHTS = OP_WEIGHTS_CT_CT
 
 
 @dataclass(frozen=True)
 class Metrics:
     multiplicative_depth: int
+    rotation_count: int
     expression_depth: int
     total_operations: int
     operation_counts: Dict[str, int]
@@ -40,8 +79,10 @@ def compute_metrics(expr: Expr) -> Metrics:
     depth = _expression_depth(expr)
     mdepth = _multiplicative_depth(expr)
     total_ops = _count_ops(expr, op_counts)
+    rotations = count_rotations(expr)
     return Metrics(
         multiplicative_depth=mdepth,
+        rotation_count=rotations,
         expression_depth=depth,
         total_operations=total_ops,
         operation_counts=op_counts,
@@ -50,12 +91,28 @@ def compute_metrics(expr: Expr) -> Metrics:
 
 def score_expr(expr: Expr) -> tuple[int, int, int]:
     m = compute_metrics(expr)
-    # Lexicographic priority used in references/metrics.md.
+    # Basic comparison tuple (lower is better on each component).
     return (m.multiplicative_depth, m.total_operations, m.expression_depth)
 
 
 def weighted_proxy_cost(expr: Expr) -> int:
+    """Return the FHE-calibrated weighted cost of *expr*.
+
+    Uses type-aware weights: multiplications where one operand is a plaintext
+    constant (Const node or Vec of Consts) use the cheaper pt-ct weight;
+    all other multiplications use the full ct-ct weight.  Rotation cost is
+    independent of the rotation amount (all rotations are one key-switching
+    operation in SEAL).
+    """
     return _weighted_cost(expr)
+
+
+def count_rotations(expr: Expr) -> int:
+    """Count rotation-like operators in an expression tree."""
+    if not isinstance(expr, Op):
+        return 0
+    node_count = 1 if expr.op in ROTATION_OPS else 0
+    return node_count + sum(count_rotations(a) for a in expr.args)
 
 
 def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
@@ -67,6 +124,10 @@ def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
         m.expression_depth,
     )
 
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
 
 def _expression_depth(expr: Expr) -> int:
     if not isinstance(expr, Op):
@@ -94,12 +155,31 @@ def _count_ops(expr: Expr, op_counts: Dict[str, int]) -> int:
     return 1 + sum(_count_ops(a, op_counts) for a in expr.args)
 
 
+def _has_plaintext_operand(expr: Op) -> bool:
+    """True if at least one operand is a plaintext (Const or Vec of Consts)."""
+    for arg in expr.args:
+        if isinstance(arg, Const):
+            return True
+        if (isinstance(arg, Op) and arg.op == "Vec"
+                and arg.args
+                and all(isinstance(a, Const) for a in arg.args)):
+            return True
+    return False
+
+
 def _weighted_cost(expr: Expr) -> int:
     if not isinstance(expr, Op):
         return 0
 
-    node_cost = OP_WEIGHTS.get(expr.op, 1)
-    if expr.op in ROTATION_OPS and len(expr.args) >= 2 and isinstance(expr.args[1], Const):
-        node_cost += abs(expr.args[1].value)
+    # Type-aware multiplication weight selection.
+    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+    else:
+        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+
+    # No rotation-amount surcharge: all rotations cost the same in SEAL
+    # regardless of the rotation amount (one key-switching operation).
 
     return node_cost + sum(_weighted_cost(a) for a in expr.args)

@@ -202,8 +202,10 @@ def _weighted_cost(expr: Expr) -> int:
     if not isinstance(expr, Op):
         return 0
 
-    # Type-aware multiplication weight selection
-    if expr.op in MUL_OPS and _has_plaintext_operand(expr):
+    # Type-aware multiplication weight selection.
+    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
         node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
     else:
         node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)

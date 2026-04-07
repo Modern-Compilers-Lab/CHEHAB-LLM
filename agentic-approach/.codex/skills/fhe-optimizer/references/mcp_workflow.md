@@ -61,7 +61,7 @@ Recommended ranking in actual mode:
 
 1. Lower `execution_time_ms`
 2. Keep `remaining_noise_budget` above required threshold (if provided)
-3. Tie-break with proxy metrics (`multiplicative_depth`, operation counts)
+3. Tie-break with proxy metrics (`multiplicative_depth`, `weighted_proxy_cost`)
 
 For noisy benchmarks, use repeated measurements:
 
@@ -78,10 +78,12 @@ is faster and acceptable for the task, it is preferred.
 
 When runtime is expensive, rank candidates with local proxy metrics:
 
-1. `multiplicative_depth`
-2. `total_operations`
-3. `expression_depth`
-4. expensive op counts (`*`, rotations)
+1. `multiplicative_depth` (lower is better)
+2. `weighted_proxy_cost` (lower is better — captures multiplications, rotations, and
+   the pt-ct distinction; see references/metrics.md for the weight table)
+
+A candidate that improves one objective without worsening the other is always
+better. Keep both sides of a trade-off alive until actual execution arbitrates.
 
 Then run actual MCP execution on top candidates (usually top 2-3) before final recommendation.
 If you run an actual check, use only

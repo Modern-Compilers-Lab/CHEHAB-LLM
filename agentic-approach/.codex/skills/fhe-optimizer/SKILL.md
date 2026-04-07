@@ -14,7 +14,7 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification          |
 | Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression` with consistent `vector_width`/`input_slot_count` |
-| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, op counts, expression depth, weighted proxy cost)       |
+| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, `weighted_proxy_cost`, op counts, expression depth)       |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
 | Handle layout changes                | Layout-preserving output is not required unless explicitly requested by the user                            |
 | Plan slot layout                     | Compare dense packing vs controlled-gap (zero/non-zero) layouts; pick the lowest-rotation compatible plan |
@@ -108,7 +108,7 @@ Default policy:
    - runtime is usually short (for example around <= 60-120 seconds per candidate), or
    - candidate count is small.
 2. Use **estimated mode** when evaluations are expensive:
-   - rank by `multiplicative_depth` -> `total_operations` -> `expression_depth` -> `weighted_proxy_cost`.
+   - rank by `multiplicative_depth` -> `weighted_proxy_cost` (both minimised; keep candidates that improve either).
 3. In estimated mode, always validate top candidates with actual MCP execution before final recommendation:
    - run actual checks on top 2-3 estimated candidates.
 
@@ -210,7 +210,7 @@ Compute these metrics for the input expression:
 - **expression_depth**: maximum tree depth
 - **total_operations**: count of all operator nodes
 - **operation_counts**: per-operator breakdown (`+`, `*`, `-`, `<<`, `Vec`, `VecAdd`, etc.)
-- **weighted_proxy_cost**: runtime-oriented tie-break metric that emphasizes expensive scalar ops and rotations
+- **weighted_proxy_cost**: FHE-calibrated execution cost proxy (mul=200, rotation=150, add=1, mul-by-constant=15)
 - **slot-layout notes**: dense-vs-gap profile and likely compatibility friction points for downstream stages
 
 ### Step 3: Explore Search Space Efficiently
@@ -243,12 +243,16 @@ Recommended defaults:
 
 **Decision priorities:**
 
-- Multiplicative depth reductions are highest priority (this directly affects FHE noise budget)
-- Prefer SIMD vectorization when it does not worsen execution time and remaining_noise_budget.
+- Two proxy objectives (both minimised): `multiplicative_depth` and `weighted_proxy_cost`.
+  A candidate that improves one without worsening the other is always better.
+  Keep both sides of a trade-off alive.
+- Multiplicative depth reductions are highest priority (this directly affects FHE noise budget).
+- Weighted cost is dominated by multiplications (200) and rotations (150); additions (1) are negligible.
+  Multiplying by a constant costs only 15 (no relinearization).
 - For layout-sensitive ties, prefer slot assignments that reduce rotation and conversion pressure over raw occupancy alone.
 - Keep both dense and gap-aware hypotheses alive until measured evidence separates them.
-- Allow temporary regressions when they unlock stronger follow-up improvements
-- Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → total_operations → expression_depth → weighted_proxy_cost → trace length
+- Allow temporary regressions when they unlock stronger follow-up improvements.
+- Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → weighted_proxy_cost → total_operations → expression_depth.
 - Return `no_more_actions` only when tested finalists are not better than baseline beyond a noise margin (for example <= 3% runtime difference).
 
 ### Step 4: Verify Equivalence
@@ -288,9 +292,9 @@ Return a compact JSON object only (no markdown) using this schema:
   "think": "<think>full optimization trace: objective/constraints, baseline analysis, explored candidates, rejected alternatives, verification checks, and final selection rationale</think>",
   "metrics": {
     "symbolic": {
-      "before": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
-      "after": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
-      "delta": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0 }
+      "before": { "multiplicative_depth": 0, "weighted_proxy_cost": 0, "rotation_count": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
+      "after": { "multiplicative_depth": 0, "weighted_proxy_cost": 0, "rotation_count": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
+      "delta": { "multiplicative_depth": 0, "weighted_proxy_cost": 0, "rotation_count": 0, "expression_depth": 0, "total_operations": 0 }
     },
     "execution": {
       "before": { "execution_time_ms": null, "remaining_noise_budget": null },
