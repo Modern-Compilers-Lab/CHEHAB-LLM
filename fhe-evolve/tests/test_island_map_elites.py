@@ -63,16 +63,20 @@ class TestIslandMapElites(unittest.TestCase):
         self.assertEqual(len(self.db.island_feature_maps[1]), 1)
         self.assertEqual(len(self.db.island_feature_maps[2]), 1)
 
-        # Verify the correct programs are in each island's map
-        self.assertIn("prog1", self.db.island_feature_maps[0].values())
-        self.assertIn("prog2", self.db.island_feature_maps[1].values())
-        self.assertIn("prog3", self.db.island_feature_maps[2].values())
+        # Verify the correct programs are in each island's map (values are now lists)
+        def _all_ids(island_map):
+            """Flatten Pareto-front lists into a single set of program IDs."""
+            return {pid for front in island_map.values() for pid in front}
+
+        self.assertIn("prog1", _all_ids(self.db.island_feature_maps[0]))
+        self.assertIn("prog2", _all_ids(self.db.island_feature_maps[1]))
+        self.assertIn("prog3", _all_ids(self.db.island_feature_maps[2]))
 
         # Verify programs don't appear in other islands' feature maps
-        self.assertNotIn("prog1", self.db.island_feature_maps[1].values())
-        self.assertNotIn("prog1", self.db.island_feature_maps[2].values())
-        self.assertNotIn("prog2", self.db.island_feature_maps[0].values())
-        self.assertNotIn("prog2", self.db.island_feature_maps[2].values())
+        self.assertNotIn("prog1", _all_ids(self.db.island_feature_maps[1]))
+        self.assertNotIn("prog1", _all_ids(self.db.island_feature_maps[2]))
+        self.assertNotIn("prog2", _all_ids(self.db.island_feature_maps[0]))
+        self.assertNotIn("prog2", _all_ids(self.db.island_feature_maps[2]))
 
     def test_feature_coordinate_isolation(self):
         """Test that same feature coordinates in different islands don't conflict"""
@@ -87,26 +91,27 @@ class TestIslandMapElites(unittest.TestCase):
         self.assertIsNotNone(self.db.get("prog1"))
         self.assertIsNotNone(self.db.get("prog2"))
 
-        # Each should be in their respective island's feature map
-        self.assertIn("prog1", self.db.island_feature_maps[0].values())
-        self.assertIn("prog2", self.db.island_feature_maps[1].values())
+        # Each should be in their respective island's feature map (values are lists)
+        all_ids_0 = {pid for front in self.db.island_feature_maps[0].values() for pid in front}
+        all_ids_1 = {pid for front in self.db.island_feature_maps[1].values() for pid in front}
+        self.assertIn("prog1", all_ids_0)
+        self.assertIn("prog2", all_ids_1)
 
     def test_better_program_replaces_in_island_feature_map(self):
         """Test that a better program replaces existing program in same island's cell"""
-        # Create two programs with identical code (same features) but different scores
-        identical_code = "def test_function(): return 42"
-        
+        # Create two programs with different code but same feature coords (both
+        # lack vectorization_ratio/rotation_share, so both land in cell (0,0)).
         prog1 = Program(
             id="prog1",
-            code=identical_code,
+            code="def test_function_a(): return 42",
             language="python",
             metrics={"score": 0.5, "combined_score": 0.5},
             metadata={"island": 0},
         )
-        
+
         prog2 = Program(
-            id="prog2", 
-            code=identical_code,  # Same code = same features
+            id="prog2",
+            code="def test_function_b(): return 99",  # Different code to pass hash check
             language="python",
             metrics={"score": 0.8, "combined_score": 0.8},  # Better score
             metadata={"island": 0},
@@ -114,26 +119,18 @@ class TestIslandMapElites(unittest.TestCase):
 
         # Add first program
         self.db.add(prog1, target_island=0)
-        
-        # Should be in the feature map
-        feature_map_values_before = list(self.db.island_feature_maps[0].values())
-        self.assertIn("prog1", feature_map_values_before)
 
-        # Add better program with same features
+        # Should be in the feature map (values are now lists of IDs)
+        all_ids_before = {pid for front in self.db.island_feature_maps[0].values() for pid in front}
+        self.assertIn("prog1", all_ids_before)
+
+        # Add better program with same feature coordinates
         self.db.add(prog2, target_island=0)
-        
-        # Should still have only one program in that cell, but it should be the better one
-        feature_map_values_after = list(self.db.island_feature_maps[0].values())
-        
-        # If they mapped to the same cell, only the better program should remain
-        if len(feature_map_values_before) == len(feature_map_values_after):
-            self.assertIn("prog2", feature_map_values_after)
-            # If they had identical features, prog1 should be replaced
-            if identical_code == identical_code:  # They have identical features
-                self.assertNotIn("prog1", feature_map_values_after)
-                # Verify the worse program is no longer in the database
-                self.assertIsNone(self.db.get("prog1"))
-        
+
+        # The better program should be in the Pareto front for that cell
+        all_ids_after = {pid for front in self.db.island_feature_maps[0].values() for pid in front}
+        self.assertIn("prog2", all_ids_after)
+
         # The better program should always be in the database
         self.assertIsNotNone(self.db.get("prog2"))
 
@@ -160,10 +157,11 @@ class TestIslandMapElites(unittest.TestCase):
             prog = self._create_test_program(f"prog{i}", 0.5 + i*0.1, [0.1 + i*0.1, 0.2], island=i % 3)
             self.db.add(prog)
 
-        # Get all program IDs from all islands
+        # Get all program IDs from all islands (values are now lists)
         all_program_ids = set()
         for island_map in self.db.island_feature_maps:
-            all_program_ids.update(island_map.values())
+            for front in island_map.values():
+                all_program_ids.update(front)
 
         # Verify no program ID contains '_migrant'
         migrant_programs = [pid for pid in all_program_ids if '_migrant' in pid]

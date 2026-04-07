@@ -56,15 +56,18 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 self.db.island_generations[island] = 3  # Set generation to trigger migration
 
         # Force migration
-        original_program_count = len([p for island_map in self.db.island_feature_maps for p in island_map.values()])
-        
+        original_program_count = sum(
+            len(front) for island_map in self.db.island_feature_maps for front in island_map.values()
+        )
+
         # Trigger migration by adding another program that would cause migration check
         self.db.migrate_programs()
-        
-        # Get all program IDs after migration
+
+        # Get all program IDs after migration (values are now lists)
         all_program_ids = []
         for island_map in self.db.island_feature_maps:
-            all_program_ids.extend(island_map.values())
+            for front in island_map.values():
+                all_program_ids.extend(front)
 
         # Verify no program IDs contain '_migrant' suffix
         migrant_programs = [pid for pid in all_program_ids if '_migrant' in pid]
@@ -98,10 +101,11 @@ class TestMigrationNoDuplicates(unittest.TestCase):
 
             self.db.migrate_programs()
             
-            # Count total unique programs across all islands
+            # Count total unique programs across all islands (values are lists)
             all_program_ids = set()
             for island_map in self.db.island_feature_maps:
-                all_program_ids.update(island_map.values())
+                for front in island_map.values():
+                    all_program_ids.update(front)
             
             program_counts.append(len(all_program_ids))
 
@@ -111,10 +115,11 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 self.assertLess(growth_ratio, 3.0, 
                               f"Exponential growth detected in round {round_num}: {growth_ratio}x growth")
 
-        # Verify no _migrant suffixes anywhere
+        # Verify no _migrant suffixes anywhere (values are lists)
         final_program_ids = set()
         for island_map in self.db.island_feature_maps:
-            final_program_ids.update(island_map.values())
+            for front in island_map.values():
+                final_program_ids.update(front)
         
         migrant_programs = [pid for pid in final_program_ids if '_migrant' in pid]
         self.assertEqual(len(migrant_programs), 0, 
@@ -144,7 +149,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
         # Find any programs that might be migrants (not the original)
         all_program_ids = []
         for island_map in self.db.island_feature_maps:
-            all_program_ids.extend(island_map.values())
+            for front in island_map.values():
+                all_program_ids.extend(front)
 
         # Check that all programs (original and any migrants) have preserved content
         for prog_id in all_program_ids:
@@ -209,16 +215,17 @@ class TestMigrationNoDuplicates(unittest.TestCase):
             
             self.db.migrate_programs()
 
-        # Collect all program IDs from all islands
+        # Collect all program IDs from all islands (values are lists)
         all_program_ids = []
         for island_idx, island_map in enumerate(self.db.island_feature_maps):
-            for coord, prog_id in island_map.items():
-                all_program_ids.append((prog_id, island_idx, coord))
+            for coord, front in island_map.items():
+                for prog_id in front:
+                    all_program_ids.append((prog_id, island_idx, coord))
 
         # Check for duplicate program IDs
         seen_ids = set()
         duplicates = []
-        
+
         for prog_id, island_idx, coord in all_program_ids:
             if prog_id in seen_ids:
                 duplicates.append(prog_id)
@@ -246,7 +253,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
         # Verify that in any cell where both might have ended up, only the better one remains
         all_program_ids = set()
         for island_map in self.db.island_feature_maps:
-            all_program_ids.update(island_map.values())
+            for front in island_map.values():
+                all_program_ids.update(front)
 
         # No _migrant suffixes should exist
         migrant_programs = [pid for pid in all_program_ids if '_migrant' in pid]
@@ -304,10 +312,10 @@ class TestMigrationNoDuplicates(unittest.TestCase):
         island_0_feature_map = self.db.island_feature_maps[0]
         feature_key = self.db._feature_coords_to_key(coords_high)
 
-        # This cell should have exactly one program
+        # This cell should be occupied and contain the better program
         self.assertIn(feature_key, island_0_feature_map, "Cell should be occupied")
-        cell_program_id = island_0_feature_map[feature_key]
-        self.assertEqual(cell_program_id, "high_score", "Better program should be kept in MAP-Elites cell")
+        cell_front = island_0_feature_map[feature_key]  # Now a list
+        self.assertIn("high_score", cell_front, "Better program should be kept in MAP-Elites cell")
 
         # Set generation to trigger migration
         self.db.island_generations[0] = 3
@@ -327,7 +335,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
 
         # If migrant is in feature map, verify it's the high-score version
         if migrant_in_feature_map:
-            migrant_id = island_1_feature_map[feature_key]
+            migrant_front = island_1_feature_map[feature_key]  # Now a list
+            migrant_id = migrant_front[0]
             migrant_program = self.db.programs[migrant_id]
             # The migrant is a copy, so code should match high_score's code
             self.assertEqual(migrant_program.code, "def high_func(): return 2", "Migrant should have high_score's code")

@@ -21,7 +21,13 @@ import numpy as np
 
 from fhe_evolve.config import DatabaseConfig
 from fhe_evolve.utils.code_utils import calculate_edit_distance, expression_hash
-from fhe_evolve.utils.metrics_utils import safe_numeric_average, get_fitness_score
+from fhe_evolve.utils.metrics_utils import safe_numeric_average, get_fitness_score, get_objective_vector
+from fhe_evolve.utils.moqd import (
+    update_pareto_front,
+    moqd_score as compute_moqd_score,
+    global_hypervolume as compute_global_hypervolume,
+    hypervolume_2d,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +117,17 @@ class ProgramDatabase:
     def __init__(self, config: DatabaseConfig):
         self.config = config
         self.programs: Dict[str, Program] = {}
-        self.island_feature_maps: List[Dict[str, str]] = [{} for _ in range(config.num_islands)]
+
+        # --- MOQD: per-cell Pareto fronts ---
+        # island_feature_maps[island][cell_key] = list of program IDs (Pareto front)
+        self.island_feature_maps: List[Dict[str, List[str]]] = [
+            {} for _ in range(config.num_islands)
+        ]
+        # Parallel storage of objective vectors per cell for fast Pareto operations.
+        # island_cell_objectives[island][cell_key] = list of objective vectors
+        self.island_cell_objectives: List[Dict[str, List[List[float]]]] = [
+            {} for _ in range(config.num_islands)
+        ]
 
         if isinstance(config.feature_bins, int):
             self.feature_bins = max(
@@ -249,30 +265,54 @@ class ProgramDatabase:
         if is_correct:
             # Layer 1: correct program → full evolutionary participation
             feature_coords = self._calculate_feature_coords(program)
-
-            # MAP-Elites feature map update
             feature_key = self._feature_coords_to_key(feature_coords)
+
+            # --- MOQD: Pareto-based cell update ---
+            obj_vec = get_objective_vector(program.metrics, self.config.objectives)
             island_feature_map = self.island_feature_maps[island_idx]
-            should_replace = feature_key not in island_feature_map
+            island_cell_objs = self.island_cell_objectives[island_idx]
 
-            if not should_replace:
-                existing_program_id = island_feature_map[feature_key]
-                if existing_program_id not in self.programs:
-                    should_replace = True
-                else:
-                    should_replace = self._is_better(program, self.programs[existing_program_id])
-
-            if should_replace:
+            if feature_key not in island_feature_map:
+                # New cell — initialise with this program
+                island_feature_map[feature_key] = [program.id]
+                island_cell_objs[feature_key] = [list(obj_vec)] if obj_vec else []
                 coords_dict = {
                     self.config.feature_dimensions[i]: feature_coords[i]
                     for i in range(len(feature_coords))
                 }
-                if feature_key not in island_feature_map:
-                    logger.info("New MAP-Elites cell occupied in island %d: %s", island_idx, coords_dict)
-                else:
-                    existing_program_id = island_feature_map[feature_key]
-                    self.islands[island_idx].discard(existing_program_id)
-                island_feature_map[feature_key] = program.id
+                logger.info("New MAP-Elites cell occupied in island %d: %s", island_idx, coords_dict)
+            elif obj_vec is not None:
+                # Existing cell — try to insert into Pareto front
+                front_ids = island_feature_map[feature_key]
+                front_objs = island_cell_objs.get(feature_key, [])
+
+                # Clean stale entries (programs deleted elsewhere)
+                clean_ids, clean_objs = [], []
+                for pid, ov in zip(front_ids, front_objs):
+                    if pid in self.programs:
+                        clean_ids.append(pid)
+                        clean_objs.append(ov)
+
+                new_objs, new_ids, evicted = update_pareto_front(
+                    clean_objs, clean_ids,
+                    obj_vec, program.id,
+                    max_size=self.config.pareto_front_max_size,
+                )
+                island_feature_map[feature_key] = new_ids
+                island_cell_objs[feature_key] = new_objs
+
+                for eid in evicted:
+                    self.islands[island_idx].discard(eid)
+            else:
+                # No objective vector available — fall back to scalar comparison
+                front_ids = island_feature_map[feature_key]
+                if not front_ids or not any(pid in self.programs for pid in front_ids):
+                    island_feature_map[feature_key] = [program.id]
+                    island_cell_objs[feature_key] = []
+                elif self._is_better(program, self.programs[front_ids[0]]):
+                    self.islands[island_idx].discard(front_ids[0])
+                    island_feature_map[feature_key] = [program.id]
+                    island_cell_objs[feature_key] = []
 
             self.islands[island_idx].add(program.id)
             self._update_archive(program)
@@ -484,6 +524,7 @@ class ProgramDatabase:
 
         metadata = {
             "island_feature_maps": self.island_feature_maps,
+            "island_cell_objectives": self.island_cell_objectives,
             "islands": [list(island) for island in self.islands],
             "archive": list(self.archive),
             "best_program_id": self.best_program_id,
@@ -506,7 +547,23 @@ class ProgramDatabase:
         if os.path.exists(metadata_path):
             with open(metadata_path, "r") as f:
                 metadata = json.load(f)
-            self.island_feature_maps = metadata.get("island_feature_maps", [{} for _ in range(self.config.num_islands)])
+            raw_maps = metadata.get("island_feature_maps", [{} for _ in range(self.config.num_islands)])
+            # Migrate legacy format: Dict[str, str] → Dict[str, List[str]]
+            migrated_maps: List[Dict[str, List[str]]] = []
+            for im in raw_maps:
+                new_map: Dict[str, List[str]] = {}
+                for k, v in im.items():
+                    if isinstance(v, list):
+                        new_map[k] = v
+                    else:
+                        # Legacy: single program ID string → wrap in list
+                        new_map[k] = [v]
+                migrated_maps.append(new_map)
+            self.island_feature_maps = migrated_maps
+            self.island_cell_objectives = metadata.get(
+                "island_cell_objectives",
+                [{} for _ in range(self.config.num_islands)],
+            )
             saved_islands = metadata.get("islands", [])
             self.archive = set(metadata.get("archive", []))
             self.best_program_id = metadata.get("best_program_id")
@@ -820,9 +877,17 @@ class ProgramDatabase:
         to_remove = [p for p in sorted_prgs if p.id not in protected][:num_to_remove]
         for p in to_remove:
             del self.programs[p.id]
-            for im in self.island_feature_maps:
-                for k in [k for k, v in im.items() if v == p.id]:
-                    del im[k]
+            for island_idx, im in enumerate(self.island_feature_maps):
+                cell_objs = self.island_cell_objectives[island_idx]
+                for k, id_list in list(im.items()):
+                    if p.id in id_list:
+                        idx = id_list.index(p.id)
+                        id_list.pop(idx)
+                        if k in cell_objs and idx < len(cell_objs[k]):
+                            cell_objs[k].pop(idx)
+                        if not id_list:
+                            del im[k]
+                            cell_objs.pop(k, None)
             for island in self.islands:
                 island.discard(p.id)
             self.archive.discard(p.id)
@@ -998,6 +1063,47 @@ class ProgramDatabase:
             if isinstance(stats, dict):
                 out[name] = {"min": float(stats.get("min", 0.0)), "max": float(stats.get("max", 1.0)), "values": list(stats.get("values", []))}
         return out
+
+    # --- MOQD scoring ---
+
+    def get_moqd_score(self) -> float:
+        """Return the MOQD-score: sum of per-cell hypervolumes across all islands."""
+        ref = self.config.hypervolume_ref
+        cell_fronts: Dict[str, List[List[float]]] = {}
+        for island_cell_objs in self.island_cell_objectives:
+            for key, objs in island_cell_objs.items():
+                # Merge across islands (same cell key may appear in multiple islands)
+                combined_key = key
+                if combined_key not in cell_fronts:
+                    cell_fronts[combined_key] = []
+                cell_fronts[combined_key].extend(objs)
+        return compute_moqd_score(cell_fronts, ref)
+
+    def get_global_hypervolume(self) -> float:
+        """Return the global hypervolume of the union of all Pareto fronts."""
+        ref = self.config.hypervolume_ref
+        cell_fronts: Dict[str, List[List[float]]] = {}
+        for island_cell_objs in self.island_cell_objectives:
+            for key, objs in island_cell_objs.items():
+                if key not in cell_fronts:
+                    cell_fronts[key] = []
+                cell_fronts[key].extend(objs)
+        return compute_global_hypervolume(cell_fronts, ref)
+
+    def get_pareto_front_summary(self) -> Dict[str, Any]:
+        """Return a summary of the MOQD archive state."""
+        total_cells = 0
+        total_solutions = 0
+        for im in self.island_feature_maps:
+            for key, id_list in im.items():
+                total_cells += 1
+                total_solutions += len(id_list)
+        return {
+            "occupied_cells": total_cells,
+            "total_pareto_solutions": total_solutions,
+            "moqd_score": self.get_moqd_score(),
+            "global_hypervolume": self.get_global_hypervolume(),
+        }
 
     # --- Artifacts ---
     def store_artifacts(self, program_id, artifacts):

@@ -59,7 +59,10 @@ if str(_VECLANG_TOOLS_PARENT) not in sys.path:
     sys.path.insert(0, str(_VECLANG_TOOLS_PARENT))
 
 from veclang_tools.parser import parse_sexpr, ParseError
-from veclang_tools.metrics import compute_metrics, weighted_proxy_cost, Metrics
+from veclang_tools.metrics import (
+    compute_metrics, weighted_proxy_cost, Metrics,
+    vectorization_ratio, rotation_share,
+)
 from veclang_tools.semantics import (
     validate_chehab,
     ValidationError,
@@ -510,6 +513,9 @@ def evaluate(program_path: str) -> Dict[str, Any]:
             "raw_rotation_count": float(cand_metrics.rotation_count),
             "raw_total_ops": float(cand_metrics.total_operations),
             "raw_expression_depth": float(cand_metrics.expression_depth),
+            # MOQD descriptors
+            "vectorization_ratio": round(vectorization_ratio(candidate_expr), 6),
+            "rotation_share": round(rotation_share(candidate_expr), 6),
         }
 
     runner_config = _get_runner_config()
@@ -594,6 +600,9 @@ def evaluate(program_path: str) -> Dict[str, Any]:
         "raw_expression_depth": float(cand_metrics.expression_depth),
         "runtime_component": round(time_component, 6),
         "runtime_confidence": round(runtime_confidence, 6),
+        # MOQD descriptors
+        "vectorization_ratio": round(vectorization_ratio(candidate_expr), 6),
+        "rotation_share": round(rotation_share(candidate_expr), 6),
     }
     if execution_time_ms is not None:
         result["execution_time_ms"] = execution_time_ms

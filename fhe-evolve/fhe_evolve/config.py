@@ -199,6 +199,28 @@ class DatabaseConfig:
     """Configuration for the program database.
 
     NOTE: Embedding-based novelty is removed. Dedup uses normalized expression hashing.
+
+    MOQD Architecture (Multi-Objective Quality-Diversity)
+    =====================================================
+    The archive uses a Pareto-based cell update rule instead of a scalar
+    fitness comparison.  Two concepts are separated:
+
+    *objectives* — what we minimise (Pareto-compared within each cell):
+      - ``raw_mul_depth``       : multiplicative chain length
+      - ``raw_weighted_cost``   : FHE-calibrated execution cost proxy
+
+    *feature_dimensions* (descriptors) — structural properties that define
+    which cell a solution belongs to (not quality axes):
+      - ``vectorization_ratio`` : vec_ops / total_ops  (scalar vs SIMD)
+      - ``rotation_share``      : rotation_ops / total_ops  (data movement)
+
+    Each cell stores a bounded Pareto front of up to *pareto_front_max_size*
+    non-dominated solutions.  When the front exceeds this limit, the solution
+    with the smallest NSGA-II crowding distance is evicted.
+
+    Post-hoc filters (deployment-time, not archive-time):
+      - ``post_filters`` is a placeholder dict for future criteria such as
+        ``num_distinct_rotation_amounts <= K`` or ``expression_depth <= D``.
     """
 
     db_path: Optional[str] = None
@@ -211,14 +233,34 @@ class DatabaseConfig:
     exploration_ratio: float = 0.2
     exploitation_ratio: float = 0.7
     diversity_metric: str = "edit_distance"
-    feature_dimensions: List[str] = field(
+
+    # --- MOQD: objectives (minimised, Pareto-compared within each cell) ---
+    objectives: List[str] = field(
         default_factory=lambda: [
-            "raw_weighted_cost",
-            "raw_total_ops",
-            "raw_expression_depth",
             "raw_mul_depth",
+            "raw_weighted_cost",
         ]
     )
+
+    # --- MOQD: behaviour descriptors (define archive cells) ---
+    feature_dimensions: List[str] = field(
+        default_factory=lambda: [
+            "vectorization_ratio",
+            "rotation_share",
+        ]
+    )
+
+    # --- MOQD: per-cell Pareto front size limit ---
+    pareto_front_max_size: int = 15
+
+    # --- MOQD: reference (nadir) point for hypervolume computation ---
+    # Should be worse than any expected solution on each objective.
+    # [max_expected_mul_depth, max_expected_weighted_cost]
+    hypervolume_ref: List[float] = field(default_factory=lambda: [20.0, 100000.0])
+
+    # --- Post-hoc deployment-time filters (empty for now) ---
+    post_filters: Dict[str, Any] = field(default_factory=dict)
+
     feature_bins: Union[int, Dict[str, int]] = 10
     diversity_reference_size: int = 20
     migration_interval: int = 50

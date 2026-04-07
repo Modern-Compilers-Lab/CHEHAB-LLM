@@ -1,5 +1,9 @@
 """
-Safe calculation utilities for metrics containing mixed types
+Safe calculation utilities for metrics containing mixed types.
+
+Extended with MOQD-aware helpers: ``get_objective_vector`` extracts the
+objectives used for Pareto comparison, and ``get_fitness_score`` remains
+available for backward-compatible scalar ranking.
 """
 
 from typing import Any, Dict, List, Optional
@@ -65,6 +69,51 @@ def safe_numeric_sum(metrics: Dict[str, Any]) -> float:
 
     return numeric_sum
 
+
+# ---------------------------------------------------------------------------
+# MOQD objective vector extraction
+# ---------------------------------------------------------------------------
+
+def get_objective_vector(
+    metrics: Dict[str, Any],
+    objectives: List[str],
+) -> Optional[List[float]]:
+    """Extract the objective vector from *metrics* for Pareto comparison.
+
+    Parameters
+    ----------
+    metrics : evaluation metrics dict (keys like ``raw_mul_depth``, ``raw_weighted_cost``).
+    objectives : ordered list of metric keys that constitute the objectives
+                 (e.g. ``["raw_mul_depth", "raw_weighted_cost"]``).
+
+    Returns
+    -------
+    A list of floats in the same order as *objectives*, or ``None`` if any
+    required objective is missing from *metrics*.
+
+    All objectives are **minimised** — lower values are better.
+    """
+    if not metrics or not objectives:
+        return None
+
+    vec: List[float] = []
+    for obj_key in objectives:
+        val = metrics.get(obj_key)
+        if val is None:
+            return None
+        try:
+            fval = float(val)
+            if fval != fval:  # NaN
+                return None
+            vec.append(fval)
+        except (ValueError, TypeError):
+            return None
+    return vec
+
+
+# ---------------------------------------------------------------------------
+# Scalar fitness (backward-compatible)
+# ---------------------------------------------------------------------------
 
 def get_fitness_score(
     metrics: Dict[str, Any], feature_dimensions: Optional[List[str]] = None

@@ -146,10 +146,10 @@ class TestMapElitesFeatures(unittest.TestCase):
         self.assertLess(coords[2], 5)  # score
 
     def test_default_feature_dimensions(self):
-        """Test default feature dimensions are complexity and diversity"""
+        """Test default feature dimensions are vectorization_ratio and rotation_share"""
         config = Config()
         # Don't set feature_dimensions, use defaults
-        self.assertEqual(config.database.feature_dimensions, ["complexity", "diversity"])
+        self.assertEqual(config.database.feature_dimensions, ["vectorization_ratio", "rotation_share"])
 
     def test_diversity_cache_lru_eviction(self):
         """Test LRU eviction in diversity cache"""
@@ -213,8 +213,8 @@ class TestMapElitesFeatures(unittest.TestCase):
         config.database.in_memory = True
         db = ProgramDatabase(config.database)
 
-        # Default dimensions should be complexity and diversity
-        self.assertEqual(db.config.feature_dimensions, ["complexity", "diversity"])
+        # Default dimensions should be vectorization_ratio and rotation_share
+        self.assertEqual(db.config.feature_dimensions, ["vectorization_ratio", "rotation_share"])
 
         # Add some programs
         for i in range(5):
@@ -244,8 +244,10 @@ class TestMapElitesFeatures(unittest.TestCase):
             self.assertGreaterEqual(coord, 0)
             self.assertLess(coord, db.feature_bins)
 
-    def test_missing_feature_dimension_error(self):
-        """Test that missing feature dimensions raise appropriate errors"""
+    def test_missing_feature_dimension_warning(self):
+        """Test that missing feature dimensions log a warning and default to bin 0"""
+        import logging
+
         config = Config()
         config.database.in_memory = True
         config.database.feature_dimensions = ["complexity", "nonexistent_metric"]
@@ -259,14 +261,13 @@ class TestMapElitesFeatures(unittest.TestCase):
             metrics={"score": 0.5},  # Missing 'nonexistent_metric'
         )
 
-        # Should raise ValueError when calculating feature coordinates
-        with self.assertRaises(ValueError) as context:
+        # Should warn (not raise) when a feature dimension is missing
+        with self.assertLogs("fhe_evolve.database", level=logging.WARNING) as cm:
             db.add(program)
 
-        # Check error message
-        self.assertIn("nonexistent_metric", str(context.exception))
-        self.assertIn("not found in program metrics", str(context.exception))
-        self.assertIn("score", str(context.exception))  # Should show available metrics
+        # Check that a warning was logged about the missing dimension
+        warning_messages = " ".join(cm.output)
+        self.assertIn("nonexistent_metric", warning_messages)
 
     def test_custom_features_override_builtin(self):
         """Test that custom complexity and diversity from evaluator override built-in calculations"""
