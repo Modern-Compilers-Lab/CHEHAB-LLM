@@ -29,8 +29,9 @@ Do **not** implement or use automated optimization logic in code.
 
 - `tools/parser.py`: Proper Chehab S-expression parser.
 - `tools/semantics.py`: Format/type validation + evaluator.
-- `tools/metrics.py`: multiplicative depth, expression depth, op counts.
-- `tools/verify.py`: Random testing + SMT verification wrapper.
+- `tools/metrics.py`: multiplicative depth, weighted proxy cost, expression depth, op counts, rotation count.
+- `tools/contracts.py`: Equivalence contracts (`strict_contract`, `input_projection_contract`).
+- `tools/verify.py`: Random testing + symbolic normalization + SMT verification.
 - `tools/smt.py`: SMT equivalence checker (requires `z3-solver`).
 - `tools/proof_artifacts.py`: Persistent proof artifact writer.
 - `tools/replay_proof.py`: Replay checker for saved verification manifests.
@@ -147,7 +148,7 @@ At each search round:
 
 1. **Expand** each active candidate.
 2. **Deduplicate** by canonical expression string to avoid reevaluating equivalent trees.
-3. **Score** with actual HE metrics.
+3. **Score** with proxy metrics; run actual HE checks on top candidates.
 4. **Prune** dominated candidates, then keep a bounded active candidate set.
 5. **Record** selected move and strongest rejected alternative.
 
@@ -173,7 +174,7 @@ Before returning the result:
 
 1. Verify optimized expressions with explicit contracts using `tools/contracts.py`
 2. Use `tools/verify.py` (random contract checks -> exact symbolic normalization -> SMT fallback)
-3. Default policy: `strict_contract()` (full shape + lane equality after identity adapters)
+3. Always pass a contract explicitly. Default choice: `strict_contract()` (full shape + lane equality)
 4. For shape-changing rewrites, use the benchmark-specific observation contract:
    - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
 5. If verification is inconclusive, keep status conservative and document uncertainty in `think`.
