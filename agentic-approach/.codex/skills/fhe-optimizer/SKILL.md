@@ -152,7 +152,7 @@ Recommended defaults:
 Before returning the result:
 
 1. Verify optimized expressions with explicit contracts using `tools/contracts.py`
-2. Use `tools/verify.py` (random contract checks -> exact symbolic normalization -> SMT fallback)
+2. Use `tools/verify.py` (random contract checks -> exact symbolic normalization -> SMT)
 3. Always pass a contract explicitly. Default choice: `strict_contract()` (full shape + lane equality)
 4. For shape-changing rewrites, use the benchmark-specific observation contract:
    - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
@@ -216,9 +216,9 @@ Canonical requirements:
 1. Never claim global optimality — this is manual, local reasoning
 2. Never introduce CSE or `let` bindings
 3. All expressions must remain valid prefix VecLang with binary `+`/`*`
-4. Data layout changes are allowed by default; preserve layout only if the user requests it
+4. Data layout changes are allowed
 5. Show each selected transformation with rationale and the top rejected alternative
-6. If SIMD batching is claimed, it must be explicit (vector ops present in the output)
+
 
 ## Reference Files
 

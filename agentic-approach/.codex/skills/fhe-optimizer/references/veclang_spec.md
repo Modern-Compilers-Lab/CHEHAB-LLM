@@ -93,9 +93,22 @@ Invalid:
 
 ## Layout-Flexible Optimization Policy
 
-Changing data layout (lane ordering, packing, vector shape) is allowed unless
-the user explicitly requires layout preservation. Syntax/type validity must
+Changing data layout (lane ordering, packing, vector shape) is allowed. Syntax/type validity must
 still hold.
+
+## Fused Rotation Semantics (Vec*Rot)
+
+`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
+
+```
+v = (Vec ...)
+rot = (<< v k)
+op(v, rot)
+```
+
+When used for vectorization, `v` is typically a packed vector of length `2N`
+and `k = N`, so the rotation aligns the two halves lane-wise.
+
 
 ## Verification Policy (Skill Tools)
 
@@ -128,23 +141,3 @@ Important guidance:
 
 - Treat `left_width > right_width` as a contract error.
 - Do not use `input_projection_contract()` unless benchmark semantics genuinely observe only the original-width prefix on the right.
-
-## Fused Rotation Semantics (Vec*Rot)
-
-`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
-
-```
-v = (Vec ...)
-rot = (<< v k)
-op(v, rot)
-```
-
-When used for vectorization, `v` is typically a packed vector of length `2N`
-and `k = N`, so the rotation aligns the two halves lane-wise.
-
-## SIMD Batching
-
-If SIMD batching is claimed, it must be explicit in the expression. The
-optimized form must contain vector operations (`VecAdd`, `VecMinus`, `VecMul`,
-`VecNeg`, `VecAddRot`, `VecMinusRot`, `VecMulRot`, `<<`) or intermediate
-`Vec(...)` packing beyond just the outermost result vector.

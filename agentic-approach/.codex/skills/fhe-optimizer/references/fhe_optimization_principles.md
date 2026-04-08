@@ -88,9 +88,4 @@ Allowing layout changes requires stronger validation discipline:
   why the candidate is still considered.
 - Keep a verified-safe fallback candidate.
 
-## 8) High-Value Patterns
 
-- Prefer rewrites that reduce deep multiplication bottlenecks.
-- Group computations that naturally share aligned operands.
-- Reassess candidate quality after each round with both structural and runtime
-  signals.
