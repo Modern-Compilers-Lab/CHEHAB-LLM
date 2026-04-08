@@ -5,6 +5,7 @@ from typing import Any, Dict, Optional, Set
 import random
 
 from .ast import Const, Expr, Op, Var, walk
+from .tracing import trace_tool
 
 
 SCALAR_OPS = {"+", "-", "*"}
@@ -51,6 +52,7 @@ class TypeContext:
             )
 
 
+@trace_tool
 def validate_chehab(expr: Expr) -> TypeInfo:
     ctx = TypeContext()
     t = _infer_type(expr, ctx)

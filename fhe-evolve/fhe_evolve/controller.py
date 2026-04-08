@@ -346,6 +346,7 @@ class FHEEvolve:
                     f"{format_metrics_safe(best_program.metrics)}"
                 )
             self._save_best_program(best_program)
+            self._save_evolution_summary(best_program)
             return best_program
         else:
             logger.warning("No valid programs found during evolution")
@@ -431,8 +432,10 @@ class FHEEvolve:
         elif self.parallel_controller.early_stopping_triggered:
             logger.info("Evolution stopped due to early stopping")
 
-        final_iteration = start_iteration + max_iterations - 1
-        if final_iteration > 0 and final_iteration % self.config.checkpoint_interval == 0:
+        # Always save a final checkpoint to capture the complete run state,
+        # regardless of whether the iteration aligns with the checkpoint interval.
+        final_iteration = self.database.last_iteration or (start_iteration + max_iterations - 1)
+        if final_iteration > 0:
             self._save_checkpoint(final_iteration)
 
     def _save_best_program(self, program: Optional[Program] = None) -> None:
@@ -469,3 +472,48 @@ class FHEEvolve:
             }, f, indent=2)
 
         logger.info(f"Saved best program to {code_path}")
+
+    def _save_evolution_summary(self, best_program: Optional[Program] = None) -> None:
+        """Save a run-level evolution summary JSON for downstream analysis and graph generation."""
+        import json as _json
+
+        summary: dict = {
+            "saved_at": time.time(),
+            "max_iterations": self.config.max_iterations,
+            "checkpoint_interval": self.config.checkpoint_interval,
+        }
+
+        if best_program:
+            summary["best_code"] = best_program.code
+            summary["best_metrics"] = best_program.metrics
+            summary["best_program_id"] = best_program.id
+            summary["best_iteration"] = best_program.iteration_found
+            summary["best_generation"] = best_program.generation
+
+        # Database stats
+        summary["total_programs"] = len(self.database.programs)
+        summary["archive_size"] = len(self.database.archive)
+        summary["num_islands"] = len(self.database.islands)
+        summary["island_sizes"] = [len(island) for island in self.database.islands]
+
+        # Adaptive controller state
+        pc = getattr(self, "parallel_controller", None)
+        if pc and pc.adaptive_controller:
+            ac = pc.adaptive_controller
+            summary["adaptive_state"] = ac.to_dict()
+            # Extract improvements timeline for convergence graphs
+            summary["improvements"] = ac._recent_improvements
+            summary["num_improvements"] = len(ac._recent_improvements)
+            summary["f_global_best"] = ac.f_global_best
+
+        # Early stopping info
+        if pc and hasattr(pc, "early_stopping_triggered"):
+            summary["early_stopping_triggered"] = pc.early_stopping_triggered
+
+        summary_path = os.path.join(self.output_dir, "evolution_summary.json")
+        try:
+            with open(summary_path, "w") as f:
+                _json.dump(summary, f, indent=2, default=str)
+            logger.info(f"Saved evolution summary to {summary_path}")
+        except Exception as e:
+            logger.warning(f"Failed to save evolution summary: {e}")

@@ -603,6 +603,8 @@ def evaluate(program_path: str) -> Dict[str, Any]:
         # MOQD descriptors
         "vectorization_ratio": round(vectorization_ratio(candidate_expr), 6),
         "rotation_share": round(rotation_share(candidate_expr), 6),
+        # Per-operation breakdown for graph #72 (operation mix analysis)
+        "operation_counts": dict(cand_metrics.operation_counts),
     }
     if execution_time_ms is not None:
         result["execution_time_ms"] = execution_time_ms

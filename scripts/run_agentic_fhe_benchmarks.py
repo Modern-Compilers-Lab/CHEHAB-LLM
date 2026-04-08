@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -305,6 +306,39 @@ def normalize_lite(record: dict[str, Any], schema_version: str) -> dict[str, Any
 # CLI construction and error handling
 # ---------------------------------------------------------------------------
 
+def _collect_tool_traces(trace_dir: Path) -> dict[str, Any] | None:
+    """Read tool/MCP trace JSONL files and produce a summary for the result record."""
+    summary: dict[str, Any] = {"tool_calls": [], "mcp_calls": []}
+    tool_counts: dict[str, int] = {}
+
+    for jsonl_name in ("tool_trace.jsonl", "agentic_mcp_trace.jsonl"):
+        jsonl_path = trace_dir / jsonl_name
+        if not jsonl_path.exists():
+            continue
+        target = "tool_calls" if "tool_trace" in jsonl_name else "mcp_calls"
+        try:
+            for line in jsonl_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                    summary[target].append(entry)
+                    tool_name = entry.get("tool", "unknown")
+                    tool_counts[tool_name] = tool_counts.get(tool_name, 0) + 1
+                except json.JSONDecodeError:
+                    pass
+        except Exception:
+            pass
+
+    if not summary["tool_calls"] and not summary["mcp_calls"]:
+        return None
+
+    summary["tool_counts"] = tool_counts
+    summary["total_tool_calls"] = sum(tool_counts.values())
+    return summary
+
+
 def sanitize_filename(text: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", text).strip("._")
     return cleaned or "benchmark"
@@ -530,6 +564,12 @@ def main() -> int:
         cmd = build_claude_command(args=args, message_file=message_path)
         print(f"[{run_idx:03d}/{len(selected):03d}] {case.name} (line {case.line_no})")
 
+        # Set up environment for tool tracing
+        trace_dir = str(args.raw_dir / f"{run_idx:03d}_{case.line_no:04d}_{safe_name}_traces")
+        run_env = os.environ.copy()
+        run_env["AGENTIC_BENCHMARK_NAME"] = case.name
+        run_env["AGENTIC_TRACE_DIR"] = trace_dir
+
         started = time.time()
         exit_code: int | None = None
         run_error: str | None = None
@@ -548,6 +588,7 @@ def main() -> int:
                 proc = subprocess.run(
                     cmd, input=prompt, text=True, capture_output=True,
                     timeout=args.timeout_seconds, cwd=str(args.workdir),
+                    env=run_env,
                 )
                 exit_code = proc.returncode
                 last_stdout = _ensure_text(proc.stdout)
@@ -632,6 +673,11 @@ def main() -> int:
         lite = normalize_lite(raw_record, args.schema_version)
         if error_text:
             lite["error"] = error_text
+
+        # Collect tool traces for agentic graph generation (#45-52)
+        tool_trace_summary = _collect_tool_traces(Path(trace_dir))
+        if tool_trace_summary:
+            lite["tool_trace"] = tool_trace_summary
 
         if args.allow_duplicate_benchmarks:
             results.append(lite)

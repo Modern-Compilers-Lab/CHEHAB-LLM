@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Dict
 
 from .ast import Const, Expr, Op
+from .tracing import trace_tool
 
 
 MUL_OPS = {"*", "VecMul", "VecMulRot"}
@@ -74,6 +75,7 @@ class Metrics:
     operation_counts: Dict[str, int]
 
 
+@trace_tool
 def compute_metrics(expr: Expr) -> Metrics:
     op_counts: Dict[str, int] = {}
     depth = _expression_depth(expr)
@@ -95,6 +97,7 @@ def score_expr(expr: Expr) -> tuple[int, int, int]:
     return (m.multiplicative_depth, m.total_operations, m.expression_depth)
 
 
+@trace_tool
 def weighted_proxy_cost(expr: Expr) -> int:
     """Return the FHE-calibrated weighted cost of *expr*.
 

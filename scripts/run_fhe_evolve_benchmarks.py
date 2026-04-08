@@ -132,22 +132,35 @@ def infer_slot_count(benchmark_name: str) -> int:
 # Read best expression from fhe-evolve output directory
 # ---------------------------------------------------------------------------
 
-def read_best_expression(output_dir: Path) -> tuple[str, dict[str, Any]]:
-    """Read the best expression and metrics from an fhe-evolve output dir.
+def read_best_expression(output_dir: Path) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    """Read the best expression, metrics, and evolution summary from an fhe-evolve output dir.
 
     FHE-Evolve stores results in:
-      - <output_dir>/best_program.vec  (best expression)
-      - <output_dir>/best_metrics.json (best metrics)
-      - <output_dir>/checkpoints/      (checkpoint dirs)
+      - <output_dir>/best/best_program.vec          (best expression)
+      - <output_dir>/best/best_program_info.json    (best metrics)
+      - <output_dir>/checkpoints/checkpoint_N/      (periodic snapshots)
+      - <output_dir>/evolution_summary.json          (run-level summary)
 
-    Returns (expression_text, metrics_dict).
+    Returns (expression_text, metrics_dict, evolution_summary_dict).
     """
-    best_vec = output_dir / "best_program.vec"
-    if best_vec.exists():
-        expression = best_vec.read_text(encoding="utf-8").strip()
-    else:
-        # Fallback: look in checkpoints
-        expression = ""
+    expression = ""
+
+    # Primary: best/ directory (written at end of evolution)
+    best_dir = output_dir / "best"
+    for ext in (".vec", ".txt", ""):
+        candidate = best_dir / f"best_program{ext}"
+        if candidate.exists():
+            expression = candidate.read_text(encoding="utf-8").strip()
+            break
+
+    # Fallback: root-level best_program.vec (legacy path)
+    if not expression:
+        best_vec = output_dir / "best_program.vec"
+        if best_vec.exists():
+            expression = best_vec.read_text(encoding="utf-8").strip()
+
+    # Fallback: latest checkpoint
+    if not expression:
         checkpoints_dir = output_dir / "checkpoints"
         if checkpoints_dir.is_dir():
             checkpoint_dirs = sorted(
@@ -156,33 +169,75 @@ def read_best_expression(output_dir: Path) -> tuple[str, dict[str, Any]]:
                 reverse=True,
             )
             for cp in checkpoint_dirs:
-                candidate = cp / "best_program.vec"
-                if candidate.exists():
-                    expression = candidate.read_text(encoding="utf-8").strip()
+                for ext in (".vec", ".txt", ""):
+                    candidate = cp / f"best_program{ext}"
+                    if candidate.exists():
+                        expression = candidate.read_text(encoding="utf-8").strip()
+                        break
+                if expression:
                     break
 
+    # --- Metrics ---
     metrics: dict[str, Any] = {}
-    best_metrics_json = output_dir / "best_metrics.json"
-    if best_metrics_json.exists():
+
+    # Primary: best/best_program_info.json (contains full metrics dict)
+    best_info = best_dir / "best_program_info.json"
+    if best_info.exists():
         try:
-            metrics = json.loads(best_metrics_json.read_text(encoding="utf-8"))
+            data = json.loads(best_info.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                metrics = data.get("metrics", {})
+                if not expression:
+                    expression = data.get("code", "") or ""
         except (json.JSONDecodeError, ValueError):
             pass
 
-    # Also try evolution_summary.json
+    # Fallback: root-level best_metrics.json (legacy path)
     if not metrics:
-        summary = output_dir / "evolution_summary.json"
-        if summary.exists():
+        best_metrics_json = output_dir / "best_metrics.json"
+        if best_metrics_json.exists():
             try:
-                data = json.loads(summary.read_text(encoding="utf-8"))
-                if isinstance(data, dict):
-                    metrics = data.get("best_metrics", {})
-                    if not expression:
-                        expression = data.get("best_code", "") or ""
+                metrics = json.loads(best_metrics_json.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, ValueError):
                 pass
 
-    return expression, metrics
+    # Fallback: latest checkpoint best_program_info.json
+    if not metrics:
+        checkpoints_dir = output_dir / "checkpoints"
+        if checkpoints_dir.is_dir():
+            checkpoint_dirs = sorted(
+                [d for d in checkpoints_dir.iterdir() if d.is_dir()],
+                key=lambda d: d.name,
+                reverse=True,
+            )
+            for cp in checkpoint_dirs:
+                cp_info = cp / "best_program_info.json"
+                if cp_info.exists():
+                    try:
+                        data = json.loads(cp_info.read_text(encoding="utf-8"))
+                        if isinstance(data, dict):
+                            metrics = data.get("metrics", {})
+                    except (json.JSONDecodeError, ValueError):
+                        pass
+                    if metrics:
+                        break
+
+    # --- Evolution summary ---
+    evolution_summary: dict[str, Any] = {}
+    summary_path = output_dir / "evolution_summary.json"
+    if summary_path.exists():
+        try:
+            data = json.loads(summary_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                evolution_summary = data
+                if not metrics:
+                    metrics = data.get("best_metrics", {})
+                if not expression:
+                    expression = data.get("best_code", "") or ""
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    return expression, metrics, evolution_summary
 
 
 # ---------------------------------------------------------------------------
@@ -225,6 +280,7 @@ def build_lite_record(
     status: str,
     error: str,
     schema_version: str,
+    evolution_summary: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a lite-1.0 record from fhe-evolve output metrics."""
 
@@ -283,10 +339,22 @@ def build_lite_record(
         "correctness": _f(evolve_metrics.get("correctness")),
         "raw_weighted_cost": _f(evolve_metrics.get("raw_weighted_cost")),
         "raw_rotation_count": _i(evolve_metrics.get("raw_rotation_count")),
+        "raw_total_ops": _i(evolve_metrics.get("raw_total_ops")),
+        "raw_mul_depth": _f(evolve_metrics.get("raw_mul_depth")),
+        "raw_expression_depth": _f(evolve_metrics.get("raw_expression_depth")),
         "vectorization_ratio": _f(evolve_metrics.get("vectorization_ratio")),
         "rotation_share": _f(evolve_metrics.get("rotation_share")),
         "runtime_cv": _f(evolve_metrics.get("runtime_cv")),
+        "robust_execution_time_ms": _f(evolve_metrics.get("robust_execution_time_ms")),
+        "reference_execution_time_ms": _f(evolve_metrics.get("reference_execution_time_ms")),
+        "runtime_component": _f(evolve_metrics.get("runtime_component")),
+        "runtime_confidence": _f(evolve_metrics.get("runtime_confidence")),
     }
+
+    # Add evolution summary (iterations, improvements, convergence data)
+    if evolution_summary:
+        record["evolution_summary"] = evolution_summary
+
     return record
 
 
@@ -342,8 +410,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stop-on-error", action="store_true", help="Stop at first error")
     parser.add_argument("--dry-run", action="store_true", help="Show selected benchmarks and exit")
     parser.add_argument(
-        "--keep-output-dirs", action="store_true",
-        help="Keep per-benchmark fhe-evolve output directories",
+        "--keep-output-dirs", action="store_true", default=True,
+        help="Keep per-benchmark fhe-evolve output directories (default: True, required for graphs)",
+    )
+    parser.add_argument(
+        "--no-keep-output-dirs", dest="keep_output_dirs", action="store_false",
+        help="Remove per-benchmark output directories after extracting results",
     )
     parser.add_argument(
         "--schema-version", default=DEFAULT_SCHEMA_VERSION,
@@ -439,6 +511,7 @@ def main() -> int:
         status = "unknown"
         optimized_expression = ""
         evolve_metrics: dict[str, Any] = {}
+        evolution_summary: dict[str, Any] = {}
 
         # Write reference expression to a temporary .vec file
         with tempfile.NamedTemporaryFile(
@@ -498,7 +571,7 @@ def main() -> int:
                 status = "completed"
 
             # Read best expression from output
-            optimized_expression, evolve_metrics = read_best_expression(benchmark_output_dir)
+            optimized_expression, evolve_metrics, evolution_summary = read_best_expression(benchmark_output_dir)
 
             if not optimized_expression:
                 if not error_text:
@@ -510,7 +583,7 @@ def main() -> int:
             status = "fhe_evolve_timeout"
             # Try to read partial results
             if benchmark_output_dir.is_dir():
-                optimized_expression, evolve_metrics = read_best_expression(benchmark_output_dir)
+                optimized_expression, evolve_metrics, evolution_summary = read_best_expression(benchmark_output_dir)
         except Exception as exc:
             error_text = f"subprocess_error:{type(exc).__name__}:{exc}"
             status = "fhe_evolve_error"
@@ -532,6 +605,7 @@ def main() -> int:
             status=status,
             error=error_text,
             schema_version=args.schema_version,
+            evolution_summary=evolution_summary or None,
         )
 
         if args.allow_duplicate_benchmarks:

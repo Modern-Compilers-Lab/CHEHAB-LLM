@@ -44,6 +44,9 @@ class LLMEnsemble:
         # Normalize model weights
         self.weights = [w / total for w in raw_weights]
 
+        # Track which model was last used (for per-iteration logging)
+        self.last_model_used: Optional[str] = None
+
         # Set up random state for deterministic model selection
         self.random_state = random.Random()
         if (
@@ -84,6 +87,7 @@ class LLMEnsemble:
         index = self.random_state.choices(range(len(self.models)), weights=self.weights, k=1)[0]
         sampled_model = self.models[index]
         model_name = getattr(sampled_model, "model", None) or self.models_cfg[index].name
+        self.last_model_used = model_name
         logger.debug(f"Sampled model: {model_name}")
         return sampled_model
 

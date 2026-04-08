@@ -48,6 +48,7 @@ class SerializableResult:
     # Adaptive evolution metadata
     mutation_type: str = "full_rewrite"  # "full_rewrite" or "crossover"
     retries_used: int = 0
+    model_used: Optional[str] = None  # LLM model name from ensemble selection
 
 
 def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = None) -> None:
@@ -596,6 +597,7 @@ def _run_iteration_worker(
             evaluation_time=evaluation_time,
             mutation_type=mutation_type,
             retries_used=retries_used,
+            model_used=getattr(_worker_llm_ensemble, "last_model_used", None),
         )
 
     except Exception as e:
@@ -1065,6 +1067,22 @@ class ProcessParallelController:
                                     metadata={
                                         "iteration_time": result.iteration_time,
                                         "changes": child_program.metadata.get("changes", ""),
+                                        # Adaptive evolution params for graph generation
+                                        "mutation_type": result.mutation_type,
+                                        "retries_used": result.retries_used,
+                                        "llm_generation_time": result.llm_generation_time,
+                                        "evaluation_time": result.evaluation_time,
+                                        "prompt_chars": result.prompt_chars,
+                                        "response_chars": result.response_chars,
+                                        "parent_code_len": len(parent_program.code) if parent_program.code else 0,
+                                        "child_code_len": len(child_program.code) if child_program.code else 0,
+                                        "exploration_intensity": iteration_ctx.get("exploration_intensity"),
+                                        "temperature": iteration_ctx.get("temperature"),
+                                        "mode_context": iteration_ctx.get("mode_context"),
+                                        "target_island": result.target_island,
+                                        "parent_island": result.parent_island,
+                                        "accepted": True,
+                                        "model_used": result.model_used,
                                     },
                                 )
 
@@ -1587,6 +1605,7 @@ class ProcessParallelController:
                 }
             else:
                 exploration_intensity = None
+                mode_name = None
 
             # Sample parent (with adaptive weighting if available)
             if is_crossover:
@@ -1641,6 +1660,10 @@ class ProcessParallelController:
                 "inspiration_count": len(inspiration_ids),
                 "worker_hint": "process-pool",
                 "mutation_type": mutation_type,
+                # Adaptive params for per-iteration trace logging
+                "exploration_intensity": exploration_intensity,
+                "temperature": adaptive_params.get("temperature_override") if adaptive_params else None,
+                "mode_context": mode_name if self.adaptive_controller else None,
             }
 
             return future

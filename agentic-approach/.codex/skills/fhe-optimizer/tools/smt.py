@@ -13,6 +13,7 @@ from .contracts import (
     input_projection_contract,
 )
 from .semantics import TypeInfo, ValidationError, validate_chehab
+from .tracing import trace_tool
 
 
 class SmtError(RuntimeError):
@@ -319,6 +320,7 @@ def _format_corroboration(corroboration: Sequence[ExternalSolverResult]) -> str:
     return ", ".join(pieces)
 
 
+@trace_tool
 def check_equivalence(
     expr_a: Expr,
     expr_b: Expr,

@@ -145,4 +145,9 @@ evaluator:
   llm_feedback: false
 
 evolution_trace:
-  enabled: false
+  enabled: true
+  format: "jsonl"
+  include_code: false
+  include_prompts: false
+  include_changes_description: true
+  buffer_size: 1  # flush every trace immediately (prevents data loss on crash)

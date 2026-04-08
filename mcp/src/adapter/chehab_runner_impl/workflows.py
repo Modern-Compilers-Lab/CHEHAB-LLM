@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json as _json
 import os
 import re
 import sys
 import threading
+import time as _time
+from datetime import datetime as _datetime, timezone as _timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -20,6 +23,18 @@ from .parsing import (
     parse_compile_metrics,
     parse_he_metrics,
 )
+
+
+def _append_mcp_trace(entry: dict[str, Any]) -> None:
+    """Append a structured trace line for agentic graph generation."""
+    trace_dir = os.environ.get("AGENTIC_TRACE_DIR", "results")
+    path = Path(trace_dir) / "agentic_mcp_trace.jsonl"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(_json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+    except Exception:
+        pass
 
 
 def _bool_to_int(value: bool) -> str:
@@ -445,7 +460,7 @@ class RunnerWorkflowMixin:
         with self._state_lock:
             self._global_logs["run_veclang_expression"] = he_run_result
 
-        return {
+        result = {
             "mode": "veclang_seal_execution",
             "run_id": run_id,
             "run_root": str(run_root),
@@ -459,6 +474,20 @@ class RunnerWorkflowMixin:
             "he_run_result": he_run_result.to_dict(),
             "he_metrics": he_metrics,
         }
+
+        # Trace for agentic graph generation (#46, #48, #51)
+        _append_mcp_trace({
+            "ts": _datetime.now(_timezone.utc).isoformat(),
+            "tool": "run_veclang_expression",
+            "run_id": run_id,
+            "expression": expression_stripped[:2000],
+            "vector_width": vector_width,
+            "input_slot_count": input_slot_count,
+            "he_metrics": he_metrics,
+            "benchmark": os.environ.get("AGENTIC_BENCHMARK_NAME", ""),
+        })
+
+        return result
 
     def run_veclang_expression_repeated(
         self,

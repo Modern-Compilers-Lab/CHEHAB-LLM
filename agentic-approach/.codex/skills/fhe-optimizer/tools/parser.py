@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import List, Tuple
 
 from .ast import Const, Expr, Op, Var
+from .tracing import trace_tool
 
 
 class ParseError(ValueError):
@@ -35,6 +36,7 @@ def tokenize(s: str) -> List[Token]:
     return tokens
 
 
+@trace_tool
 def parse_sexpr(s: str) -> Expr:
     tokens = tokenize(s)
     if not tokens:

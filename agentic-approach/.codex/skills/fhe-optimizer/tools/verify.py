@@ -28,6 +28,7 @@ from .parser import ParseError, parse_sexpr
 from .proof_artifacts import sha256_text, write_artifacts
 from .semantics import ValidationError, collect_variables, evaluate_expr, validate_chehab
 from .smt import SmtResult, check_equivalence
+from .tracing import trace_tool
 
 
 VerifyStatus = Literal["proved", "disproved", "inconclusive", "invalid"]
@@ -206,6 +207,7 @@ def _attach_artifacts(
         )
 
 
+@trace_tool
 def verify_equivalence(
     expr_a: str | Expr,
     expr_b: str | Expr,
