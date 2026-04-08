@@ -71,20 +71,18 @@ This balances exploration quality with search cost.
 
 ## 6) Ranking and Decision Rules
 
-When only proxy metrics are available, use two objectives (both minimised):
+Use two objectives (both minimised, equal priority):
 
-1. **Multiplicative chain length** — strongest cost predictor; determines parameter sizes.
+1. **Multiplicative chain length** — determines parameter sizes and noise consumption.
 2. **Weighted execution cost** — captures the mix of expensive operations (multiplications,
    rotations) and cheap ones (additions), weighted by their real FHE cost ratios.
 
 When candidates trade off (better depth, worse cost or vice versa),
-keep both alive until real execution can arbitrate.
+keep both alive until measured evidence separates them.
 
-When real execution metrics are available, prioritize:
-
-1. Lower execution time
-2. Sufficient remaining budget margin
-3. Proxy metrics as tie-breakers
+When real execution metrics are available, use `execution_time_ms` as a
+secondary validation signal for finalist ranking. Treat noise budget as a
+validity gate, not an optimization objective.
 
 ## 7) Equivalence and Safety
 

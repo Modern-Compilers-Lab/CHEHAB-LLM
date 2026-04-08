@@ -67,22 +67,19 @@ Per-operator breakdown. Example:
 
 Count of rotation-like operators (`<<`, `VecAddRot`, `VecMinusRot`, `VecMulRot`).
 
-## Metric Priority
+## Ranking
 
-For comparing candidates when actual execution is unavailable:
+The two objectives (`multiplicative_depth`, `weighted_proxy_cost`) are equal
+in priority — a candidate that improves both dominates and replaces weaker
+solutions. Trade-offs (better on one, worse on the other) should both be kept
+alive until measured evidence separates them.
 
-1. **multiplicative_depth** (lower is better) — highest priority
-2. **weighted_proxy_cost** (lower is better) — FHE-calibrated cost
+When actual execution metrics are available:
 
-A candidate that improves both objectives dominates and replaces weaker solutions.
-Trade-offs (better on one, worse on the other) should both be kept alive until
-measured evidence separates them.
-
-In actual mode, rank by:
-
-1. `execution_time_ms`
-2. `remaining_noise_budget` (threshold constraint if provided)
-3. Proxy metrics above for tie-breaks
+- `execution_time_ms` is a secondary validation signal for finalist ranking.
+- `remaining_noise_budget` is a validity gate: reject or penalize candidates
+  where the budget is exhausted, but do not treat it as an optimization
+  objective.
 
 ## Interpreting Tradeoffs
 
@@ -97,10 +94,3 @@ In actual mode, rank by:
    `multiplicative_depth`.
 5. Layout-changing rewrites are valid candidates. Do not penalize layout changes
    directly; penalize only measured or proxy cost regressions.
-
-## Delta Reporting
-
-Report deltas relative to both:
-
-- **Current state** — how this step changed things
-- **Baseline** — cumulative improvement from the original input

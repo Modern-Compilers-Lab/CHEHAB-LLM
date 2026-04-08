@@ -57,11 +57,12 @@ Use one of:
 If `remaining_noise_budget` is missing, treat it as unknown rather than as an
 automatic failure.
 
-Recommended ranking in actual mode:
+Ranking in actual mode:
 
-1. Lower `execution_time_ms`
-2. Keep `remaining_noise_budget` above required threshold (if provided)
-3. Tie-break with proxy metrics (`multiplicative_depth`, `weighted_proxy_cost`)
+1. Minimize `multiplicative_depth` and `weighted_proxy_cost` (the two objectives).
+2. Use `execution_time_ms` as a secondary validation signal for finalist ranking.
+3. Treat `remaining_noise_budget` as a validity gate: reject or penalize
+   candidates where the budget is exhausted.
 
 For noisy benchmarks, use repeated measurements:
 

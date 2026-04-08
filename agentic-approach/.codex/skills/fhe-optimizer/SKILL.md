@@ -162,10 +162,11 @@ Recommended defaults:
 
 **Decision priorities:**
 
-- Minimize the two objectives: `multiplicative_depth` and `weighted_proxy_cost` (see [references/metrics.md](references/metrics.md)).
-- When actual execution metrics are available, minimize `execution_time_ms` while keeping `remaining_noise_budget` acceptable.
+- Minimize the two objectives (equal priority): `multiplicative_depth` and `weighted_proxy_cost` (see [references/metrics.md](references/metrics.md)).
+- `execution_time_ms` is a secondary validation signal for finalist ranking when available.
+- `remaining_noise_budget` is a validity gate: reject or penalize candidates where the budget is exhausted.
 - Allow temporary regressions when they unlock stronger follow-up improvements.
-- Break ties deterministically: execution_time_ms (if known) → multiplicative_depth → weighted_proxy_cost → total_operations → expression_depth.
+- Break ties deterministically: multiplicative_depth → weighted_proxy_cost → execution_time_ms (if known) → total_operations → expression_depth.
 - Return `no_more_actions` only when tested finalists are not better than baseline beyond a noise margin (for example <= 3% runtime difference).
 
 ### Step 4: Verify Equivalence
@@ -185,7 +186,7 @@ Report:
 
 - Actual and optimized expressions (canonical prefix VecLang)
 - Detailed `<think>...</think>` optimization trace (what changed, why selected, what was rejected, and verification evidence)
-- Symbolic and execution metrics before/after/delta
+- Symbolic and execution metrics before/after
 
 ## Output Format
 
@@ -206,13 +207,11 @@ Return a compact JSON object only (no markdown) using this schema:
   "metrics": {
     "symbolic": {
       "before": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
-      "after": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
-      "delta": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0 }
+      "after": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} }
     },
     "execution": {
       "before": { "execution_time_ms": null, "remaining_noise_budget": null },
-      "after": { "execution_time_ms": null, "remaining_noise_budget": null },
-      "delta": { "execution_time_ms": null, "remaining_noise_budget": null }
+      "after": { "execution_time_ms": null, "remaining_noise_budget": null }
     }
   }
 }
@@ -231,9 +230,8 @@ Canonical requirements:
    - final decision rationale.
    - keep the trace evidence-based and explicit; do not refer to hidden/internal-only deliberation.
 4. Use canonical prefix VecLang for both expressions.
-5. `metrics.symbolic.before/after/delta` are baseline vs selected optimized proxy metrics.
-6. `metrics.execution.before/after/delta` are baseline vs selected optimized real execution metrics when available; use `null` for unknown values.
-7. `delta` values must be `after - before`.
+5. `metrics.symbolic.before/after` are baseline vs selected optimized proxy metrics.
+6. `metrics.execution.before/after` are baseline vs selected optimized real execution metrics when available; use `null` for unknown values.
 
 ## Guidelines
 
