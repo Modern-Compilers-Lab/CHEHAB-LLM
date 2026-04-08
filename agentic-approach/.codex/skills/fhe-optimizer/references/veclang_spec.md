@@ -68,16 +68,34 @@ Notes:
 5. If a `vector_width` is specified, the outermost `Vec` length must match
    exactly. A mismatch makes the expression invalid.
 
+## Quick Examples
+
+Valid:
+
+```lisp
+(+ a b)                             ; binary scalar addition
+(Vec (+ a b) (* c d))               ; 2-lane vector of scalar expressions
+(VecAdd (Vec a b) (Vec c d))         ; element-wise vector addition
+(<< (Vec a b c d) 2)                 ; left rotation by 2 positions
+(VecMulRot (Vec a b c d) 2)          ; v * rotate(v, 2), fused
+(* a 3)                              ; multiply by constant (pt-ct, cheaper)
+```
+
+Invalid:
+
+```lisp
+(+ a b c)                            ; ✗ + is strictly binary
+(let x (+ a b) (* x x))             ; ✗ no let bindings / CSE
+(Vec (VecAdd v1 v2) a)               ; ✗ Vec elements must be scalar
+(VecRot v 2)                         ; ✗ VecRot does not exist
+(<< v k)  ; k is a variable          ; ✗ shift must be integer literal
+```
+
 ## Layout-Flexible Optimization Policy
 
-For this skill, changing data layout is allowed during search and in final output
-unless the user explicitly requires layout preservation.
-
-- Allowed: changing lane ordering, packing strategy, grouping, and intermediate
-  vector shape.
-- Allowed: introducing explicit layout transforms (`<<`, `Vec*Rot`, vector ops)
-  when they improve optimization objectives.
-- Required: syntax/type validity must still hold.
+Changing data layout (lane ordering, packing, vector shape) is allowed unless
+the user explicitly requires layout preservation. Syntax/type validity must
+still hold.
 
 ## Verification Policy (Skill Tools)
 

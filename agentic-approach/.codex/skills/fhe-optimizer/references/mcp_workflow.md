@@ -72,9 +72,6 @@ For noisy benchmarks, use repeated measurements:
 4. Prefer "no change" when runtime differences are within a small noise band
    (for example <= 3%).
 
-Layout preservation is not required by default. If a layout-changing candidate
-is faster and acceptable for the task, it is preferred.
-
 ## Estimated-Metric Evaluation
 
 When runtime is expensive, rank candidates with local proxy metrics:

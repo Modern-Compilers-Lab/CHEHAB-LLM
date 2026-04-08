@@ -17,10 +17,10 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, `weighted_proxy_cost`, op counts, expression depth)       |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
 | Handle layout changes                | Layout is an optimization degree of freedom by default; preserve only when explicitly required             |
-| Understand FHE optimization concepts | Read[references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                     |
-| Understand VecLang syntax            | Read[references/veclang_spec.md](references/veclang_spec.md)                                                   |
-| Understand cost metrics              | Read[references/metrics.md](references/metrics.md)                                                             |
-| Understand MCP workflow              | Read[references/mcp_workflow.md](references/mcp_workflow.md)                                                   |
+| Understand FHE optimization concepts | Read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                    |
+| Understand VecLang syntax            | Read [references/veclang_spec.md](references/veclang_spec.md)                                                  |
+| Understand cost metrics              | Read [references/metrics.md](references/metrics.md)                                                            |
+| Understand MCP workflow              | Read [references/mcp_workflow.md](references/mcp_workflow.md)                                                  |
 
 ## Local Tools (tools/)
 
@@ -36,12 +36,6 @@ Do **not** implement or use automated optimization logic in code.
 - `tools/proof_artifacts.py`: Persistent proof artifact writer.
 - `tools/replay_proof.py`: Replay checker for saved verification manifests.
 
-## General FHE Concepts
-
-For compiler-agnostic reasoning about encrypted-compute optimization tradeoffs,
-read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)
-before large search decisions.
-
 ## CHEHAB MCP Workflow (Execution-Tool Policy)
 
 For MCP execution policy, calibration rules, and evaluation modes, see
@@ -56,25 +50,9 @@ Key points:
 
 ## Dependencies
 
-SMT verification requires the Python package `z3-solver`.
-Use the skill-local virtualenv directly for reproducible runs.
-
-**Check if Z3 is available:**
-
-```bash
-SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
-"$SKILL_PY" - <<'PY'
-import z3
-print(z3.get_version_string())
-PY
-```
-
-**Install dependencies in the skill venv:**
-
-```bash
-SKILL_PY=".codex/skills/fhe-optimizer/.venv/bin/python"
-"$SKILL_PY" -m pip install -r .codex/skills/fhe-optimizer/requirements.txt
-```
+SMT verification requires `z3-solver` in the skill-local virtualenv
+(`.codex/skills/fhe-optimizer/.venv`). Install via
+`pip install -r .codex/skills/fhe-optimizer/requirements.txt` if missing.
 
 ### Tool Usage (Python)
 
@@ -141,7 +119,7 @@ Use a bounded multi-candidate search instead of a single greedy chain.
 Mandatory policy for benchmark optimization runs:
 
 1. Keep 4-8 active candidates per round (unless fewer valid candidates exist after validation/deduplication).
-2. Run actual HE checks on top 2-3 candidates each round using `chehab.run_veclang_expression`.
+2. In actual mode, run HE checks on top 2-3 candidates per round. In estimated mode, run HE checks at finalist stage only (see [references/mcp_workflow.md](references/mcp_workflow.md)).
 3. Choose candidate generation strategy end-to-end based on measured objectives and verification constraints.
 
 At each search round:

@@ -3,16 +3,11 @@
 This reference is intentionally compiler-agnostic and focuses on practical
 concepts that guide optimization decisions for encrypted computation.
 
-## 1) Why Encrypted Compute Is Expensive
+## 1) Cost Structure
 
-Encrypted arithmetic is slow because each high-level operation expands into
-heavier low-level polynomial arithmetic and metadata management. Some operation
-types are much more expensive than others, and cost differences can be large.
-
-Practical implication:
-
-- Optimization should prioritize removing the most expensive operation patterns,
-  not only reducing total node count.
+Different FHE operations have vastly different costs (see the weight table in
+metrics.md). Optimization should prioritize removing the most expensive
+operation patterns, not only reducing total node count.
 
 ## 2) The Three Main Cost Drivers
 
