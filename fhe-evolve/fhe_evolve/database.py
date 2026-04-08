@@ -914,6 +914,12 @@ class ProgramDatabase:
         return (max(self.island_generations) - self.last_migration_generation) >= self.migration_interval
 
     def migrate_programs(self):
+        """Migrate non-elite programs between neighboring islands.
+
+        Following ShinkaEvolve's island elitism: the best program on each
+        island is protected from migration to preserve island diversity.
+        Non-elite programs are selected by fitness for cross-pollination.
+        """
         if len(self.islands) < 2:
             return
         for i, island in enumerate(self.islands):
@@ -923,8 +929,16 @@ class ProgramDatabase:
             if not prgs:
                 continue
             prgs.sort(key=lambda p: get_fitness_score(p.metrics, self.config.feature_dimensions), reverse=True)
-            num = max(1, int(len(prgs) * self.migration_rate))
-            migrants = prgs[:num]
+
+            # Island elitism: protect the best program from migration
+            # (ShinkaEvolve §3.2 — prevents islands from converging)
+            elite_id = self.island_best_programs[i] if i < len(self.island_best_programs) else None
+            eligible = [p for p in prgs if p.id != elite_id]
+            if not eligible:
+                continue
+
+            num = max(1, int(len(eligible) * self.migration_rate))
+            migrants = eligible[:num]
             targets = [(i + 1) % len(self.islands), (i - 1) % len(self.islands)]
             for m in migrants:
                 if m.metadata.get("migrant", False):

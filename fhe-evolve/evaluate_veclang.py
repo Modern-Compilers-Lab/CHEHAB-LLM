@@ -190,7 +190,7 @@ def _check_equivalence_symbolic(candidate: Expr, reference_polys: list) -> bool:
 # Two signals only:
 #   1. cost_ratio  = candidate_weighted_cost / reference_weighted_cost
 #      weighted_proxy_cost already encodes the full FHE cost model:
-#      scalar +/*  = 250, VecMul = 100, rotations = 50, VecAdd = 1.
+#      ct×ct mul = 200, rotation = 150, mul-by-const = 15, add = 1.
 #      Rotations, total ops, and operation mix are all captured here.
 #      No separate rotation_count ratio needed (was double-counting AND
 #      had a zero-baseline bug: any rotation penalized infinitely when

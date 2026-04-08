@@ -120,7 +120,15 @@ where `A_left` and `A_right` are explicit output adapters.
 
 Default contract:
 
-- `strict_contract()`:
+- Skill-policy default: `strict_contract()` for same-shape equivalence checks.
+
+Implementation default in helper APIs:
+
+- `verify_equivalence()` and `check_equivalence()` use
+  `input_projection_contract()` when `contract` is omitted.
+- Always pass the contract explicitly in optimizer workflows.
+
+`strict_contract()`:
   - left adapter: identity
   - right adapter: identity
   - requires same output width and lane-wise equality

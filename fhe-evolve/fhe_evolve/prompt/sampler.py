@@ -401,7 +401,7 @@ class PromptSampler:
                 and len(changes) < self.config.include_changes_under_chars
             ):
                 features.append(
-                    self.template_manager.get_fragment("inspiration_changes_prefix").format(changes=changes)
+                    self.template_manager.get_fragment("inspiration_changes_prefix", changes=changes)
                 )
 
         metrics = program.get("metrics", {})
@@ -409,14 +409,14 @@ class PromptSampler:
             if isinstance(value, (int, float)):
                 if value >= 0.9:
                     features.append(
-                        self.template_manager.get_fragment("inspiration_metrics_excellent").format(
-                            metric_name=metric_name, value=value
+                        self.template_manager.get_fragment(
+                            "inspiration_metrics_excellent", metric_name=metric_name, value=value
                         )
                     )
                 elif value <= 0.3:
                     features.append(
-                        self.template_manager.get_fragment("inspiration_metrics_alternative").format(
-                            metric_name=metric_name
+                        self.template_manager.get_fragment(
+                            "inspiration_metrics_alternative", metric_name=metric_name
                         )
                     )
 
@@ -441,8 +441,8 @@ class PromptSampler:
         if not features:
             program_type = self._determine_program_type(program)
             features.append(
-                self.template_manager.get_fragment("inspiration_no_features_postfix").format(
-                    program_type=program_type
+                self.template_manager.get_fragment(
+                    "inspiration_no_features_postfix", program_type=program_type
                 )
             )
 

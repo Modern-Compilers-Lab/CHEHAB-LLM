@@ -13,7 +13,7 @@ Use CHEHAB MCP for real execution metrics when practical, and use local tools fo
 | Task                                 | Action                                                                                                      |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification          |
-| Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression` with consistent `vector_width`/`input_slot_count` |
+| Use real execution metrics           | Use only CHEHAB MCP `chehab.run_veclang_expression` or `chehab.run_veclang_expression_repeated` with consistent `vector_width`/`input_slot_count` |
 | Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, `weighted_proxy_cost`, op counts, expression depth)       |
 | Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
 | Handle layout changes                | Layout is an optimization degree of freedom by default; preserve only when explicitly required             |
@@ -53,6 +53,9 @@ Key points:
 SMT verification requires `z3-solver` in the skill-local virtualenv
 (`.codex/skills/fhe-optimizer/.venv`). Install via
 `pip install -r .codex/skills/fhe-optimizer/requirements.txt` if missing.
+
+If `z3-solver` is missing, SMT stages return `inconclusive` instead of hard
+failing. Random checks and symbolic checks can still run.
 
 ### Tool Usage (Python)
 
@@ -99,6 +102,10 @@ Validate the input VecLang expression:
 2. Confirm `+` and `*` are strictly binary (no n-ary forms)
 3. If a `vector_width` is specified, confirm the outer `Vec` length matches it
 4. No CSE or `let` bindings — expressions must be fully expanded trees
+
+Note: `validate_chehab()` enforces operator/arity/type constraints and
+cross-vector consistency. It does not take `vector_width` as an argument, so
+explicit runtime-width checks remain a workflow responsibility.
 
 If invalid, report the issue and stop.
 
@@ -153,10 +160,20 @@ Before returning the result:
 
 1. Verify optimized expressions with explicit contracts using `tools/contracts.py`
 2. Use `tools/verify.py` (random contract checks -> exact symbolic normalization -> SMT)
-3. Always pass a contract explicitly. Default choice: `strict_contract()` (full shape + lane equality)
-4. For shape-changing rewrites, use the benchmark-specific observation contract:
+3. Always pass a contract explicitly.
+4. For same-shape comparisons, use `strict_contract()` (full shape + lane equality).
+5. For shape-changing rewrites, use the benchmark-specific observation contract:
    - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
-5. If verification is inconclusive, keep status conservative and document uncertainty in `think`.
+6. If `contract` is omitted, `verify_equivalence()` falls back to
+  `input_projection_contract()`; do not rely on this implicit behavior.
+7. If verification is inconclusive, keep status conservative and document uncertainty in `think`.
+
+Verification outcome handling:
+
+- `proved`: candidate is contract-safe.
+- `disproved` or `invalid`: reject candidate and keep a safe fallback.
+- `inconclusive`: treat as unproved; retain a verified-safe fallback and report
+  uncertainty explicitly.
 
 ### Step 5: Return Results
 

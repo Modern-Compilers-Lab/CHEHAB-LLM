@@ -27,7 +27,7 @@ Produce one single-step mutation: a complete VecLang expression that is
 semantically equivalent and improves at least one objective.
 
 Two objectives (both minimised, lower is better):
-1. **Multiplicative depth** (`raw_mul_depth`) — longest `*`/`VecMul` chain.
+1. **Multiplicative depth** (`raw_mul_depth`) — longest `*`/`VecMul`/`VecMulRot` chain.
 2. **Weighted execution cost** (`raw_weighted_cost`) — FHE-calibrated cost
    (mul=200, rotation=150, add=1, mul-by-constant=15).
 

@@ -68,7 +68,9 @@ For noisy benchmarks, use repeated measurements:
 
 1. Run one warmup call per finalist.
 2. Run 3-5 measured calls per finalist.
-3. Rank by median `execution_time_ms` (not a single run).
+3. If you use `chehab.run_veclang_expression_repeated`, each call yields a
+   mean runtime (`he_metrics_mean.execution_time_ms`) across internal repeats;
+   rank finalists by the median of those per-call means.
 4. Prefer "no change" when runtime differences are within a small noise band
    (for example <= 3%).
 

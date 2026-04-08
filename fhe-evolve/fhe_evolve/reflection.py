@@ -80,11 +80,12 @@ to extract reusable optimization knowledge.
 
 VecLang is an S-expression language for Fully Homomorphic Encryption (FHE) circuits. \
 The cost model is:
-- weighted_cost = scalar_ops×250 + VecMul×100 + rotations×50 + VecAdd×1
+- weighted_cost sums per-op weights: ct×ct multiplication=200, rotation=150, \
+multiply-by-constant=15, addition=1.
 - combined_score = 100 / (1 + cost_ratio + 0.3 × mul_depth_penalty)
 - Lower mul_depth means smaller FHE parameters and less noise consumption.
 - Fewer rotations means less latency.
-- Vectorizing scalar ops into Vec operations saves massively (250→1 per op).
+- Multiplying by a constant (15) is much cheaper than ct×ct multiplication (200).
 
 You will see a parent expression, a child expression, and their metric changes. \
 Respond with EXACTLY three lines:

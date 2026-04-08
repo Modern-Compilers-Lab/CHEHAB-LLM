@@ -1,8 +1,8 @@
 Evaluate this VecLang expression as a single mutation candidate.
 
 Objectives (lower is better for both):
-1. **multiplicative_depth** (integer): longest `*`/`VecMul` chain — determines FHE parameter sizes.
-2. **weighted_cost** (integer): FHE-calibrated execution cost (mul=200, rotation=150, add=1).
+1. **multiplicative_depth** (integer): longest `*`/`VecMul`/`VecMulRot` chain — determines FHE parameter sizes.
+2. **weighted_cost** (integer): FHE-calibrated execution cost (ct×ct mul=200, rotation=150, mul-by-constant=15, add=1).
 
 Assessment criteria (0.0–1.0 each):
 1. **correctness**: semantic equivalence and valid VecLang syntax/types.

@@ -222,6 +222,8 @@ def _run_iteration_worker(
         evaluation_feedback = adaptive_params.get("evaluation_feedback", "")
         meta_hints = adaptive_params.get("meta_hints", "")
         max_retries = adaptive_params.get("max_retries", 0)
+        mode_name = adaptive_params.get("mode_name", "")
+        guidance_text = adaptive_params.get("guidance_text", "")
 
         # Lazy initialization
         _lazy_init_worker_components()
@@ -274,6 +276,23 @@ def _run_iteration_worker(
         ]
         best_programs_only = island_programs[: _worker_config.prompt.num_top_programs]
 
+        # Build mode_context from template (pre-format {metrics} before passing)
+        mode_context_str = ""
+        if mode_name:
+            tmpl_name = f"mode_context_{mode_name}"
+            tm = _worker_prompt_sampler.template_manager
+            if tmpl_name in tm.templates:
+                metrics_lines = []
+                for k, v in parent.metrics.items():
+                    if isinstance(v, (int, float)):
+                        try:
+                            metrics_lines.append(f"{k}: {v:.4f}")
+                        except (ValueError, TypeError):
+                            metrics_lines.append(f"{k}: {v}")
+                mode_context_str = tm.get_template(tmpl_name).format(
+                    metrics="\n".join(metrics_lines)
+                )
+
         # Build prompt — crossover or standard rewrite
         prompt_start = time.time()
 
@@ -305,6 +324,8 @@ def _run_iteration_worker(
                 feature_dimensions=db_snapshot.get("feature_dimensions", []),
                 evaluation_feedback=evaluation_feedback,
                 meta_hints=meta_hints,
+                mode_context=mode_context_str,
+                guidance_section=guidance_text,
             )
             changes_summary = "Full expression rewrite"
             mutation_type = "full_rewrite"
@@ -675,6 +696,24 @@ class ProcessParallelController:
             )
         else:
             logger.info("LLM reflection disabled")
+
+        # Breakthrough guidance infrastructure (uses evaluator LLM when stagnant)
+        self._guidance_llm = None
+        self._guidance_templates = None
+        self._cached_guidance: Optional[str] = None
+        self._guidance_iteration: int = -1  # iteration when guidance was last generated
+        if (
+            self.adaptive_controller
+            and config.llm.evaluator_models
+        ):
+            from fhe_evolve.llm.ensemble import LLMEnsemble
+            from fhe_evolve.prompt.templates import TemplateManager
+
+            self._guidance_llm = LLMEnsemble(config.llm.evaluator_models)
+            self._guidance_templates = TemplateManager(
+                custom_template_dir=config.prompt.template_dir
+            )
+            logger.info("Breakthrough guidance enabled")
 
         logger.info(f"Initialized process parallel controller with {self.num_workers} workers")
 
@@ -1357,6 +1396,135 @@ class ProcessParallelController:
 
         return self.database.get_best_program()
 
+    def _determine_mode(self, exploration_intensity: float) -> str:
+        """Map exploration intensity to a mode name for prompt context.
+
+        Low I_t (productive island)  → exploitation
+        High I_t (stagnant island)   → exploration
+        Middle range                 → random
+        """
+        cfg = self.adaptive_controller.config
+        # Divide the [i_min, i_max] range into thirds
+        low_threshold = cfg.i_min + (cfg.i_max - cfg.i_min) / 3.0
+        high_threshold = cfg.i_min + 2.0 * (cfg.i_max - cfg.i_min) / 3.0
+        if exploration_intensity <= low_threshold:
+            return "exploitation"
+        elif exploration_intensity >= high_threshold:
+            return "exploration"
+        return "random"
+
+    def _generate_breakthrough_guidance(self, iteration: int) -> Optional[str]:
+        """Generate LLM-based breakthrough guidance when search is stagnant.
+
+        Calls the evaluator LLM with guidance_system_message + guidance_user
+        templates, parses the JSON response, and formats each idea into the
+        breakthrough_guidance template.  Result is cached until the next
+        meta_pattern_window boundary.
+        """
+        if not self._guidance_llm or not self._guidance_templates:
+            return None
+
+        # Rate-limit: one guidance call per meta_pattern_window
+        window = self.adaptive_controller.config.meta_pattern_window
+        if iteration - self._guidance_iteration < window:
+            return self._cached_guidance
+
+        # Need guidance_system_message and guidance_user templates
+        try:
+            sys_msg = self._guidance_templates.get_template("guidance_system_message")
+            user_tmpl = self._guidance_templates.get_template("guidance_user")
+            bt_tmpl = self._guidance_templates.get_template("breakthrough_guidance")
+        except ValueError:
+            logger.debug("Guidance templates not available, skipping")
+            return None
+
+        # Build user prompt with current best and recent failures
+        best = self.database.get_best_program()
+        if not best:
+            return None
+
+        best_metrics_lines = []
+        for k, v in best.metrics.items():
+            if isinstance(v, (int, float)):
+                best_metrics_lines.append(f"{k}: {v}")
+        best_metrics_str = "\n".join(best_metrics_lines)
+
+        # Gather recent failed attempts from the last meta_pattern_window iterations
+        failed_strs = []
+        recent = self.adaptive_controller._recent_improvements[-window:]
+        for r in recent[-5:]:
+            desc = r.get("description", "")
+            reflection = r.get("reflection", "")
+            failed_strs.append(f"- {desc}: {reflection}")
+        failed_text = "\n".join(failed_strs) if failed_strs else "No recent attempts recorded."
+
+        user_prompt = user_tmpl.format(
+            language=self.config.language,
+            best_program=best.code[:4000],
+            best_metrics=best_metrics_str,
+            failed_attempts=failed_text,
+        )
+
+        # Call evaluator LLM
+        import asyncio
+        import json as _json
+
+        try:
+            response = asyncio.run(
+                self._guidance_llm.generate_with_context(
+                    system_message=sys_msg,
+                    messages=[{"role": "user", "content": user_prompt}],
+                    temperature=0.4,
+                    max_tokens=1000,
+                )
+            )
+        except Exception as exc:
+            logger.warning("Guidance LLM call failed: %s", exc)
+            return None
+
+        if not response:
+            return None
+
+        # Parse JSON array from response
+        import re
+
+        json_match = re.search(r"\[[\s\S]*\]", response)
+        if not json_match:
+            logger.warning("Guidance response did not contain a JSON array")
+            return None
+
+        try:
+            ideas = _json.loads(json_match.group())
+        except _json.JSONDecodeError as exc:
+            logger.warning("Guidance JSON parse failed: %s", exc)
+            return None
+
+        # Format each idea into breakthrough_guidance template
+        guidance_parts = []
+        for idea in ideas[:3]:  # Cap at 3 ideas
+            try:
+                part = bt_tmpl.format(
+                    idea=idea.get("idea", ""),
+                    description=idea.get("description", ""),
+                    target_objective=idea.get("target_objective", "both"),
+                    trade_off=idea.get("trade_off", "none"),
+                    cautions=idea.get("cautions", ""),
+                )
+                guidance_parts.append(part)
+            except (KeyError, TypeError):
+                continue
+
+        if not guidance_parts:
+            return None
+
+        self._cached_guidance = "\n\n".join(guidance_parts)
+        self._guidance_iteration = iteration
+        logger.info(
+            "Breakthrough guidance generated | iteration=%d ideas=%d",
+            iteration, len(guidance_parts),
+        )
+        return self._cached_guidance
+
     def _submit_iteration(
         self, iteration: int, island_id: Optional[int] = None
     ) -> Optional[Future]:
@@ -1400,12 +1568,22 @@ class ProcessParallelController:
                 meta_hints_list = ac.get_meta_hints()
                 meta_hints = "\n".join(f"- {h}" for h in meta_hints_list) if meta_hints_list else ""
 
+                # Determine search mode for prompt context
+                mode_name = self._determine_mode(exploration_intensity)
+
+                # Breakthrough guidance on global stagnation
+                guidance_text = ""
+                if ac.check_global_stagnation():
+                    guidance_text = self._generate_breakthrough_guidance(iteration) or ""
+
                 adaptive_params = {
                     "temperature_override": temperature,
                     "evaluation_feedback": eval_feedback,
                     "meta_hints": meta_hints,
                     "is_crossover": is_crossover,
                     "max_retries": ac.config.max_retries_on_parse_fail,
+                    "mode_name": mode_name,
+                    "guidance_text": guidance_text,
                 }
             else:
                 exploration_intensity = None

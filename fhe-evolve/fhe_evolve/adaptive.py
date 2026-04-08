@@ -534,13 +534,6 @@ class AdaptiveController:
                 )
                 break  # Only report the most common trade-off
 
-        # --- 4. Size trend ---
-        shrink_count = sum(1 for r in recent if r["child_len"] < r["parent_len"])
-        if shrink_count > len(recent) * 0.7:
-            hints.append("Trend: shorter expressions score higher. Focus on simplification.")
-        elif shrink_count < len(recent) * 0.3:
-            hints.append("Trend: structural expansion (vectorization, factoring) has been productive.")
-
         return hints[:self.config.max_meta_hints]
 
     # ------------------------------------------------------------------
@@ -602,14 +595,14 @@ class AdaptiveController:
 
         # Cost breakdown: identify what dominates weighted_cost
         if cost > 0:
-            # weighted_cost = scalar_ops*250 + VecMul*100 + rotations*50 + VecAdd*1
-            # Estimate scalar op contribution
-            scalar_op_cost_estimate = total_ops * 250 if total_ops else 0
-            rotation_cost_estimate = rotation_count * 50 if rotation_count else 0
-            if scalar_op_cost_estimate > cost * 0.5:
-                parts.append(f"BOTTLENECK: scalar operations dominate cost ({total_ops} ops × 250 = ~{total_ops*250}). Vectorize with VecAdd/VecMul to save ~{(total_ops*250 - total_ops):.0f} cost.")
+            # weighted_cost: ct×ct mul=200, rotation=150, mul-by-const=15, add=1
+            # Estimate dominant cost contributions
+            mul_cost_estimate = total_ops * 200 if total_ops else 0
+            rotation_cost_estimate = rotation_count * 150 if rotation_count else 0
+            if mul_cost_estimate > cost * 0.5:
+                parts.append(f"BOTTLENECK: multiplications dominate cost ({total_ops} ops × 200 = ~{total_ops*200}). Reduce ct×ct multiplications or restructure to expose constant operands (cost 15 instead of 200).")
             elif rotation_cost_estimate > cost * 0.3:
-                parts.append(f"BOTTLENECK: rotations account for {rotation_count}×50={rotation_count*50} of {cost:.0f} total cost. Fuse into VecAddRot/VecMulRot or eliminate unnecessary rotations.")
+                parts.append(f"BOTTLENECK: rotations account for {rotation_count}×150={rotation_count*150} of {cost:.0f} total cost. Fuse into VecAddRot/VecMulRot or eliminate unnecessary rotations.")
 
         # Mul depth analysis
         if reference_metrics:
