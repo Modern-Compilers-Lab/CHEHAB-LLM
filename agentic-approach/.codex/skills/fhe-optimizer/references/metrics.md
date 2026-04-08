@@ -74,9 +74,9 @@ For comparing candidates when actual execution is unavailable:
 1. **multiplicative_depth** (lower is better) — highest priority
 2. **weighted_proxy_cost** (lower is better) — FHE-calibrated cost
 
-A candidate that improves one objective without worsening the other is always
-better. A candidate that improves both dominates and replaces weaker solutions.
-Trade-offs (better on one, worse on the other) should both be kept alive.
+A candidate that improves both objectives dominates and replaces weaker solutions.
+Trade-offs (better on one, worse on the other) should both be kept alive until
+measured evidence separates them.
 
 In actual mode, rank by:
 
@@ -97,18 +97,6 @@ In actual mode, rank by:
    `multiplicative_depth`.
 5. Layout-changing rewrites are valid candidates. Do not penalize layout changes
    directly; penalize only measured or proxy cost regressions.
-
-## Search-Space Efficiency Heuristics
-
-Use bounded, diversity-aware search rather than a single greedy path:
-
-1. Maintain 4-8 active candidates per round.
-2. Generate 4-12 expansions per candidate (mix algebraic + vector/layout
-   transformations).
-3. Deduplicate by canonical expression string.
-4. Drop candidates that are worse on BOTH tracked objectives than another candidate.
-5. Run actual HE checks on top 2-3 candidates per round.
-6. Stop when no frontier improvement appears for 2-3 rounds.
 
 ## Delta Reporting
 

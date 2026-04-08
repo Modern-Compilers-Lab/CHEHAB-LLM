@@ -77,8 +77,7 @@ When only proxy metrics are available, use two objectives (both minimised):
 2. **Weighted execution cost** — captures the mix of expensive operations (multiplications,
    rotations) and cheap ones (additions), weighted by their real FHE cost ratios.
 
-A candidate that improves one objective without worsening the other is always
-preferred. When candidates trade off (better depth, worse cost or vice versa),
+When candidates trade off (better depth, worse cost or vice versa),
 keep both alive until real execution can arbitrate.
 
 When real execution metrics are available, prioritize:
@@ -96,17 +95,9 @@ Allowing layout changes requires stronger validation discipline:
   why the candidate is still considered.
 - Keep a verified-safe fallback candidate.
 
-## 8) High-Value Heuristics
+## 8) High-Value Patterns
 
 - Prefer rewrites that reduce deep multiplication bottlenecks.
-- Avoid over-packing that creates heavy lane movement.
 - Group computations that naturally share aligned operands.
 - Reassess candidate quality after each round with both structural and runtime
   signals.
-
-## 9) Practical Conclusion
-
-Strong FHE optimization comes from jointly handling arithmetic structure and
-data layout under a budgeted search process. The best candidates are rarely the
-ones with only the fewest nodes; they are the ones that balance depth, movement
-cost, and measured runtime.

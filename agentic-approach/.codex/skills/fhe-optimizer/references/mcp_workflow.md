@@ -82,28 +82,9 @@ When runtime is expensive, rank candidates with local proxy metrics:
 2. `weighted_proxy_cost` (lower is better — captures multiplications, rotations, and
    the pt-ct distinction; see references/metrics.md for the weight table)
 
-A candidate that improves one objective without worsening the other is always
-better. Keep both sides of a trade-off alive until actual execution arbitrates.
-
 Then run actual MCP execution on top candidates (usually top 2-3) before final recommendation.
 If you run an actual check, use only
 `chehab.run_veclang_expression` or `chehab.run_veclang_expression_repeated`.
-
-## Smart Multi-Candidate Search
-
-Recommended strategy:
-
-1. Start from baseline plus a small diverse seed set.
-2. Keep a bounded active set (4-8 candidates).
-3. For each candidate, generate mixed rewrite classes:
-   - algebraic reassociation/distribution/factoring
-   - vectorization/fusion rewrites
-   - layout-changing rewrites (packing, rotations, lane regrouping)
-4. Rank with estimated metrics and keep only non-dominated candidates.
-5. Run actual checks only for top 2-3 candidates each round.
-6. Continue until plateau (no improvement for 2-3 rounds) or budget limit.
-
-This balances exploration breadth with runtime cost.
 
 ## Mode Selection Heuristic
 
@@ -119,12 +100,9 @@ Use estimated mode when:
 
 Always perform at least one final actual check if feasible.
 
-## Reporting Rule
+## Output Constraints
 
-For the lite schema used by this skill:
+The output JSON schema is defined in SKILL.md. Two reminders for MCP runs:
 
-- Do not emit legacy fields such as `mcp_tools_used` or `equivalence_report`.
-- Keep rationale in `think` only.
-
-When output layout differs from baseline, include that fact explicitly in
-`think`.
+- Do not add fields beyond those in the `lite-1.0` schema.
+- If final output layout differs from baseline, state that in `think`.

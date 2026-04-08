@@ -1,7 +1,7 @@
 interface:
   display_name: "FHE VecLang Optimizer"
   short_description: "Optimize VecLang FHE circuits safely"
-  default_prompt: "Use $fhe-optimizer to optimize this VecLang expression with a slot-first strategy: compare dense packing vs controlled zero/non-zero gaps to minimize downstream rotations while preserving layout compatibility where useful, derive `input_slot_count` from symbol semantics instead of benchmark suffixes, keep `vector_width` and input policy fixed across comparisons, verify equivalence with the local tools, and call chehab.run_veclang_expression_repeated (or chehab.run_veclang_expression when needed) for actual HE runtime/noise metrics."
+  default_prompt: "Use $fhe-optimizer to optimize this VecLang expression: minimize multiplicative_depth and weighted_proxy_cost, derive `input_slot_count` from symbol semantics instead of benchmark suffixes, keep `vector_width` and input policy fixed across comparisons, verify equivalence with the local tools, and call chehab.run_veclang_expression_repeated (or chehab.run_veclang_expression when needed) for actual HE runtime/noise metrics."
 
 policy:
   allow_implicit_invocation: true
