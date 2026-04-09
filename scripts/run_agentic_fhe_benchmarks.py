@@ -357,16 +357,17 @@ def reserve_unique_prefix(prefix: Path) -> Path:
 
 
 def build_claude_command(args: argparse.Namespace, message_file: Path) -> list[str]:
-    cmd = [args.claude_bin, "exec", "--cd", str(args.workdir)]
+    # Claude Code CLI v2+: non-interactive mode uses `claude -p` (print),
+    # prompt is read from stdin, output goes to stdout.
+    cmd = [args.claude_bin, "-p"]
+    # Skip permission prompts so the agent can run tools without interactive approval.
     if args.full_auto:
-        cmd.append("--full-auto")
-    if args.skip_git_repo_check:
-        cmd.append("--skip-git-repo-check")
+        cmd.extend(["--permission-mode", "bypassPermissions"])
+    # Grant the agent access to the working directory (workdir is also the cwd).
+    cmd.extend(["--add-dir", str(args.workdir)])
     if args.model:
-        cmd.extend(["-m", args.model])
-    cmd.extend(["-o", str(message_file)])
+        cmd.extend(["--model", args.model])
     cmd.extend(args.extra_arg)
-    cmd.append("-")
     return cmd
 
 
