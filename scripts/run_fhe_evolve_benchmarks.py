@@ -114,6 +114,24 @@ def sanitize_filename(text: str) -> str:
     return cleaned or "benchmark"
 
 
+def find_output_dir_by_name(raw_dir: Path, name: str) -> Optional[Path]:
+    """Locate an existing NNN_<safe_name> output directory by benchmark name.
+
+    Used by the re-extract flow, where run_idx numbering is not known up front.
+    """
+    if not raw_dir.is_dir():
+        return None
+    safe = sanitize_filename(name)
+    pattern = re.compile(r"^\d{3}_(.+)$")
+    for candidate in sorted(raw_dir.iterdir()):
+        if not candidate.is_dir():
+            continue
+        match = pattern.match(candidate.name)
+        if match and match.group(1) == safe:
+            return candidate
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Infer slot count / vector width from benchmark name
 # ---------------------------------------------------------------------------
@@ -241,6 +259,125 @@ def read_best_expression(output_dir: Path) -> tuple[str, dict[str, Any], dict[st
 
 
 # ---------------------------------------------------------------------------
+# Evolution trace summarization
+# ---------------------------------------------------------------------------
+
+def summarize_trace(trace_path: Path) -> dict[str, Any]:
+    """Parse evolution_trace.jsonl and compute compact per-run statistics.
+
+    Aggregates model/mutation usage, timing, success rate, and a sparse
+    convergence curve (one point per improvement). Safe to call on
+    missing or partially-written traces.
+    """
+    if not trace_path.exists() or not trace_path.is_file():
+        return {}
+
+    total = 0
+    successful = 0
+    model_counts: dict[str, int] = {}
+    mutation_counts: dict[str, int] = {}
+    island_counts: dict[str, int] = {}
+    iteration_times: list[float] = []
+    llm_times: list[float] = []
+    eval_times: list[float] = []
+
+    best_so_far = float("-inf")
+    first_hit_best_iteration: int | None = None
+    first_hit_best_wall_clock: float | None = None
+    t0: float | None = None
+    convergence_curve: list[dict[str, Any]] = []
+
+    try:
+        with trace_path.open("r", encoding="utf-8") as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(entry, dict):
+                    continue
+
+                total += 1
+
+                ts = entry.get("timestamp")
+                if t0 is None and isinstance(ts, (int, float)):
+                    t0 = float(ts)
+
+                meta = entry.get("metadata") or {}
+                if isinstance(meta, dict):
+                    model = meta.get("model_used")
+                    if isinstance(model, str):
+                        model_counts[model] = model_counts.get(model, 0) + 1
+                    mtype = meta.get("mutation_type")
+                    if isinstance(mtype, str):
+                        mutation_counts[mtype] = mutation_counts.get(mtype, 0) + 1
+                    for key, bucket in (
+                        ("iteration_time", iteration_times),
+                        ("llm_generation_time", llm_times),
+                        ("evaluation_time", eval_times),
+                    ):
+                        v = meta.get(key)
+                        if isinstance(v, (int, float)) and not isinstance(v, bool):
+                            bucket.append(float(v))
+
+                island = entry.get("island_id")
+                if isinstance(island, int):
+                    key = f"island_{island}"
+                    island_counts[key] = island_counts.get(key, 0) + 1
+
+                child = entry.get("child_metrics") or {}
+                if not isinstance(child, dict):
+                    continue
+                correctness = child.get("correctness")
+                score = child.get("combined_score")
+                iteration = entry.get("iteration")
+
+                if correctness == 1.0 and isinstance(score, (int, float)) and not isinstance(score, bool):
+                    successful += 1
+                    score_f = float(score)
+                    if score_f > best_so_far:
+                        best_so_far = score_f
+                        if isinstance(iteration, int):
+                            first_hit_best_iteration = iteration
+                            convergence_curve.append({
+                                "iteration": iteration,
+                                "best_score": round(score_f, 6),
+                            })
+                        if isinstance(ts, (int, float)) and t0 is not None:
+                            first_hit_best_wall_clock = float(ts) - t0
+    except (OSError, UnicodeDecodeError):
+        return {}
+
+    def _mean(xs: list[float]) -> float | None:
+        return round(sum(xs) / len(xs), 3) if xs else None
+
+    summary: dict[str, Any] = {
+        "total_trace_entries": total,
+        "successful_mutations": successful,
+        "success_rate": round(successful / total, 4) if total else None,
+        "model_usage_counts": model_counts,
+        "mutation_type_counts": mutation_counts,
+        "island_activity_counts": island_counts,
+        "mean_iteration_time_s": _mean(iteration_times),
+        "mean_llm_generation_time_s": _mean(llm_times),
+        "mean_evaluation_time_s": _mean(eval_times),
+        "total_evolution_time_s": round(sum(iteration_times), 3) if iteration_times else None,
+        "first_hit_best_iteration": first_hit_best_iteration,
+        "first_hit_best_wall_clock_s": (
+            round(first_hit_best_wall_clock, 3)
+            if first_hit_best_wall_clock is not None
+            else None
+        ),
+        "best_score_reached": round(best_so_far, 6) if best_so_far > float("-inf") else None,
+        "convergence_curve": convergence_curve,
+    }
+    return summary
+
+
+# ---------------------------------------------------------------------------
 # Build lite-1.0 record from fhe-evolve results
 # ---------------------------------------------------------------------------
 
@@ -281,6 +418,7 @@ def build_lite_record(
     error: str,
     schema_version: str,
     evolution_summary: dict[str, Any] | None = None,
+    trace_summary: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a lite-1.0 record from fhe-evolve output metrics."""
 
@@ -333,10 +471,13 @@ def build_lite_record(
     if error:
         record["error"] = error
 
-    # Add fhe-evolve-specific metrics
+    # Add fhe-evolve-specific metrics (flat; nested structures preserved in evolution_summary)
+    op_counts = evolve_metrics.get("operation_counts")
+    compiler_evaluated = evolve_metrics.get("compiler_evaluated")
     record["fhe_evolve_metrics"] = {
         "combined_score": _f(evolve_metrics.get("combined_score")),
         "correctness": _f(evolve_metrics.get("correctness")),
+        "compiler_evaluated": bool(compiler_evaluated) if compiler_evaluated is not None else None,
         "raw_weighted_cost": _f(evolve_metrics.get("raw_weighted_cost")),
         "raw_rotation_count": _i(evolve_metrics.get("raw_rotation_count")),
         "raw_total_ops": _i(evolve_metrics.get("raw_total_ops")),
@@ -345,15 +486,22 @@ def build_lite_record(
         "vectorization_ratio": _f(evolve_metrics.get("vectorization_ratio")),
         "rotation_share": _f(evolve_metrics.get("rotation_share")),
         "runtime_cv": _f(evolve_metrics.get("runtime_cv")),
+        "execution_time_ms": _f(evolve_metrics.get("execution_time_ms")),
         "robust_execution_time_ms": _f(evolve_metrics.get("robust_execution_time_ms")),
         "reference_execution_time_ms": _f(evolve_metrics.get("reference_execution_time_ms")),
         "runtime_component": _f(evolve_metrics.get("runtime_component")),
         "runtime_confidence": _f(evolve_metrics.get("runtime_confidence")),
+        "remaining_noise_budget": _i(evolve_metrics.get("remaining_noise_budget")),
+        "operation_counts": op_counts if isinstance(op_counts, dict) else None,
     }
 
     # Add evolution summary (iterations, improvements, convergence data)
     if evolution_summary:
         record["evolution_summary"] = evolution_summary
+
+    # Add trace summary (per-iteration stats, convergence curve, model usage)
+    if trace_summary:
+        record["trace_summary"] = trace_summary
 
     return record
 
@@ -438,6 +586,15 @@ def parse_args() -> argparse.Namespace:
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         help="FHE-Evolve log level",
     )
+    parser.add_argument(
+        "--reextract-only", action="store_true",
+        help=(
+            "Skip running fhe-evolve entirely; re-parse existing per-benchmark "
+            "output directories and refresh their rows in the JSON (metrics, "
+            "evolution_summary, trace_summary). Preserves original "
+            "status/error/elapsed/run_utc from existing rows."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -503,6 +660,66 @@ def main() -> int:
 
     for run_idx, case in enumerate(selected, start=1):
         safe_name = sanitize_filename(case.name)
+
+        # ---- Re-extract mode: skip subprocess, just re-parse existing dir ----
+        if args.reextract_only:
+            existing = next(
+                (r for r in results
+                 if (r.get("benchmark_name") or "").strip() == case.name),
+                None,
+            )
+            if existing is None:
+                # No prior row for this benchmark — nothing to refresh.
+                continue
+
+            benchmark_output_dir = find_output_dir_by_name(args.raw_dir, case.name)
+            if benchmark_output_dir is None or not benchmark_output_dir.is_dir():
+                print(f"[{run_idx:03d}/{len(selected):03d}] {case.name}: no output dir, skipping")
+                continue
+
+            print(f"[{run_idx:03d}/{len(selected):03d}] {case.name} <- {benchmark_output_dir.name}")
+
+            try:
+                optimized_expression, evolve_metrics, evolution_summary = read_best_expression(benchmark_output_dir)
+            except Exception as exc:
+                print(f"    -> reextract_error: {type(exc).__name__}: {exc}")
+                continue
+
+            trace_summary = summarize_trace(benchmark_output_dir / "evolution_trace.jsonl")
+
+            # Preserve the original run's status, error, elapsed time, and run_utc.
+            preserved_status = existing.get("status", "completed") or "completed"
+            preserved_error = existing.get("error", "") or ""
+            try:
+                preserved_elapsed = float(existing.get("elapsed_seconds", 0.0) or 0.0)
+            except (TypeError, ValueError):
+                preserved_elapsed = 0.0
+
+            record = build_lite_record(
+                benchmark_name=case.name,
+                input_expression=case.expression,
+                optimized_expression=optimized_expression,
+                evolve_metrics=evolve_metrics,
+                elapsed_seconds=preserved_elapsed,
+                status=preserved_status,
+                error=preserved_error,
+                schema_version=args.schema_version,
+                evolution_summary=evolution_summary or None,
+                trace_summary=trace_summary or None,
+            )
+            # Keep original timestamp so re-extract doesn't masquerade as a fresh run.
+            if existing.get("run_utc"):
+                record["run_utc"] = existing["run_utc"]
+
+            upsert_record(results, record)
+            write_results(args.output_json, results)
+
+            score = evolve_metrics.get("combined_score") if isinstance(evolve_metrics, dict) else None
+            score_str = f", score={score:.2f}" if isinstance(score, (int, float)) else ""
+            print(f"    -> reextracted (status={preserved_status}{score_str})")
+            continue
+
+        # ---- Normal run path ----
         benchmark_output_dir = args.raw_dir / f"{run_idx:03d}_{safe_name}"
         print(f"[{run_idx:03d}/{len(selected):03d}] {case.name} (line {case.line_no})")
 
@@ -596,6 +813,8 @@ def main() -> int:
 
         elapsed = time.time() - started
 
+        trace_summary = summarize_trace(benchmark_output_dir / "evolution_trace.jsonl")
+
         record = build_lite_record(
             benchmark_name=case.name,
             input_expression=case.expression,
@@ -606,6 +825,7 @@ def main() -> int:
             error=error_text,
             schema_version=args.schema_version,
             evolution_summary=evolution_summary or None,
+            trace_summary=trace_summary or None,
         )
 
         if args.allow_duplicate_benchmarks:
