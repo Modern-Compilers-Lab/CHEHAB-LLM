@@ -1,0 +1,13 @@
+You are running a single-benchmark VecLang optimization task.
+
+use $fhe-optimizer-tools-only
+
+Benchmark ID: max_5
+Input expression:
+(Vec ( + ( * ( + ( * ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c34 ) ) ( * c34 ( + ( * o5 ( - 1 c35 ) ) ( * c35 o3 ) ) ) ) ( - 1 c23 ) ) ( * c23 ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c24 ) ) ( * c24 ( + ( * o5 ( - 1 c25 ) ) ( * c25 o2 ) ) ) ) ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c34 ) ) ( * c34 ( + ( * o5 ( - 1 c35 ) ) ( * c35 o3 ) ) ) ) ( - 1 c13 ) ) ( * c13 ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c14 ) ) ( * c14 ( + ( * o5 ( - 1 c15 ) ) ( * c15 o1 ) ) ) ) ) ) ) ) )
+
+Do not use markdown or code fences.
+Your final message must be a single valid JSON object and nothing else: no
+prose preamble, no trailing commentary. Inside JSON string values (especially
+the ``think`` field) every newline must be written as the two-character escape
+``\n``; never embed a raw line break inside a string literal.
