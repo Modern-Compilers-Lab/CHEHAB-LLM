@@ -426,15 +426,33 @@ def reserve_unique_prefix(prefix: Path) -> Path:
         run_no += 1
 
 
-def build_opencode_command(args: argparse.Namespace, prompt: str) -> list[str]:
+def build_opencode_command(
+    args: argparse.Namespace,
+    prompt: str,
+    prompt_path: Path | None = None,
+) -> list[str]:
     # OpenCode non-interactive mode uses `opencode run [message..]`.
+    #
+    # When a ``prompt_path`` is provided AND the rendered prompt exceeds a
+    # safety threshold for ARG_MAX (Linux ~128KB, leaving headroom for env
+    # vars), we pass OpenCode's ``{file:PATH}`` substitution token as the
+    # positional message instead of the prompt itself. OpenCode inlines the
+    # file contents at agent dispatch time, so the exec argv stays small
+    # regardless of benchmark size. Below the threshold we keep the inline
+    # form for simpler debugging (prompt visible in `ps`).
     cmd = [args.opencode_bin, "run", "--dir", str(args.workdir)]
     if args.model:
         cmd.extend(["--model", args.model])
     if args.agent:
         cmd.extend(["--agent", args.agent])
     cmd.extend(args.extra_arg)
-    cmd.append(prompt)
+
+    ARG_SAFE_BYTES = 64 * 1024  # well under Linux ARG_MAX (~128KB) with margin
+    prompt_bytes = len(prompt.encode("utf-8", errors="replace"))
+    if prompt_path is not None and prompt_bytes > ARG_SAFE_BYTES:
+        cmd.append(f"{{file:{prompt_path}}}")
+    else:
+        cmd.append(prompt)
     return cmd
 
 
@@ -739,7 +757,7 @@ def main() -> int:
         prompt = template.format(benchmark_name=case.name, expression=case.expression)
         prompt_path.write_text(prompt, encoding="utf-8")
 
-        cmd = build_opencode_command(args=args, prompt=prompt)
+        cmd = build_opencode_command(args=args, prompt=prompt, prompt_path=prompt_path)
         print(f"[{run_idx:03d}/{len(selected):03d}] {case.name} (line {case.line_no})")
 
         # Set up environment for tool tracing
@@ -808,6 +826,20 @@ def main() -> int:
                 parse_error = None
             elif parse_error == "missing_or_empty_message_file":
                 parse_error = f"stdout_fallback_{fallback_err}"
+
+        # When both message file and stdout are empty, opencode died before
+        # producing output. Surface a compact stderr excerpt in the console
+        # log so the operator doesn't have to cat per-run .stderr.log files.
+        if parsed_payload is None and not last_stdout.strip():
+            stderr_excerpt = (last_stderr or "").strip().splitlines()
+            if stderr_excerpt:
+                snippet = " | ".join(stderr_excerpt[-6:])
+                if len(snippet) > 600:
+                    snippet = snippet[:600] + "…"
+                print(f"    opencode stderr: {snippet}")
+            else:
+                print("    opencode stderr: <empty>  (exit_code="
+                      f"{exit_code}, run_error={run_error})")
 
         if parsed_payload is not None:
             json_path.write_text(

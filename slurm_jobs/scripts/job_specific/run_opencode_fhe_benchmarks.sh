@@ -82,11 +82,37 @@ main() {
             return 1
         fi
         log_info "OpenCode CLI: $(command -v "$OPENCODE_BIN")"
+        log_info "OpenCode version: $("$OPENCODE_BIN" --version 2>&1 | head -1 || echo '<unknown>')"
 
-        # Heuristic auth check — warn if no common key is set.
-        if [[ -z "${OPENROUTER_API_KEY:-}" && -z "${ANTHROPIC_API_KEY:-}" && -z "${OPENAI_API_KEY:-}" ]]; then
-            log_warn "No OPENROUTER_API_KEY / ANTHROPIC_API_KEY / OPENAI_API_KEY in env."
-            log_warn "OpenCode may fail to authenticate. Export a key before submitting or rely on ~/.config/opencode auth."
+        # Strict auth check — fail fast rather than burning through 71 empty runs.
+        # The selected model slug drives which key is required.
+        local _need_key=""
+        case "$MODEL" in
+            openrouter/*)  _need_key="OPENROUTER_API_KEY" ;;
+            anthropic/*)   _need_key="ANTHROPIC_API_KEY"  ;;
+            openai/*)      _need_key="OPENAI_API_KEY"     ;;
+            "")            _need_key="OPENROUTER_API_KEY" ;;  # default in opencode.json is openrouter
+            *)             _need_key=""                   ;;  # unknown provider — let opencode decide
+        esac
+        if [[ -n "$_need_key" ]]; then
+            if [[ -z "${!_need_key:-}" ]]; then
+                log_error "Required env var $_need_key is NOT set in the job environment."
+                log_error "Export it in your login shell (so sbatch --export=ALL can pick it up)"
+                log_error "or add it to ~/.bashrc on the cluster."
+                log_error "Abort rather than submit 71 failing API calls."
+                return 1
+            fi
+            log_info "$_need_key: <set, ${#_need_key} chars>"
+        fi
+
+        # Verify opencode.json exists at the workdir (required for --agent resolution).
+        if [[ -n "$AGENT" ]]; then
+            if [[ ! -f "$WORKDIR/opencode.json" ]]; then
+                log_error "AGENT=$AGENT requested but no opencode.json at $WORKDIR"
+                log_error "opencode --dir resolves agents relative to this directory."
+                return 1
+            fi
+            log_info "opencode.json: $WORKDIR/opencode.json"
         fi
     fi
 
