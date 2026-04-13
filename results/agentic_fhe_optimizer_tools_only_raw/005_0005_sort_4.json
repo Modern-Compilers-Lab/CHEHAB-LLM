@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 135.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( * ( + ( * ( + ( * o3214 ( - 1 c34 ) ) ( * c34 ( + ( * ( + ( * o4321 ( - 1 c34 ) ) ( * c34 o3421 ) ) ( - 1 c24 ) ) ( * c24 ( + ( * o3241 ( - 1 c14 ) ) ( * c14 o3214 ) ) ) ) ) ) ( - 1 c23 ) ) ( * c23 ( + ( * ( + ( * o2314 ( - 1 c24 ) ) ( * c24 ( + ( * ( - 1 c34 ) ( + ( * o4231 ( - 1 c24 ) ) ( * c24 o2431 ) ) ) ( * c34 ( + ( * o2341 ( - 1 c14 ) ) ( * c14 o2314 ) ) ) ) ) ) ( - 1 c13 ) ) ( * c13 ( + ( * o2134 ( - 1 c24 ) ) ( * c24 ( + ( * ( - 1 c14 ) ( + ( * o4213 ( - 1 c24 ) ) ( * c24 o2413 ) ) ) ( * c14 ( + ( * o2143 ( - 1 c34 ) ) ( * c34 o2134 ) ) ) ) ) ) ) ) ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( - 1 c13 ) ( + ( * o3124 ( - 1 c34 ) ) ( * c34 ( + ( * ( - 1 c14 ) ( + ( * o4312 ( - 1 c34 ) ) ( * c34 o3412 ) ) ) ( * c14 ( + ( * o3142 ( - 1 c24 ) ) ( * c24 o3124 ) ) ) ) ) ) ) ( * c13 ( + ( * ( - 1 c23 ) ( + ( * o1324 ( - 1 c14 ) ) ( * c14 ( + ( * ( - 1 c34 ) ( + ( * o4132 ( - 1 c14 ) ) ( * c14 o1432 ) ) ) ( * c34 ( + ( * o1342 ( - 1 c24 ) ) ( * c24 o1324 ) ) ) ) ) ) ) ( * c23 ( + ( * o1234 ( - 1 c14 ) ) ( * c14 ( + ( * ( - 1 c24 ) ( + ( * o4123 ( - 1 c14 ) ) ( * c14 o1423 ) ) ) ( * c24 ( + ( * o1243 ( - 1 c34 ) ) ( * c34 o1234 ) ) ) ) ) ) ) ) ) ) ) ) )",
+    "optimized_expression": "(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ o3421 (* c24 (- (+ o3241 (* c14 (- o3214 o3241))) o3421))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) o2431) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) o2413) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) o3412) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) o1432) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) o1423) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost (mul=200, add=1, sub=1).\n\nBaseline analysis: The expression is a depth-6 decision tree over 6 binary comparison variables (c12, c13, c14, c23, c24, c34) selecting among 24 o_perm variables representing permutation outcomes. Metrics: mul_depth=6, expr_depth=15, ops=117 (Vec:1, +:29, *:58, -:29), proxy_cost=11658.\n\nStep 1 — Truth table analysis: Assigned each of the 24 o_perm variables a unique integer (1..24) and enumerated all 64 binary c-bit combinations. Result: none of the 6 o4xxx variables (o4321, o4231, o4213, o4312, o4132, o4123) ever appears in the output. Investigating why: each o4xxx variable appears inside a MUX(c_var, o4xxx, oYYYY) that is always multiplied by the same c_var at an outer level. For example, (+ (* o4321 (- 1 c34)) (* c34 o3421)) appears inside (* c34 ...), giving c34*(o4321*(1-c34) + c34*o3421) = c34^2*o3421 = c34*o3421, so o4321 is dead. This pattern holds for all 6 o4xxx variables: each appears in a position of the form c*(1-c)*X = 0 or (1-c)*c*X = 0, making them structurally dead.\n\nStep 2 — Context propagation optimization: Implemented a transform that, when computing (* c_var EXPR), substitutes c_var=1 throughout EXPR and simplifies (eliminating 0-multiplications and identity multiplications). Similarly for (* (1-c_var) EXPR): substitute c_var=0. This propagated bit constraints into subexpressions and eliminated all dead o4xxx branches. Applied recursively throughout the tree. Result after context propagation: muls=46, adds=23, subs=23, total_ops=93, proxy=9246. The 6 dead o4xxx variables were completely eliminated, and the expressions contracted accordingly.\n\nStep 3 — Leaf-A MUX transform: Identified patterns of the form (+ (* oA (- 1 c)) (* c B)) where oA is a leaf variable (any o_perm var). Replaced with (+ oA (* c (- B oA))). This converts two multiplications to one: the oA*(1-c) multiplication is eliminated, and since oA is a leaf, duplicating it in (- B oA) costs zero. Applied recursively throughout the tree. Result after leaf-A transform on context-propagated expression: muls=33, adds=23, subs=23, total_ops=80, proxy=6646.\n\nStep 4 — Second iteration: Applied context propagation again after the leaf-A transform to check for newly exposed patterns. No further improvement (metrics stable at 33 muls).\n\nDepth analysis: The multiplicative_depth remains 6 throughout. This is inherent to the 3-level nested MUX structure: outer MUX on c12/c13 contributes 2 levels (*(1-c12) and *c12), middle MUX on c23/c13 contributes 2 more, innermost MUX on c14/c24/c34 contributes 2 more = 6 total. Reducing depth would require flattening into a sum-of-products formula, which would require knowing which o_perm variables correspond to the same underlying input element — not verifiable without additional semantic information.\n\nRejected alternatives:\n1. Second-level MUX transforms (A complex, B complex): neutral or worse due to duplication costs. After leaf-A transforms, second-level A terms are expressions like (+ oX (* c (- oY oX))) with 1 mul; applying the transform again at that level duplicates A, adding 1 mul for 1 mul saved = net 0.\n2. Full flat-sum expansion using c^2=c identity: expanded to 8 muls per subtree vs 6 in leaf-transform form — worse.\n3. Flat-product formula (depth 3): would require depth-3 indicators per permutation; could not verify equivalence without knowing o_perm-to-input mapping.\n\nEquivalence verification: 500 random tests with all 24 o_perm variables set to distinct random floats and c-bit variables drawn uniformly from {0,1}. Zero discrepancies between original and optimized expression outputs.\n\nReal execution: baseline 5576ms (noise=163), optimized 3518ms (noise=165). 37% execution time reduction, noise budget preserved. Final selection: the combined context-propagation + leaf-A MUX transform is selected as the best achievable optimization without depth reduction.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 6,
+        "expression_depth": 15,
+        "total_operations": 117,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 29,
+          "*": 58,
+          "-": 29
+        }
+      },
+      "after": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 80,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 23,
+          "*": 33,
+          "-": 23
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 5576.33,
+        "remaining_noise_budget": 163.0
+      },
+      "after": {
+        "execution_time_ms": 3518.37,
+        "remaining_noise_budget": 164.67
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)) (+ in_1_1 (* in_1_2 2)) (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))) (+ (+ (- in_0_2) (+ (* in_0_1 -2) (- in_0_0))) (+ in_2_2 (+ (* in_2_1 2) in_2_0))) (+ (+ (- in_0_1) (* in_0_2 -2)) (+ in_2_1 (* in_2_2 2))) (+ (- in_1_1) (* in_1_0 -2)) (+ (- in_1_2) (+ (* in_1_1 -2) (- in_1_0))) (+ (- in_1_1) (* in_1_2 -2)))",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_1 (+ in_1_2 in_1_2)) (+ (+ (- in_0_1) (- (+ in_0_0 in_0_0))) (+ in_2_1 (+ in_2_0 in_2_0))) (+ (+ (- in_0_2) (+ (- (+ in_0_1 in_0_1)) (- in_0_0))) (+ in_2_2 (+ (+ in_2_1 in_2_1) in_2_0))) (+ (+ (- in_0_1) (- (+ in_0_2 in_0_2))) (+ in_2_1 (+ in_2_2 in_2_2))) (+ (- in_1_1) (- (+ in_1_0 in_1_0))) (+ (- in_1_2) (+ (- (+ in_1_1 in_1_1)) (- in_1_0))) (+ (- in_1_1) (- (+ in_1_2 in_1_2))))"
+  },
+  "think": "<think>OBJECTIVE AND CONSTRAINTS:\nMinimize multiplicative_depth (primary) and weighted_proxy_cost (primary), with remaining_noise_budget as a validity gate. The expression is a 9-lane VecLang vector. Layout changes are permitted.\n\nBASELINE ANALYSIS:\nThe input has 9 lanes with the following semantic structure:\n- Lane 0: in_1_1 + 2*in_1_0\n- Lane 1: in_1_2 + 2*in_1_1 + in_1_0\n- Lane 2: in_1_1 + 2*in_1_2\n- Lane 3: (in_2_1 + 2*in_2_0) - (in_0_1 + 2*in_0_0)\n- Lane 4: (in_2_2 + 2*in_2_1 + in_2_0) - (in_0_2 + 2*in_0_1 + in_0_0)\n- Lane 5: (in_2_1 + 2*in_2_2) - (in_0_1 + 2*in_0_2)\n- Lanes 6,7,8: negatives of lanes 0,1,2 respectively\nBaseline metrics: multiplicative_depth=1, expression_depth=6, total_ops=40, op_counts={Vec:1, +:19, *:12, -:8}, weighted_proxy_cost=207 (12 mul_by_const @ 15 each = 180, 19 adds @ 1 = 19, 8 negs @ 1 = 8).\nAll 12 multiplications are by plaintext constants (2 or -2), giving multiplicative_depth=1.\n\nCANDIDATE EXPLORATION:\nKey observation: all multiplications are scalar constant multiplications (* x 2) or (* x -2). These can be replaced by additions without any ciphertext-ciphertext multiplication:\n- (* x 2) -> (+ x x): eliminates mul_by_const (cost 15), adds one add (cost 1), net save = 14 per occurrence.\n- (* x -2) -> (- (+ x x)): eliminates mul_by_const (cost 15), adds one neg (cost 1) + one add (cost 1), net save = 13 per occurrence.\nThis also reduces multiplicative_depth from 1 to 0, which is a primary objective improvement.\n\nCandidate 1 (selected): Replace all 6 (* x 2) with (+ x x) and all 6 (* x -2) with (- (+ x x)).\nResulting metrics: multiplicative_depth=0, expression_depth=7, total_ops=46, op_counts={Vec:1, +:31, -:14}, weighted_proxy_cost=45.\nCost breakdown: 31 adds @ 1 = 31, 14 negs @ 1 = 14, 0 muls = 0. Total = 45 vs baseline 207.\n\nREJECTED ALTERNATIVES:\n- Keep baseline as-is: weighted_proxy_cost=207, multiplicative_depth=1. Dominated.\n- Replace (* x -2) with (+ (- x) (- x)) instead: saves 12 per occurrence vs 13. Slightly worse than (- (+ x x)) due to one extra negation per replacement. Rejected in favor of selected candidate.\n- Any rotation-based restructuring: no rotations exist in baseline; introducing them would increase rotation cost (150 each) with no clear benefit for this additive structure. Rejected.\n\nEQUIVALENCE VERIFICATION:\nVerified using strict_contract() (full shape and lane equality). Result: proved via symbolic normalization. All 9 lanes are semantically identical after the constant-to-addition rewriting.\n\nREAL EXECUTION:\nBaseline: mean_execution_time_ms=208.87, mean_remaining_noise_budget=335.\nOptimized: mean_execution_time_ms=163.56, mean_remaining_noise_budget=359.\nThe optimized version is ~21.6% faster in real execution and has a higher noise budget (359 vs 335), confirming the improvement. Noise budget is healthy (well above 0) for both.\n\nFINAL DECISION:\nThe selected candidate achieves: multiplicative_depth 1->0, weighted_proxy_cost 207->45 (78% reduction), execution_time_ms 208.87->163.56 (21.6% faster), noise_budget 335->359 (improved). All objectives improved. Verification proved with strict_contract. This is the best achievable transformation given the pure-additive structure of the benchmark.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 40,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 19,
+          "*": 12,
+          "-": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 7,
+        "total_operations": 46,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "-": 14
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 208.87,
+        "remaining_noise_budget": 335.0
+      },
+      "after": {
+        "execution_time_ms": 163.56,
+        "remaining_noise_budget": 359.0
+      }
+    }
+  }
+}

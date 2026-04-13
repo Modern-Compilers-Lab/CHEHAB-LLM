@@ -1,0 +1,146 @@
+{
+  "num_islands": 8,
+  "f_global_best": 68.768913,
+  "total_iterations": 37,
+  "islands": [
+    {
+      "g_t": 0.0001018312851251026,
+      "R_t": 0.030197519718384216,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 46.534134,
+      "last_i_t": 0.6932159615056996
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 44.651957,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.012616889624844868,
+      "R_t": 0.2967313976429377,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 67.424324,
+      "last_i_t": 0.6270746051819838
+    },
+    {
+      "g_t": 0.01671880693113805,
+      "R_t": 0.25624606176944836,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 68.768913,
+      "last_i_t": 0.6204871863208988
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 68.768913,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 68.768913,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 68.768913,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 0.0,
+      "n_k": 0,
+      "f_best": 68.768913,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "93c30e8c-ba97-4436-87a1-119f800e07d1": 2,
+    "1ce3d1c9-ad8e-46e3-9be2-6aa85eb20822": 4,
+    "55d7e059-fee3-43a3-9715-9698a5a26a08": 4,
+    "afaaaef6-a2ee-423a-bc56-55fe15fb97bc": 3,
+    "30bb4ee3-8a02-484d-b5fc-b7d83fdcaf26": 3,
+    "ae58c0fa-23cb-4bbe-bb5d-5182a4c165c1": 3,
+    "8938ec59-4791-42d1-9147-4bcbec39c8aa": 1,
+    "c3d03e31-6dfb-431c-976c-7fb430359ed7": 2,
+    "de82afd9-caaa-4765-91c1-de5a1830d013": 1,
+    "6f380b94-6c64-4d73-a543-53a62b8f33e4": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 0,
+      "delta": 1.8821769999999987,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.65\u219246.53 (+1.88). Trade-offs: runtime 419.1\u2192420.7 (+1.6). Expression shortened by 92 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 601,
+      "child_len": 509,
+      "child_fitness": 46.534134,
+      "iteration": 1,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 1.6363333333332548,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 22.772366999999996,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.65\u219267.42 (+22.77). Improved: weighted_cost 5418.0\u2192602.0 (-4816.0), total_ops 46.0\u219211.0 (-35.0). Trade-offs: runtime 419.1\u2192777.3 (+358.3), noise_budget 328\u2192327 (-1). Expression shortened by 197 chars (simplification).",
+      "llm_reflection": "Vectorization / SIMD Lifting The transformation lifted scalar operations into vector operations (VecAdd, VecMul), replacing many individual `*` and `+` operations with fewer, more efficient `VecMul` and `VecAdd` operations. This drastically reduced the `weighted_cost` from 5418 to 602 by performing operations on entire vectors in parallel, which is much cheaper than individual scalar operations in FHE. Next: The current expression is a sum of three vector multiplications. Consider if any of the `VecMul` operations can be converted to `VecMulC` (multiply-by-constant) if one of the vector operands is actually a constant, or if further algebraic simplification (e.g., common subexpression elimination if applicable) can reduce the number of `VecMul` or `VecAdd` operations.",
+      "parent_len": 601,
+      "child_len": 404,
+      "child_fitness": 67.424324,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -4816.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -35.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 358.2799999999999,
+        "remaining_noise_budget": -1
+      }
+    },
+    {
+      "island": 3,
+      "delta": 24.116955999999995,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.65\u219268.77 (+24.12). Improved: weighted_cost 5418.0\u2192602.0 (-4816.0), total_ops 46.0\u219211.0 (-35.0). Trade-offs: runtime 419.1\u21922307.8 (+1888.7). Expression shortened by 197 chars (simplification).",
+      "llm_reflection": "Vectorization of element-wise operations The original expression performed 27 scalar multiplications and 18 scalar additions. By recognizing the repeated structure, these were lifted into 3 `VecMul` operations and 2 `VecAdd` operations. This drastically reduced the `weighted_cost` from 5418 to 602 by replacing many expensive scalar operations with fewer, more efficient vector operations. Next: The current expression is a sum of products. Consider if any common factors can be extracted across the `VecMul` terms to reduce the number of multiplications, or if any rotations could enable further vectorization.",
+      "parent_len": 601,
+      "child_len": 404,
+      "child_fitness": 68.768913,
+      "iteration": 11,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -4816.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -35.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 1888.7303333333334,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

@@ -1,0 +1,108 @@
+{
+  "num_islands": 4,
+  "f_global_best": 76.994685,
+  "total_iterations": 12,
+  "islands": [
+    {
+      "g_t": 0.04255253897983264,
+      "R_t": 0.45045017794412506,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 76.994685,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 44.523115,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0001934066720461355,
+      "R_t": 0.045235413010694565,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 46.90263,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.025952140257120948,
+      "R_t": 0.49741373062930305,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 72.086929,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "be2941c2-22ad-4c39-bdd5-5a77d7db628d": 3,
+    "d7aa1106-7f8f-4493-8082-01c95c0fded7": 3,
+    "1a557fd8-8223-4456-bb36-579e5d0a6bd5": 1,
+    "a8808109-28c1-4883-afe8-f82de8253425": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 2.379515000000005,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.52\u219246.90 (+2.38). Improved: weighted_cost 25869.0\u219225807.0 (-62.0), total_ops 597.0\u2192536.0 (-61.0), runtime 422.8\u2192288.5 (-134.2). Expression shortened by 1429 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 6733,
+      "child_len": 5304,
+      "child_fitness": 46.90263,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -62.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -61.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -134.2456666666667,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 3,
+      "delta": 27.563814,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.52\u219272.09 (+27.56). Improved: weighted_cost 25869.0\u2192807.0 (-25062.0), total_ops 597.0\u2192413.0 (-184.0). Trade-offs: runtime 422.8\u2192487.8 (+65.0). Expression shortened by 1905 chars (simplification).",
+      "llm_reflection": "Common Subexpression Elimination (CSE) and Vectorization The repeated `(* X X)` patterns were replaced with `(VecMul X X)`, and identical `X` subexpressions were lifted into a `Vec` constructor. This drastically reduced the number of ciphertext-ciphertext multiplications (cost 200 each) by performing them element-wise within a single `VecMul` operation, leading to a massive reduction in `weighted_cost`. Next: The expression still contains many individual `+` and `-` operations within the `Vec` constructors. Look for opportunities to further vectorize these additions and subtractions, potentially by identifying patterns that can be expressed as `VecAdd` or `VecSub` of entire vectors.",
+      "parent_len": 6733,
+      "child_len": 4828,
+      "child_fitness": 72.086929,
+      "iteration": 7,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -25062.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -184.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 64.99366666666663,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 32.47157000000001,
+      "description": "Crossover mutation",
+      "reflection": "Score 44.52\u219276.99 (+32.47). Improved: weighted_cost 25869.0\u2192405.0 (-25464.0), total_ops 597.0\u219215.0 (-582.0), expr_depth 6.0\u21925.0 (-1.0). Trade-offs: runtime 422.8\u2192442.0 (+19.2). Expression shortened by 3341 chars (simplification).",
+      "llm_reflection": "Scalar-to-vector lifting and common subexpression elimination The original expression contained many repeated scalar operations. By lifting these into `Vec` operations and then performing `VecMinus` and `VecMul` on these vectors, we significantly reduced the total number of operations, especially expensive ciphertext multiplications, leading to a massive reduction in `weighted_cost`. The `mul_depth` remained the same, but the overall cost was dominated by the number of multiplications. Next: The current expression still involves two large `VecMul` operations followed by a `VecAdd`. Investigate if there are any further opportunities for distributive factoring or other algebraic simplifications within the `VecMul` arguments, or if the `VecAdd` can be optimized.",
+      "parent_len": 6733,
+      "child_len": 3392,
+      "child_fitness": 76.994685,
+      "iteration": 10,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -25464.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -582.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": 19.212333333333277,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

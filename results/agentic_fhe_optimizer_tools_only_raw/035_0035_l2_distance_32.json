@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))) (+ (+ (+ (* (- c2_8 c1_8) (- c2_8 c1_8)) (* (- c2_9 c1_9) (- c2_9 c1_9))) (+ (* (- c2_10 c1_10) (- c2_10 c1_10)) (* (- c2_11 c1_11) (- c2_11 c1_11)))) (+ (+ (* (- c2_12 c1_12) (- c2_12 c1_12)) (* (- c2_13 c1_13) (- c2_13 c1_13))) (+ (* (- c2_14 c1_14) (- c2_14 c1_14)) (* (- c2_15 c1_15) (- c2_15 c1_15)))))) (+ (+ (+ (+ (* (- c2_16 c1_16) (- c2_16 c1_16)) (* (- c2_17 c1_17) (- c2_17 c1_17))) (+ (* (- c2_18 c1_18) (- c2_18 c1_18)) (* (- c2_19 c1_19) (- c2_19 c1_19)))) (+ (+ (* (- c2_20 c1_20) (- c2_20 c1_20)) (* (- c2_21 c1_21) (- c2_21 c1_21))) (+ (* (- c2_22 c1_22) (- c2_22 c1_22)) (* (- c2_23 c1_23) (- c2_23 c1_23))))) (+ (+ (+ (* (- c2_24 c1_24) (- c2_24 c1_24)) (* (- c2_25 c1_25) (- c2_25 c1_25))) (+ (* (- c2_26 c1_26) (- c2_26 c1_26)) (* (- c2_27 c1_27) (- c2_27 c1_27)))) (+ (+ (* (- c2_28 c1_28) (- c2_28 c1_28)) (* (- c2_29 c1_29) (- c2_29 c1_29))) (+ (* (- c2_30 c1_30) (- c2_30 c1_30)) (* (- c2_31 c1_31) (- c2_31 c1_31))))))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16) 8) 4) 2) 1)"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for the l2_distance_32 benchmark, which computes the sum of squared differences across 32 dimensions.\n\nBaseline analysis:\nThe input is (Vec <scalar>) where the scalar is a sum-reduction tree over 32 squared differences, each of the form (* (- c2_i c1_i) (- c2_i c1_i)). Baseline metrics: multiplicative_depth=1, rotation_count=0, expression_depth=9, total_operations=128, operation_counts={Vec:1, +:31, *:32, -:64}, weighted_proxy_cost=6495. The cost is dominated by 32 scalar multiplications (32*200=6400).\n\nKey insight: The 32 independent squared-difference computations are an ideal candidate for SIMD vectorization using VecLang vector ops. Instead of 32 separate ct-ct multiplications, we can use a single VecMul on a 32-lane ciphertext.\n\nCandidate 1 - Vectorized VecMul + rotation reduction:\nPack c2 values into a 32-element Vec, pack c1 values into a 32-element Vec, compute VecMinus for the difference (free, linear), compute VecMul(diff, diff) for the squares (1 ct-ct mul, depth 1), then do a 5-level sum reduction using VecAddRot (log2(32)=5 rotations). VecAddRot is a unary fused op (v + rotate(v,k)) so it does not require CSE to avoid tree explosion.\n\nReduction plan:\ns1 = (VecAddRot squares 16): lane[i] = sq[i] + sq[(i+16) mod 32]\ns2 = (VecAddRot s1 8): lane[i] = s1[i] + s1[(i+8) mod 32]\ns3 = (VecAddRot s2 4): lane[i] = s2[i] + s2[(i+4) mod 32]\ns4 = (VecAddRot s3 2): lane[i] = s3[i] + s3[(i+2) mod 32]\ns5 = (VecAddRot s4 1): lane[0] = sum of all 32 squared diffs\n\nOptimized metrics (confirmed by tools/metrics.py): multiplicative_depth=1, rotation_count=5, expression_depth=9, total_operations=12, operation_counts={VecAddRot:5, VecMul:1, VecMinus:2, Vec:4}, weighted_proxy_cost=957.\n\nProxy cost breakdown: 1 VecMul=200, 5 VecAddRot=755, 2 VecMinus=2, 4 Vec=0. Total=957 vs baseline 6495 (85.3% reduction).\n\nReject alternative - separate VecAdd+rotation: Using (VecAdd X (<< X k)) instead of VecAddRot would have the same 151 cost per level but would require X to appear twice as separate children. Since VecMul(diff,diff) is already duplicating diff (both args of the binary VecMul must be written out), using VecAdd+<< for the reduction would duplicate the entire squares sub-tree at each level, leading to 2^5=32 copies of VecMul and exponential tree size, inflating total_operations and proxy cost drastically. VecAddRot avoids this by being a unary fused op.\n\nVerification: verify_equivalence(baseline, optimized, contract=input_projection_contract()) returned status='proved' via symbolic normalization. The contract is input_projection_contract because the optimized output is 32-wide while the original is 1-wide; lane 0 of the optimized output equals the original scalar sum. left_width=1, right_width=32, 1<=32 satisfied.\n\nReal execution (run_veclang_expression_repeated, 3 runs, input_slot_count=1, default_input_value=1):\nBaseline: mean_execution_time_ms=3750.18, mean_remaining_noise_budget=325.0\nOptimized: mean_execution_time_ms=269.57, mean_remaining_noise_budget=324.33\nSpeedup: 13.9x. Noise budget is healthy for both (not exhausted).\n\nFinal selection: The vectorized candidate is clearly dominant - same multiplicative depth, 85% lower proxy cost, 13.9x faster execution, proved equivalent, adequate noise budget. No better alternative was found.\n</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 9,
+        "total_operations": 128,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "*": 32,
+          "-": 64
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 9,
+        "total_operations": 12,
+        "operation_counts": {
+          "VecAddRot": 5,
+          "VecMul": 1,
+          "VecMinus": 2,
+          "Vec": 4
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 3750.18,
+        "remaining_noise_budget": 325.0
+      },
+      "after": {
+        "execution_time_ms": 269.57,
+        "remaining_noise_budget": 324.33
+      }
+    }
+  }
+}

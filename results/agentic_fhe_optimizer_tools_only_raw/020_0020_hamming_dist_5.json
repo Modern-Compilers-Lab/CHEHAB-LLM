@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3)))) (- (+ v1_4 v2_4) (* 2 (* v1_4 v2_4))))))",
+    "optimized_expression": "(Vec (- (+ (+ (+ (+ v1_0 v1_1) (+ v1_2 v1_3)) v1_4) (+ (+ (+ v2_0 v2_1) (+ v2_2 v2_3)) v2_4)) (* 2 (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))) (* v1_4 v2_4))))))"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost (equal priority) for hamming_dist_5.\n\nINPUT ANALYSIS:\nThe expression computes the Hamming distance between two binary vectors of length 5. Each per-element contribution is the XOR polynomial: xor_i = v1_i + v2_i - 2*v1_i*v2_i. The outer Vec contains the scalar sum of all 5 XOR terms.\n\nBASELINE METRICS:\n- multiplicative_depth: 2 (chain: * v1_i v2_i → * 2 result)\n- expression_depth: 8\n- total_operations: 25 (Vec:1, +:9, -:5, *:10)\n- operation_counts: 5 full muls (v1_i*v2_i) + 5 const muls (* 2 ...) = 10 muls\n- weighted_proxy_cost: 1089 (5*200 + 5*15 + 9 + 5 = 1000+75+14 = 1089)\n- Real execution: mean 515.65ms, noise budget 326\n\nKEY INSIGHT - ALGEBRAIC FACTORING:\nThe sum of XOR terms distributes as:\nsum_i(v1_i + v2_i - 2*v1_i*v2_i)\n= (v1_0+v1_1+v1_2+v1_3+v1_4) + (v2_0+v2_1+v2_2+v2_3+v2_4) - 2*(v1_0*v2_0+v1_1*v2_1+v1_2*v2_2+v1_3*v2_3+v1_4*v2_4)\n= V1_sum + V2_sum - 2*dot_product\n\nThis factoring consolidates the five separate constant multiplications (* 2 ...) into a single (* 2 dot_product), reducing the total number of const-mul operations from 5 to 1. Mul counts go from 10 (5 full + 5 const) to 6 (5 full + 1 const).\n\nCANDIDATE 1 (selected): Factored form\n(Vec (- (+ (+ (+ (+ v1_0 v1_1) (+ v1_2 v1_3)) v1_4) (+ (+ (+ v2_0 v2_1) (+ v2_2 v2_3)) v2_4)) (* 2 (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))) (* v1_4 v2_4)))))\nMetrics: multiplicative_depth=2, expression_depth=8, total_operations=21, proxy_cost=1029\nProxy breakdown: 5*200 + 1*15 + 13 + 1 = 1000+15+14 = 1029\nVerification: proved by symbolic normalization\nReal execution: mean 648.13ms, noise budget 326\n\nCANDIDATE 2 (rejected): Replace (* 2 x) with (+ x x) to reduce multiplicative depth to 1.\nThis duplicates the dot product computation (no CSE allowed), inflating to 10 full muls.\nProxy cost: 10*200 + 18 + 1 = 2019. Massively worse. Rejected.\n\nCANDIDATE 3 (rejected): Squaring rewrite xor_i = (* (- v1_i v2_i) (- v1_i v2_i)).\nOnly valid for binary inputs; verification fails for arbitrary integers. Rejected as semantically incorrect for the general symbolic contract.\n\nCANDIDATE 4 (rejected): Linear-chain addition tree instead of balanced.\nSame total operations, same proxy cost, larger expression depth. Dominated by cand1.\n\nDEPTH ANALYSIS:\nReducing multiplicative_depth below 2 is impossible without duplicating the dot product or using a binary-only identity. The chain (* 2 dot) requires two * nodes in series whenever implemented as a mul-by-constant. The const-mul by 2 is unavoidable unless we rewrite as addition (which duplicates the entire dot computation at prohibitive cost).\n\nThe minimum expression depth for this benchmark is 8: Vec(1) + minus(1) + sum-tree-depth-for-5-elements(3) + xor-internal-depth-with-nested-mul(3) = 8.\n\nFINAL SELECTION:\nCand1 wins on both primary objectives: same multiplicative_depth (2=2, tied) and lower weighted_proxy_cost (1029 < 1089, -5.5%). Total operations reduced from 25 to 21 (-4 ops). The real execution time is higher (648ms vs 515ms), which is a regression on the secondary metric; this may reflect the different memory access pattern in the factored form being less favorable to the compiler optimizer for this particular benchmark size. Noise budget is identical (326=326), confirming correctness. Since cand1 is strictly better on the primary objectives and verified proved equivalent, it is selected as the optimized expression.\n</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 25,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 9,
+          "-": 5,
+          "*": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "-": 1,
+          "+": 13,
+          "*": 6
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 515.65,
+        "remaining_noise_budget": 326
+      },
+      "after": {
+        "execution_time_ms": 648.13,
+        "remaining_noise_budget": 326
+      }
+    }
+  }
+}

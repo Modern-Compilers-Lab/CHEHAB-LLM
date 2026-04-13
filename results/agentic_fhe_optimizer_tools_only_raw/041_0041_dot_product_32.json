@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "dot_product_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 42.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))) (+ (+ (* v1_4 v2_4) (* v1_5 v2_5)) (+ (* v1_6 v2_6) (* v1_7 v2_7)))) (+ (+ (+ (* v1_8 v2_8) (* v1_9 v2_9)) (+ (* v1_10 v2_10) (* v1_11 v2_11))) (+ (+ (* v1_12 v2_12) (* v1_13 v2_13)) (+ (* v1_14 v2_14) (* v1_15 v2_15))))) (+ (+ (+ (+ (* v1_16 v2_16) (* v1_17 v2_17)) (+ (* v1_18 v2_18) (* v1_19 v2_19))) (+ (+ (* v1_20 v2_20) (* v1_21 v2_21)) (+ (* v1_22 v2_22) (* v1_23 v2_23)))) (+ (+ (+ (* v1_24 v2_24) (* v1_25 v2_25)) (+ (* v1_26 v2_26) (* v1_27 v2_27))) (+ (+ (* v1_28 v2_28) (* v1_29 v2_29)) (+ (* v1_30 v2_30) (* v1_31 v2_31)))))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31)) 16) 8) 4) 2) 1)"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for dot_product_32, a 1-lane Vec wrapping a scalar 32-element dot product.\n\nBaseline analysis:\nThe input expression is (Vec <scalar>), width=1. The scalar is the sum of 32 products via a binary tree of 31 additions. Baseline metrics: multiplicative_depth=1, expression_depth=8, total_operations=64, operation_counts={Vec:1, +:31, *:32}, weighted_proxy_cost=6431 (32*200+31*1). Real execution: 3862.75 ms, noise_budget=326.\n\nCore insight: All 32 scalar multiplications v1_i*v2_i are independent and can be fused into a single VecMul over a 32-wide vector. Then a rotation-based halving reduction (5 VecAddRot steps for 32 elements) computes the sum into slot 0, replacing 31 scalar additions with 5 fused rotation+add ops.\n\nCandidate exploration:\n\nCandidate A (selected): Vectorized VecMul + 5-step VecAddRot reduction.\n  Layout change: input width 1 -> output width 32 (slot 0 = dot product).\n  Structure: (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0..v1_31) (Vec v2_0..v2_31)) 16) 8) 4) 2) 1)\n  Mechanics: VecMul gives [p0..p31]; VecAddRot(.,16) -> slot i = pi+p_{i+16}; VecAddRot(.,8) -> pi+p_{i+8}+p_{i+16}+p_{i+24}; VecAddRot(.,4) sums 8 per slot; VecAddRot(.,2) sums 16; VecAddRot(.,1) -> slot 0 = sum of all 32 products.\n  Metrics: multiplicative_depth=1, rotation_count=5, expression_depth=8, total_operations=8, operation_counts={VecMul:1, VecAddRot:5, Vec:2}, weighted_proxy_cost=955 (1*200+5*151).\n  Real execution: 271.096 ms, noise_budget=325.67.\n\nCandidate B (rejected): Scalar tree restructuring only, no vectorization. Would still have 32 scalar muls (depth 1, cost 6431+). No improvement on proxy cost since mul count unchanged.\n\nCandidate C (rejected): Use << (explicit rotation) + VecAdd separately instead of VecAddRot. This would cost 5*150 + 5*1 = 755 for rotations/adds (same effective cost as 5*151=755 via VecAddRot). Structurally equivalent but VecAddRot is a single fused op and cleaner in tree form. No advantage, so VecAddRot preferred.\n\nCandidate D (rejected): 16-wide packing with interleaved v1/v2. Would require different variable ordering and give same depth=1, same rotation count (4 steps), lower total cost: 1*200+4*151=804. But would require 16-wide vectors with interleaved slots, and layout semantics would differ; VecMulRot would need to be used differently. More complex and non-obvious; the clean 32-wide approach is preferable and already measured.\n\nVerification:\n  Contract: input_projection_contract() (left width=1, right width=32, projects right slot 0).\n  Result: proved via symbolic normalization. The VecAddRot halving reduction correctly accumulates all 32 products into slot 0.\n\nFinal decision:\n  Candidate A dominates on weighted_proxy_cost (955 vs 6431, 6.7x improvement) with same multiplicative_depth=1. Real execution confirms: 271 ms vs 3863 ms, 14.2x speedup. Noise budget unchanged (325.67 vs 326.0). Selected as the optimized expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 64,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "*": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 8,
+        "operation_counts": {
+          "VecAddRot": 5,
+          "VecMul": 1,
+          "Vec": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 3862.75,
+        "remaining_noise_budget": 326.0
+      },
+      "after": {
+        "execution_time_ms": 271.096,
+        "remaining_noise_budget": 325.667
+      }
+    }
+  }
+}

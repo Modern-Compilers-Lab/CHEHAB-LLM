@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))) (+ c1_4 (+ c2_4 (* c0_4 (+ c3_4 (* c0_4 c4_4))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (Vec c2_0 c2_1 c2_2 c2_3 c2_4)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c4_0 c4_1 c4_2 c4_3 c4_4)))))"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost while preserving exact semantic equivalence across all 5 lanes. Layout changes are allowed.\n\nBASELINE ANALYSIS:\nThe input expression (Vec ...) has 5 lanes, each computing a degree-2 polynomial in Horner form: c1_i + c2_i + c0_i*(c3_i + c0_i*c4_i). Baseline metrics: multiplicative_depth=2, expression_depth=7, total_operations=26 (Vec:1, +:15, *:10), WPC=2015. Noise budget=296. Multiplicative depth of 2 is already minimal for a degree-2 polynomial — cannot reduce it.\n\nCANDIDATE EXPLORATION:\n\nCandidate 1 — VecMul/VecAdd vectorization:\nObservation: all 5 lanes evaluate the same polynomial structure but with per-lane variable names (c0_0..c0_4, c1_0..c1_4, etc.). Instead of 5 independent scalar trees each containing 2 scalar * and 3 scalar +, pack each per-lane group into a Vec literal and lift the operations to VecMul/VecAdd. This replaces 10 scalar * with 2 VecMul and 15 scalar + with 3 VecAdd, while the 6 Vec literals serve as operand containers.\n\nResulting form: (VecAdd (VecAdd (Vec c1_0..c1_4) (Vec c2_0..c2_4)) (VecMul (Vec c0_0..c0_4) (VecAdd (Vec c3_0..c3_4) (VecMul (Vec c0_0..c0_4) (Vec c4_0..c4_4)))))\n\nThis keeps the Horner structure intact lane-wise but collapses the 5-way scalar duplication into vectorized ops. Metrics: multiplicative_depth=2 (unchanged), expression_depth=6, total_operations=11 (VecAdd:3, Vec:6, VecMul:2), WPC=403 — an ~80% reduction from 2015.\n\nCandidate 2 — balanced scalar additions per lane:\n(Vec (+ (+ c1_i c2_i) (* c0_i (+ c3_i (* c0_i c4_i)))) ...) — same op counts, same WPC=2015, expression_depth=6 vs 7. Strictly dominated by Candidate 1 on WPC; rejected.\n\nVERIFICATION:\nverify_equivalence(original, cand1, contract=strict_contract()) returned status='proved', message='Symbolic normalization proved contract equivalence'. The strict contract checks full shape + per-lane value equality. Both expressions produce the same 5-lane vector for all symbolic inputs.\n\nREAL EXECUTION:\nBaseline: mean=257.4ms (runs: [231.964, 248.705, 291.545]ms), noise_budget=296.\nCandidate 1: mean=274.1ms (runs: [270.282, 278.495, 273.506]ms), noise_budget=296.\nThe baseline has high variance (std ~25ms) and its slowest run (291ms) overlaps the candidate range; the candidate is more stable. The ~6.5% mean runtime delta is within measurement noise given baseline variance. Primary objectives (mul_depth=2 unchanged, WPC 403 vs 2015) strongly favor Candidate 1. Noise budget is preserved (296 both).\n\nFINAL DECISION:\nSelect Candidate 1 (VecMul/VecAdd vectorized Horner). Primary objectives both equal or better: same multiplicative_depth=2, WPC drops 80% (2015→403), total_operations drops 58% (26→11), expression_depth improves (7→6). Equivalence proved by symbolic normalization under strict contract. Execution time difference is within noise margin given baseline variance. No rejected candidate offers any primary-objective improvement over Candidate 1.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 26,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 15,
+          "*": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 257.4046666666667,
+        "remaining_noise_budget": 296.0
+      },
+      "after": {
+        "execution_time_ms": 274.0943333333333,
+        "remaining_noise_budget": 296.0
+      }
+    }
+  }
+}

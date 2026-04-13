@@ -1,0 +1,88 @@
+{
+  "num_islands": 4,
+  "f_global_best": 81.381772,
+  "total_iterations": 10,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 45.452484,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 45.452484,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.038925611662331876,
+      "R_t": 0.6155374348294942,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 81.381772,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.04036130441230841,
+      "R_t": 0.3805064278545685,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 79.111492,
+      "last_i_t": 0.5960916101863307
+    }
+  ],
+  "offspring_count": {
+    "7073ddd8-f717-49de-bc77-9d3e78fbc028": 2,
+    "c30b34a6-5cce-487f-8db1-54220ff50be4": 2,
+    "1d0f89c9-7703-426c-b343-884a6bfb5974": 4,
+    "0809d13f-818e-4fbd-9acb-7606c4293ebd": 3
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 35.929288,
+      "description": "Full expression rewrite",
+      "reflection": "Score 45.45\u219281.38 (+35.93). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), runtime 276.7\u2192199.8 (-76.9), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Scalar multiplication to repeated addition Replaced `(* X C)` where C is a small integer constant with `(+ X X ...)` (C times). This eliminates all ciphertext-plaintext multiplications (cost 15, mul_depth 1) and replaces them with additions (cost 1, mul_depth 0), drastically reducing `weighted_cost` and `mul_depth`. Next: Identify opportunities for common subexpression elimination, particularly for repeated additions like `(+ in_1_0 in_1_0)` which appear multiple times.",
+      "parent_len": 467,
+      "child_len": 465,
+      "child_fitness": 81.381772,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -76.9343333333334,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 3,
+      "delta": 33.659008,
+      "description": "Full expression rewrite",
+      "reflection": "Score 45.45\u219279.11 (+33.66). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), runtime 276.7\u2192226.4 (-50.3), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Scalar multiplication to repeated addition Replaced `(* X C)` where C is a small integer constant with `(+ X X ...)` (C times). This eliminates all multiplications, reducing `mul_depth` to 0 and significantly lowering `weighted_cost` (200 per multiplication vs 1 per addition). Next: The expression now consists solely of additions and subtractions. The next bottleneck is the overall `total_ops` and `expr_depth` which increased slightly; look for opportunities for common subexpression elimination or algebraic simplification of additions/subtractions.",
+      "parent_len": 467,
+      "child_len": 465,
+      "child_fitness": 79.111492,
+      "iteration": 7,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -50.31266666666673,
+        "remaining_noise_budget": 24
+      }
+    }
+  ],
+  "meta_hints": []
+}

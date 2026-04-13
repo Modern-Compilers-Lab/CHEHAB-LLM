@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "dot_product_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 62.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (+ (* v1_2 v2_2) (* v1_3 v2_3)) (* v1_4 v2_4))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 0 0 0) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 0 0 0)) 4) 2) 1)"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost for the 5-element dot product.\n\nBASELINE ANALYSIS:\nExpression: (Vec (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (+ (* v1_2 v2_2) (* v1_3 v2_3)) (* v1_4 v2_4))))\nmetrics: mul_depth=1, expr_depth=6, total_ops=10, op_counts={Vec:1, +:4, *:5}, proxy_cost=1004.\nReal execution: mean 545.94ms, noise_budget 327.\nInterpretation: mul_depth is already 1 (optimal for a dot product — all multiplications are independent). The 5 ct-ct multiplications dominate cost at 5x200=1000. The 4 additions are near-free (4x1=4). There is no room to reduce mul_depth further, but the 5 separate ct-ct multiplications can potentially be replaced by a single VecMul over a packed vector, which has the same ct-ct cost of 200 regardless of vector width.\n\nSEARCH SPACE EXPLORATION:\n\nCandidate A — rebalanced scalar tree (width 1):\n(Vec (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)) (+ (* v1_3 v2_3) (* v1_4 v2_4))))\nmetrics: mul_depth=1, expr_depth=6, total_ops=10, proxy_cost=1004. No improvement — same structure, same cost.\n\nCandidate B — left-deep scalar tree (width 1):\n(Vec (+ (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)) (* v1_3 v2_3)) (* v1_4 v2_4)))\nmetrics: mul_depth=1, expr_depth=7 (worse), proxy_cost=1004. Dominated.\n\nCandidate C — VecMul + rotation tree reduction (width 8, padded):\nKey insight: in the CHEHAB cost model a single VecMul(width-8) costs 200 (one ct-ct operation), equal to a single scalar *, regardless of how many lanes it processes. Replacing 5 scalar * with one VecMul saves 800 proxy units (5x200 → 1x200). The 5 element-wise products can be obtained by packing both input vectors into width-8 vectors (padding with literal 0) and applying VecMul.\n\nFor the lane-sum reduction of 5 elements within an 8-slot ciphertext, a 3-step tree reduction works:\n  P = VecMul(Vec v1_0 v1_1 v1_2 v1_3 v1_4 0 0 0, Vec v2_0 v2_1 v2_2 v2_3 v2_4 0 0 0)\n  P = [p0, p1, p2, p3, p4, 0, 0, 0]\n  VecAddRot(P, 4): lane_i = P[i] + P[(i+4) mod 8]\n    lane 0 = p0+p4, lane 1 = p1+0=p1, lane 2 = p2+0=p2, lane 3 = p3+0=p3\n  VecAddRot(prev, 2): lane_i = prev[i] + prev[(i+2) mod 8]\n    lane 0 = (p0+p4)+p2 = p0+p2+p4, lane 1 = p1+p3\n  VecAddRot(prev, 1): lane_i = prev[i] + prev[(i+1) mod 8]\n    lane 0 = (p0+p2+p4)+(p1+p3) = p0+p1+p2+p3+p4 ✓\nThe dot product is in lane 0 of the width-8 result.\nExpression: (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 0 0 0) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 0 0 0)) 4) 2) 1)\nmetrics: mul_depth=1, expr_depth=6, total_ops=6, op_counts={VecAddRot:3, VecMul:1, Vec:2}, proxy_cost=653.\nProxy cost breakdown: VecMul=200, 3xVecAddRot=3x151=453. Total=653 vs 1004 baseline (35% reduction, 351 units saved).\n\nREJECTED ALTERNATIVES:\n- Scalar tree rebalancing: same proxy cost 1004, no improvement.\n- Width-5 VecMul without padding + sequential VecAddRot(1) steps: rotation wraps around for non-power-of-2 widths and sequential +1 steps produce double-counted partial sums, making it impossible to compute a clean sum in log2 steps. The padded-to-8 approach is necessary.\n- Reusing VecMul result for explicit << rotations without CSE: would require repeating the VecMul expression 5 times, yielding 5xVecMul + 4x<< + 4xVecAdd = 5x200+4x150+4x1=1604. Much worse.\n\nEQUIVALENCE VERIFICATION:\nContract: input_projection_contract() (left_width=1, right_width=8, right is projected to first lane).\nResult: status=proved via symbolic normalization. The dot product value p0+p1+p2+p3+p4 is confirmed in lane 0 of the optimized expression.\n\nFINAL DECISION:\nCandidate C (VecMul + VecAddRot reduction) selected. It is the only candidate with genuine cost reduction:\n- proxy_cost: 653 vs 1004 (-351, -35%)\n- total_ops: 6 vs 10 (-4)\n- mul_depth: 1 (tied)\n- expr_depth: 6 (tied)\n- Real execution: 214.84ms vs 545.94ms (-61% runtime), noise_budget 327 (unchanged).\n- Equivalence: proved.\n</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 10,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 4,
+          "*": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 6,
+        "operation_counts": {
+          "VecAddRot": 3,
+          "VecMul": 1,
+          "Vec": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 545.94,
+        "remaining_noise_budget": 327.0
+      },
+      "after": {
+        "execution_time_ms": 214.84,
+        "remaining_noise_budget": 327.0
+      }
+    }
+  }
+}

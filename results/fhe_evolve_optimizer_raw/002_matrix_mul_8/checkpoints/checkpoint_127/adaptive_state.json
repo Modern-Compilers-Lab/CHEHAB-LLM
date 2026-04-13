@@ -1,0 +1,125 @@
+{
+  "num_islands": 8,
+  "f_global_best": 73.420067,
+  "total_iterations": 123,
+  "islands": [
+    {
+      "g_t": 0.02102640842952362,
+      "R_t": 0.3296088792278535,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 71.403615,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 47.203709,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.01921524552243844,
+      "R_t": 0.4324737145968607,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 73.420067,
+      "last_i_t": 0.6242370509393554
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 47.203709,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 73.420067,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 73.420067,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 73.420067,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 73.420067,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "9f69f351-b1d3-4973-b92e-5096cdac5fca": 6,
+    "d6002952-791d-4734-ad84-ca28586e9a2e": 3,
+    "a6867792-3a93-42a7-90de-2ce63f6474fd": 6,
+    "71e7045d-2cca-47c1-9a34-030b5764c7b2": 5,
+    "452ec2a2-ebe8-42d0-8933-e2695fccc2ea": 2,
+    "f7bd3af2-24f8-42ee-a754-b8ca835893cb": 5,
+    "e9189dad-dba1-4314-9362-3124aff62aa4": 7,
+    "893a611e-aeec-46da-a046-80853c464c5c": 5,
+    "622eba3f-23e6-4015-90e2-3fad35ac272c": 5
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 26.216358,
+      "description": "Full expression rewrite",
+      "reflection": "Score 47.20\u219273.42 (+26.22). Improved: weighted_cost 102848.0\u21921607.0 (-101241.0), total_ops 961.0\u219231.0 (-930.0). Trade-offs: runtime 855.5\u21921014.3 (+158.8). Expression shortened by 5537 chars (simplification).",
+      "llm_reflection": "Scalar-to-Vector Lifting (SIMDization) The original expression performed 64 independent scalar multiplications and 56 scalar additions. By recognizing the repeated structure and grouping operations into `VecMul` and `VecAdd` on 64-element vectors, the total number of FHE operations was drastically reduced. This lowered the `weighted_cost` from 102848 to 1607 by replacing many expensive scalar operations with fewer, more efficient vector operations, despite the increased runtime due to larger vector sizes. The `mul_depth` remained 1, which is optimal. Next: The current expression is a sum of 8 `VecMul` operations. Consider if any of the `Vec` arguments to `VecMul` can be further optimized or if there are common subexpressions that can be factored out, although the current structure appears to be a direct vectorization of a matrix multiplication.",
+      "parent_len": 11911,
+      "child_len": 6374,
+      "child_fitness": 73.420067,
+      "iteration": 6,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -101241.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -930.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 158.75833333333344,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 24.199906,
+      "description": "Crossover mutation",
+      "reflection": "Score 47.20\u219271.40 (+24.20). Improved: weighted_cost 102848.0\u21921607.0 (-101241.0), total_ops 961.0\u219231.0 (-930.0). Trade-offs: runtime 855.5\u21921423.0 (+567.5). Expression shortened by 5537 chars (simplification).",
+      "llm_reflection": "Scalar-to-Vector Lifting (SIMDization) The original expression performed 64 independent scalar multiplications and 56 scalar additions. By recognizing the repeated structure and grouping operations into `VecMul` and `VecAdd` on 64-element vectors, the number of FHE ciphertext operations was drastically reduced. This converts many cheap scalar operations into fewer, more expensive, but highly parallelized vector operations, leading to a massive reduction in `weighted_cost` and `total_ops`. Next: The current expression is a sum of 8 `VecMul` operations. Consider if any of the `Vec` arguments to `VecMul` can be generated via rotations and `Vec` operations on smaller inputs, rather than explicit `Vec` literals, to potentially reduce the overall `Vec` construction cost if the inputs are structured.",
+      "parent_len": 11911,
+      "child_len": 6374,
+      "child_fitness": 71.403615,
+      "iteration": 112,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -101241.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -930.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 567.4850000000002,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

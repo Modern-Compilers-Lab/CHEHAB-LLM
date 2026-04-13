@@ -1,0 +1,49 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_16",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 95.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ) ( + ( + ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ( - ( + v1_5 v2_5 ) ( * 2 ( * v1_5 v2_5 ) ) ) ) ( + ( - ( + v1_6 v2_6 ) ( * 2 ( * v1_6 v2_6 ) ) ) ( - ( + v1_7 v2_7 ) ( * 2 ( * v1_7 v2_7 ) ) ) ) ) ) ( + ( + ( + ( - ( + v1_8 v2_8 ) ( * 2 ( * v1_8 v2_8 ) ) ) ( - ( + v1_9 v2_9 ) ( * 2 ( * v1_9 v2_9 ) ) ) ) ( + ( - ( + v1_10 v2_10 ) ( * 2 ( * v1_10 v2_10 ) ) ) ( - ( + v1_11 v2_11 ) ( * 2 ( * v1_11 v2_11 ) ) ) ) ) ( + ( + ( - ( + v1_12 v2_12 ) ( * 2 ( * v1_12 v2_12 ) ) ) ( - ( + v1_13 v2_13 ) ( * 2 ( * v1_13 v2_13 ) ) ) ) ( + ( - ( + v1_14 v2_14 ) ( * 2 ( * v1_14 v2_14 ) ) ) ( - ( + v1_15 v2_15 ) ( * 2 ( * v1_15 v2_15 ) ) ) ) ) ) ) )",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15)) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15)))) 8) 4) 2) 1)"
+  },
+  "think": "<think>OBJECTIVE: minimize multiplicative_depth and weighted_proxy_cost for the hamming_dist_16 benchmark.\n\nBASELINE ANALYSIS:\nThe expression computes sum_i(XOR(v1_i, v2_i)) for i=0..15 (Hamming distance between two binary vectors). Each XOR term uses the identity XOR(a,b) = a + b - 2ab, implemented as (- (+ v1_i v2_i) (* 2 (* v1_i v2_i))) or the equivalent (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) for i=0.\n\nProxy metrics: multiplicative_depth=2 (each XOR has two * nodes on path from v1_i to root: one ct*ct (* v1_i v2_i) at depth 1, one ct*pt (* 2 result) at depth 2), expression_depth=9, total_operations=80, operation_counts={Vec:1, +:31, -:16, *:32} (16 ct*ct + 16 ct*pt multiplications), weighted_proxy_cost=3487.\nReal execution: 1680.68ms mean, noise budget 325.67.\n\nCANDIDATE EXPLORATION:\n\nCandidate A (vectorized layout): Pack all 16 v1_i into a 16-element Vec and all 16 v2_i into another 16-element Vec. Compute element-wise XOR using vector operations: XOR_vec = VecMinus(VecAdd(V1, V2), VecAdd(VecMul(V1,V2), VecMul(V1,V2))). This replaces 2*sum(v_i+v_i) with addition to avoid a second-level multiplication. Key insight: 2*p can be expressed as p+p (addition, not multiplication), eliminating the ct*pt mul layer and reducing multiplicative depth from 2 to 1. Then reduce the 16-lane XOR vector to a scalar sum using a 4-level halving tree: VecAddRot with shifts 8, 4, 2, 1. After 4 VecAddRot steps, lane 0 contains sum of all 16 XOR values = Hamming distance. Output is 16-lane vector; correctness observed at lane 0.\nProxy metrics: multiplicative_depth=1, expression_depth=9, total_operations=15, operation_counts={VecAddRot:4, VecMinus:1, VecAdd:2, Vec:6, VecMul:2}, weighted_proxy_cost=1007.\nReal execution: 247.12ms mean, noise budget 324.33.\n\nCandidate B (factored scalar with doubling-as-addition): Compute sum_v1 + sum_v2 - (sum_products + sum_products) in scalar form, using tree reductions. This achieves depth 1 but requires sum_products written twice (no CSE), giving 32 ct*ct muls = cost 6450+. Much worse on cost than Candidate A. Rejected.\n\nCandidate C (original with minor reordering): Normalize the (* (* v1_0 v2_0) 2) to (* 2 (* v1_0 v2_0)) format. No change to depth or cost. Dominated by Candidate A on all objectives. Rejected.\n\nSELECTED: Candidate A (vectorized layout).\nRationale: Improves both primary objectives simultaneously: depth 2->1 (removes the ct*pt multiplication level by replacing 2*p with p+p; VecAddRot is not a multiplication node), cost 3487->1007 (71% reduction; replaces 16 ct*ct + 16 ct*pt scalar muls with 2 VecMul + 4 VecAddRot). Dominates baseline on all proxy metrics. Real execution confirms: 1680ms -> 247ms (6.8x speedup). Noise budget unchanged (324 vs 325, well above zero).\n\nVERIFICATION: Used input_projection_contract() because the optimized expression is 16-wide while the original is 1-wide. The contract checks that lane 0 of the optimized output equals the single lane of the original. Verification status: proved (symbolic normalization proved contract equivalence). No counterexample found.\n\nFINAL SELECTION: Candidate A is the clear winner on all metrics. No further candidates explored as both objectives improved substantially with formal equivalence proof.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 9,
+        "total_operations": 80,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "-": 16,
+          "*": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 9,
+        "total_operations": 15,
+        "operation_counts": {
+          "VecAddRot": 4,
+          "VecMinus": 1,
+          "VecAdd": 2,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 1680.68,
+        "remaining_noise_budget": 325.67
+      },
+      "after": {
+        "execution_time_ms": 247.12,
+        "remaining_noise_budget": 324.33
+      }
+    }
+  }
+}

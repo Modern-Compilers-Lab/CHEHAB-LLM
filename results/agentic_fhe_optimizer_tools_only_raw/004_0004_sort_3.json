@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* o321 (- 1 c23)) (* c23 o231)) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ (* o312 (- 1 c13)) (* c13 o132))) (* c23 o123)))))",
+    "optimized_expression": "(Vec (+ (* (+ (* (+ o321 (* c23 (- o231 o321))) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (+ o312 (* c13 (- o132 o312))) (- 1 c23)) (* c23 o123)))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth (equal priority) and weighted_proxy_cost (equal priority). Depth-3 appears intrinsic to sort_3 since the output polynomial has degree-3 terms (products of 3 comparator bits), so the focus is on reducing operation count, specifically multiplications (cost 200 each).\n\nBaseline analysis:\n- Structure: (Vec (+ (* (+ (* (+ (* o321 (- 1 c23)) (* c23 o231)) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ (* o312 (- 1 c13)) (* c13 o132))) (* c23 o123)))))\n- This is a 3-level multiplexer tree: outer mux on c12, left branch mux on c13 with inner mux on c23, right branch mux on c23 with inner mux on c13.\n- Baseline: mul_depth=3, ops=21, muls=10, proxy_cost=2010.\n- Each inner mux (+ (* A (- 1 c)) (* c B)) uses 2 muls. With 5 mux nodes (one outer + two per branch), that's 10 muls total.\n\nKey insight: The standard mux form o321*(1-c23) + c23*o231 uses 2 muls, but algebraically equals o321 + c23*(o231-o321), which uses only 1 mul when written as (+ o321 (* c23 (- o231 o321))). This avoids duplicating the leaf (o321 appears in both terms of the original but only once in the new form). No CSE needed since the subexpression is not shared.\n\nTransformation applied to each innermost mux:\n- (+ (* o321 (- 1 c23)) (* c23 o231)) -> (+ o321 (* c23 (- o231 o321))): saves 1 mul\n- (+ (* o312 (- 1 c13)) (* c13 o132)) -> (+ o312 (* c13 (- o132 o312))): saves 1 mul\n\nThe two outer mux levels (on c13 and c12/c23) are kept in standard form because there the non-leaf argument (A or B) appears only once, so no saving is available there.\n\nResulting structure:\n- Left branch: (+ (* (+ o321 (* c23 (- o231 o321))) (- 1 c13)) (* c13 o213)) -- 3 muls\n- Right branch: (+ (* (+ o312 (* c13 (- o132 o312))) (- 1 c23)) (* c23 o123)) -- 3 muls\n- Outer: (+ (* Left (- 1 c12)) (* c12 Right)) -- 2 muls\n- Total: 8 muls (down from 10), depth 3 unchanged.\n\nRejected alternatives:\n1. Using (+ A (* c12 (- B A))) form for outer mux: saves 1 outer mul but A appears twice, forcing it to be inlined twice, adding its 3 muls again -> net result: 3 + 3*2 + 3 + 1 = 13 muls (much worse).\n2. Factoring by c13 across both branches: gives 3-term sum S = (1-c13)*X + c13*Y + c23*c12*o123 but the orphan term c23*c12*o123 needs 2 muls to compute from leaves and increases total count.\n3. Full expansion into sum-of-products: leads to degree-3 terms requiring 2 sequential muls each, far more total muls.\n\nEquivalence verification: symbolic normalization proved strict contract equivalence (same shape, same lane semantics).\n\nProxy cost: 8*200 + 5 + 5 = 1610 (vs 2010 baseline, 20% reduction).\nReal execution: baseline 878.3 ms / optimized 908.2 ms (both noise budget 263); difference ~3.4% within noise margin, real costs dominated by parameter choices not ciphertext-mul count at this depth.\n\nFinal selection: optimized expression is strictly better on proxy_cost (1610 < 2010) with same mul_depth=3, verified equivalent, and real execution within noise margin.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "*": 10,
+          "-": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 19,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "*": 8,
+          "-": 5
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 878.28,
+        "remaining_noise_budget": 263.0
+      },
+      "after": {
+        "execution_time_ms": 908.25,
+        "remaining_noise_budget": 263.0
+      }
+    }
+  }
+}

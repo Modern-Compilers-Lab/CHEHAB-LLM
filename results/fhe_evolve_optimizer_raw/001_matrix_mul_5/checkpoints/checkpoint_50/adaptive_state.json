@@ -1,0 +1,165 @@
+{
+  "num_islands": 8,
+  "f_global_best": 75.133578,
+  "total_iterations": 48,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 48.300845,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.01683457252774062,
+      "R_t": 0.28285940538026033,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 71.401105,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.013847968611916202,
+      "R_t": 0.3338609104909873,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 75.133578,
+      "last_i_t": 0.6240663814708519
+    },
+    {
+      "g_t": 0.014507071004705097,
+      "R_t": 0.23494795092482615,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 72.601834,
+      "last_i_t": 0.6252546429355715
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 75.133578,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 75.133578,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 75.133578,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 75.133578,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "fcf245db-c364-42b5-9775-7b42c6fa157e": 5,
+    "3fa6bc9b-901e-4b91-a93d-559e5b9fe033": 6,
+    "881c22ec-7b15-4a0c-8505-41235d40db9f": 2,
+    "ed642efe-6d41-4b1d-93bd-13d1aef464a4": 6,
+    "0adfc251-7d2a-413b-a1ae-4ddbc5d94fdb": 5,
+    "d12922ed-8c9d-491c-a3d8-6f56ca087e2a": 4,
+    "913ebab8-7270-445a-8d38-e1266da50717": 5,
+    "c48f6594-79e3-4d53-adce-86b693f328e4": 4,
+    "c2962fcd-2170-43ab-86ac-43494ebd1039": 5
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 25.79666199999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 48.30\u219274.10 (+25.80). Improved: weighted_cost 25100.0\u21921004.0 (-24096.0), total_ops 226.0\u219219.0 (-207.0). Trade-offs: runtime 558.3\u2192574.7 (+16.4). Expression shortened by 1217 chars (simplification).",
+      "llm_reflection": "Scalar-to-vector lifting (SIMD packing) The original expression performed 25 independent scalar additions and 25 independent scalar multiplications. By recognizing the repeated structure and packing the scalar operations into `VecAdd` and `VecMul` operations on `Vec`s, the number of FHE ciphertext operations (which are expensive) was drastically reduced from 25 multiplications and 20 additions to 5 `VecMul` and 4 `VecAdd` operations. This significantly reduced the `weighted_cost` and `total_ops`. Next: The current expression is a chain of `VecAdd` operations. Consider tree balancing the `VecAdd` operations to potentially reduce critical path length if `VecAdd` had a non-zero depth, though for FHE additions typically have zero depth. Also, explore if any `VecMul` operations can be converted to `VecMulC` if one of the operands is a plaintext constant.",
+      "parent_len": 2857,
+      "child_len": 1640,
+      "child_fitness": 74.097507,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -24096.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -207.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 16.402000000000044,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 3,
+      "delta": 24.300988999999994,
+      "description": "Full expression rewrite",
+      "reflection": "Score 48.30\u219272.60 (+24.30). Improved: weighted_cost 25100.0\u21921004.0 (-24096.0), total_ops 226.0\u219219.0 (-207.0). Trade-offs: runtime 558.3\u2192626.7 (+68.5). Expression shortened by 1217 chars (simplification).",
+      "llm_reflection": "Scalar-to-vector lifting (SIMDization) The original expression performed 25 separate scalar multiplications and 20 scalar additions for each of the 25 output elements. By recognizing the repeated structure and lifting scalar operations to vector operations (VecMul, VecAdd), 25 scalar multiplications were replaced by 5 VecMuls, and 20 scalar additions were replaced by 4 VecAdds. This drastically reduced the total number of operations and the weighted cost, as vector operations process multiple slots in parallel. Next: The current expression is a sum of products. Consider if any of the `Vec` inputs to `VecMul` can be further optimized, perhaps by identifying common subexpressions or applying rotations if the `Vec` construction implies data movement.",
+      "parent_len": 2857,
+      "child_len": 1640,
+      "child_fitness": 72.601834,
+      "iteration": 8,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -24096.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -207.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 68.46733333333327,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 1.0360710000000068,
+      "description": "Full expression rewrite",
+      "reflection": "Score 74.10\u219275.13 (+1.04). Improved: runtime 574.7\u2192568.2 (-6.5).",
+      "llm_reflection": "",
+      "parent_len": 1640,
+      "child_len": 1640,
+      "child_fitness": 75.133578,
+      "iteration": 13,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -6.4896666666667215,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 23.10026,
+      "description": "Crossover mutation",
+      "reflection": "Score 48.30\u219271.40 (+23.10). Improved: weighted_cost 25100.0\u21921004.0 (-24096.0), total_ops 226.0\u219219.0 (-207.0). Trade-offs: expr_depth 6.0\u21927.0 (+1.0), runtime 558.3\u2192615.6 (+57.4). Expression shortened by 1217 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 2857,
+      "child_len": 1640,
+      "child_fitness": 71.401105,
+      "iteration": 26,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -24096.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -207.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 57.35633333333328,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

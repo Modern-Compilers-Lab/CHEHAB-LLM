@@ -1,0 +1,234 @@
+{
+  "num_islands": 4,
+  "f_global_best": 83.49724,
+  "total_iterations": 52,
+  "islands": [
+    {
+      "g_t": 0.031070823099159955,
+      "R_t": 0.2580326854924516,
+      "V_t": 6.597982958918042,
+      "n_k": 9,
+      "f_best": 79.478688,
+      "last_i_t": 0.5929655812740424
+    },
+    {
+      "g_t": 0.026528338674219217,
+      "R_t": 0.4711884555084994,
+      "V_t": 6.08476408578048,
+      "n_k": 8,
+      "f_best": 82.842678,
+      "last_i_t": 0.5965611018623478
+    },
+    {
+      "g_t": 0.028685593905884963,
+      "R_t": 0.3296160039788553,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 83.026981,
+      "last_i_t": 0.5965468974022272
+    },
+    {
+      "g_t": 0.028817805814236385,
+      "R_t": 0.4144799580026518,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 83.49724,
+      "last_i_t": 0.6129265572228791
+    }
+  ],
+  "offspring_count": {
+    "d367c84c-31f4-42b5-85c8-7851fd924276": 6,
+    "25d5bd7f-acc8-4a5d-87bc-1025fe0486b8": 3,
+    "1563c238-ac1b-464d-8dac-df858496aafe": 2,
+    "963c5e56-654c-48af-8eec-596c089b652c": 4,
+    "1758d1e6-81fe-4816-b3c4-04363c4136ef": 1,
+    "013e988f-fd2d-4c63-9c78-fdeebaac9991": 5,
+    "9d787678-ca90-4a54-808e-82d2f2799018": 2,
+    "a5bd9da6-3090-4934-93c9-c4bbd0d436e0": 3,
+    "b156a711-aba5-4c91-99b3-5931f9c9820a": 3,
+    "cddf19cc-014c-4080-95b4-793cff5fb16d": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 1,
+      "delta": 33.897785999999996,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.15\u219278.04 (+33.90). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 422.0\u219298.0 (-324.0), noise_budget 340\u2192359 (+19). Trade-offs: total_ops 87.0\u219299.0 (+12.0), expr_depth 6.0\u21927.0 (+1.0), runtime 432.4\u2192484.5 (+52.0).",
+      "llm_reflection": "Scalar multiplication to addition chain (e.g., `(* X 2)` to `(+ X X)`) This transformation eliminates all multiplications by constants, reducing the `mul_depth` from 1 to 0 and significantly lowering the `weighted_cost` (from 15 per `*` to 1 per `+`). This is a major improvement for FHE as it reduces noise consumption and allows for smaller FHE parameters. Next: The expression now consists solely of additions and subtractions. The next bottleneck is the `total_ops` and `expr_depth` which have increased. Target common subexpression elimination and tree balancing to reduce redundant computations and flatten the expression tree.",
+      "parent_len": 1003,
+      "child_len": 985,
+      "child_fitness": 78.044573,
+      "iteration": 3,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -324.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 52.026333333333355,
+        "remaining_noise_budget": 19
+      }
+    },
+    {
+      "island": 2,
+      "delta": 2.0822839999999943,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.15\u219246.23 (+2.08). Improved: weighted_cost 422.0\u2192302.0 (-120.0), total_ops 87.0\u219279.0 (-8.0). Trade-offs: runtime 432.4\u2192766.6 (+334.1), noise_budget 340\u2192328 (-12). Expression shortened by 230 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 1003,
+      "child_len": 773,
+      "child_fitness": 46.229071,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -120.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -8.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 334.14866666666677,
+        "remaining_noise_budget": -12
+      }
+    },
+    {
+      "island": 3,
+      "delta": 3.720013999999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.15\u219247.87 (+3.72). Improved: weighted_cost 422.0\u2192407.0 (-15.0), total_ops 87.0\u219273.0 (-14.0), runtime 432.4\u2192243.1 (-189.3). Expression shortened by 223 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 1003,
+      "child_len": 780,
+      "child_fitness": 47.866801,
+      "iteration": 7,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -15.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -14.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -189.32699999999997,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 36.07083899999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.15\u219280.22 (+36.07). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 422.0\u219298.0 (-324.0), runtime 432.4\u2192204.4 (-228.0), noise_budget 340\u2192359 (+19). Trade-offs: total_ops 87.0\u219299.0 (+12.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Scalar multiplication to addition chain (x * 2 -> x + x) This transformation eliminated all multiplications by constants, converting them into additions. Since multiply-by-constant operations have a weight of 15 and additions have a weight of 1, this significantly reduced the `weighted_cost` from 422 to 98 and, crucially, reduced the `mul_depth` from 1 to 0, which is a major FHE parameter optimization. Next: The child expression now has a higher `total_ops` count due to the expansion of multiplications into additions. The next step should focus on common subexpression elimination and algebraic simplification (e.g., `(- (+ X X))` to `(- X X)`) to reduce the number of additions and overall `expr_depth`.",
+      "parent_len": 1003,
+      "child_len": 985,
+      "child_fitness": 80.217626,
+      "iteration": 6,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -324.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -228.00733333333332,
+        "remaining_noise_budget": 19
+      }
+    },
+    {
+      "island": 3,
+      "delta": 30.863245,
+      "description": "Full expression rewrite",
+      "reflection": "Score 47.87\u219278.73 (+30.86). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 407.0\u219283.0 (-324.0), noise_budget 340\u2192359 (+19). Trade-offs: total_ops 73.0\u219285.0 (+12.0), expr_depth 6.0\u21927.0 (+1.0), runtime 243.1\u2192279.6 (+36.5). Expression grew by 156 chars (likely vectorization or factoring).",
+      "llm_reflection": "Scalar multiplication to repeated addition (constant folding) Replaced `(* X 2)` with `(+ X X)` and `(* X -2)` with `(- (+ X X))` to eliminate all `MulC` operations. This reduced `mul_depth` from 1 to 0, significantly decreasing the weighted cost (from 407 to 83) and improving the noise budget, as `MulC` operations are much more expensive (cost 15) than additions (cost 1). Next: The expression now consists solely of additions and subtractions. The next step should focus on common subexpression elimination or tree balancing within the `VecAdd` and its nested `Vec` arguments to reduce the total number of operations and potentially the expression depth.",
+      "parent_len": 780,
+      "child_len": 936,
+      "child_fitness": 78.730046,
+      "iteration": 14,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -324.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 36.49733333333333,
+        "remaining_noise_budget": 19
+      }
+    },
+    {
+      "island": 1,
+      "delta": 4.798105000000007,
+      "description": "Full expression rewrite",
+      "reflection": "Score 78.04\u219282.84 (+4.80). Improved: weighted_cost 98.0\u219292.0 (-6.0), total_ops 99.0\u219293.0 (-6.0), runtime 484.5\u2192195.4 (-289.0).",
+      "llm_reflection": "",
+      "parent_len": 985,
+      "child_len": 961,
+      "child_fitness": 82.842678,
+      "iteration": 21,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -6.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -6.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -289.0396666666667,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 36.79791000000001,
+      "description": "Full expression rewrite",
+      "reflection": "Score 46.23\u219283.03 (+36.80). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 302.0\u219290.0 (-212.0), runtime 766.6\u2192230.4 (-536.2), noise_budget 328\u2192359 (+31). Trade-offs: total_ops 79.0\u219291.0 (+12.0). Expression grew by 180 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "parent_len": 773,
+      "child_len": 953,
+      "child_fitness": 83.026981,
+      "iteration": 30,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -212.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -536.1713333333335,
+        "remaining_noise_budget": 31
+      }
+    },
+    {
+      "island": 0,
+      "delta": 35.331901,
+      "description": "Crossover mutation",
+      "reflection": "Score 44.15\u219279.48 (+35.33). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 422.0\u219298.0 (-324.0), runtime 432.4\u2192241.8 (-190.7), noise_budget 340\u2192359 (+19). Trade-offs: total_ops 87.0\u219299.0 (+12.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Constant Multiplication to Addition Chain Replaced `(* X 2)` with `(+ X X)` and `(* X -2)` with `(- (+ X X))`. This eliminates all multiplications, reducing `mul_depth` from 1 to 0 and significantly lowering `weighted_cost` (from 15 per multiply-by-constant to 1 per addition/subtraction), which is critical for FHE parameter selection and noise budget. Next: The expression now has a mul_depth of 0, which is optimal. The next bottleneck is the high `total_ops` and `expr_depth` due to the many additions and subtractions. Look for opportunities for common subexpression elimination or algebraic simplification.",
+      "parent_len": 1003,
+      "child_len": 985,
+      "child_fitness": 79.478688,
+      "iteration": 36,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -324.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -190.65066666666664,
+        "remaining_noise_budget": 19
+      }
+    },
+    {
+      "island": 3,
+      "delta": 4.7671940000000035,
+      "description": "Full expression rewrite",
+      "reflection": "Score 78.73\u219283.50 (+4.77). Improved: weighted_cost 83.0\u219263.0 (-20.0), total_ops 85.0\u219265.0 (-20.0), expr_depth 7.0\u21926.0 (-1.0), runtime 279.6\u2192256.7 (-22.9). Expression shortened by 80 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 936,
+      "child_len": 856,
+      "child_fitness": 83.49724,
+      "iteration": 51,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -20.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -20.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": -22.913333333333355,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

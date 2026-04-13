@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /d/chehab/slurm_jobs/configs/*.conf)",
+      "Bash(ls /d/chehab/slurm_jobs/jobs/*.sbatch)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git checkout:*)",
+      "Bash(bash -n slurm_jobs/scripts/job_specific/egraphs_benchmarks_grpo.sh)",
+      "WebFetch(domain:arxiv.org)",
+      "Bash(grep -oP '\\\\{[a-z_]+\\\\}' fhe_evolve/prompts/veclang/*.txt)",
+      "Bash(/c/Users/PICOS/AppData/Local/Programs/Python/Python312/python.exe -m pytest tests/test_prompt_sampler.py tests/test_prompt_sampler_comprehensive.py --tb=short -q)",
+      "Bash(/c/Users/PICOS/AppData/Local/Programs/Python/Python312/python.exe -m pytest tests/ --ignore=tests/test_api.py --ignore=tests/test_code_utils.py --ignore=tests/integration --ignore=tests/test_fhe_evolve.py --ignore=tests/test_veclang_runner_inference.py -k \"not test_empty_island\" -q)",
+      "Bash(/c/Users/PICOS/AppData/Local/Programs/Python/Python312/python.exe -m pytest tests/test_changes_description.py::TestPromptConfigChangesDescription::test_prompt_config_defaults --tb=short)",
+      "Bash(/c/Users/PICOS/AppData/Local/Programs/Python/Python312/python.exe -m pytest tests/test_prompt_sampler.py tests/test_prompt_sampler_comprehensive.py tests/test_database.py tests/test_map_elites_features.py tests/test_island_map_elites.py tests/test_migration_no_duplicates.py -k \"not test_empty_island\" -q)",
+      "Bash(/c/Users/PICOS/AppData/Local/Programs/Python/Python312/python.exe -m pytest .codex/skills/fhe-optimizer/tests/ --tb=short -q)"
+    ]
+  }
+}

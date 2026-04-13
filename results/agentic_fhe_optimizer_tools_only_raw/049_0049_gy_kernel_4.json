@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)) (+ in_1_3 (+ in_1_1 (* in_1_2 2))) (+ in_1_2 (* in_1_3 2)) (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))) (+ (+ (- in_0_2) (+ (* in_0_1 -2) (- in_0_0))) (+ in_2_2 (+ (* in_2_1 2) in_2_0))) (+ (+ (- in_0_3) (+ (- in_0_1) (* in_0_2 -2))) (+ in_2_3 (+ in_2_1 (* in_2_2 2)))) (+ (+ (- in_0_2) (* in_0_3 -2)) (+ in_2_2 (* in_2_3 2))) (+ (+ (- in_1_1) (* in_1_0 -2)) (+ in_3_1 (* in_3_0 2))) (+ (+ (- in_1_2) (+ (* in_1_1 -2) (- in_1_0))) (+ in_3_2 (+ (* in_3_1 2) in_3_0))) (+ (+ (- in_1_3) (+ (- in_1_1) (* in_1_2 -2))) (+ in_3_3 (+ in_3_1 (* in_3_2 2)))) (+ (+ (- in_1_2) (* in_1_3 -2)) (+ in_3_2 (* in_3_3 2))) (+ (- in_2_1) (* in_2_0 -2)) (+ (- in_2_2) (+ (* in_2_1 -2) (- in_2_0))) (+ (- in_2_3) (+ (- in_2_1) (* in_2_2 -2))) (+ (- in_2_2) (* in_2_3 -2)))",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_3 (+ in_1_1 (+ in_1_2 in_1_2))) (+ in_1_2 (+ in_1_3 in_1_3)) (+ (- (+ in_0_1 (+ in_0_0 in_0_0))) (+ in_2_1 (+ in_2_0 in_2_0))) (+ (- (+ in_0_2 (+ (+ in_0_1 in_0_1) in_0_0))) (+ in_2_2 (+ (+ in_2_1 in_2_1) in_2_0))) (+ (- (+ in_0_3 (+ in_0_1 (+ in_0_2 in_0_2)))) (+ in_2_3 (+ in_2_1 (+ in_2_2 in_2_2)))) (+ (- (+ in_0_2 (+ in_0_3 in_0_3))) (+ in_2_2 (+ in_2_3 in_2_3))) (+ (- (+ in_1_1 (+ in_1_0 in_1_0))) (+ in_3_1 (+ in_3_0 in_3_0))) (+ (- (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0))) (+ in_3_2 (+ (+ in_3_1 in_3_1) in_3_0))) (+ (- (+ in_1_3 (+ in_1_1 (+ in_1_2 in_1_2)))) (+ in_3_3 (+ in_3_1 (+ in_3_2 in_3_2)))) (+ (- (+ in_1_2 (+ in_1_3 in_1_3))) (+ in_3_2 (+ in_3_3 in_3_3))) (- (+ in_2_1 (+ in_2_0 in_2_0))) (- (+ in_2_2 (+ (+ in_2_1 in_2_1) in_2_0))) (- (+ in_2_3 (+ in_2_1 (+ in_2_2 in_2_2)))) (- (+ in_2_2 (+ in_2_3 in_2_3))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for gy_kernel_4.\n\nBaseline analysis:\nThe expression is a 16-lane Vec with no ciphertext-ciphertext multiplications. All 24 `*` nodes are multiplications by integer constants 2 or -2. Baseline: mul_depth=1, proxy_cost=422 (44*1 + 24*15 + 18*1 = 422), total_ops=87.\n\nKey insight: `(* x 2)` and `(* x -2)` are plain constant-multiplications costing 15 each. These can be rewritten using only additions and negations (cost 1 each):\n- `(* x 2)` -> `(+ x x)`: replaces 1 mul-by-const (cost 15) with 1 add (cost 1), saving 14 per occurrence.\n- `(* x -2)` -> `(- (+ x x))`: replaces 1 mul-by-const (cost 15) with 1 neg + 1 add (cost 2), saving 13 per occurrence.\n\nSecond insight: After replacing `(* x -2)` with `(- (+ x x))`, many lanes contain sub-expressions of the form `(+ (- A) (- B))`. By the identity (-A)+(-B) = -(A+B), these collapse to `(- (+ A B))`, saving one negation per application (cost -1). This pattern appears in all 12 lanes that have negated sub-expressions.\n\nTransformation trace:\n\nPass 1 - replace all `(* x 2)` with `(+ x x)` (12 occurrences in lanes 0-3 positive parts, and in_2/in_3 positive parts of lanes 4-11):\n- Lane 0: `(* in_1_0 2)` -> `(+ in_1_0 in_1_0)`\n- Lane 1: `(* in_1_1 2)` -> `(+ in_1_1 in_1_1)`\n- Lane 2: `(* in_1_2 2)` -> `(+ in_1_2 in_1_2)`\n- Lane 3: `(* in_1_3 2)` -> `(+ in_1_3 in_1_3)` (but actually lane 3 is `(+ in_1_2 (* in_1_3 2))`, so `(+ in_1_3 in_1_3)`)\n- Lanes 4-11 have in_2 or in_3 positive parts with `(* x 2)`, all replaced similarly.\n\nPass 2 - replace all `(* x -2)` with `(- (+ x x))` (12 occurrences in the negated halves of lanes 4-15).\n\nPass 3 - negation factoring: for every sub-expression `(+ (- A) (- B))` rewrite as `(- (+ A B))`.\nThis applies once per lane in lanes 4-7 (the in_0 neg halves), lanes 8-11 (the in_1 neg halves), and lanes 12-15 (entirely negated):\n- Lane 4: `(+ (- in_0_1) (- (+ in_0_0 in_0_0)))` -> `(- (+ in_0_1 (+ in_0_0 in_0_0)))`\n- Lane 5: inner `(+ (- (+ in_0_1 in_0_1)) (- in_0_0))` -> `(- (+ (+ in_0_1 in_0_1) in_0_0))`, then `(+ (- in_0_2) (- X))` -> `(- (+ in_0_2 X))`\n- Lanes 6,7 similarly; lanes 8-11 mirror the in_0 pattern with in_1; lanes 12-15 entire lane becomes a single negation.\n\nTotal negation savings: basic replacement adds 12 new negations (from -2 replacements) for 30 total; factoring removes 18, leaving 12. No negation factoring changes `+` count (the `+` nodes are just re-rooted). Final: 68 `+`, 12 `-`, 0 `*`.\n\nRejected alternative: keeping `(* x 2)` as-is and only replacing `(* x -2)` - dominated by the combined approach since replacing `(* x 2)` strictly reduces cost.\n\nRejected alternative: also converting all `(- (+ A B))` lanes to full sum negation without first doing pass 1/2 - not directly applicable without the base replacements.\n\nVerification: `verify_equivalence(baseline, optimized, contract=strict_contract())` returned status='proved' via symbolic normalization, confirming full lane-by-lane equality.\n\nExecution metrics: baseline 270.2ms / budget 339, optimized 214.2ms / budget 358. Both runs succeeded. Optimized is 21% faster and has higher noise budget.\n\nFinal selection rationale: the optimized expression achieves mul_depth=0 (vs 1), proxy_cost=80 (vs 422, -81%), total_ops=81 (vs 87), execution_time 214ms (vs 270ms), and noise budget 358 (vs 339). All objectives improved. Verification proved equivalence.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 87,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 44,
+          "*": 24,
+          "-": 18
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 7,
+        "total_operations": 81,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 68,
+          "-": 12
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 270.25,
+        "remaining_noise_budget": 339.0
+      },
+      "after": {
+        "execution_time_ms": 214.2,
+        "remaining_noise_budget": 358.0
+      }
+    }
+  }
+}

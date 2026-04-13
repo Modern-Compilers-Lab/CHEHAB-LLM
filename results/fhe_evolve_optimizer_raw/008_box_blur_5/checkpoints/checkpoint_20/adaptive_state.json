@@ -1,0 +1,88 @@
+{
+  "num_islands": 4,
+  "f_global_best": 92.778211,
+  "total_iterations": 18,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 50.805677,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0002604720164092457,
+      "R_t": 0.027572968995277038,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 54.090909,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 50.805677,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.050232374474708824,
+      "R_t": 0.7600475685502531,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 92.778211,
+      "last_i_t": 0.5901456931902279
+    }
+  ],
+  "offspring_count": {
+    "9996b2dc-bea5-4b12-9110-f36490ed100a": 6,
+    "29ef1290-f97d-40f7-83d7-5dd75e7c0b4a": 6,
+    "01d9a3bf-f408-472c-b26a-19b5ad5ecc31": 4,
+    "6dfe8abb-5e87-412b-bf2f-e708cfc68ac8": 3
+  },
+  "recent_improvements": [
+    {
+      "island": 3,
+      "delta": 41.972533999999996,
+      "description": "Full expression rewrite",
+      "reflection": "Score 50.81\u219292.78 (+41.97). Improved: weighted_cost 144.0\u21928.0 (-136.0), total_ops 145.0\u219217.0 (-128.0), runtime 295.3\u2192169.2 (-126.1). Trade-offs: expr_depth 6.0\u219210.0 (+4.0). Expression shortened by 634 chars (simplification).",
+      "llm_reflection": "Common Subexpression Elimination (CSE) and Tree Balancing The original expression had many repeated `(+ a b)` subexpressions. These were identified and replaced with a single computation, significantly reducing the `weighted_cost` and `total_ops` by eliminating redundant additions. The remaining additions were then grouped into a `VecAdd` chain, which is a more efficient representation for a series of additions, further reducing the overall operation count. Next: The expression is now a long chain of `VecAdd` operations. While efficient for additions, further optimization could explore if any of these `VecAdd` operations can be fused or if there are opportunities for rotation if the inputs are related by shifts.",
+      "parent_len": 2054,
+      "child_len": 1420,
+      "child_fitness": 92.778211,
+      "iteration": 8,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -136.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -128.0,
+        "raw_expression_depth": 4.0,
+        "execution_time_ms": -126.07700000000003,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 3.2852320000000006,
+      "description": "Full expression rewrite",
+      "reflection": "Score 50.81\u219254.09 (+3.29). Improved: weighted_cost 144.0\u2192120.0 (-24.0), total_ops 145.0\u2192122.0 (-23.0), runtime 295.3\u2192258.0 (-37.3). Expression shortened by 375 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 2054,
+      "child_len": 1679,
+      "child_fitness": 54.090909,
+      "iteration": 17,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -24.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -23.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -37.327,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

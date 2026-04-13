@@ -1,0 +1,68 @@
+{
+  "num_islands": 4,
+  "f_global_best": 68.772539,
+  "total_iterations": 6,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 44.130434,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 44.130434,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.022948643777050012,
+      "R_t": 0.513721133920024,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 68.772539,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 44.130434,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "d7ea4dbf-9c7a-4f1f-b7ca-77cf285f02c4": 2,
+    "6ea16f65-8af5-4bae-88bf-b334bdbaa6cc": 2,
+    "6cb470a5-9821-492e-8823-35b2b89204bc": 1,
+    "102ca1de-affa-4a58-94c6-9f50a126516d": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 24.642104999999994,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.13\u219268.77 (+24.64). Improved: weighted_cost 3444.0\u2192405.0 (-3039.0), total_ops 62.0\u219215.0 (-47.0), expr_depth 6.0\u21925.0 (-1.0), runtime 1460.6\u2192911.7 (-548.9), noise_budget 326\u2192327 (+1). Expression shortened by 211 chars (simplification).",
+      "llm_reflection": "Common Subexpression Elimination (CSE) and Vectorization The parent expression contained many repeated subexpressions of the form `(X * X)`. This was transformed into `(VecMul X X)` where `X` is a vectorized expression. This significantly reduced the `weighted_cost` by replacing many individual `*` operations with fewer `VecMul` operations, and also reduced `total_ops` and `expr_depth`. Next: The child expression still has redundant `VecMinus` operations that are identical. Apply CSE to these `VecMinus` operations to further reduce `weighted_cost` and `total_ops`.",
+      "parent_len": 723,
+      "child_len": 512,
+      "child_fitness": 68.772539,
+      "iteration": 6,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -3039.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -47.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": -548.9486666666668,
+        "remaining_noise_budget": 1
+      }
+    }
+  ],
+  "meta_hints": []
+}

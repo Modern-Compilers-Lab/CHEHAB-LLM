@@ -1,0 +1,152 @@
+{
+  "num_islands": 4,
+  "f_global_best": 88.940817,
+  "total_iterations": 48,
+  "islands": [
+    {
+      "g_t": 0.0008753171799379323,
+      "R_t": 0.05151299960004283,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 57.581318,
+      "last_i_t": 0.6827585471462884
+    },
+    {
+      "g_t": 0.023056136920483312,
+      "R_t": 0.38130219369938373,
+      "V_t": 7.070144322204599,
+      "n_k": 10,
+      "f_best": 88.940817,
+      "last_i_t": 0.6021026976978785
+    },
+    {
+      "g_t": 0.00015564169856364108,
+      "R_t": 0.019790484605662878,
+      "V_t": 7.504532776428231,
+      "n_k": 11,
+      "f_best": 54.15079,
+      "last_i_t": 0.6905385818825222
+    },
+    {
+      "g_t": 0.0002077312176951808,
+      "R_t": 0.03650540738387504,
+      "V_t": 7.504532776428231,
+      "n_k": 11,
+      "f_best": 54.893178,
+      "last_i_t": 0.6895336132945645
+    }
+  ],
+  "offspring_count": {
+    "ebec4b9c-5959-41df-8f65-d5429b7fffac": 4,
+    "e06ff281-78f6-448d-be56-def5a88dbfe6": 7,
+    "ee7c93f7-4d2c-47d9-aaaf-9608419855de": 11,
+    "070b68f2-2a5e-45de-a8b9-fd01eedb89f3": 6,
+    "3f21a4bc-4d1a-482b-83f1-e818c9c3edd0": 1,
+    "caa072a1-125d-4b70-9558-36088104dc0f": 5,
+    "eb233ea4-680b-4939-ae65-52114e1e60b4": 4,
+    "4b89f268-32f3-42a9-b4e4-eb7cc92ee07b": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 3,
+      "delta": 3.6452779999999976,
+      "description": "Full expression rewrite",
+      "reflection": "Score 51.25\u219254.89 (+3.65). Improved: weighted_cost 84.0\u219269.0 (-15.0), total_ops 85.0\u219271.0 (-14.0). Trade-offs: runtime 224.7\u2192284.9 (+60.2). Expression shortened by 219 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 1211,
+      "child_len": 992,
+      "child_fitness": 54.893178,
+      "iteration": 13,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -15.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -14.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 60.209666666666635,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 36.831149999999994,
+      "description": "Full expression rewrite",
+      "reflection": "Score 51.25\u219288.08 (+36.83). Improved: weighted_cost 84.0\u21928.0 (-76.0), total_ops 85.0\u219217.0 (-68.0), runtime 224.7\u2192187.0 (-37.7). Trade-offs: expr_depth 6.0\u219210.0 (+4.0). Expression shortened by 298 chars (simplification).",
+      "llm_reflection": "VecAdd fusion and tree balancing Multiple nested `+` operations were fused into a single `VecAdd` chain, reducing the total number of addition operations and flattening the expression tree. This significantly reduced `weighted_cost` by replacing many individual additions with fewer, larger `VecAdd` operations. Next: Identify opportunities for common subexpression elimination within the `VecAdd` arguments to further reduce redundant computations.",
+      "parent_len": 1211,
+      "child_len": 913,
+      "child_fitness": 88.07905,
+      "iteration": 14,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -76.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -68.0,
+        "raw_expression_depth": 4.0,
+        "execution_time_ms": -37.68866666666668,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 6.333418000000002,
+      "description": "Full expression rewrite",
+      "reflection": "Score 51.25\u219257.58 (+6.33). Improved: weighted_cost 84.0\u219269.0 (-15.0), total_ops 85.0\u219271.0 (-14.0). Trade-offs: runtime 224.7\u2192260.2 (+35.6). Expression shortened by 219 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 1211,
+      "child_len": 992,
+      "child_fitness": 57.581318,
+      "iteration": 18,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -15.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -14.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 35.56133333333332,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.8617670000000004,
+      "description": "Crossover mutation",
+      "reflection": "Score 88.08\u219288.94 (+0.86). Improved: expr_depth 10.0\u21926.0 (-4.0), runtime 187.0\u2192161.1 (-25.9).",
+      "llm_reflection": "",
+      "parent_len": 913,
+      "child_len": 913,
+      "child_fitness": 88.940817,
+      "iteration": 24,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": -4.0,
+        "execution_time_ms": -25.86633333333336,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 2.9028899999999993,
+      "description": "Full expression rewrite",
+      "reflection": "Score 51.25\u219254.15 (+2.90). Improved: weighted_cost 84.0\u219269.0 (-15.0), total_ops 85.0\u219271.0 (-14.0). Trade-offs: runtime 224.7\u2192500.1 (+275.5). Expression shortened by 219 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 1211,
+      "child_len": 992,
+      "child_fitness": 54.15079,
+      "iteration": 35,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -15.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -14.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 275.49066666666664,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

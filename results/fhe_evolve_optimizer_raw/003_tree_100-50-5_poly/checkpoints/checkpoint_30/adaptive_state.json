@@ -1,0 +1,135 @@
+{
+  "num_islands": 7,
+  "f_global_best": 47.303268,
+  "total_iterations": 32,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 6.08476408578048,
+      "n_k": 8,
+      "f_best": 45.347654,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 45.347654,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 5.4600264844605217e-05,
+      "R_t": 0.03164701530593996,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 47.234395,
+      "last_i_t": 0.6970969802306023
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 45.347654,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 1.439616874167648e-07,
+      "R_t": 0.0012341453127040483,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 47.303268,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 47.234395,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 0.0,
+      "n_k": 0,
+      "f_best": 47.303268,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "9938cc72-48ab-41cd-925d-76515b630935": 4,
+    "217640e7-60af-46a5-86af-2b3cac679912": 8,
+    "2fda0501-ed36-486a-81ef-89ec308b88e0": 7,
+    "021c331a-8623-4766-8316-cf0e935c9c43": 5,
+    "b263b419-074b-48bb-8fd5-d0a765e5ae61": 1,
+    "4d8923e4-2c50-4661-b215-fb321a8ebaee": 3,
+    "3df1efda-f2b1-4dc2-9819-8d1fa15fc438": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 0.7793330000000012,
+      "description": "Full expression rewrite",
+      "reflection": "Score 45.35\u219246.13 (+0.78). Improved: runtime 1795.9\u21921766.5 (-29.4). Trade-offs: total_ops 32.0\u219233.0 (+1.0). Expression shortened by 53 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 385,
+      "child_len": 332,
+      "child_fitness": 46.126987,
+      "iteration": 9,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 1.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -29.35333333333324,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 1.8867410000000007,
+      "description": "Crossover mutation",
+      "reflection": "Score 45.35\u219247.23 (+1.89). Trade-offs: expr_depth 7.0\u21928.0 (+1.0), runtime 1795.9\u21921873.4 (+77.6). Expression shortened by 64 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 385,
+      "child_len": 321,
+      "child_fitness": 47.234395,
+      "iteration": 10,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 77.55999999999995,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 4,
+      "delta": 0.06887300000000351,
+      "description": "Full expression rewrite",
+      "reflection": "Score 47.23\u219247.30 (+0.07). Improved: runtime 1873.4\u21921821.7 (-51.7). Trade-offs: mul_depth 3.0\u21924.0 (+1.0), noise_budget 263\u2192231 (-32).",
+      "llm_reflection": "",
+      "parent_len": 321,
+      "child_len": 321,
+      "child_fitness": 47.303268,
+      "iteration": 29,
+      "metric_deltas": {
+        "raw_mul_depth": 1.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -51.70666666666648,
+        "remaining_noise_budget": -32
+      }
+    }
+  ],
+  "meta_hints": []
+}

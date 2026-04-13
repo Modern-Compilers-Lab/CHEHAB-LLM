@@ -1,0 +1,88 @@
+{
+  "num_islands": 4,
+  "f_global_best": 46.680067,
+  "total_iterations": 10,
+  "islands": [
+    {
+      "g_t": 0.00014024070237738377,
+      "R_t": 0.039160119449022965,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 45.487967,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 43.65997,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 43.65997,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.00038279380856024456,
+      "R_t": 0.0691731350092148,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 46.680067,
+      "last_i_t": 0.6884860510866952
+    }
+  ],
+  "offspring_count": {
+    "8a3a5d6c-ed6c-4e11-9463-b73376f4785d": 2,
+    "9707cfb2-eae6-4a96-a309-4611751705b0": 3,
+    "0578109b-f829-43ad-a881-49fbc311ab61": 2,
+    "0b361c65-045f-45d6-82e9-4808c879da52": 2
+  },
+  "recent_improvements": [
+    {
+      "island": 3,
+      "delta": 3.020097,
+      "description": "Full expression rewrite",
+      "reflection": "Score 43.66\u219246.68 (+3.02). Improved: weighted_cost 871.0\u2192826.0 (-45.0), total_ops 20.0\u219217.0 (-3.0). Trade-offs: runtime 587.4\u2192591.4 (+4.0). Expression shortened by 58 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 209,
+      "child_len": 151,
+      "child_fitness": 46.680067,
+      "iteration": 11,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -45.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -3.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 4.033999999999878,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 1.8279969999999963,
+      "description": "Crossover mutation",
+      "reflection": "Score 43.66\u219245.49 (+1.83). Improved: weighted_cost 871.0\u2192826.0 (-45.0), total_ops 20.0\u219217.0 (-3.0), noise_budget 326\u2192327 (+1). Trade-offs: expr_depth 7.0\u21928.0 (+1.0), runtime 587.4\u2192771.3 (+184.0). Expression shortened by 58 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 209,
+      "child_len": 151,
+      "child_fitness": 45.487967,
+      "iteration": 10,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -45.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -3.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 183.95833333333326,
+        "remaining_noise_budget": 1
+      }
+    }
+  ],
+  "meta_hints": []
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_50-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))",
+    "optimized_expression": "(Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for the single-lane Vec expression.\n\nBaseline analysis:\nExpression: (Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))\nThis represents: (x9602+x9604) * (x9608+x9610 + x9613*x9615 + x9617)\nMultiplicative depth: 2 — the inner (* x9613 x9615) contributes depth 1, then the outer * adds 1 more.\nTotal operations: 7 (1 Vec, 2 *, 4 +)\nWeighted proxy cost: 404 (2*200 + 4*1)\n\nSearch space exploration:\nCandidates explored:\n1. baseline: (Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617)))) — mul_depth=2, wpc=404\n2. regrouped_adds: (Vec (* (+ x9602 x9604) (+ x9608 (+ x9610 (+ (* x9613 x9615) x9617))))) — mul_depth=2, wpc=404\n3. mul_first: (Vec (* (+ x9602 x9604) (+ (* x9613 x9615) (+ x9608 (+ x9610 x9617))))) — mul_depth=2, wpc=404\n4. inner_sum_regrouped: (Vec (* (+ x9602 x9604) (+ (+ x9608 (+ x9610 x9617)) (* x9613 x9615)))) — mul_depth=2, wpc=404\n\nAll candidates share identical proxy metrics. Distributing the outer multiplication would produce 8 multiplications (depth still 2 for x9602*x9613*x9615 terms), hugely increasing cost. That approach was rejected immediately.\n\nCould multiplicative depth be reduced to 1? That would require zero nested multiplications. The term x9613*x9615 is unavoidable (it's a required part of the value) and so is the outer multiplication. Since x9613*x9615 feeds into the operand of the outer *, the depth is inherently 2. No algebraic identity reduces this below 2.\n\nMinimum required operations: 2 multiplications and 4 additions — this is structurally minimal for this computation. No candidate can do better.\n\nEquivalence verification: All three non-baseline candidates verified as proved-equivalent to baseline via symbolic normalization using strict_contract().\n\nReal execution: Baseline ran on HE backend with mean_execution_time_ms=313.80, mean_remaining_noise_budget=296.0 (budget positive, circuit is valid).\n\nFinal decision: The baseline expression is already at the structural minimum for both multiplicative_depth and weighted_proxy_cost. No improvement is possible. Returning baseline as optimized expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 2,
+          "+": 4
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 2,
+          "+": 4
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 313.8,
+        "remaining_noise_budget": 296.0
+      },
+      "after": {
+        "execution_time_ms": 313.8,
+        "remaining_noise_budget": 296.0
+      }
+    }
+  }
+}

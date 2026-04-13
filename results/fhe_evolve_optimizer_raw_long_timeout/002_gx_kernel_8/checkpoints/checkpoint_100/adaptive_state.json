@@ -1,0 +1,293 @@
+{
+  "num_islands": 8,
+  "f_global_best": 83.805311,
+  "total_iterations": 103,
+  "islands": [
+    {
+      "g_t": 0.019115884953887354,
+      "R_t": 0.32217463657611084,
+      "V_t": 7.504532776428231,
+      "n_k": 11,
+      "f_best": 76.991824,
+      "last_i_t": 0.6029359078685186
+    },
+    {
+      "g_t": 0.008459636750937758,
+      "R_t": 0.210427991263483,
+      "V_t": 8.610089618611347,
+      "n_k": 14,
+      "f_best": 82.441773,
+      "last_i_t": 0.6368962849138835
+    },
+    {
+      "g_t": 0.011132488261782645,
+      "R_t": 0.23876943290741956,
+      "V_t": 8.271836541968856,
+      "n_k": 13,
+      "f_best": 83.805311,
+      "last_i_t": 0.6334954542698145
+    },
+    {
+      "g_t": 0.01899502088032912,
+      "R_t": 0.18439415651806174,
+      "V_t": 8.271836541968856,
+      "n_k": 13,
+      "f_best": 76.888011,
+      "last_i_t": 0.6129231525240223
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 83.805311,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.9205624832,
+      "n_k": 6,
+      "f_best": 83.805311,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 83.805311,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 83.805311,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "a8fe0141-ecaa-4588-92d9-e395587e6bb0": 2,
+    "6058f90c-3c99-4310-af03-1d573a37f4d1": 4,
+    "5ec9b982-f0a9-497f-83dd-0cc10fd0cc45": 6,
+    "6abbac9c-eb35-4db0-a187-44fc40478ce2": 6,
+    "69914ce1-7bea-45ad-9470-85e9ed7feffe": 9,
+    "5aa9e4bb-abcb-4d16-8be5-93ece9dcee09": 7,
+    "578efae0-6cb4-46ba-86b4-7a54938cc5be": 1,
+    "0fc1e291-1557-4dfa-aca6-380577e68d5c": 4,
+    "5d63a74c-7f7c-4f0f-8a78-c6f90f8184b4": 3,
+    "93726e5f-5dd7-4b65-9b7f-c7ca7f085310": 3,
+    "866d0315-869c-4c59-863b-39fafdb62f78": 2,
+    "773e0c48-37de-41b3-a48a-b386b0615b84": 3,
+    "dcf1655f-d213-4cf9-80fb-9fe3e5a018dd": 1,
+    "04962d92-4d82-4dfd-be43-f4445d0e5494": 5,
+    "61924861-4a7f-4cde-b03c-36a9651488e2": 3,
+    "41bb4f20-b9da-4c15-8512-79a6ebb5774d": 3,
+    "1d5f243c-255a-40be-b7da-d185f246196f": 6
+  },
+  "recent_improvements": [
+    {
+      "island": 0,
+      "delta": 32.786179,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.21\u219276.99 (+32.79). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 2022.0\u2192510.0 (-1512.0), runtime 640.6\u2192526.1 (-114.5), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 455.0\u2192511.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0). Expression shortened by 182 chars (simplification).",
+      "llm_reflection": "Scalar-to-vector lifting (multiplication by constant) Replaced expensive `(* X 2)` operations (cost 15) with cheaper `(+ X X)` additions (cost 1). This significantly reduced the `weighted_cost` and eliminated all multiplications, bringing `mul_depth` to 0, which is ideal for FHE. Next: The expression now consists solely of additions and subtractions. Consider common subexpression elimination for repeated `(+ X X)` patterns or further algebraic simplification of additive chains.",
+      "parent_len": 5167,
+      "child_len": 4985,
+      "child_fitness": 76.991824,
+      "iteration": 1,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -114.47166666666669,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 2,
+      "delta": 9.562843,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.21\u219253.77 (+9.56). Improved: weighted_cost 2022.0\u21921218.0 (-804.0), total_ops 455.0\u2192323.0 (-132.0), expr_depth 6.0\u21925.0 (-1.0), runtime 640.6\u2192559.0 (-81.6), noise_budget 338\u2192339 (+1). Expression shortened by 1582 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 5167,
+      "child_len": 3585,
+      "child_fitness": 53.768488,
+      "iteration": 6,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -804.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -132.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": -81.59966666666674,
+        "remaining_noise_budget": 1
+      }
+    },
+    {
+      "island": 3,
+      "delta": 32.68236600000001,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.21\u219276.89 (+32.68). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 2022.0\u2192510.0 (-1512.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 455.0\u2192511.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0), runtime 640.6\u2192920.9 (+280.3). Expression shortened by 182 chars (simplification).",
+      "llm_reflection": "Scalar multiplication to addition conversion Replaced all `(* X 2)` operations with `(+ X X)` and `(* X -2)` with `(- (+ X X))`. This eliminates all multiplications, reducing `mul_depth` to 0 and significantly decreasing `weighted_cost` (from 15 per multiply-by-constant to 1 per addition). This is a critical optimization for FHE as multiplications are the most expensive operation. Next: Identify opportunities for common subexpression elimination, particularly for repeated `(+ X X)` patterns, to reduce `total_ops` and `runtime`.",
+      "parent_len": 5167,
+      "child_len": 4985,
+      "child_fitness": 76.888011,
+      "iteration": 11,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 280.34766666666667,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 1,
+      "delta": 6.535093000000003,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.21\u219250.74 (+6.54). Improved: weighted_cost 2022.0\u21921350.0 (-672.0). Trade-offs: expr_depth 6.0\u21927.0 (+1.0), runtime 640.6\u21921903.4 (+1262.8), noise_budget 338\u2192328 (-10). Expression shortened by 1054 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 5167,
+      "child_len": 4113,
+      "child_fitness": 50.740738,
+      "iteration": 3,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -672.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 1262.839,
+        "remaining_noise_budget": -10
+      }
+    },
+    {
+      "island": 1,
+      "delta": 31.410162000000007,
+      "description": "Crossover mutation",
+      "reflection": "Score 44.21\u219275.62 (+31.41). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 2022.0\u2192566.0 (-1456.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 455.0\u2192567.0 (+112.0), expr_depth 6.0\u21927.0 (+1.0), runtime 640.6\u21921273.3 (+632.7).",
+      "llm_reflection": "",
+      "parent_len": 5167,
+      "child_len": 5209,
+      "child_fitness": 75.615807,
+      "iteration": 10,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1456.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 112.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 632.689,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 1,
+      "delta": 33.298965,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.21\u219277.50 (+33.30). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 2022.0\u2192510.0 (-1512.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 455.0\u2192511.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0), runtime 640.6\u21921094.9 (+454.4). Expression shortened by 182 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 5167,
+      "child_len": 4985,
+      "child_fitness": 77.50461,
+      "iteration": 13,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 454.361,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 2,
+      "delta": 27.056534000000006,
+      "description": "Full expression rewrite",
+      "reflection": "Score 53.77\u219280.83 (+27.06). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 1218.0\u2192378.0 (-840.0), noise_budget 339\u2192358 (+19). Trade-offs: total_ops 323.0\u2192379.0 (+56.0), expr_depth 5.0\u21926.0 (+1.0), runtime 559.0\u21921061.6 (+502.6). Expression grew by 872 chars (likely vectorization or factoring).",
+      "llm_reflection": "Scalar multiplication to repeated addition Replaced `(* X 2)` with `(+ X X)` and `(* X -2)` with `(- (+ X X))`. This eliminates all multiplications by constant, reducing `mul_depth` from 1 to 0, which significantly improves the `combined_score` due to the large penalty for multiplication depth in FHE. The cost of an addition (1) is much lower than a multiply-by-constant (15). Next: The expression grew in `total_ops` and `expr_depth`. Look for opportunities to apply common subexpression elimination or algebraic simplification to reduce the number of additions and overall expression size.",
+      "parent_len": 3585,
+      "child_len": 4457,
+      "child_fitness": 80.825022,
+      "iteration": 37,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -840.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 502.63199999999995,
+        "remaining_noise_budget": 19
+      }
+    },
+    {
+      "island": 2,
+      "delta": 2.980288999999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 80.83\u219283.81 (+2.98). Improved: weighted_cost 378.0\u2192315.0 (-63.0), total_ops 379.0\u2192317.0 (-62.0), runtime 1061.6\u2192434.7 (-626.9), noise_budget 358\u2192359 (+1). Expression shortened by 241 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 4457,
+      "child_len": 4216,
+      "child_fitness": 83.805311,
+      "iteration": 46,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -63.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -62.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -626.9026666666666,
+        "remaining_noise_budget": 1
+      }
+    },
+    {
+      "island": 1,
+      "delta": 28.793206000000005,
+      "description": "Full expression rewrite",
+      "reflection": "Score 50.74\u219279.53 (+28.79). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 1350.0\u2192558.0 (-792.0), runtime 1903.4\u2192497.1 (-1406.3), noise_budget 328\u2192359 (+31). Trade-offs: total_ops 455.0\u2192559.0 (+104.0). Expression grew by 1064 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "parent_len": 4113,
+      "child_len": 5177,
+      "child_fitness": 79.533944,
+      "iteration": 53,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -792.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 104.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -1406.3026666666665,
+        "remaining_noise_budget": 31
+      }
+    },
+    {
+      "island": 1,
+      "delta": 2.9078289999999924,
+      "description": "Full expression rewrite",
+      "reflection": "Score 79.53\u219282.44 (+2.91). Improved: weighted_cost 558.0\u2192378.0 (-180.0), total_ops 559.0\u2192379.0 (-180.0), expr_depth 7.0\u21926.0 (-1.0), runtime 497.1\u2192389.7 (-107.4). Expression shortened by 720 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 5177,
+      "child_len": 4457,
+      "child_fitness": 82.441773,
+      "iteration": 60,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -180.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -180.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": -107.38699999999994,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (* (- c2_2 c1_2) (- c2_2 c1_2))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecMul (Vec (- c2_0 c1_0) (- c2_1 c1_1) (- c2_2 c1_2) 0) (Vec (- c2_0 c1_0) (- c2_1 c1_1) (- c2_2 c1_2) 0)) 2) 1)"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost for the L2-distance-squared expression over a 3-component vector.\n\nBASELINE ANALYSIS:\nThe input (Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (* (- c2_2 c1_2) (- c2_2 c1_2)))) computes (d0^2 + d1^2 + d2^2) where di = c2_i - c1_i, as a 1-wide Vec.\nBaseline metrics: mul_depth=1, proxy=608 (3*=600, 2+=2, 6-=6), expression_depth=6, total_ops=12.\nThe dominant cost is 3 ct-ct multiplications at 200 each = 600 out of 608.\n\nCANDIDATE EXPLORATION:\n\nCandidate A (selected): Vectorize all three squared differences into a single VecMul on a 4-element zero-padded vector, then sum lanes with two VecAddRot operations.\n  Expression: (VecAddRot (VecAddRot (VecMul (Vec d0 d1 d2 0) (Vec d0 d1 d2 0)) 2) 1)\n  Correctness sketch: Let sq=(a,b,c,0) after VecMul where a=d0^2,b=d1^2,c=d2^2.\n  VecAddRot sq 2: sq + rotate(sq,2) = (a,b,c,0)+(c,0,a,b) = (a+c,b,a+c,b).\n  VecAddRot that 1: (a+c,b,a+c,b)+(b,a+c,b,a+c) = (a+b+c, a+b+c, a+b+c, a+b+c).\n  Lane 0 = a+b+c = original scalar result. Output is 4-wide but lane 0 is equivalent to the 1-wide original.\n  Metrics: mul_depth=1, proxy=508 (VecMul=200, 2xVecAddRot=302, 6-=6, 2xVec=0). Savings: 100 proxy units.\n  Verification: proved via symbolic normalization with input_projection_contract (1-wide original projected against lane-0 of 4-wide candidate).\n  Real execution: 188.89ms vs 324.86ms baseline - 42% speedup, noise budget 326.67 vs 327.0 (both healthy).\n\nCandidate B (rejected): 3-element VecMul (Vec d0 d1 d2) without zero padding, then attempt lane-sum.\n  For 3-element sq=(a,b,c): VecAddRot by 1 = (a+b,b+c,c+a). VecAddRot by 2 on that = (a+b,b+c,c+a)+(c+a,a+b,b+c) = (2a+b+c,a+2b+c,a+b+2c). No lane equals a+b+c cleanly. Rejected: cannot achieve clean sum.\n\nCandidate C (rejected): 2-element chunked vectorization (2-wide VecMul for d0,d1 then scalar for d2).\n  VecMul (Vec d0 d1)(Vec d0 d1) = (a,b). VecAddRot by 1 = (a+b,a+b). Then add c as scalar requires another * (d2^2). Total: 1 VecMul=200 + 1 VecAddRot=151 + 1 *=200 + 1 +=1 = 552. Worse than Candidate A (508). Rejected.\n\nCandidate D (rejected): Algebraic expansion (x-y)^2 = x^2 - 2xy + y^2. Increases multiplications from 3 to 9, much worse. Rejected immediately.\n\nFINAL DECISION: Candidate A wins on both proxy cost (508 < 608, -16%) and execution time (188.89ms < 324.86ms, -42%) with equal multiplicative depth (1). Strongest rejected alternative is Candidate C at proxy=552. Verification proved via symbolic normalization with input_projection_contract; shape change from 1-wide to 4-wide is legitimate per layout-flexible optimization policy with lane-0 projection contract.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 12,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 3,
+          "-": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAddRot": 2,
+          "VecMul": 1,
+          "Vec": 2,
+          "-": 6
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 324.86,
+        "remaining_noise_budget": 327.0
+      },
+      "after": {
+        "execution_time_ms": 188.891,
+        "remaining_noise_budget": 326.67
+      }
+    }
+  }
+}
