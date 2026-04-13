@@ -25,8 +25,16 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${AGENT:=""}
 : ${BENCHMARKS_FILE:="$REPO_ROOT/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt"}
 : ${PROMPT_TEMPLATE:="$REPO_ROOT/scripts/opencode_fhe_optimizer_tools_only_prompt.txt"}
-: ${OUTPUT_JSON:="$REPO_ROOT/results/opencode_fhe_optimizer_tools_only_results.json"}
-: ${RAW_DIR:="$REPO_ROOT/results/opencode_fhe_optimizer_tools_only_raw"}
+# Slug-ify MODEL ("openrouter/qwen/qwen3-coder:free" -> "openrouter_qwen_qwen3-coder_free")
+# so runs with different models don't clobber each other.
+_model_slug=""
+if [[ -n "$MODEL" ]]; then
+    _model_slug=$(echo "$MODEL" | sed -e 's#[/:]\+#_#g' -e 's#[^A-Za-z0-9._-]#_#g')
+fi
+_output_suffix=""
+[[ -n "$_model_slug" ]] && _output_suffix="__${_model_slug}"
+: ${OUTPUT_JSON:="$REPO_ROOT/results/opencode_fhe_optimizer_tools_only_results${_output_suffix}.json"}
+: ${RAW_DIR:="$REPO_ROOT/results/opencode_fhe_optimizer_tools_only_raw${_output_suffix}"}
 : ${WORKDIR:="$REPO_ROOT"}
 : ${TIMEOUT_SECONDS:=1800}
 : ${RETRIES:=2}
