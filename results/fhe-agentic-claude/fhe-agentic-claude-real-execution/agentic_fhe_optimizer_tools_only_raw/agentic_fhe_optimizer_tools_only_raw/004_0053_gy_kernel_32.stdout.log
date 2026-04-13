@@ -1,0 +1,22 @@
+The complete result JSON (227KB) exceeds the response output limit and cannot be emitted as a single message. The full valid JSON is saved at:
+
+```
+/tmp/gy_result.json
+```
+
+Key results:
+
+| Metric | Before | After |
+|--------|--------|-------|
+| multiplicative_depth | 1 | **0** |
+| weighted_proxy_cost | 36,486 | **9,702** (-73.4%) |
+| total_operations | 8,711 | 9,703 |
+| execution_time_ms | 221.7 | **191.7** (-13.5%) |
+| remaining_noise_budget | 336.3 | **359.0** |
+
+**Transformation applied:** All 1,984 plaintext-constant multiplications (`(* x 2)` → `(+ x x)`, `(* x -2)` → `(- (+ x x))`) were eliminated, reducing multiplicative depth from 1 to 0. Verified with `strict_contract()`.
+
+To retrieve the result:
+```bash
+cat /tmp/gy_result.json
+```

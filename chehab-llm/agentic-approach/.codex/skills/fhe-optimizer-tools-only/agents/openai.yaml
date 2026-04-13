@@ -1,0 +1,7 @@
+interface:
+  display_name: "FHE VecLang Optimizer (Tools-Only)"
+  short_description: "Optimize VecLang FHE circuits safely using only local tools (no MCP)"
+  default_prompt: "Use $fhe-optimizer-tools-only to optimize this VecLang expression: minimize multiplicative_depth and weighted_proxy_cost using only the local tools in tools/ (parser, metrics, contracts, verify, veclang_runner). Do not call any MCP tool (no chehab.run_veclang_expression, no chehab.run_veclang_expression_repeated). Get real HE runtime/noise metrics by calling tools/veclang_runner.py::run_veclang_expression_repeated (or run_veclang_expression) directly from Python; derive input_slot_count from symbol semantics rather than benchmark suffixes; keep vector_width and input policy fixed across comparisons."
+
+policy:
+  allow_implicit_invocation: true

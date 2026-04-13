@@ -1,0 +1,40 @@
+2026-04-10 17:05:47.929 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:173 | Logging to /home/khaled/dev/PFE/extracting-paths-egraph-chehab/results/fhe_evolve_optimizer_raw/001_matrix_mul_5/logs/fhe_evolve_20260410_170547.log
+2026-04-10 17:05:48.098 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:91 | Set random seed to 42
+2026-04-10 17:05:48.098 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:192 | Loaded initial program | path=/tmp/matrix_mul_5_ref_4_8g3d4h.vec chars=2857
+2026-04-10 17:05:48.099 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.expression_validator:79 | Using default veclang expression validator
+2026-04-10 17:05:48.265 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: google/gemini-2.5-flash
+2026-04-10 17:05:48.271 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: deepseek/deepseek-v3.2
+2026-04-10 17:05:48.277 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: google/gemini-2.5-pro
+2026-04-10 17:05:48.277 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.llm.ensemble:64 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-04-10 17:05:48.286 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.prompt.sampler:32 | Initialized prompt sampler
+2026-04-10 17:05:48.287 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.prompt.sampler:40 | Set custom templates: system=evaluator_system_message, user=None
+2026-04-10 17:05:48.287 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.database:179 | Initialized program database with 0 programs
+2026-04-10 17:05:48.306 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.evaluator:88 | Successfully loaded evaluation function from /home/khaled/dev/PFE/extracting-paths-egraph-chehab/fhe-evolve/evaluate_veclang.py
+2026-04-10 17:05:48.306 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.evaluator:60 | Initialized evaluator with /home/khaled/dev/PFE/extracting-paths-egraph-chehab/fhe-evolve/evaluate_veclang.py
+2026-04-10 17:05:48.306 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:137 | Initialized FHEEvolve with /tmp/matrix_mul_5_ref_4_8g3d4h.vec
+2026-04-10 17:05:48.306 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.evolution_trace:130 | Evolution tracer initialized: /home/khaled/dev/PFE/extracting-paths-egraph-chehab/results/fhe_evolve_optimizer_raw/001_matrix_mul_5/evolution_trace.jsonl
+2026-04-10 17:05:48.306 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:155 | Evolution tracing enabled: /home/khaled/dev/PFE/extracting-paths-egraph-chehab/results/fhe_evolve_optimizer_raw/001_matrix_mul_5/evolution_trace.jsonl
+2026-04-10 17:05:48.306 | INFO | MainProcess[pid=3092814] | MainThread | __main__:97 | Applied CLI log level override | level=INFO
+2026-04-10 17:05:48.307 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:207 | Run configuration | requested_iterations=None resolved_iterations=200 target_score=None workers=4 islands=4 checkpoint_interval=10
+2026-04-10 17:05:48.307 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.controller:232 | Adding initial expression to database
+2026-04-10 17:05:48.307 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.evaluator:144 | Evaluation start | program_id=b4f1926a-aa86-45ff-b15c-2ccb526ea73b code_chars=2857 cascade=False timeout=1500s max_retries=3
+2026-04-10 17:05:48.307 | INFO | MainProcess[pid=3092814] | MainThread | fhe_evolve.evaluator:159 | Evaluation attempt | program_id=b4f1926a-aa86-45ff-b15c-2ccb526ea73b attempt=1/4
+2026-04-10 17:05:48.313 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:617 | VecLang repeated run start | requested_runs=3 effective_runs=3
+2026-04-10 17:05:48.313 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:622 | VecLang repeated run | input_slot_count=5 | vector_width=infer-from-expression
+2026-04-10 17:05:48.314 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:376 | VecLang run start | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 workspace_root=/home/khaled/dev/PFE/extracting-paths-egraph-chehab build_dir=/home/khaled/dev/PFE/extracting-paths-egraph-chehab/build timeout=180.00s execution_runs=3
+2026-04-10 17:05:48.315 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:400 | VecLang run params | input_slot_count=5 | vector_width=25 (inferred)
+2026-04-10 17:05:48.337 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:440 | VecLang stage start | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=codegen cwd=/home/khaled/dev/PFE/extracting-paths-egraph-chehab/build/veclang_runs/8256f6de-8e4a-44b9-9713-86ba24982238/bench command=['/home/khaled/dev/PFE/extracting-paths-egraph-chehab/build/benchmarks/veclang_runtime/veclang_runtime']
+2026-04-10 17:05:48.349 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:447 | VecLang stage end | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=codegen exit_code=0 duration=0.01s timed_out=False stdout_bytes=138 stderr_bytes=0
+2026-04-10 17:05:48.349 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:471 | VecLang stage start | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=he_configure cwd=/home/khaled/dev/PFE/extracting-paths-egraph-chehab/build/veclang_runs/8256f6de-8e4a-44b9-9713-86ba24982238/bench/he command=['cmake', '-S', '.', '-B', 'build']
+2026-04-10 17:05:50.006 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:480 | VecLang stage end | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=he_configure exit_code=0 duration=1.66s timed_out=False stdout_bytes=686 stderr_bytes=0
+2026-04-10 17:05:50.006 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:505 | VecLang stage start | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=he_build cwd=/home/khaled/dev/PFE/extracting-paths-egraph-chehab/build/veclang_runs/8256f6de-8e4a-44b9-9713-86ba24982238/bench/he command=['cmake', '--build', 'build']
+2026-04-10 17:05:54.329 | INFO | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:514 | VecLang stage end | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=he_build exit_code=-2 duration=4.32s timed_out=False stdout_bytes=212 stderr_bytes=209
+2026-04-10 17:05:54.329 | WARNING | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:524 | VecLang stage failed | run_id=8256f6de-8e4a-44b9-9713-86ba24982238 stage=he_build exit_code=-2
+2026-04-10 17:05:54.330 | WARNING | MainProcess[pid=3092814] | asyncio_0 | veclang_tools.veclang_runner:631 | VecLang repeated run aborted | reason=cmake build failed (exit -2): make[2]: *** [CMakeFiles/utils.dir/build.make:79: CMakeFiles/utils.dir/utils.cpp.o] Interrupt
+make[1]: *** [CMakeFiles/Makefile2:128: CMakeFiles/utils.dir/all] Interrupt
+make: *** [Makefile:91: all] Interrupt
+ stage=he_build
+2026-04-10 17:05:54.330 | WARNING | MainProcess[pid=3092814] | asyncio_0 | evaluation_module:525 | Compiler execution failed for /tmp/tmpzzc5g1x9.vec: cmake build failed (exit -2): make[2]: *** [CMakeFiles/utils.dir/build.make:79: CMakeFiles/utils.dir/utils.cpp.o] Interrupt
+make[1]: *** [CMakeFiles/Makefile2:128: CMakeFiles/utils.dir/all] Interrupt
+make: *** [Makefile:91: all] Interrupt
+ (stage: he_build)

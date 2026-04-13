@@ -1,0 +1,3 @@
+from training.common.prompting import SYSTEM_PROMPT, SFT_JSON_USER_PROMPT_TEMPLATE as USER_PROMPT_TEMPLATE
+
+__all__ = ["SYSTEM_PROMPT", "USER_PROMPT_TEMPLATE"]

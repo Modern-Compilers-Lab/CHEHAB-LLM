@@ -1,0 +1,12 @@
+The result JSON is valid and saved at `/tmp/box_blur_32_result.json` (187.9 KB). It cannot be emitted as a single message due to token limits. Key results:
+
+| Metric | Before | After |
+|--------|--------|-------|
+| `multiplicative_depth` | 0 | 0 |
+| `weighted_proxy_cost` | 7812 | **1589** (4.92× reduction) |
+| `total_operations` | 7813 | 407 |
+| `expression_depth` | 6 | 8 |
+
+**Strategy**: Replaced 1024 independent per-element scalar sums with a flat periodic 2D box blur using 8 global rotations (offsets ±1, ±31, ±32, ±33) + 9 `VecAdd`s + a corrections vector (124 negation+addition terms) that cancels wrap-around errors at boundary elements. Equivalence proved via symbolic normalization with `strict_contract()`.
+
+The full result is at `/tmp/box_blur_32_result.json`.

@@ -62,8 +62,6 @@ __pycache__/
 .env.*
 
 # Runtime logs and error dumps
-*.log
-*.err
 slurm_jobs/logs/
 
 
@@ -74,9 +72,9 @@ openevolve
 ShinkaEvolve
 skydiscover
 
-# Web app (web/)
+# Web app (web/) (moved from web/.gitignore)
 # dependencies
-/web/node_modules/
+/web/node_modules
 /web/.pnp
 /web/.pnp.js
 /web/.yarn/install-state.gz
@@ -94,18 +92,22 @@ yarn-error.log*
 /web/.env*.local
 
 # testing
-/web/coverage/
+/web/coverage
 
 # next.js
 /web/.next/
 /web/out/
 
 # production
-/web/build/
+/web/build
 
 # vercel
-/web/.vercel/
+/web/.vercel
 
 # typescript
 /web/**/*.tsbuildinfo
 /web/next-env.d.ts
+
+# Generated datasets / traces
+/chehab-llm/sft-grpo/data_generation/thinking_benchmarks_dataset_openrouter.cleaned.jsonl/
+/egraphs/benchmarks_traces.json

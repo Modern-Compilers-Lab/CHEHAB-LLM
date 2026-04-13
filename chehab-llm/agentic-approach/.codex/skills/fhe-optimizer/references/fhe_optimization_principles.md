@@ -1,0 +1,91 @@
+# General FHE Optimization Principles
+
+This reference is intentionally compiler-agnostic and focuses on practical
+concepts that guide optimization decisions for encrypted computation.
+
+## 1) Cost Structure
+
+Different FHE operations have vastly different costs (see the weight table in
+metrics.md). Optimization should prioritize removing the most expensive
+operation patterns, not only reducing total node count.
+
+## 2) The Three Main Cost Drivers
+
+### A. Multiplicative chain length
+
+Long multiplication chains are usually the strongest predictor of both latency
+and budget consumption. A shallower multiplication structure often enables
+smaller parameters and faster execution.
+
+### B. Data movement overhead
+
+Packing values into lanes improves throughput, but lane alignment and movement
+can become expensive. A plan that increases packing while causing excessive lane
+movement can be slower overall.
+
+### C. Total work and expensive-op mix
+
+Even with similar depth, two expressions can differ a lot in runtime due to
+different counts of expensive operations and movement-heavy patterns.
+
+## 3) Optimization Is a Global Problem
+
+Local rewrites can look beneficial but create expensive downstream alignment or
+depth issues. Good results usually come from evaluating the full sequence of
+changes, not isolated single-step gains.
+
+Practical implication:
+
+- Prefer multi-step planning and candidate tracking over one-step greedy
+  selection.
+
+## 4) Layout Is a Degree of Freedom
+
+When allowed by the task, changing data layout can unlock large gains. Forcing
+the original layout may block better schedules.
+
+Practical implication:
+
+- Treat layout choices as optimization variables.
+- Preserve original layout only when it is explicitly required by the caller.
+
+## 5) Recommended Search Strategy
+
+Use a bounded multi-candidate search:
+
+1. Keep several active candidates per round.
+2. Expand each candidate with diverse rewrites (algebraic, reassociation,
+   vector/lane-layout changes).
+3. Deduplicate aggressively by canonical form.
+4. Prune candidates that are worse on all tracked metrics than another
+   available candidate.
+5. Run expensive real executions only for top candidates.
+6. Stop when improvement plateaus.
+
+This balances exploration quality with search cost.
+
+## 6) Ranking and Decision Rules
+
+Use two objectives (both minimised, equal priority):
+
+1. **Multiplicative chain length** — determines parameter sizes and noise consumption.
+2. **Weighted execution cost** — captures the mix of expensive operations (multiplications,
+   rotations) and cheap ones (additions), weighted by their real FHE cost ratios.
+
+When candidates trade off (better depth, worse cost or vice versa),
+keep both alive until measured evidence separates them.
+
+When real execution metrics are available, use `execution_time_ms` as a
+secondary validation signal for finalist ranking. Treat noise budget as a
+validity gate, not an optimization objective.
+
+## 7) Equivalence and Safety
+
+Allowing layout changes requires stronger validation discipline:
+
+- Validate semantics, not surface structure.
+- If exact proof is unavailable, state confidence level explicitly and explain
+  why the candidate is still considered.
+- Keep a verified-safe fallback candidate.
+
+

@@ -1,0 +1,17 @@
+# Pinned to the Unsloth 2025.11.1 / vLLM 0.11.x compatible stack used by the
+# SLURM jobs. Avoid unpinned upgrades here: newer TRL / Transformers / Torch
+# versions can break Unsloth patching or GRPO imports.
+torch==2.9.0
+transformers==4.57.2
+trl==0.23.0
+datasets==4.8.3
+accelerate==1.13.0
+peft==0.18.1
+bitsandbytes==0.49.2
+unsloth==2025.11.1
+unsloth-zoo==2025.11.2
+numpy==2.2.6
+tqdm==4.67.3
+wandb==0.25.1
+protobuf>4.21.0,<7
+sentencepiece==0.2.1
