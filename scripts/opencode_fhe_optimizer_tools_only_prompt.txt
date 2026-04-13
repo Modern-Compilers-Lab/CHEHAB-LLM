@@ -1,6 +1,13 @@
 You are running a single-benchmark VecLang optimization task.
 
-use $fhe-optimizer-tools-only
+Follow the fhe-optimizer-tools-only system prompt that has been loaded for
+you: reason about the optimization yourself and use ONLY the local Python
+tools under
+``chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/``
+(parser, semantics, metrics, contracts, verify, smt, veclang_runner).
+Do NOT call any MCP tool. Do NOT edit or write any repository files — you
+may call those Python tools via the shell (python3) and read any file you
+need, but nothing else.
 
 Benchmark ID: {benchmark_name}
 Input expression:
