@@ -1,0 +1,57 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (- 1 c12) (+ (* (- 1 c23) (+ o3214 (* c34 (- (+ (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321)))) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214)))) (* c23 (+ (* (- 1 c13) (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314)))) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134)))))))) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))",
+    "optimized_expression": "(Vec (+ (* (- 1 c12) (+ (* (- 1 c23) (+ o3214 (* c34 (- (+ (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321)))) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214)))) (* c23 (+ (* (- 1 c13) (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314)))) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134)))))))) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))) (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324))))))))))"
+  },
+  "think": "<think>Selected a local commutative swap inside the right c12->c13 branch: (+ (* (- 1 c23) X) (* c23 Y)) -> (+ (* c23 Y) (* (- 1 c23) X)). It preserves strict equivalence and symbolic cost, but measured faster in HE execution while keeping noise budget unchanged and above the 160 floor. Rejected nearby alternatives c2 and c4 because they were slower at identical noise.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 99,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 29,
+          "*": 40,
+          "-": 29
+        }
+      },
+      "after": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 99,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 29,
+          "*": 40,
+          "-": 29
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 5650.65,
+        "remaining_noise_budget": 164
+      },
+      "after": {
+        "execution_time_ms": 5482.48,
+        "remaining_noise_budget": 164
+      },
+      "delta": {
+        "execution_time_ms": -168.17,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

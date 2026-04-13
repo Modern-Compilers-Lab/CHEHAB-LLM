@@ -1,0 +1,562 @@
+[
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T16:49:35.932669+00:00",
+    "benchmark_name": "max_3",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 360.021,
+    "expressions": {
+      "actual_expression": "(Vec (+ (* (+ (* o3 (- 1 c23)) (* c23 o2)) (- 1 c12)) (* c12 (+ (* o3 (- 1 c13)) (* c13 o1)))))",
+      "optimized_expression": "(Vec (+ o3 (+ (* (* (- 1 c12) c23) (- o2 o3)) (* (* c12 c13) (- o1 o3)))))"
+    },
+    "think": "<think>Objective was to minimize HE execution time for max_3 under strict functional equivalence, valid binary VecLang syntax, and no let/CSE, with fixed execution context input_slot_count=3, vector_width=3, default_input_value=1. Baseline parsed and validated as a Vec length-1 expression with symbolic metrics md=2, expression_depth=7, total_ops=13, operation_counts={Vec:1, +:3, *:6, -:3}, weighted_proxy=3000. Baseline actual measurements: single run 635.195 ms, noise 295; repeated runs [603.569, 619.299, 641.156, 684.162], mean 637.0465 ms, median 630.2275 ms, mean noise 295. Candidate round kept 4 active expressions (baseline plus 3 rewrites). Candidate c1 rewrote each inner blend from x*(1-c)+c*y to x+c*(y-x) while keeping outer blend shape to avoid subtree duplication; metrics md=2, depth=7, ops=11, proxy=2500; single run 420.022 ms, noise 295. Candidate c2 algebraically collected terms to o3 + ((1-c12)*c23)*(o2-o3) + (c12*c13)*(o1-o3); metrics md=2, depth=7, ops=10, proxy=2250; single run 438.18 ms, noise 296. Candidate c3 used equivalent reassociation c23*((1-c12)*(o2-o3)) and c13*(c12*(o1-o3)); metrics md=2, depth=7, ops=10, proxy=2250; single run 462.806 ms, noise 295. After round pruning, c1/c2/c3 were all retained for repeated finalist checks because all beat baseline runtime and c2/c3 dominated symbolically while c1 had strong single-run runtime. Final repeated evaluation (4 runs each): c1 mean 575.424 ms (runs [620.081, 556.414, 510.71, 614.491], median 585.4525, mean noise 295.25), c2 mean 537.8295 ms (runs [506.616, 520.635, 599.078, 524.989], median 522.812, mean noise 295.75), c3 mean 574.36425 ms (runs [611.053, 505.296, 531.597, 649.511], median 571.325, mean noise 295.0). c2 is best by both mean and median runtime with non-degraded noise budget. Strongest rejected alternative was c3 (same symbolic complexity as c2 but +36.53475 ms slower mean runtime); c1 was rejected because it remained +37.5945 ms slower mean runtime than c2 despite one faster single sample. Equivalence checks with strict_contract for baseline vs c1/c2/c3 all returned proved via symbolic normalization in the verifier pipeline, so correctness risk is low and no contract uncertainty remains. Final selection is c2: same multiplicative depth, lower total ops and multiplications, materially better repeated HE runtime, and preserved Vec output layout.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 2,
+          "expression_depth": 7,
+          "total_operations": 13,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 3,
+            "*": 6,
+            "-": 3
+          }
+        },
+        "after": {
+          "multiplicative_depth": 2,
+          "expression_depth": 7,
+          "total_operations": 10,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 2,
+            "*": 4,
+            "-": 3
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 0,
+          "total_operations": -3
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 637.0465,
+          "remaining_noise_budget": 295
+        },
+        "after": {
+          "execution_time_ms": 537.8295,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": -99.217,
+          "remaining_noise_budget": null
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T16:57:09.991642+00:00",
+    "benchmark_name": "max_4",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 454.057,
+    "expressions": {
+      "actual_expression": "(Vec (+ (* (+ (* (+ (* o4 (- 1 c34)) (* c34 o3)) (- 1 c23)) (* c23 (+ (* o4 (- 1 c24)) (* c24 o2)))) (- 1 c12)) (* c12 (+ (* (+ (* o4 (- 1 c34)) (* c34 o3)) (- 1 c13)) (* c13 (+ (* o4 (- 1 c14)) (* c14 o1)))))))",
+      "optimized_expression": "(Vec (+ (+ o4 (* c34 (- o3 o4))) (+ (* (* (- 1 c12) c23) (- (* c24 (- o2 o4)) (* c34 (- o3 o4)))) (* (* c12 c13) (- (* c14 (- o1 o4)) (* c34 (- o3 o4)))))))"
+    },
+    "think": "<think>Objective: minimize HE execution time while preserving exact semantics for benchmark max_4. Constraints applied: valid prefix VecLang, binary +/* only, no let/CSE, strict output contract. Validation: input parsed successfully; operators are valid; expression is well-typed. Baseline symbolic metrics were multiplicative_depth=3, expression_depth=9, total_operations=29 (Vec=1, +=7, *=14, -=7), weighted_proxy_cost=7000. Candidate exploration kept multiple alternatives: Candidate A rewrote into weighted deltas with explicit coefficients (md=2, depth=9, ops=20, proxy=4750), Candidate B rewrote into o4+delta form with two gated correction terms (md=2, depth=8, ops=21, proxy=5000), and a coefficient-mix alternative (q43*S43+q42*S42+q41*S41) was rejected due higher cost profile. Equivalence checks: both A and B were proved equivalent to baseline under strict_contract by symbolic normalization in tools/verify.py. Actual HE checks used fixed context per policy: input_slot_count=4 and vector_width=4 (from benchmark suffix _4), default_input_value=1 constant across all compared runs. Single-run timings: baseline 1785.03 ms, A 1477.45 ms, B 1545.86 ms. Repeated 3-run means: baseline 1593.47 ms, A 1090.90 ms, B 1046.90 ms, so B overtook A despite slightly worse proxy metrics. Finalist confirmation with 5 runs: baseline mean 1705.084 ms (noise 262.0), A mean 1166.106 ms (noise 295.0), B mean 1061.052 ms (noise 294.6); medians also favored B (baseline 1689.06, A 1145.99, B 1074.07). Strongest rejected alternative was A: better symbolic/proxy counts but slower repeated runtime than B. Final selection is Candidate B because primary objective is actual execution_time_ms with acceptable/improved remaining_noise_budget.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 3,
+          "expression_depth": 9,
+          "total_operations": 29,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 7,
+            "*": 14,
+            "-": 7
+          }
+        },
+        "after": {
+          "multiplicative_depth": 2,
+          "expression_depth": 8,
+          "total_operations": 21,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 3,
+            "*": 9,
+            "-": 8
+          }
+        },
+        "delta": {
+          "multiplicative_depth": -1,
+          "expression_depth": -1,
+          "total_operations": -8
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 1705.084,
+          "remaining_noise_budget": 262
+        },
+        "after": {
+          "execution_time_ms": 1061.052,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": -644.032,
+          "remaining_noise_budget": null
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:04:13.068055+00:00",
+    "benchmark_name": "max_5",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 423.075,
+    "expressions": {
+      "actual_expression": "(Vec (+ (* (+ (* (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c34)) (* c34 (+ (* o5 (- 1 c35)) (* c35 o3)))) (- 1 c23)) (* c23 (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c24)) (* c24 (+ (* o5 (- 1 c25)) (* c25 o2)))))) (- 1 c12)) (* c12 (+ (* (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c34)) (* c34 (+ (* o5 (- 1 c35)) (* c35 o3)))) (- 1 c13)) (* c13 (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c14)) (* c14 (+ (* o5 (- 1 c15)) (* c15 o1)))))))))",
+      "optimized_expression": "(Vec (+ (+ (* (+ (* (- 1 c12) (- 1 c23)) (* c12 (- 1 c13))) (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c34)) (* c34 (+ (* o5 (- 1 c35)) (* c35 o3))))) (* (* (- 1 c12) c23) (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c24)) (* c24 (+ (* o5 (- 1 c25)) (* c25 o2)))))) (* (* c12 c13) (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c14)) (* c14 (+ (* o5 (- 1 c15)) (* c15 o1)))))))"
+    },
+    "think": "<think>Objective was to minimize HE runtime for benchmark max_5 under valid VecLang constraints (binary +/*, no let/CSE, shape preserved). Input was parsed and validated first. Baseline symbolic metrics were multiplicative_depth=4, expression_depth=11, total_operations=61, operation_counts={*:30,+:15,-:15,Vec:1}. Search explored multiple algebraic candidates: (1) full local rewrite x*(1-c)+c*y -> x+c*(y-x) was rejected because tree duplication of deep subexpressions exploded size (ops=121, depth=14); (2) top-level factorization of shared a34 term in out=(1-c12)*a234+c12*a134 produced out=A*a34+B*a24+C*a14 with A=(1-c12)(1-c23)+c12(1-c13), B=(1-c12)c23, C=c12*c13; this candidate became the lead (md=3, ops=51, depth=10); (3) deeper factorization merging m54 paths (cand3) had md=3 but weaker proxy structure (ops=53, depth=12); (4) full linearization to o1..o5 coefficients was dominated (md=4, ops=83, depth=17). Equivalence was checked with strict_contract using tools.verify: baseline vs selected candidate proved by symbolic normalization (no counterexample); baseline vs cand3 also proved. Execution evaluation used fixed calibration per policy and prompt context: input_slot_count=5 (from suffix _5), vector_width=5, default_input_value=1 for all compared runs. Single-run measurements: baseline 2994.09 ms, noise 229; selected candidate 2553.67 ms, noise 262; cand3 3043.73 ms, noise 262 (rejected due regression). Repeated finalist measurements (3 runs each) confirmed stability: baseline mean 3333.786666666667 ms, selected mean 2769.6633333333334 ms; baseline median 3313.37 ms vs selected median 2809.64 ms. Final selection rationale: selected candidate strictly preserves semantics, reduces multiplicative depth by 1 and total ops by 10, improves mean runtime by 564.1233333333334 ms (~16.9%), and increases remaining noise budget by 33.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 4,
+          "expression_depth": 11,
+          "total_operations": 61,
+          "operation_counts": {
+            "*": 30,
+            "+": 15,
+            "-": 15,
+            "Vec": 1
+          }
+        },
+        "after": {
+          "multiplicative_depth": 3,
+          "expression_depth": 10,
+          "total_operations": 51,
+          "operation_counts": {
+            "*": 25,
+            "+": 12,
+            "-": 13,
+            "Vec": 1
+          }
+        },
+        "delta": {
+          "multiplicative_depth": -1,
+          "expression_depth": -1,
+          "total_operations": -10
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 3333.786666666667,
+          "remaining_noise_budget": 229
+        },
+        "after": {
+          "execution_time_ms": 2769.6633333333334,
+          "remaining_noise_budget": 262
+        },
+        "delta": {
+          "execution_time_ms": -564.1233333333334,
+          "remaining_noise_budget": 33
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:09:59.388140+00:00",
+    "benchmark_name": "sort_3",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 346.319,
+    "expressions": {
+      "actual_expression": "(Vec (+ (* (+ (* (+ (* o321 (- 1 c23)) (* c23 o231)) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ (* o312 (- 1 c13)) (* c13 o132))) (* c23 o123)))))",
+      "optimized_expression": "(Vec (+ (* (+ (* (+ o321 (* c23 (- o231 o321))) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ o312 (* c13 (- o132 o312)))) (* c23 o123)))))"
+    },
+    "think": "<think>Objective: minimize HE execution time for benchmark sort_3 while preserving exact semantics under strict output equality. Constraints enforced: valid prefix VecLang, binary +/* only, no let/CSE. Deterministic execution context fixed for all comparisons: input_slot_count=3 (from benchmark suffix _3), vector_width=3, default_input_value=1. Baseline parse/validation succeeded. Baseline symbolic metrics: multiplicative_depth=3, expression_depth=9, total_operations=21, operation_counts={Vec:1, +:5, *:10, -:5}. Candidate exploration kept multiple active options in one round: baseline, C-only inner mux rewrite, D-only inner mux rewrite, C+D inner mux rewrite, and an outer-mux-form rewrite. Rewrites used at inner leaves only to avoid subtree duplication: (+ (* a (- 1 c)) (* c b)) -> (+ a (* c (- b a))). Proxy scoring results: C-only (ops 20, *9), D-only (ops 20, *9), C+D (ops 19, *8), outer-mux-form (ops 25, depth 10) rejected due tree blow-up despite fewer multiplications in some subparts. Actual HE round (single-run) on top candidates: baseline 1143.35 ms, C-only 975.666 ms, D-only 964.411 ms, C+D 968.53 ms; remaining_noise_budget was 263 for all. Strongest rejected alternative after this round was D-only (slightly better single sample than C+D but near-noise difference). Finalist repeated checks (3 runs mean) resolved variance: baseline 1182.73 ms, D-only 1069.14 ms, C+D 909.483 ms; mean remaining_noise_budget baseline=262.6667, D-only=263.0, C+D=262.6667. Final selection: C+D rewrite because it gives the best repeated runtime and preserves noise budget. Equivalence evidence: verify_equivalence with strict_contract (80 trials, symbolic normalization + SMT-capable pipeline) returned status=proved with message: Symbolic normalization proved contract equivalence. Uncertainty handling: single-run measurements were noisy, so final decision used repeated-run means under fixed context.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 3,
+          "expression_depth": 9,
+          "total_operations": 21,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 5,
+            "*": 10,
+            "-": 5
+          }
+        },
+        "after": {
+          "multiplicative_depth": 3,
+          "expression_depth": 9,
+          "total_operations": 19,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 5,
+            "*": 8,
+            "-": 5
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 0,
+          "total_operations": -2
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 1182.73,
+          "remaining_noise_budget": null
+        },
+        "after": {
+          "execution_time_ms": 909.483,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": -273.247,
+          "remaining_noise_budget": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:17:55.136649+00:00",
+    "benchmark_name": "sort_4",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 475.747,
+    "expressions": {
+      "actual_expression": "(Vec (+ (* (+ (* (+ (* o3214 (- 1 c34)) (* c34 (+ (* (+ (* o4321 (- 1 c34)) (* c34 o3421)) (- 1 c24)) (* c24 (+ (* o3241 (- 1 c14)) (* c14 o3214)))))) (- 1 c23)) (* c23 (+ (* (+ (* o2314 (- 1 c24)) (* c24 (+ (* (- 1 c34) (+ (* o4231 (- 1 c24)) (* c24 o2431))) (* c34 (+ (* o2341 (- 1 c14)) (* c14 o2314)))))) (- 1 c13)) (* c13 (+ (* o2134 (- 1 c24)) (* c24 (+ (* (- 1 c14) (+ (* o4213 (- 1 c24)) (* c24 o2413))) (* c14 (+ (* o2143 (- 1 c34)) (* c34 o2134)))))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ (* o3124 (- 1 c34)) (* c34 (+ (* (- 1 c14) (+ (* o4312 (- 1 c34)) (* c34 o3412))) (* c14 (+ (* o3142 (- 1 c24)) (* c24 o3124))))))) (* c13 (+ (* (- 1 c23) (+ (* o1324 (- 1 c14)) (* c14 (+ (* (- 1 c34) (+ (* o4132 (- 1 c14)) (* c14 o1432))) (* c34 (+ (* o1342 (- 1 c24)) (* c24 o1324))))))) (* c23 (+ (* o1234 (- 1 c14)) (* c14 (+ (* (- 1 c24) (+ (* o4123 (- 1 c14)) (* c14 o1423))) (* c24 (+ (* o1243 (- 1 c34)) (* c34 o1234)))))))))))))",
+      "optimized_expression": "(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))"
+    },
+    "think": "<think>Objective was runtime minimization under strict semantic equivalence and valid binary VecLang syntax. Input parsed and validated as vector length 1 with baseline symbolic metrics mdepth 6, expr depth 15, total ops 117, op counts Vec 1 plus 29 mul 58 minus 29, weighted proxy 29000. Round 1 explored affine-select rewrites at high levels and compared alternatives: naive top-level A*(1-c)+c*B -> A+c*(B-A) and symmetric B+(1-c)*(A-B) were rejected because they duplicate large subtrees in a tree-only IR (no let/CSE), inflating op count and weighted proxy (observed severe regression in trial candidate). Round 2 constrained expansion to safe selectors where duplicated branch is a leaf; kept two non-dominated candidates after deduplication: leafA_leafB (12 rewrites, metrics 6/15/105, proxy 26000) and leafA (18 rewrites, metrics 6/16/99, proxy 24500). Both were strictly verified equivalent to baseline using tools.verify with strict_contract; result proved by symbolic normalization (no inconclusive stage). Finalist execution used fixed context per policy: input_slot_count 4 and vector_width 4 (from benchmark id sort_4), default_input_value 1, repeated runs = 3 each. Baseline mean runtime 5565.4000 ms, mean remaining noise 163.6667. leafA_leafB mean runtime 4619.9933 ms, mean noise 163.6667 (better than baseline but weaker than best). leafA mean runtime 4550.0967 ms, mean noise 164.0000; median runtime also best among finalists (4526.99 ms vs 4620.84 ms for leafA_leafB and 5549.75 ms baseline). Strongest rejected alternative was leafA_leafB: it preserved expression depth but was slower than leafA despite being close. Final selection is leafA because it delivered the best measured HE runtime and did not reduce noise budget.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 6,
+          "expression_depth": 15,
+          "total_operations": 117,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 29,
+            "*": 58,
+            "-": 29
+          }
+        },
+        "after": {
+          "multiplicative_depth": 6,
+          "expression_depth": 16,
+          "total_operations": 99,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 29,
+            "*": 40,
+            "-": 29
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 1,
+          "total_operations": -18
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 5565.400000000001,
+          "remaining_noise_budget": null
+        },
+        "after": {
+          "execution_time_ms": 4550.096666666667,
+          "remaining_noise_budget": 164
+        },
+        "delta": {
+          "execution_time_ms": -1015.303333333334,
+          "remaining_noise_budget": null
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:24:45.542472+00:00",
+    "benchmark_name": "box_blur_3",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 410.404,
+    "expressions": {
+      "actual_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ in_1_2 in_1_1) (+ in_0_2 in_0_1)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_2 in_2_1) (+ in_1_2 in_1_1)) (+ in_0_2 in_0_1)) (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ (+ (+ in_2_2 in_2_1) (+ in_2_0 in_1_2)) (+ in_1_1 in_1_0)) (+ (+ in_2_2 in_2_1) (+ in_1_2 in_1_1)))",
+      "optimized_expression": "(VecAdd (VecAdd (VecAdd (Vec in_0_0 in_0_0 0 in_0_0 in_0_0 0 0 0 0) (Vec in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 0 0 0)) (VecAdd (Vec 0 in_0_2 in_0_2 0 in_0_2 in_0_2 0 0 0) (Vec in_1_0 in_1_0 0 in_1_0 in_1_0 0 in_1_0 in_1_0 0))) (VecAdd (VecAdd (Vec in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1) (Vec 0 in_1_2 in_1_2 0 in_1_2 in_1_2 0 in_1_2 in_1_2)) (VecAdd (Vec 0 0 0 in_2_0 in_2_0 0 in_2_0 in_2_0 0) (VecAdd (Vec 0 0 0 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1) (Vec 0 0 0 0 in_2_2 in_2_2 0 in_2_2 in_2_2)))))"
+    },
+    "think": "<think>Objective was runtime minimization under strict semantic equivalence, valid VecLang syntax, no let/CSE, and fixed execution context. I fixed calibration to input_slot_count=3 and vector_width=3 (benchmark suffix _3), and kept the same default input policy for all comparisons. Baseline parsed and validated cleanly. Baseline symbolic metrics were multiplicative_depth=0, expression_depth=6, total_operations=41 with op counts {Vec:1, +:40}; weighted proxy cost was 10000. Baseline single actual run gave execution_time_ms=208.712 and remaining_noise_budget=359. I explored a 5-candidate frontier: c1 scalar reassociation (md0, ops41, depth6), c2 SIMD mask-sum left-deep VecAdd chain (md0, ops17, depth10), c3 SIMD mask-sum balanced VecAdd tree (md0, ops17, depth6), c4 row-aggregated vector form (md0, ops33, depth6), plus baseline. All candidates were strict-equivalent by verify_equivalence with strict_contract. Proxy ranking selected c2/c3/c4 for actual checks (baseline already measured): c2=133.760ms, c3=139.923ms, c4=181.874ms, all with noise budget 359, so c4 was rejected as dominated. For noisy-finalist confirmation I ran repeated execution (3 runs each) on baseline, c2, c3. Baseline runs were [211.309, 228.077, 219.233], mean 219.53966666666668, median 219.233, noise mean 359.0. c2 runs were [155.328, 158.346, 148.021], mean 153.89833333333334, median 155.328, noise mean 359.0. c3 runs were [136.443, 155.262, 155.054], mean 148.91966666666667, median 155.054, noise mean 359.3333333333333. c2 and c3 are within noise-band proximity; strongest rejected alternative is c2 (best in first single-run round) but c3 was selected because repeated median is slightly better and, under deterministic tie-break with equal md/ops class, c3 has lower expression_depth (6 vs 10). Final rewrite replaces per-lane scalar add trees with SIMD-style masked Vec packs summed by VecAdd, preserving output layout (9 lanes), keeping multiplicative depth at 0, sharply reducing operation count, and maintaining noise budget. Final equivalence check baseline vs selected candidate returned status proved with message 'Symbolic normalization proved contract equivalence'; no unresolved uncertainty remained for correctness.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 41,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 40
+          }
+        },
+        "after": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 17,
+          "operation_counts": {
+            "Vec": 9,
+            "VecAdd": 8
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 0,
+          "total_operations": -24
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 219.53966666666668,
+          "remaining_noise_budget": 359
+        },
+        "after": {
+          "execution_time_ms": 148.91966666666667,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": -70.62,
+          "remaining_noise_budget": null
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:31:51.204740+00:00",
+    "benchmark_name": "box_blur_4",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 425.66,
+    "expressions": {
+      "actual_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) (+ in_0_2 in_0_1)) (+ (+ in_1_3 in_1_2) (+ in_0_3 in_0_2)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_1_3 in_1_2)) (+ (+ in_1_1 in_0_3) (+ in_0_2 in_0_1))) (+ (+ (+ in_2_3 in_2_2) (+ in_1_3 in_1_2)) (+ in_0_3 in_0_2)) (+ (+ in_3_1 in_3_0) (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_2_2 in_2_1)) (+ (+ in_2_0 in_1_2) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_2_3 in_2_2)) (+ (+ in_2_1 in_1_3) (+ in_1_2 in_1_1))) (+ (+ (+ in_3_3 in_3_2) (+ in_2_3 in_2_2)) (+ in_1_3 in_1_2)) (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0)) (+ (+ (+ in_3_2 in_3_1) (+ in_3_0 in_2_2)) (+ in_2_1 in_2_0)) (+ (+ (+ in_3_3 in_3_2) (+ in_3_1 in_2_3)) (+ in_2_2 in_2_1)) (+ (+ in_3_3 in_3_2) (+ in_2_3 in_2_2)))",
+      "optimized_expression": "(VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 in_3_3) (Vec in_0_1 in_0_2 in_0_3 0 in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0 in_3_1 in_3_2 in_3_3 0)) (Vec 0 in_0_0 in_0_1 in_0_2 0 in_1_0 in_1_1 in_1_2 0 in_2_0 in_2_1 in_2_2 0 in_3_0 in_3_1 in_3_2)) (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 in_3_3 0 0 0 0)) (Vec 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3)) (Vec in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0 in_3_1 in_3_2 in_3_3 0 0 0 0 0)) (Vec 0 in_1_0 in_1_1 in_1_2 0 in_2_0 in_2_1 in_2_2 0 in_3_0 in_3_1 in_3_2 0 0 0 0)) (Vec 0 0 0 0 in_0_1 in_0_2 in_0_3 0 in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0)) (Vec 0 0 0 0 0 in_0_0 in_0_1 in_0_2 0 in_1_0 in_1_1 in_1_2 0 in_2_0 in_2_1 in_2_2))"
+    },
+    "think": "<think>Objective: minimize actual HE execution_time_ms while preserving strict lane-wise equivalence; keep multiplicative depth unchanged if possible. Constraints used: valid VecLang syntax, strict_contract() equivalence, fixed execution context with input_slot_count=4 and vector_width=4 (from benchmark suffix _4), and consistent default_input_value=1 for all measured candidates. Baseline parsing/validation succeeded. Baseline symbolic metrics: multiplicative_depth=0, expression_depth=6, total_operations=85, operation_counts={Vec:1, +:84}, weighted_proxy_cost=21000. Search round 1 active candidates: baseline, c1_balanced_scalar (lane-local reassociation only), c2_vecadd_left_deep (nine zero-padded neighborhood vectors summed by VecAdd chain), c3_vecadd_balanced (same nine vectors with balanced VecAdd tree). Symbolic results: c1 matched baseline metrics; c2 and c3 reduced total_operations to 17 (operation_counts={VecAdd:8, Vec:9}) and weighted_proxy_cost to 8; c2 expression_depth=10 and c3 expression_depth=6. Strict equivalence verification: baseline vs c1/c2/c3 all proved by symbolic normalization in tools.verify. Actual execution checks (single run): baseline 210.123 ms, noise 359; c3 135.169 ms, noise 360; c2 137.817 ms, noise 359. Since c2/c3 were both strong, finalist repeated evaluation (3 runs each) was executed: baseline mean 213.432333 ms, mean noise 359.0; c3 mean 160.766667 ms, mean noise 359.0; c2 mean 154.142 ms, mean noise 359.333333. Strongest rejected alternative: a rotation-heavy cyclic-wrap candidate using VecAddRot had lower proxy shape (14 ops) but failed strict equivalence immediately (tools.verify status=disproved with explicit counterexample), so it was discarded as unsafe. Final selection: c2_vecadd_left_deep because it achieved the best repeated runtime and slightly better mean remaining noise budget than baseline/c3; accepted tradeoff is higher expression_depth (+4) with large runtime and operation-count gains.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 85,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 84
+          }
+        },
+        "after": {
+          "multiplicative_depth": 0,
+          "expression_depth": 10,
+          "total_operations": 17,
+          "operation_counts": {
+            "VecAdd": 8,
+            "Vec": 9
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 4,
+          "total_operations": -68
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 213.43233333333333,
+          "remaining_noise_budget": 359
+        },
+        "after": {
+          "execution_time_ms": 154.14200000000002,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": -59.29033333333331,
+          "remaining_noise_budget": null
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:40:37.663040+00:00",
+    "benchmark_name": "box_blur_5",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 526.456,
+    "expressions": {
+      "actual_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) (+ in_0_2 in_0_1)) (+ (+ (+ in_1_4 in_1_3) (+ in_1_2 in_0_4)) (+ in_0_3 in_0_2)) (+ (+ in_1_4 in_1_3) (+ in_0_4 in_0_3)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_1_3 in_1_2)) (+ (+ in_1_1 in_0_3) (+ in_0_2 in_0_1))) (+ (+ (+ in_2_4 (+ in_2_3 in_2_2)) (+ in_1_4 in_1_3)) (+ (+ in_1_2 in_0_4) (+ in_0_3 in_0_2))) (+ (+ (+ in_2_4 in_2_3) (+ in_1_4 in_1_3)) (+ in_0_4 in_0_3)) (+ (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0)) (+ in_1_1 in_1_0)) (+ (+ (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_2_2 in_2_1)) (+ (+ in_2_0 in_1_2) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_2_3 in_2_2)) (+ (+ in_2_1 in_1_3) (+ in_1_2 in_1_1))) (+ (+ (+ in_3_4 (+ in_3_3 in_3_2)) (+ in_2_4 in_2_3)) (+ (+ in_2_2 in_1_4) (+ in_1_3 in_1_2))) (+ (+ (+ in_3_4 in_3_3) (+ in_2_4 in_2_3)) (+ in_1_4 in_1_3)) (+ (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ in_2_1 in_2_0)) (+ (+ (+ in_4_2 (+ in_4_1 in_4_0)) (+ in_3_2 in_3_1)) (+ (+ in_3_0 in_2_2) (+ in_2_1 in_2_0))) (+ (+ (+ in_4_3 (+ in_4_2 in_4_1)) (+ in_3_3 in_3_2)) (+ (+ in_3_1 in_2_3) (+ in_2_2 in_2_1))) (+ (+ (+ in_4_4 (+ in_4_3 in_4_2)) (+ in_3_4 in_3_3)) (+ (+ in_3_2 in_2_4) (+ in_2_3 in_2_2))) (+ (+ (+ in_4_4 in_4_3) (+ in_3_4 in_3_3)) (+ in_2_4 in_2_3)) (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ (+ (+ in_4_2 in_4_1) (+ in_4_0 in_3_2)) (+ in_3_1 in_3_0)) (+ (+ (+ in_4_3 in_4_2) (+ in_4_1 in_3_3)) (+ in_3_2 in_3_1)) (+ (+ (+ in_4_4 in_4_3) (+ in_4_2 in_3_4)) (+ in_3_3 in_3_2)) (+ (+ in_4_4 in_4_3) (+ in_3_4 in_3_3)))",
+      "optimized_expression": "(VecAdd (VecAdd (VecAdd (VecAdd (Vec 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3) (Vec 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4)) (VecAdd (Vec 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3))) (VecAdd (VecAdd (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0)) (VecAdd (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3 0 0 0 0 0) (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0)))) (Vec in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0 0))"
+    },
+    "think": "<think>Objective: minimize HE execution time for benchmark box_blur_5 while preserving exact full-vector semantics under strict lane-wise equivalence and keeping multiplicative depth non-increasing. Constraints applied: valid VecLang syntax, binary scalar ops, no let/CSE, fixed evaluation context for actual runs (vector_width=5, input_slot_count=5, default_input_value=1). Baseline validation: expression is valid and type-checks as vector length 25. Baseline symbolic metrics were multiplicative_depth=0, expression_depth=6, total_operations=145, operation_counts={Vec:1, +:144}, weighted_proxy_cost=36000, indicating scalar-add dominated cost. Candidate search used four active candidates in one round plus baseline comparison: C1 balanced 9-neighbor vector decomposition (selected), C2 left-deep 9-neighbor vector decomposition, C3 row-grouped 3x3 vector decomposition, and baseline. Selected transformation pattern: rewrite from per-lane scalar accumulation to SIMD-style sum of nine pre-shifted/zero-padded neighbor Vec literals combined by VecAdd; this preserves output layout (same 25-lane row-major contract) while replacing 144 scalar adds with 8 vector adds. Symbolic results: C1/C2/C3 all had multiplicative_depth=0 and total_operations=17, with expression_depth C1=6, C2=10, C3=6. Equivalence checks: verify_equivalence with strict_contract proved C1 equivalent to baseline (status=proved, symbolic normalization proof). C2 and C3 were also proved equivalent under strict_contract and retained as measured alternatives. Actual HE measurements (fixed context): baseline single run execution_time_ms=230.668, remaining_noise_budget=359; C1 single run execution_time_ms=114.044, remaining_noise_budget=360; C2 single run execution_time_ms=145.207, remaining_noise_budget=359; C3 single run execution_time_ms=137.53, remaining_noise_budget=359. Repeated finalist comparison (3 runs each): baseline mean execution_time_ms=223.11233333333337, mean remaining_noise_budget=359.0; C1 mean execution_time_ms=118.21466666666667, mean remaining_noise_budget=360.0. Strongest rejected alternatives: C3 rejected because same symbolic score as C1 but slower measured runtime (137.53ms single run vs 114.044ms); C2 rejected because deeper add chain (expression_depth 10) and slower measured runtime (145.207ms). Uncertainty handling: runtime noise addressed with repeated measurements; symbolic strict proof removes semantic uncertainty for selected rewrite. Final decision rationale: choose C1 because it is strictly equivalent, keeps multiplicative depth at 0, cuts symbolic operations by 128, and delivers the best observed HE runtime with non-degraded (slightly improved) noise budget.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 145,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 144
+          }
+        },
+        "after": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 17,
+          "operation_counts": {
+            "VecAdd": 8,
+            "Vec": 9
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 0,
+          "total_operations": -128
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 223.11233333333337,
+          "remaining_noise_budget": 359
+        },
+        "after": {
+          "execution_time_ms": 118.21466666666667,
+          "remaining_noise_budget": 360
+        },
+        "delta": {
+          "execution_time_ms": -104.8976666666667,
+          "remaining_noise_budget": 1
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T17:51:58.360842+00:00",
+    "benchmark_name": "box_blur_8",
+    "attempts": 1,
+    "status": "no_more_actions",
+    "elapsed_seconds": 680.694,
+    "expressions": {
+      "actual_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) (+ in_0_2 in_0_1)) (+ (+ (+ in_1_4 in_1_3) (+ in_1_2 in_0_4)) (+ in_0_3 in_0_2)) (+ (+ (+ in_1_5 in_1_4) (+ in_1_3 in_0_5)) (+ in_0_4 in_0_3)) (+ (+ (+ in_1_6 in_1_5) (+ in_1_4 in_0_6)) (+ in_0_5 in_0_4)) (+ (+ (+ in_1_7 in_1_6) (+ in_1_5 in_0_7)) (+ in_0_6 in_0_5)) (+ (+ in_1_7 in_1_6) (+ in_0_7 in_0_6)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_1_3 in_1_2)) (+ (+ in_1_1 in_0_3) (+ in_0_2 in_0_1))) (+ (+ (+ in_2_4 (+ in_2_3 in_2_2)) (+ in_1_4 in_1_3)) (+ (+ in_1_2 in_0_4) (+ in_0_3 in_0_2))) (+ (+ (+ in_2_5 (+ in_2_4 in_2_3)) (+ in_1_5 in_1_4)) (+ (+ in_1_3 in_0_5) (+ in_0_4 in_0_3))) (+ (+ (+ in_2_6 (+ in_2_5 in_2_4)) (+ in_1_6 in_1_5)) (+ (+ in_1_4 in_0_6) (+ in_0_5 in_0_4))) (+ (+ (+ in_2_7 (+ in_2_6 in_2_5)) (+ in_1_7 in_1_6)) (+ (+ in_1_5 in_0_7) (+ in_0_6 in_0_5))) (+ (+ (+ in_2_7 in_2_6) (+ in_1_7 in_1_6)) (+ in_0_7 in_0_6)) (+ (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0)) (+ in_1_1 in_1_0)) (+ (+ (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_2_2 in_2_1)) (+ (+ in_2_0 in_1_2) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_2_3 in_2_2)) (+ (+ in_2_1 in_1_3) (+ in_1_2 in_1_1))) (+ (+ (+ in_3_4 (+ in_3_3 in_3_2)) (+ in_2_4 in_2_3)) (+ (+ in_2_2 in_1_4) (+ in_1_3 in_1_2))) (+ (+ (+ in_3_5 (+ in_3_4 in_3_3)) (+ in_2_5 in_2_4)) (+ (+ in_2_3 in_1_5) (+ in_1_4 in_1_3))) (+ (+ (+ in_3_6 (+ in_3_5 in_3_4)) (+ in_2_6 in_2_5)) (+ (+ in_2_4 in_1_6) (+ in_1_5 in_1_4))) (+ (+ (+ in_3_7 (+ in_3_6 in_3_5)) (+ in_2_7 in_2_6)) (+ (+ in_2_5 in_1_7) (+ in_1_6 in_1_5))) (+ (+ (+ in_3_7 in_3_6) (+ in_2_7 in_2_6)) (+ in_1_7 in_1_6)) (+ (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ in_2_1 in_2_0)) (+ (+ (+ in_4_2 (+ in_4_1 in_4_0)) (+ in_3_2 in_3_1)) (+ (+ in_3_0 in_2_2) (+ in_2_1 in_2_0))) (+ (+ (+ in_4_3 (+ in_4_2 in_4_1)) (+ in_3_3 in_3_2)) (+ (+ in_3_1 in_2_3) (+ in_2_2 in_2_1))) (+ (+ (+ in_4_4 (+ in_4_3 in_4_2)) (+ in_3_4 in_3_3)) (+ (+ in_3_2 in_2_4) (+ in_2_3 in_2_2))) (+ (+ (+ in_4_5 (+ in_4_4 in_4_3)) (+ in_3_5 in_3_4)) (+ (+ in_3_3 in_2_5) (+ in_2_4 in_2_3))) (+ (+ (+ in_4_6 (+ in_4_5 in_4_4)) (+ in_3_6 in_3_5)) (+ (+ in_3_4 in_2_6) (+ in_2_5 in_2_4))) (+ (+ (+ in_4_7 (+ in_4_6 in_4_5)) (+ in_3_7 in_3_6)) (+ (+ in_3_5 in_2_7) (+ in_2_6 in_2_5))) (+ (+ (+ in_4_7 in_4_6) (+ in_3_7 in_3_6)) (+ in_2_7 in_2_6)) (+ (+ (+ in_5_1 in_5_0) (+ in_4_1 in_4_0)) (+ in_3_1 in_3_0)) (+ (+ (+ in_5_2 (+ in_5_1 in_5_0)) (+ in_4_2 in_4_1)) (+ (+ in_4_0 in_3_2) (+ in_3_1 in_3_0))) (+ (+ (+ in_5_3 (+ in_5_2 in_5_1)) (+ in_4_3 in_4_2)) (+ (+ in_4_1 in_3_3) (+ in_3_2 in_3_1))) (+ (+ (+ in_5_4 (+ in_5_3 in_5_2)) (+ in_4_4 in_4_3)) (+ (+ in_4_2 in_3_4) (+ in_3_3 in_3_2))) (+ (+ (+ in_5_5 (+ in_5_4 in_5_3)) (+ in_4_5 in_4_4)) (+ (+ in_4_3 in_3_5) (+ in_3_4 in_3_3))) (+ (+ (+ in_5_6 (+ in_5_5 in_5_4)) (+ in_4_6 in_4_5)) (+ (+ in_4_4 in_3_6) (+ in_3_5 in_3_4))) (+ (+ (+ in_5_7 (+ in_5_6 in_5_5)) (+ in_4_7 in_4_6)) (+ (+ in_4_5 in_3_7) (+ in_3_6 in_3_5))) (+ (+ (+ in_5_7 in_5_6) (+ in_4_7 in_4_6)) (+ in_3_7 in_3_6)) (+ (+ (+ in_6_1 in_6_0) (+ in_5_1 in_5_0)) (+ in_4_1 in_4_0)) (+ (+ (+ in_6_2 (+ in_6_1 in_6_0)) (+ in_5_2 in_5_1)) (+ (+ in_5_0 in_4_2) (+ in_4_1 in_4_0))) (+ (+ (+ in_6_3 (+ in_6_2 in_6_1)) (+ in_5_3 in_5_2)) (+ (+ in_5_1 in_4_3) (+ in_4_2 in_4_1))) (+ (+ (+ in_6_4 (+ in_6_3 in_6_2)) (+ in_5_4 in_5_3)) (+ (+ in_5_2 in_4_4) (+ in_4_3 in_4_2))) (+ (+ (+ in_6_5 (+ in_6_4 in_6_3)) (+ in_5_5 in_5_4)) (+ (+ in_5_3 in_4_5) (+ in_4_4 in_4_3))) (+ (+ (+ in_6_6 (+ in_6_5 in_6_4)) (+ in_5_6 in_5_5)) (+ (+ in_5_4 in_4_6) (+ in_4_5 in_4_4))) (+ (+ (+ in_6_7 (+ in_6_6 in_6_5)) (+ in_5_7 in_5_6)) (+ (+ in_5_5 in_4_7) (+ in_4_6 in_4_5))) (+ (+ (+ in_6_7 in_6_6) (+ in_5_7 in_5_6)) (+ in_4_7 in_4_6)) (+ (+ (+ in_7_1 in_7_0) (+ in_6_1 in_6_0)) (+ in_5_1 in_5_0)) (+ (+ (+ in_7_2 (+ in_7_1 in_7_0)) (+ in_6_2 in_6_1)) (+ (+ in_6_0 in_5_2) (+ in_5_1 in_5_0))) (+ (+ (+ in_7_3 (+ in_7_2 in_7_1)) (+ in_6_3 in_6_2)) (+ (+ in_6_1 in_5_3) (+ in_5_2 in_5_1))) (+ (+ (+ in_7_4 (+ in_7_3 in_7_2)) (+ in_6_4 in_6_3)) (+ (+ in_6_2 in_5_4) (+ in_5_3 in_5_2))) (+ (+ (+ in_7_5 (+ in_7_4 in_7_3)) (+ in_6_5 in_6_4)) (+ (+ in_6_3 in_5_5) (+ in_5_4 in_5_3))) (+ (+ (+ in_7_6 (+ in_7_5 in_7_4)) (+ in_6_6 in_6_5)) (+ (+ in_6_4 in_5_6) (+ in_5_5 in_5_4))) (+ (+ (+ in_7_7 (+ in_7_6 in_7_5)) (+ in_6_7 in_6_6)) (+ (+ in_6_5 in_5_7) (+ in_5_6 in_5_5))) (+ (+ (+ in_7_7 in_7_6) (+ in_6_7 in_6_6)) (+ in_5_7 in_5_6)) (+ (+ in_7_1 in_7_0) (+ in_6_1 in_6_0)) (+ (+ (+ in_7_2 in_7_1) (+ in_7_0 in_6_2)) (+ in_6_1 in_6_0)) (+ (+ (+ in_7_3 in_7_2) (+ in_7_1 in_6_3)) (+ in_6_2 in_6_1)) (+ (+ (+ in_7_4 in_7_3) (+ in_7_2 in_6_4)) (+ in_6_3 in_6_2)) (+ (+ (+ in_7_5 in_7_4) (+ in_7_3 in_6_5)) (+ in_6_4 in_6_3)) (+ (+ (+ in_7_6 in_7_5) (+ in_7_4 in_6_6)) (+ in_6_5 in_6_4)) (+ (+ (+ in_7_7 in_7_6) (+ in_7_5 in_6_7)) (+ in_6_6 in_6_5)) (+ (+ in_7_7 in_7_6) (+ in_6_7 in_6_6)))",
+      "optimized_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) (+ in_0_2 in_0_1)) (+ (+ (+ in_1_4 in_1_3) (+ in_1_2 in_0_4)) (+ in_0_3 in_0_2)) (+ (+ (+ in_1_5 in_1_4) (+ in_1_3 in_0_5)) (+ in_0_4 in_0_3)) (+ (+ (+ in_1_6 in_1_5) (+ in_1_4 in_0_6)) (+ in_0_5 in_0_4)) (+ (+ (+ in_1_7 in_1_6) (+ in_1_5 in_0_7)) (+ in_0_6 in_0_5)) (+ (+ in_1_7 in_1_6) (+ in_0_7 in_0_6)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_1_3 in_1_2)) (+ (+ in_1_1 in_0_3) (+ in_0_2 in_0_1))) (+ (+ (+ in_2_4 (+ in_2_3 in_2_2)) (+ in_1_4 in_1_3)) (+ (+ in_1_2 in_0_4) (+ in_0_3 in_0_2))) (+ (+ (+ in_2_5 (+ in_2_4 in_2_3)) (+ in_1_5 in_1_4)) (+ (+ in_1_3 in_0_5) (+ in_0_4 in_0_3))) (+ (+ (+ in_2_6 (+ in_2_5 in_2_4)) (+ in_1_6 in_1_5)) (+ (+ in_1_4 in_0_6) (+ in_0_5 in_0_4))) (+ (+ (+ in_2_7 (+ in_2_6 in_2_5)) (+ in_1_7 in_1_6)) (+ (+ in_1_5 in_0_7) (+ in_0_6 in_0_5))) (+ (+ (+ in_2_7 in_2_6) (+ in_1_7 in_1_6)) (+ in_0_7 in_0_6)) (+ (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0)) (+ in_1_1 in_1_0)) (+ (+ (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_2_2 in_2_1)) (+ (+ in_2_0 in_1_2) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_2_3 in_2_2)) (+ (+ in_2_1 in_1_3) (+ in_1_2 in_1_1))) (+ (+ (+ in_3_4 (+ in_3_3 in_3_2)) (+ in_2_4 in_2_3)) (+ (+ in_2_2 in_1_4) (+ in_1_3 in_1_2))) (+ (+ (+ in_3_5 (+ in_3_4 in_3_3)) (+ in_2_5 in_2_4)) (+ (+ in_2_3 in_1_5) (+ in_1_4 in_1_3))) (+ (+ (+ in_3_6 (+ in_3_5 in_3_4)) (+ in_2_6 in_2_5)) (+ (+ in_2_4 in_1_6) (+ in_1_5 in_1_4))) (+ (+ (+ in_3_7 (+ in_3_6 in_3_5)) (+ in_2_7 in_2_6)) (+ (+ in_2_5 in_1_7) (+ in_1_6 in_1_5))) (+ (+ (+ in_3_7 in_3_6) (+ in_2_7 in_2_6)) (+ in_1_7 in_1_6)) (+ (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ in_2_1 in_2_0)) (+ (+ (+ in_4_2 (+ in_4_1 in_4_0)) (+ in_3_2 in_3_1)) (+ (+ in_3_0 in_2_2) (+ in_2_1 in_2_0))) (+ (+ (+ in_4_3 (+ in_4_2 in_4_1)) (+ in_3_3 in_3_2)) (+ (+ in_3_1 in_2_3) (+ in_2_2 in_2_1))) (+ (+ (+ in_4_4 (+ in_4_3 in_4_2)) (+ in_3_4 in_3_3)) (+ (+ in_3_2 in_2_4) (+ in_2_3 in_2_2))) (+ (+ (+ in_4_5 (+ in_4_4 in_4_3)) (+ in_3_5 in_3_4)) (+ (+ in_3_3 in_2_5) (+ in_2_4 in_2_3))) (+ (+ (+ in_4_6 (+ in_4_5 in_4_4)) (+ in_3_6 in_3_5)) (+ (+ in_3_4 in_2_6) (+ in_2_5 in_2_4))) (+ (+ (+ in_4_7 (+ in_4_6 in_4_5)) (+ in_3_7 in_3_6)) (+ (+ in_3_5 in_2_7) (+ in_2_6 in_2_5))) (+ (+ (+ in_4_7 in_4_6) (+ in_3_7 in_3_6)) (+ in_2_7 in_2_6)) (+ (+ (+ in_5_1 in_5_0) (+ in_4_1 in_4_0)) (+ in_3_1 in_3_0)) (+ (+ (+ in_5_2 (+ in_5_1 in_5_0)) (+ in_4_2 in_4_1)) (+ (+ in_4_0 in_3_2) (+ in_3_1 in_3_0))) (+ (+ (+ in_5_3 (+ in_5_2 in_5_1)) (+ in_4_3 in_4_2)) (+ (+ in_4_1 in_3_3) (+ in_3_2 in_3_1))) (+ (+ (+ in_5_4 (+ in_5_3 in_5_2)) (+ in_4_4 in_4_3)) (+ (+ in_4_2 in_3_4) (+ in_3_3 in_3_2))) (+ (+ (+ in_5_5 (+ in_5_4 in_5_3)) (+ in_4_5 in_4_4)) (+ (+ in_4_3 in_3_5) (+ in_3_4 in_3_3))) (+ (+ (+ in_5_6 (+ in_5_5 in_5_4)) (+ in_4_6 in_4_5)) (+ (+ in_4_4 in_3_6) (+ in_3_5 in_3_4))) (+ (+ (+ in_5_7 (+ in_5_6 in_5_5)) (+ in_4_7 in_4_6)) (+ (+ in_4_5 in_3_7) (+ in_3_6 in_3_5))) (+ (+ (+ in_5_7 in_5_6) (+ in_4_7 in_4_6)) (+ in_3_7 in_3_6)) (+ (+ (+ in_6_1 in_6_0) (+ in_5_1 in_5_0)) (+ in_4_1 in_4_0)) (+ (+ (+ in_6_2 (+ in_6_1 in_6_0)) (+ in_5_2 in_5_1)) (+ (+ in_5_0 in_4_2) (+ in_4_1 in_4_0))) (+ (+ (+ in_6_3 (+ in_6_2 in_6_1)) (+ in_5_3 in_5_2)) (+ (+ in_5_1 in_4_3) (+ in_4_2 in_4_1))) (+ (+ (+ in_6_4 (+ in_6_3 in_6_2)) (+ in_5_4 in_5_3)) (+ (+ in_5_2 in_4_4) (+ in_4_3 in_4_2))) (+ (+ (+ in_6_5 (+ in_6_4 in_6_3)) (+ in_5_5 in_5_4)) (+ (+ in_5_3 in_4_5) (+ in_4_4 in_4_3))) (+ (+ (+ in_6_6 (+ in_6_5 in_6_4)) (+ in_5_6 in_5_5)) (+ (+ in_5_4 in_4_6) (+ in_4_5 in_4_4))) (+ (+ (+ in_6_7 (+ in_6_6 in_6_5)) (+ in_5_7 in_5_6)) (+ (+ in_5_5 in_4_7) (+ in_4_6 in_4_5))) (+ (+ (+ in_6_7 in_6_6) (+ in_5_7 in_5_6)) (+ in_4_7 in_4_6)) (+ (+ (+ in_7_1 in_7_0) (+ in_6_1 in_6_0)) (+ in_5_1 in_5_0)) (+ (+ (+ in_7_2 (+ in_7_1 in_7_0)) (+ in_6_2 in_6_1)) (+ (+ in_6_0 in_5_2) (+ in_5_1 in_5_0))) (+ (+ (+ in_7_3 (+ in_7_2 in_7_1)) (+ in_6_3 in_6_2)) (+ (+ in_6_1 in_5_3) (+ in_5_2 in_5_1))) (+ (+ (+ in_7_4 (+ in_7_3 in_7_2)) (+ in_6_4 in_6_3)) (+ (+ in_6_2 in_5_4) (+ in_5_3 in_5_2))) (+ (+ (+ in_7_5 (+ in_7_4 in_7_3)) (+ in_6_5 in_6_4)) (+ (+ in_6_3 in_5_5) (+ in_5_4 in_5_3))) (+ (+ (+ in_7_6 (+ in_7_5 in_7_4)) (+ in_6_6 in_6_5)) (+ (+ in_6_4 in_5_6) (+ in_5_5 in_5_4))) (+ (+ (+ in_7_7 (+ in_7_6 in_7_5)) (+ in_6_7 in_6_6)) (+ (+ in_6_5 in_5_7) (+ in_5_6 in_5_5))) (+ (+ (+ in_7_7 in_7_6) (+ in_6_7 in_6_6)) (+ in_5_7 in_5_6)) (+ (+ in_7_1 in_7_0) (+ in_6_1 in_6_0)) (+ (+ (+ in_7_2 in_7_1) (+ in_7_0 in_6_2)) (+ in_6_1 in_6_0)) (+ (+ (+ in_7_3 in_7_2) (+ in_7_1 in_6_3)) (+ in_6_2 in_6_1)) (+ (+ (+ in_7_4 in_7_3) (+ in_7_2 in_6_4)) (+ in_6_3 in_6_2)) (+ (+ (+ in_7_5 in_7_4) (+ in_7_3 in_6_5)) (+ in_6_4 in_6_3)) (+ (+ (+ in_7_6 in_7_5) (+ in_7_4 in_6_6)) (+ in_6_5 in_6_4)) (+ (+ (+ in_7_7 in_7_6) (+ in_7_5 in_6_7)) (+ in_6_6 in_6_5)) (+ (+ in_7_7 in_7_6) (+ in_6_7 in_6_6)))"
+    },
+    "think": "<think>Objective was runtime reduction under strict semantic equivalence for benchmark box_blur_8 with fixed execution context input_slot_count=8, vector_width=8, default_input_value=1. Baseline parse and validation succeeded as a valid VecLang vector expression with 64 lanes and binary scalar additions only. Baseline symbolic metrics: multiplicative_depth=0, expression_depth=6, total_operations=421 with operation_counts {+:420, Vec:1}, weighted_proxy_cost=105000. Candidate frontier round used five manually reasoned associative/commutative forms over addition trees: baseline, balanced_plus, swap_plus_args, left_chain_plus, right_chain_plus. Symbolic scoring showed balanced_plus and swap_plus_args were non-dominated versus baseline on proxy metrics, while left_chain_plus and right_chain_plus were dominated due deeper trees (expression_depth=10) with identical operation counts, so they were rejected. Equivalence checks were run with strict_contract and verify_equivalence; baseline vs balanced_plus, swap_plus_args, left_chain_plus, right_chain_plus all returned proved with symbolic normalization evidence. Actual HE checks with identical execution context: baseline single run execution_time_ms=222.445 and remaining_noise_budget=359; balanced_plus single run execution_time_ms=226.045 and remaining_noise_budget=359; swap_plus_args single run execution_time_ms=227.031 and remaining_noise_budget=359, so both alternatives were slower. Finalist repeated checks were run on baseline and best alternative balanced_plus for noise-aware comparison: baseline mean execution_time_ms=214.86825 (runs 223.249, 213.915, 210.406, 211.903) with noise budget 359; balanced_plus mean execution_time_ms=217.3385 (runs 208.966, 210.87, 207.461, 242.057) with noise budget 359. Strongest rejected alternative was balanced_plus because it preserved symbolic metrics and equivalence but remained slower on both single-run and repeated mean metrics; swap_plus_args was slower still. Since no tested candidate beat baseline beyond noise margin and no multiplicative-depth reduction is possible in an addition-only circuit, selected action is no_more_actions and optimized expression remains baseline canonical form.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 421,
+          "operation_counts": {
+            "+": 420,
+            "Vec": 1
+          }
+        },
+        "after": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 421,
+          "operation_counts": {
+            "+": 420,
+            "Vec": 1
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 0,
+          "total_operations": 0
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": 214.86825,
+          "remaining_noise_budget": 359
+        },
+        "after": {
+          "execution_time_ms": 214.86825,
+          "remaining_noise_budget": 359
+        },
+        "delta": {
+          "execution_time_ms": 0.0,
+          "remaining_noise_budget": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-02-20T18:07:58.995848+00:00",
+    "benchmark_name": "box_blur_16",
+    "attempts": 1,
+    "status": "completed",
+    "elapsed_seconds": 960.632,
+    "expressions": {
+      "actual_expression": "(Vec (+ (+ in_0_0 in_0_1) (+ in_1_0 in_1_1)) (+ (+ (+ in_0_0 in_0_1) (+ in_0_2 in_1_0)) (+ in_1_1 in_1_2)) (+ (+ (+ in_0_1 in_0_2) (+ in_0_3 in_1_1)) (+ in_1_2 in_1_3)) (+ (+ (+ in_0_2 in_0_3) (+ in_0_4 in_1_2)) (+ in_1_3 in_1_4)) (+ (+ (+ in_0_3 in_0_4) (+ in_0_5 in_1_3)) (+ in_1_4 in_1_5)) (+ (+ (+ in_0_4 in_0_5) (+ in_0_6 in_1_4)) (+ in_1_5 in_1_6)) (+ (+ (+ in_0_5 in_0_6) (+ in_0_7 in_1_5)) (+ in_1_6 in_1_7)) (+ (+ (+ in_0_6 in_0_7) (+ in_0_8 in_1_6)) (+ in_1_7 in_1_8)) (+ (+ (+ in_0_7 in_0_8) (+ in_0_9 in_1_7)) (+ in_1_8 in_1_9)) (+ (+ (+ in_0_8 in_0_9) (+ in_0_10 in_1_8)) (+ in_1_9 in_1_10)) (+ (+ (+ in_0_9 in_0_10) (+ in_0_11 in_1_9)) (+ in_1_10 in_1_11)) (+ (+ (+ in_0_10 in_0_11) (+ in_0_12 in_1_10)) (+ in_1_11 in_1_12)) (+ (+ (+ in_0_11 in_0_12) (+ in_0_13 in_1_11)) (+ in_1_12 in_1_13)) (+ (+ (+ in_0_12 in_0_13) (+ in_0_14 in_1_12)) (+ in_1_13 in_1_14)) (+ (+ (+ in_0_13 in_0_14) (+ in_0_15 in_1_13)) (+ in_1_14 in_1_15)) (+ (+ in_0_14 in_0_15) (+ in_1_14 in_1_15)) (+ (+ (+ in_0_0 in_0_1) (+ in_1_0 in_1_1)) (+ in_2_0 in_2_1)) (+ (+ (+ (+ in_0_0 in_0_1) (+ in_0_2 in_1_0)) (+ (+ in_1_1 in_1_2) (+ in_2_0 in_2_1))) in_2_2) (+ (+ (+ (+ in_0_1 in_0_2) (+ in_0_3 in_1_1)) (+ (+ in_1_2 in_1_3) (+ in_2_1 in_2_2))) in_2_3) (+ (+ (+ (+ in_0_2 in_0_3) (+ in_0_4 in_1_2)) (+ (+ in_1_3 in_1_4) (+ in_2_2 in_2_3))) in_2_4) (+ (+ (+ (+ in_0_3 in_0_4) (+ in_0_5 in_1_3)) (+ (+ in_1_4 in_1_5) (+ in_2_3 in_2_4))) in_2_5) (+ (+ (+ (+ in_0_4 in_0_5) (+ in_0_6 in_1_4)) (+ (+ in_1_5 in_1_6) (+ in_2_4 in_2_5))) in_2_6) (+ (+ (+ (+ in_0_5 in_0_6) (+ in_0_7 in_1_5)) (+ (+ in_1_6 in_1_7) (+ in_2_5 in_2_6))) in_2_7) (+ (+ (+ (+ in_0_6 in_0_7) (+ in_0_8 in_1_6)) (+ (+ in_1_7 in_1_8) (+ in_2_6 in_2_7))) in_2_8) (+ (+ (+ (+ in_0_7 in_0_8) (+ in_0_9 in_1_7)) (+ (+ in_1_8 in_1_9) (+ in_2_7 in_2_8))) in_2_9) (+ (+ (+ (+ in_0_8 in_0_9) (+ in_0_10 in_1_8)) (+ (+ in_1_9 in_1_10) (+ in_2_8 in_2_9))) in_2_10) (+ (+ (+ (+ in_0_9 in_0_10) (+ in_0_11 in_1_9)) (+ (+ in_1_10 in_1_11) (+ in_2_9 in_2_10))) in_2_11) (+ (+ (+ (+ in_0_10 in_0_11) (+ in_0_12 in_1_10)) (+ (+ in_1_11 in_1_12) (+ in_2_10 in_2_11))) in_2_12) (+ (+ (+ (+ in_0_11 in_0_12) (+ in_0_13 in_1_11)) (+ (+ in_1_12 in_1_13) (+ in_2_11 in_2_12))) in_2_13) (+ (+ (+ (+ in_0_12 in_0_13) (+ in_0_14 in_1_12)) (+ (+ in_1_13 in_1_14) (+ in_2_12 in_2_13))) in_2_14) (+ (+ (+ (+ in_0_13 in_0_14) (+ in_0_15 in_1_13)) (+ (+ in_1_14 in_1_15) (+ in_2_13 in_2_14))) in_2_15) (+ (+ (+ in_0_14 in_0_15) (+ in_1_14 in_1_15)) (+ in_2_14 in_2_15)) (+ (+ (+ in_1_0 in_1_1) (+ in_2_0 in_2_1)) (+ in_3_0 in_3_1)) (+ (+ (+ (+ in_1_0 in_1_1) (+ in_1_2 in_2_0)) (+ (+ in_2_1 in_2_2) (+ in_3_0 in_3_1))) in_3_2) (+ (+ (+ (+ in_1_1 in_1_2) (+ in_1_3 in_2_1)) (+ (+ in_2_2 in_2_3) (+ in_3_1 in_3_2))) in_3_3) (+ (+ (+ (+ in_1_2 in_1_3) (+ in_1_4 in_2_2)) (+ (+ in_2_3 in_2_4) (+ in_3_2 in_3_3))) in_3_4) (+ (+ (+ (+ in_1_3 in_1_4) (+ in_1_5 in_2_3)) (+ (+ in_2_4 in_2_5) (+ in_3_3 in_3_4))) in_3_5) (+ (+ (+ (+ in_1_4 in_1_5) (+ in_1_6 in_2_4)) (+ (+ in_2_5 in_2_6) (+ in_3_4 in_3_5))) in_3_6) (+ (+ (+ (+ in_1_5 in_1_6) (+ in_1_7 in_2_5)) (+ (+ in_2_6 in_2_7) (+ in_3_5 in_3_6))) in_3_7) (+ (+ (+ (+ in_1_6 in_1_7) (+ in_1_8 in_2_6)) (+ (+ in_2_7 in_2_8) (+ in_3_6 in_3_7))) in_3_8) (+ (+ (+ (+ in_1_7 in_1_8) (+ in_1_9 in_2_7)) (+ (+ in_2_8 in_2_9) (+ in_3_7 in_3_8))) in_3_9) (+ (+ (+ (+ in_1_8 in_1_9) (+ in_1_10 in_2_8)) (+ (+ in_2_9 in_2_10) (+ in_3_8 in_3_9))) in_3_10) (+ (+ (+ (+ in_1_9 in_1_10) (+ in_1_11 in_2_9)) (+ (+ in_2_10 in_2_11) (+ in_3_9 in_3_10))) in_3_11) (+ (+ (+ (+ in_1_10 in_1_11) (+ in_1_12 in_2_10)) (+ (+ in_2_11 in_2_12) (+ in_3_10 in_3_11))) in_3_12) (+ (+ (+ (+ in_1_11 in_1_12) (+ in_1_13 in_2_11)) (+ (+ in_2_12 in_2_13) (+ in_3_11 in_3_12))) in_3_13) (+ (+ (+ (+ in_1_12 in_1_13) (+ in_1_14 in_2_12)) (+ (+ in_2_13 in_2_14) (+ in_3_12 in_3_13))) in_3_14) (+ (+ (+ (+ in_1_13 in_1_14) (+ in_1_15 in_2_13)) (+ (+ in_2_14 in_2_15) (+ in_3_13 in_3_14))) in_3_15) (+ (+ (+ in_1_14 in_1_15) (+ in_2_14 in_2_15)) (+ in_3_14 in_3_15)) (+ (+ (+ in_2_0 in_2_1) (+ in_3_0 in_3_1)) (+ in_4_0 in_4_1)) (+ (+ (+ (+ in_2_0 in_2_1) (+ in_2_2 in_3_0)) (+ (+ in_3_1 in_3_2) (+ in_4_0 in_4_1))) in_4_2) (+ (+ (+ (+ in_2_1 in_2_2) (+ in_2_3 in_3_1)) (+ (+ in_3_2 in_3_3) (+ in_4_1 in_4_2))) in_4_3) (+ (+ (+ (+ in_2_2 in_2_3) (+ in_2_4 in_3_2)) (+ (+ in_3_3 in_3_4) (+ in_4_2 in_4_3))) in_4_4) (+ (+ (+ (+ in_2_3 in_2_4) (+ in_2_5 in_3_3)) (+ (+ in_3_4 in_3_5) (+ in_4_3 in_4_4))) in_4_5) (+ (+ (+ (+ in_2_4 in_2_5) (+ in_2_6 in_3_4)) (+ (+ in_3_5 in_3_6) (+ in_4_4 in_4_5))) in_4_6) (+ (+ (+ (+ in_2_5 in_2_6) (+ in_2_7 in_3_5)) (+ (+ in_3_6 in_3_7) (+ in_4_5 in_4_6))) in_4_7) (+ (+ (+ (+ in_2_6 in_2_7) (+ in_2_8 in_3_6)) (+ (+ in_3_7 in_3_8) (+ in_4_6 in_4_7))) in_4_8) (+ (+ (+ (+ in_2_7 in_2_8) (+ in_2_9 in_3_7)) (+ (+ in_3_8 in_3_9) (+ in_4_7 in_4_8))) in_4_9) (+ (+ (+ (+ in_2_8 in_2_9) (+ in_2_10 in_3_8)) (+ (+ in_3_9 in_3_10) (+ in_4_8 in_4_9))) in_4_10) (+ (+ (+ (+ in_2_9 in_2_10) (+ in_2_11 in_3_9)) (+ (+ in_3_10 in_3_11) (+ in_4_9 in_4_10))) in_4_11) (+ (+ (+ (+ in_2_10 in_2_11) (+ in_2_12 in_3_10)) (+ (+ in_3_11 in_3_12) (+ in_4_10 in_4_11))) in_4_12) (+ (+ (+ (+ in_2_11 in_2_12) (+ in_2_13 in_3_11)) (+ (+ in_3_12 in_3_13) (+ in_4_11 in_4_12))) in_4_13) (+ (+ (+ (+ in_2_12 in_2_13) (+ in_2_14 in_3_12)) (+ (+ in_3_13 in_3_14) (+ in_4_12 in_4_13))) in_4_14) (+ (+ (+ (+ in_2_13 in_2_14) (+ in_2_15 in_3_13)) (+ (+ in_3_14 in_3_15) (+ in_4_13 in_4_14))) in_4_15) (+ (+ (+ in_2_14 in_2_15) (+ in_3_14 in_3_15)) (+ in_4_14 in_4_15)) (+ (+ (+ in_3_0 in_3_1) (+ in_4_0 in_4_1)) (+ in_5_0 in_5_1)) (+ (+ (+ (+ in_3_0 in_3_1) (+ in_3_2 in_4_0)) (+ (+ in_4_1 in_4_2) (+ in_5_0 in_5_1))) in_5_2) (+ (+ (+ (+ in_3_1 in_3_2) (+ in_3_3 in_4_1)) (+ (+ in_4_2 in_4_3) (+ in_5_1 in_5_2))) in_5_3) (+ (+ (+ (+ in_3_2 in_3_3) (+ in_3_4 in_4_2)) (+ (+ in_4_3 in_4_4) (+ in_5_2 in_5_3))) in_5_4) (+ (+ (+ (+ in_3_3 in_3_4) (+ in_3_5 in_4_3)) (+ (+ in_4_4 in_4_5) (+ in_5_3 in_5_4))) in_5_5) (+ (+ (+ (+ in_3_4 in_3_5) (+ in_3_6 in_4_4)) (+ (+ in_4_5 in_4_6) (+ in_5_4 in_5_5))) in_5_6) (+ (+ (+ (+ in_3_5 in_3_6) (+ in_3_7 in_4_5)) (+ (+ in_4_6 in_4_7) (+ in_5_5 in_5_6))) in_5_7) (+ (+ (+ (+ in_3_6 in_3_7) (+ in_3_8 in_4_6)) (+ (+ in_4_7 in_4_8) (+ in_5_6 in_5_7))) in_5_8) (+ (+ (+ (+ in_3_7 in_3_8) (+ in_3_9 in_4_7)) (+ (+ in_4_8 in_4_9) (+ in_5_7 in_5_8))) in_5_9) (+ (+ (+ (+ in_3_8 in_3_9) (+ in_3_10 in_4_8)) (+ (+ in_4_9 in_4_10) (+ in_5_8 in_5_9))) in_5_10) (+ (+ (+ (+ in_3_9 in_3_10) (+ in_3_11 in_4_9)) (+ (+ in_4_10 in_4_11) (+ in_5_9 in_5_10))) in_5_11) (+ (+ (+ (+ in_3_10 in_3_11) (+ in_3_12 in_4_10)) (+ (+ in_4_11 in_4_12) (+ in_5_10 in_5_11))) in_5_12) (+ (+ (+ (+ in_3_11 in_3_12) (+ in_3_13 in_4_11)) (+ (+ in_4_12 in_4_13) (+ in_5_11 in_5_12))) in_5_13) (+ (+ (+ (+ in_3_12 in_3_13) (+ in_3_14 in_4_12)) (+ (+ in_4_13 in_4_14) (+ in_5_12 in_5_13))) in_5_14) (+ (+ (+ (+ in_3_13 in_3_14) (+ in_3_15 in_4_13)) (+ (+ in_4_14 in_4_15) (+ in_5_13 in_5_14))) in_5_15) (+ (+ (+ in_3_14 in_3_15) (+ in_4_14 in_4_15)) (+ in_5_14 in_5_15)) (+ (+ (+ in_4_0 in_4_1) (+ in_5_0 in_5_1)) (+ in_6_0 in_6_1)) (+ (+ (+ (+ in_4_0 in_4_1) (+ in_4_2 in_5_0)) (+ (+ in_5_1 in_5_2) (+ in_6_0 in_6_1))) in_6_2) (+ (+ (+ (+ in_4_1 in_4_2) (+ in_4_3 in_5_1)) (+ (+ in_5_2 in_5_3) (+ in_6_1 in_6_2))) in_6_3) (+ (+ (+ (+ in_4_2 in_4_3) (+ in_4_4 in_5_2)) (+ (+ in_5_3 in_5_4) (+ in_6_2 in_6_3))) in_6_4) (+ (+ (+ (+ in_4_3 in_4_4) (+ in_4_5 in_5_3)) (+ (+ in_5_4 in_5_5) (+ in_6_3 in_6_4))) in_6_5) (+ (+ (+ (+ in_4_4 in_4_5) (+ in_4_6 in_5_4)) (+ (+ in_5_5 in_5_6) (+ in_6_4 in_6_5))) in_6_6) (+ (+ (+ (+ in_4_5 in_4_6) (+ in_4_7 in_5_5)) (+ (+ in_5_6 in_5_7) (+ in_6_5 in_6_6))) in_6_7) (+ (+ (+ (+ in_4_6 in_4_7) (+ in_4_8 in_5_6)) (+ (+ in_5_7 in_5_8) (+ in_6_6 in_6_7))) in_6_8) (+ (+ (+ (+ in_4_7 in_4_8) (+ in_4_9 in_5_7)) (+ (+ in_5_8 in_5_9) (+ in_6_7 in_6_8))) in_6_9) (+ (+ (+ (+ in_4_8 in_4_9) (+ in_4_10 in_5_8)) (+ (+ in_5_9 in_5_10) (+ in_6_8 in_6_9))) in_6_10) (+ (+ (+ (+ in_4_9 in_4_10) (+ in_4_11 in_5_9)) (+ (+ in_5_10 in_5_11) (+ in_6_9 in_6_10))) in_6_11) (+ (+ (+ (+ in_4_10 in_4_11) (+ in_4_12 in_5_10)) (+ (+ in_5_11 in_5_12) (+ in_6_10 in_6_11))) in_6_12) (+ (+ (+ (+ in_4_11 in_4_12) (+ in_4_13 in_5_11)) (+ (+ in_5_12 in_5_13) (+ in_6_11 in_6_12))) in_6_13) (+ (+ (+ (+ in_4_12 in_4_13) (+ in_4_14 in_5_12)) (+ (+ in_5_13 in_5_14) (+ in_6_12 in_6_13))) in_6_14) (+ (+ (+ (+ in_4_13 in_4_14) (+ in_4_15 in_5_13)) (+ (+ in_5_14 in_5_15) (+ in_6_13 in_6_14))) in_6_15) (+ (+ (+ in_4_14 in_4_15) (+ in_5_14 in_5_15)) (+ in_6_14 in_6_15)) (+ (+ (+ in_5_0 in_5_1) (+ in_6_0 in_6_1)) (+ in_7_0 in_7_1)) (+ (+ (+ (+ in_5_0 in_5_1) (+ in_5_2 in_6_0)) (+ (+ in_6_1 in_6_2) (+ in_7_0 in_7_1))) in_7_2) (+ (+ (+ (+ in_5_1 in_5_2) (+ in_5_3 in_6_1)) (+ (+ in_6_2 in_6_3) (+ in_7_1 in_7_2))) in_7_3) (+ (+ (+ (+ in_5_2 in_5_3) (+ in_5_4 in_6_2)) (+ (+ in_6_3 in_6_4) (+ in_7_2 in_7_3))) in_7_4) (+ (+ (+ (+ in_5_3 in_5_4) (+ in_5_5 in_6_3)) (+ (+ in_6_4 in_6_5) (+ in_7_3 in_7_4))) in_7_5) (+ (+ (+ (+ in_5_4 in_5_5) (+ in_5_6 in_6_4)) (+ (+ in_6_5 in_6_6) (+ in_7_4 in_7_5))) in_7_6) (+ (+ (+ (+ in_5_5 in_5_6) (+ in_5_7 in_6_5)) (+ (+ in_6_6 in_6_7) (+ in_7_5 in_7_6))) in_7_7) (+ (+ (+ (+ in_5_6 in_5_7) (+ in_5_8 in_6_6)) (+ (+ in_6_7 in_6_8) (+ in_7_6 in_7_7))) in_7_8) (+ (+ (+ (+ in_5_7 in_5_8) (+ in_5_9 in_6_7)) (+ (+ in_6_8 in_6_9) (+ in_7_7 in_7_8))) in_7_9) (+ (+ (+ (+ in_5_8 in_5_9) (+ in_5_10 in_6_8)) (+ (+ in_6_9 in_6_10) (+ in_7_8 in_7_9))) in_7_10) (+ (+ (+ (+ in_5_9 in_5_10) (+ in_5_11 in_6_9)) (+ (+ in_6_10 in_6_11) (+ in_7_9 in_7_10))) in_7_11) (+ (+ (+ (+ in_5_10 in_5_11) (+ in_5_12 in_6_10)) (+ (+ in_6_11 in_6_12) (+ in_7_10 in_7_11))) in_7_12) (+ (+ (+ (+ in_5_11 in_5_12) (+ in_5_13 in_6_11)) (+ (+ in_6_12 in_6_13) (+ in_7_11 in_7_12))) in_7_13) (+ (+ (+ (+ in_5_12 in_5_13) (+ in_5_14 in_6_12)) (+ (+ in_6_13 in_6_14) (+ in_7_12 in_7_13))) in_7_14) (+ (+ (+ (+ in_5_13 in_5_14) (+ in_5_15 in_6_13)) (+ (+ in_6_14 in_6_15) (+ in_7_13 in_7_14))) in_7_15) (+ (+ (+ in_5_14 in_5_15) (+ in_6_14 in_6_15)) (+ in_7_14 in_7_15)) (+ (+ (+ in_6_0 in_6_1) (+ in_7_0 in_7_1)) (+ in_8_0 in_8_1)) (+ (+ (+ (+ in_6_0 in_6_1) (+ in_6_2 in_7_0)) (+ (+ in_7_1 in_7_2) (+ in_8_0 in_8_1))) in_8_2) (+ (+ (+ (+ in_6_1 in_6_2) (+ in_6_3 in_7_1)) (+ (+ in_7_2 in_7_3) (+ in_8_1 in_8_2))) in_8_3) (+ (+ (+ (+ in_6_2 in_6_3) (+ in_6_4 in_7_2)) (+ (+ in_7_3 in_7_4) (+ in_8_2 in_8_3))) in_8_4) (+ (+ (+ (+ in_6_3 in_6_4) (+ in_6_5 in_7_3)) (+ (+ in_7_4 in_7_5) (+ in_8_3 in_8_4))) in_8_5) (+ (+ (+ (+ in_6_4 in_6_5) (+ in_6_6 in_7_4)) (+ (+ in_7_5 in_7_6) (+ in_8_4 in_8_5))) in_8_6) (+ (+ (+ (+ in_6_5 in_6_6) (+ in_6_7 in_7_5)) (+ (+ in_7_6 in_7_7) (+ in_8_5 in_8_6))) in_8_7) (+ (+ (+ (+ in_6_6 in_6_7) (+ in_6_8 in_7_6)) (+ (+ in_7_7 in_7_8) (+ in_8_6 in_8_7))) in_8_8) (+ (+ (+ (+ in_6_7 in_6_8) (+ in_6_9 in_7_7)) (+ (+ in_7_8 in_7_9) (+ in_8_7 in_8_8))) in_8_9) (+ (+ (+ (+ in_6_8 in_6_9) (+ in_6_10 in_7_8)) (+ (+ in_7_9 in_7_10) (+ in_8_8 in_8_9))) in_8_10) (+ (+ (+ (+ in_6_9 in_6_10) (+ in_6_11 in_7_9)) (+ (+ in_7_10 in_7_11) (+ in_8_9 in_8_10))) in_8_11) (+ (+ (+ (+ in_6_10 in_6_11) (+ in_6_12 in_7_10)) (+ (+ in_7_11 in_7_12) (+ in_8_10 in_8_11))) in_8_12) (+ (+ (+ (+ in_6_11 in_6_12) (+ in_6_13 in_7_11)) (+ (+ in_7_12 in_7_13) (+ in_8_11 in_8_12))) in_8_13) (+ (+ (+ (+ in_6_12 in_6_13) (+ in_6_14 in_7_12)) (+ (+ in_7_13 in_7_14) (+ in_8_12 in_8_13))) in_8_14) (+ (+ (+ (+ in_6_13 in_6_14) (+ in_6_15 in_7_13)) (+ (+ in_7_14 in_7_15) (+ in_8_13 in_8_14))) in_8_15) (+ (+ (+ in_6_14 in_6_15) (+ in_7_14 in_7_15)) (+ in_8_14 in_8_15)) (+ (+ (+ in_7_0 in_7_1) (+ in_8_0 in_8_1)) (+ in_9_0 in_9_1)) (+ (+ (+ (+ in_7_0 in_7_1) (+ in_7_2 in_8_0)) (+ (+ in_8_1 in_8_2) (+ in_9_0 in_9_1))) in_9_2) (+ (+ (+ (+ in_7_1 in_7_2) (+ in_7_3 in_8_1)) (+ (+ in_8_2 in_8_3) (+ in_9_1 in_9_2))) in_9_3) (+ (+ (+ (+ in_7_2 in_7_3) (+ in_7_4 in_8_2)) (+ (+ in_8_3 in_8_4) (+ in_9_2 in_9_3))) in_9_4) (+ (+ (+ (+ in_7_3 in_7_4) (+ in_7_5 in_8_3)) (+ (+ in_8_4 in_8_5) (+ in_9_3 in_9_4))) in_9_5) (+ (+ (+ (+ in_7_4 in_7_5) (+ in_7_6 in_8_4)) (+ (+ in_8_5 in_8_6) (+ in_9_4 in_9_5))) in_9_6) (+ (+ (+ (+ in_7_5 in_7_6) (+ in_7_7 in_8_5)) (+ (+ in_8_6 in_8_7) (+ in_9_5 in_9_6))) in_9_7) (+ (+ (+ (+ in_7_6 in_7_7) (+ in_7_8 in_8_6)) (+ (+ in_8_7 in_8_8) (+ in_9_6 in_9_7))) in_9_8) (+ (+ (+ (+ in_7_7 in_7_8) (+ in_7_9 in_8_7)) (+ (+ in_8_8 in_8_9) (+ in_9_7 in_9_8))) in_9_9) (+ (+ (+ (+ in_7_8 in_7_9) (+ in_7_10 in_8_8)) (+ (+ in_8_9 in_8_10) (+ in_9_8 in_9_9))) in_9_10) (+ (+ (+ (+ in_7_9 in_7_10) (+ in_7_11 in_8_9)) (+ (+ in_8_10 in_8_11) (+ in_9_9 in_9_10))) in_9_11) (+ (+ (+ (+ in_7_10 in_7_11) (+ in_7_12 in_8_10)) (+ (+ in_8_11 in_8_12) (+ in_9_10 in_9_11))) in_9_12) (+ (+ (+ (+ in_7_11 in_7_12) (+ in_7_13 in_8_11)) (+ (+ in_8_12 in_8_13) (+ in_9_11 in_9_12))) in_9_13) (+ (+ (+ (+ in_7_12 in_7_13) (+ in_7_14 in_8_12)) (+ (+ in_8_13 in_8_14) (+ in_9_12 in_9_13))) in_9_14) (+ (+ (+ (+ in_7_13 in_7_14) (+ in_7_15 in_8_13)) (+ (+ in_8_14 in_8_15) (+ in_9_13 in_9_14))) in_9_15) (+ (+ (+ in_7_14 in_7_15) (+ in_8_14 in_8_15)) (+ in_9_14 in_9_15)) (+ (+ (+ in_8_0 in_8_1) (+ in_9_0 in_9_1)) (+ in_10_0 in_10_1)) (+ (+ (+ (+ in_8_0 in_8_1) (+ in_8_2 in_9_0)) (+ (+ in_9_1 in_9_2) (+ in_10_0 in_10_1))) in_10_2) (+ (+ (+ (+ in_8_1 in_8_2) (+ in_8_3 in_9_1)) (+ (+ in_9_2 in_9_3) (+ in_10_1 in_10_2))) in_10_3) (+ (+ (+ (+ in_8_2 in_8_3) (+ in_8_4 in_9_2)) (+ (+ in_9_3 in_9_4) (+ in_10_2 in_10_3))) in_10_4) (+ (+ (+ (+ in_8_3 in_8_4) (+ in_8_5 in_9_3)) (+ (+ in_9_4 in_9_5) (+ in_10_3 in_10_4))) in_10_5) (+ (+ (+ (+ in_8_4 in_8_5) (+ in_8_6 in_9_4)) (+ (+ in_9_5 in_9_6) (+ in_10_4 in_10_5))) in_10_6) (+ (+ (+ (+ in_8_5 in_8_6) (+ in_8_7 in_9_5)) (+ (+ in_9_6 in_9_7) (+ in_10_5 in_10_6))) in_10_7) (+ (+ (+ (+ in_8_6 in_8_7) (+ in_8_8 in_9_6)) (+ (+ in_9_7 in_9_8) (+ in_10_6 in_10_7))) in_10_8) (+ (+ (+ (+ in_8_7 in_8_8) (+ in_8_9 in_9_7)) (+ (+ in_9_8 in_9_9) (+ in_10_7 in_10_8))) in_10_9) (+ (+ (+ (+ in_8_8 in_8_9) (+ in_8_10 in_9_8)) (+ (+ in_9_9 in_9_10) (+ in_10_8 in_10_9))) in_10_10) (+ (+ (+ (+ in_8_9 in_8_10) (+ in_8_11 in_9_9)) (+ (+ in_9_10 in_9_11) (+ in_10_9 in_10_10))) in_10_11) (+ (+ (+ (+ in_8_10 in_8_11) (+ in_8_12 in_9_10)) (+ (+ in_9_11 in_9_12) (+ in_10_10 in_10_11))) in_10_12) (+ (+ (+ (+ in_8_11 in_8_12) (+ in_8_13 in_9_11)) (+ (+ in_9_12 in_9_13) (+ in_10_11 in_10_12))) in_10_13) (+ (+ (+ (+ in_8_12 in_8_13) (+ in_8_14 in_9_12)) (+ (+ in_9_13 in_9_14) (+ in_10_12 in_10_13))) in_10_14) (+ (+ (+ (+ in_8_13 in_8_14) (+ in_8_15 in_9_13)) (+ (+ in_9_14 in_9_15) (+ in_10_13 in_10_14))) in_10_15) (+ (+ (+ in_8_14 in_8_15) (+ in_9_14 in_9_15)) (+ in_10_14 in_10_15)) (+ (+ (+ in_9_0 in_9_1) (+ in_10_0 in_10_1)) (+ in_11_0 in_11_1)) (+ (+ (+ (+ in_9_0 in_9_1) (+ in_9_2 in_10_0)) (+ (+ in_10_1 in_10_2) (+ in_11_0 in_11_1))) in_11_2) (+ (+ (+ (+ in_9_1 in_9_2) (+ in_9_3 in_10_1)) (+ (+ in_10_2 in_10_3) (+ in_11_1 in_11_2))) in_11_3) (+ (+ (+ (+ in_9_2 in_9_3) (+ in_9_4 in_10_2)) (+ (+ in_10_3 in_10_4) (+ in_11_2 in_11_3))) in_11_4) (+ (+ (+ (+ in_9_3 in_9_4) (+ in_9_5 in_10_3)) (+ (+ in_10_4 in_10_5) (+ in_11_3 in_11_4))) in_11_5) (+ (+ (+ (+ in_9_4 in_9_5) (+ in_9_6 in_10_4)) (+ (+ in_10_5 in_10_6) (+ in_11_4 in_11_5))) in_11_6) (+ (+ (+ (+ in_9_5 in_9_6) (+ in_9_7 in_10_5)) (+ (+ in_10_6 in_10_7) (+ in_11_5 in_11_6))) in_11_7) (+ (+ (+ (+ in_9_6 in_9_7) (+ in_9_8 in_10_6)) (+ (+ in_10_7 in_10_8) (+ in_11_6 in_11_7))) in_11_8) (+ (+ (+ (+ in_9_7 in_9_8) (+ in_9_9 in_10_7)) (+ (+ in_10_8 in_10_9) (+ in_11_7 in_11_8))) in_11_9) (+ (+ (+ (+ in_9_8 in_9_9) (+ in_9_10 in_10_8)) (+ (+ in_10_9 in_10_10) (+ in_11_8 in_11_9))) in_11_10) (+ (+ (+ (+ in_9_9 in_9_10) (+ in_9_11 in_10_9)) (+ (+ in_10_10 in_10_11) (+ in_11_9 in_11_10))) in_11_11) (+ (+ (+ (+ in_9_10 in_9_11) (+ in_9_12 in_10_10)) (+ (+ in_10_11 in_10_12) (+ in_11_10 in_11_11))) in_11_12) (+ (+ (+ (+ in_9_11 in_9_12) (+ in_9_13 in_10_11)) (+ (+ in_10_12 in_10_13) (+ in_11_11 in_11_12))) in_11_13) (+ (+ (+ (+ in_9_12 in_9_13) (+ in_9_14 in_10_12)) (+ (+ in_10_13 in_10_14) (+ in_11_12 in_11_13))) in_11_14) (+ (+ (+ (+ in_9_13 in_9_14) (+ in_9_15 in_10_13)) (+ (+ in_10_14 in_10_15) (+ in_11_13 in_11_14))) in_11_15) (+ (+ (+ in_9_14 in_9_15) (+ in_10_14 in_10_15)) (+ in_11_14 in_11_15)) (+ (+ (+ in_10_0 in_10_1) (+ in_11_0 in_11_1)) (+ in_12_0 in_12_1)) (+ (+ (+ (+ in_10_0 in_10_1) (+ in_10_2 in_11_0)) (+ (+ in_11_1 in_11_2) (+ in_12_0 in_12_1))) in_12_2) (+ (+ (+ (+ in_10_1 in_10_2) (+ in_10_3 in_11_1)) (+ (+ in_11_2 in_11_3) (+ in_12_1 in_12_2))) in_12_3) (+ (+ (+ (+ in_10_2 in_10_3) (+ in_10_4 in_11_2)) (+ (+ in_11_3 in_11_4) (+ in_12_2 in_12_3))) in_12_4) (+ (+ (+ (+ in_10_3 in_10_4) (+ in_10_5 in_11_3)) (+ (+ in_11_4 in_11_5) (+ in_12_3 in_12_4))) in_12_5) (+ (+ (+ (+ in_10_4 in_10_5) (+ in_10_6 in_11_4)) (+ (+ in_11_5 in_11_6) (+ in_12_4 in_12_5))) in_12_6) (+ (+ (+ (+ in_10_5 in_10_6) (+ in_10_7 in_11_5)) (+ (+ in_11_6 in_11_7) (+ in_12_5 in_12_6))) in_12_7) (+ (+ (+ (+ in_10_6 in_10_7) (+ in_10_8 in_11_6)) (+ (+ in_11_7 in_11_8) (+ in_12_6 in_12_7))) in_12_8) (+ (+ (+ (+ in_10_7 in_10_8) (+ in_10_9 in_11_7)) (+ (+ in_11_8 in_11_9) (+ in_12_7 in_12_8))) in_12_9) (+ (+ (+ (+ in_10_8 in_10_9) (+ in_10_10 in_11_8)) (+ (+ in_11_9 in_11_10) (+ in_12_8 in_12_9))) in_12_10) (+ (+ (+ (+ in_10_9 in_10_10) (+ in_10_11 in_11_9)) (+ (+ in_11_10 in_11_11) (+ in_12_9 in_12_10))) in_12_11) (+ (+ (+ (+ in_10_10 in_10_11) (+ in_10_12 in_11_10)) (+ (+ in_11_11 in_11_12) (+ in_12_10 in_12_11))) in_12_12) (+ (+ (+ (+ in_10_11 in_10_12) (+ in_10_13 in_11_11)) (+ (+ in_11_12 in_11_13) (+ in_12_11 in_12_12))) in_12_13) (+ (+ (+ (+ in_10_12 in_10_13) (+ in_10_14 in_11_12)) (+ (+ in_11_13 in_11_14) (+ in_12_12 in_12_13))) in_12_14) (+ (+ (+ (+ in_10_13 in_10_14) (+ in_10_15 in_11_13)) (+ (+ in_11_14 in_11_15) (+ in_12_13 in_12_14))) in_12_15) (+ (+ (+ in_10_14 in_10_15) (+ in_11_14 in_11_15)) (+ in_12_14 in_12_15)) (+ (+ (+ in_11_0 in_11_1) (+ in_12_0 in_12_1)) (+ in_13_0 in_13_1)) (+ (+ (+ (+ in_11_0 in_11_1) (+ in_11_2 in_12_0)) (+ (+ in_12_1 in_12_2) (+ in_13_0 in_13_1))) in_13_2) (+ (+ (+ (+ in_11_1 in_11_2) (+ in_11_3 in_12_1)) (+ (+ in_12_2 in_12_3) (+ in_13_1 in_13_2))) in_13_3) (+ (+ (+ (+ in_11_2 in_11_3) (+ in_11_4 in_12_2)) (+ (+ in_12_3 in_12_4) (+ in_13_2 in_13_3))) in_13_4) (+ (+ (+ (+ in_11_3 in_11_4) (+ in_11_5 in_12_3)) (+ (+ in_12_4 in_12_5) (+ in_13_3 in_13_4))) in_13_5) (+ (+ (+ (+ in_11_4 in_11_5) (+ in_11_6 in_12_4)) (+ (+ in_12_5 in_12_6) (+ in_13_4 in_13_5))) in_13_6) (+ (+ (+ (+ in_11_5 in_11_6) (+ in_11_7 in_12_5)) (+ (+ in_12_6 in_12_7) (+ in_13_5 in_13_6))) in_13_7) (+ (+ (+ (+ in_11_6 in_11_7) (+ in_11_8 in_12_6)) (+ (+ in_12_7 in_12_8) (+ in_13_6 in_13_7))) in_13_8) (+ (+ (+ (+ in_11_7 in_11_8) (+ in_11_9 in_12_7)) (+ (+ in_12_8 in_12_9) (+ in_13_7 in_13_8))) in_13_9) (+ (+ (+ (+ in_11_8 in_11_9) (+ in_11_10 in_12_8)) (+ (+ in_12_9 in_12_10) (+ in_13_8 in_13_9))) in_13_10) (+ (+ (+ (+ in_11_9 in_11_10) (+ in_11_11 in_12_9)) (+ (+ in_12_10 in_12_11) (+ in_13_9 in_13_10))) in_13_11) (+ (+ (+ (+ in_11_10 in_11_11) (+ in_11_12 in_12_10)) (+ (+ in_12_11 in_12_12) (+ in_13_10 in_13_11))) in_13_12) (+ (+ (+ (+ in_11_11 in_11_12) (+ in_11_13 in_12_11)) (+ (+ in_12_12 in_12_13) (+ in_13_11 in_13_12))) in_13_13) (+ (+ (+ (+ in_11_12 in_11_13) (+ in_11_14 in_12_12)) (+ (+ in_12_13 in_12_14) (+ in_13_12 in_13_13))) in_13_14) (+ (+ (+ (+ in_11_13 in_11_14) (+ in_11_15 in_12_13)) (+ (+ in_12_14 in_12_15) (+ in_13_13 in_13_14))) in_13_15) (+ (+ (+ in_11_14 in_11_15) (+ in_12_14 in_12_15)) (+ in_13_14 in_13_15)) (+ (+ (+ in_12_0 in_12_1) (+ in_13_0 in_13_1)) (+ in_14_0 in_14_1)) (+ (+ (+ (+ in_12_0 in_12_1) (+ in_12_2 in_13_0)) (+ (+ in_13_1 in_13_2) (+ in_14_0 in_14_1))) in_14_2) (+ (+ (+ (+ in_12_1 in_12_2) (+ in_12_3 in_13_1)) (+ (+ in_13_2 in_13_3) (+ in_14_1 in_14_2))) in_14_3) (+ (+ (+ (+ in_12_2 in_12_3) (+ in_12_4 in_13_2)) (+ (+ in_13_3 in_13_4) (+ in_14_2 in_14_3))) in_14_4) (+ (+ (+ (+ in_12_3 in_12_4) (+ in_12_5 in_13_3)) (+ (+ in_13_4 in_13_5) (+ in_14_3 in_14_4))) in_14_5) (+ (+ (+ (+ in_12_4 in_12_5) (+ in_12_6 in_13_4)) (+ (+ in_13_5 in_13_6) (+ in_14_4 in_14_5))) in_14_6) (+ (+ (+ (+ in_12_5 in_12_6) (+ in_12_7 in_13_5)) (+ (+ in_13_6 in_13_7) (+ in_14_5 in_14_6))) in_14_7) (+ (+ (+ (+ in_12_6 in_12_7) (+ in_12_8 in_13_6)) (+ (+ in_13_7 in_13_8) (+ in_14_6 in_14_7))) in_14_8) (+ (+ (+ (+ in_12_7 in_12_8) (+ in_12_9 in_13_7)) (+ (+ in_13_8 in_13_9) (+ in_14_7 in_14_8))) in_14_9) (+ (+ (+ (+ in_12_8 in_12_9) (+ in_12_10 in_13_8)) (+ (+ in_13_9 in_13_10) (+ in_14_8 in_14_9))) in_14_10) (+ (+ (+ (+ in_12_9 in_12_10) (+ in_12_11 in_13_9)) (+ (+ in_13_10 in_13_11) (+ in_14_9 in_14_10))) in_14_11) (+ (+ (+ (+ in_12_10 in_12_11) (+ in_12_12 in_13_10)) (+ (+ in_13_11 in_13_12) (+ in_14_10 in_14_11))) in_14_12) (+ (+ (+ (+ in_12_11 in_12_12) (+ in_12_13 in_13_11)) (+ (+ in_13_12 in_13_13) (+ in_14_11 in_14_12))) in_14_13) (+ (+ (+ (+ in_12_12 in_12_13) (+ in_12_14 in_13_12)) (+ (+ in_13_13 in_13_14) (+ in_14_12 in_14_13))) in_14_14) (+ (+ (+ (+ in_12_13 in_12_14) (+ in_12_15 in_13_13)) (+ (+ in_13_14 in_13_15) (+ in_14_13 in_14_14))) in_14_15) (+ (+ (+ in_12_14 in_12_15) (+ in_13_14 in_13_15)) (+ in_14_14 in_14_15)) (+ (+ (+ in_13_0 in_13_1) (+ in_14_0 in_14_1)) (+ in_15_0 in_15_1)) (+ (+ (+ (+ in_13_0 in_13_1) (+ in_13_2 in_14_0)) (+ (+ in_14_1 in_14_2) (+ in_15_0 in_15_1))) in_15_2) (+ (+ (+ (+ in_13_1 in_13_2) (+ in_13_3 in_14_1)) (+ (+ in_14_2 in_14_3) (+ in_15_1 in_15_2))) in_15_3) (+ (+ (+ (+ in_13_2 in_13_3) (+ in_13_4 in_14_2)) (+ (+ in_14_3 in_14_4) (+ in_15_2 in_15_3))) in_15_4) (+ (+ (+ (+ in_13_3 in_13_4) (+ in_13_5 in_14_3)) (+ (+ in_14_4 in_14_5) (+ in_15_3 in_15_4))) in_15_5) (+ (+ (+ (+ in_13_4 in_13_5) (+ in_13_6 in_14_4)) (+ (+ in_14_5 in_14_6) (+ in_15_4 in_15_5))) in_15_6) (+ (+ (+ (+ in_13_5 in_13_6) (+ in_13_7 in_14_5)) (+ (+ in_14_6 in_14_7) (+ in_15_5 in_15_6))) in_15_7) (+ (+ (+ (+ in_13_6 in_13_7) (+ in_13_8 in_14_6)) (+ (+ in_14_7 in_14_8) (+ in_15_6 in_15_7))) in_15_8) (+ (+ (+ (+ in_13_7 in_13_8) (+ in_13_9 in_14_7)) (+ (+ in_14_8 in_14_9) (+ in_15_7 in_15_8))) in_15_9) (+ (+ (+ (+ in_13_8 in_13_9) (+ in_13_10 in_14_8)) (+ (+ in_14_9 in_14_10) (+ in_15_8 in_15_9))) in_15_10) (+ (+ (+ (+ in_13_9 in_13_10) (+ in_13_11 in_14_9)) (+ (+ in_14_10 in_14_11) (+ in_15_9 in_15_10))) in_15_11) (+ (+ (+ (+ in_13_10 in_13_11) (+ in_13_12 in_14_10)) (+ (+ in_14_11 in_14_12) (+ in_15_10 in_15_11))) in_15_12) (+ (+ (+ (+ in_13_11 in_13_12) (+ in_13_13 in_14_11)) (+ (+ in_14_12 in_14_13) (+ in_15_11 in_15_12))) in_15_13) (+ (+ (+ (+ in_13_12 in_13_13) (+ in_13_14 in_14_12)) (+ (+ in_14_13 in_14_14) (+ in_15_12 in_15_13))) in_15_14) (+ (+ (+ (+ in_13_13 in_13_14) (+ in_13_15 in_14_13)) (+ (+ in_14_14 in_14_15) (+ in_15_13 in_15_14))) in_15_15) (+ (+ (+ in_13_14 in_13_15) (+ in_14_14 in_14_15)) (+ in_15_14 in_15_15)) (+ (+ in_14_0 in_14_1) (+ in_15_0 in_15_1)) (+ (+ (+ in_14_0 in_14_1) (+ in_14_2 in_15_0)) (+ in_15_1 in_15_2)) (+ (+ (+ in_14_1 in_14_2) (+ in_14_3 in_15_1)) (+ in_15_2 in_15_3)) (+ (+ (+ in_14_2 in_14_3) (+ in_14_4 in_15_2)) (+ in_15_3 in_15_4)) (+ (+ (+ in_14_3 in_14_4) (+ in_14_5 in_15_3)) (+ in_15_4 in_15_5)) (+ (+ (+ in_14_4 in_14_5) (+ in_14_6 in_15_4)) (+ in_15_5 in_15_6)) (+ (+ (+ in_14_5 in_14_6) (+ in_14_7 in_15_5)) (+ in_15_6 in_15_7)) (+ (+ (+ in_14_6 in_14_7) (+ in_14_8 in_15_6)) (+ in_15_7 in_15_8)) (+ (+ (+ in_14_7 in_14_8) (+ in_14_9 in_15_7)) (+ in_15_8 in_15_9)) (+ (+ (+ in_14_8 in_14_9) (+ in_14_10 in_15_8)) (+ in_15_9 in_15_10)) (+ (+ (+ in_14_9 in_14_10) (+ in_14_11 in_15_9)) (+ in_15_10 in_15_11)) (+ (+ (+ in_14_10 in_14_11) (+ in_14_12 in_15_10)) (+ in_15_11 in_15_12)) (+ (+ (+ in_14_11 in_14_12) (+ in_14_13 in_15_11)) (+ in_15_12 in_15_13)) (+ (+ (+ in_14_12 in_14_13) (+ in_14_14 in_15_12)) (+ in_15_13 in_15_14)) (+ (+ (+ in_14_13 in_14_14) (+ in_14_15 in_15_13)) (+ in_15_14 in_15_15)) (+ (+ in_14_14 in_14_15) (+ in_15_14 in_15_15)))",
+      "optimized_expression": "(VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14) (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15)) (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 0)) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 0 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14)) (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15)) (Vec in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 0)) (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 0 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)) (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)) (Vec in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))"
+    },
+    "think": "<think>Objective: reduce FHE cost for benchmark box_blur_16 under valid VecLang syntax with strict output-lane equivalence. Constraints: no let/CSE, binary scalar ops, canonical prefix forms. Baseline analysis: parsed and validated a canonical scalar-expanded 3x3 neighborhood sum over a 16x16 grid (outer Vec length 256). Baseline symbolic metrics were multiplicative_depth=0, expression_depth=6, total_operations=1861 with operation_counts {Vec:1, +:1860}. Candidate exploration kept multiple forms and pruned dominated ones: (1) scalar reassociation/balancing only, which preserved op count and gave no meaningful runtime-proxy gain; (2) partial row-wise vectorization, which still required large scalar glue and remained dominated by full stencil packing; (3) full 9-stencil vectorization using nine padded Vec operands (offsets [-1,0,1]x[-1,0,1]) combined via VecAdd. Selected candidate (3) because it removes scalar-add explosion and converts work to SIMD-style vector adds. Strongest rejected alternative was scalar-only rebalance: same multiplicative depth and near-identical operation cost, so dominated by candidate (3). Validation and equivalence evidence: both expressions parsed and passed VecLang type validation; strict_contract equivalence check returned status=proved with message Symbolic normalization proved contract equivalence (lane-wise equality under full shape preservation). Execution metrics: attempted CHEHAB MCP execution, but runtime binary timed out in this environment even on trivial smoke input, so execution_time_ms and remaining_noise_budget are reported as unknown (null) rather than inferred. Final decision: accept full 9-VecAdd stencil packing candidate as optimized output due strict symbolic proof and large cost reduction in proxy metrics without changing multiplicative depth.</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {
+          "multiplicative_depth": 0,
+          "expression_depth": 6,
+          "total_operations": 1861,
+          "operation_counts": {
+            "Vec": 1,
+            "+": 1860
+          }
+        },
+        "after": {
+          "multiplicative_depth": 0,
+          "expression_depth": 10,
+          "total_operations": 17,
+          "operation_counts": {
+            "VecAdd": 8,
+            "Vec": 9
+          }
+        },
+        "delta": {
+          "multiplicative_depth": 0,
+          "expression_depth": 4,
+          "total_operations": -1844
+        }
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": null,
+          "remaining_noise_budget": null
+        },
+        "after": {
+          "execution_time_ms": null,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": null,
+          "remaining_noise_budget": null
+        }
+      }
+    }
+  }
+]

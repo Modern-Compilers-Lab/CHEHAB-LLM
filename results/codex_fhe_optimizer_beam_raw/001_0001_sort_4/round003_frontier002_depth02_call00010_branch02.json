@@ -1,0 +1,57 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))",
+    "optimized_expression": "(Vec (+ (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))) (* (+ (* (+ o3214 (* c34 (- (+ (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321)))) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12))))"
+  },
+  "think": "<think>Selected one commutativity normalization on the c24-gated multiply term ((* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) -> (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321))))), which is strictly equivalent and measured faster under identical execution context. Rejected the alternative lerp-form rewrite X*(1-c)+Y*c -> X+c*(Y-X) because it duplicates a nontrivial subtree in tree form and tends to worsen proxy cost despite reducing one local multiply.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 99,
+        "operation_counts": {
+          "*": 40,
+          "+": 29,
+          "-": 29,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 99,
+        "operation_counts": {
+          "*": 40,
+          "+": 29,
+          "-": 29,
+          "Vec": 1
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 7401.67,
+        "remaining_noise_budget": 164
+      },
+      "after": {
+        "execution_time_ms": 7187.83,
+        "remaining_noise_budget": 164
+      },
+      "delta": {
+        "execution_time_ms": -213.84,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}
