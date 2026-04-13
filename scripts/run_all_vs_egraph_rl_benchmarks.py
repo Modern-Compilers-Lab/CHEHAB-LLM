@@ -1,28 +1,36 @@
 #!/usr/bin/env python3
-"""Compare ALL approaches (egraph, RL, codex, agentic, fhe-evolve) using the
-shared VecLang runtime path.
+"""Compare optimizer approaches (egraph, RL, agentic, fhe-evolve) using the
+shared VecLang runtime path, with support for multiple configurations of the
+same family (e.g. agentic real-execution vs without-execution, fhe-evolve raw
+vs raw-long-timeout).
 
-This script extends run_codex_vs_egraph_rl_benchmarks.py to include all five
-optimization approaches.  For each benchmark:
+For each benchmark:
 
-  1. **egraph** and **rl**: compile via the CHEHAB benchmark binary with
+  1. **egraph** / **rl**: compile live via the CHEHAB benchmark binary with
      optimization_method 0 / 1 respectively.
-  2. **codex**: read optimized expression from codex_fhe_optimizer_results.json.
-  3. **agentic**: read optimized expression from agentic_fhe_optimizer_results.json.
-  4. **fhe-evolve**: read optimized expression from fhe_evolve_optimizer_results.json.
+  2. **agentic_real_execution** / **agentic_without_execution**: read optimized
+     expression from the corresponding Claude-Code agentic results JSON.
+  3. **fhe_evolve_raw** / **fhe_evolve_raw_long_timeout**: read optimized
+     expression from the corresponding fhe-evolve results JSON.
 
-All five variants are evaluated through the same veclang_runtime + he_template
-path so execution times and noise budgets are directly comparable (hardware-
-agnostic relative comparison).
+All variants are evaluated through the same veclang_runtime + he_template
+path so ``execution_time_ms`` and ``Remaining_noise_budget`` are directly
+comparable (hardware-agnostic relative comparison).
 
-Benchmark source: RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt
+NOTE on time fairness (see docstring of main()):
+- ``execution_time (s)`` is comparable across variants: every variant's final
+  HE binary is built from the same he_template and runs on the same node.
+- ``compile_time (s)`` is NOT comparable across variants and documents a
+  different quantity per family — see the README block in main().
 
-Behavior aligned with run_benchmarks.py:
-- Outer loop over ``iterations`` for each benchmark/variant.
-- Compile/codegen + HE build on each outer iteration.
-- On the final outer iteration, run HE ``iterations`` times and record only
-  runs with counter > 0.
-- Aggregate medians and export CSV.
+Iteration semantics (refactored for measurement stability):
+- ``--iterations``: outer compile iterations. The full compile + codegen +
+  HE build pipeline runs this many times; compile_time samples = iterations.
+- ``--he-warmup``: number of initial HE runs to discard (caches, JIT, etc.).
+- ``--he-measurements``: number of HE runs recorded for the execution-time
+  median after the warmup runs.
+Only the LAST outer iteration runs HE (warmup + measured). This keeps the
+compile / build work realistic while giving many execution-time samples.
 """
 
 from __future__ import annotations
@@ -74,8 +82,41 @@ RUN_BENCHMARK_EXCEPTION_SLOT_COUNTS = {
 RUN_BENCHMARK_TREE_DEPTHS = [5, 10]
 RUN_BENCHMARK_TREE_REGIMES = ["50-50", "100-50", "100-100"]
 
-# The five variants to compare
-ALL_VARIANTS = ("egraph", "rl", "codex", "agentic", "fhe_evolve")
+# ---------------------------------------------------------------------------
+# Variant registry
+# ---------------------------------------------------------------------------
+# Built-in compile variants (live CHEHAB binary).
+BUILTIN_COMPILE_VARIANTS: dict[str, int] = {
+    "egraph": 0,
+    "rl": 1,
+}
+
+# Expression-based variants: each entry is (variant_name, default_json_path).
+# Default paths are repo-relative (resolved against repo_root in main()).
+# The registry is ORDERED so the CSV rows and CLI defaults stay predictable.
+EXPRESSION_VARIANTS: tuple[tuple[str, str], ...] = (
+    (
+        "agentic_real_execution",
+        "results/fhe-agentic-claude/fhe-agentic-claude-real-execution/"
+        "agentic_fhe_optimizer_tools_only_results.json",
+    ),
+    (
+        "agentic_without_execution",
+        "results/fhe-agentic-claude/fhe-agentic-claude-without-execution/"
+        "agentic_fhe_optimizer_results.json",
+    ),
+    (
+        "fhe_evolve_raw",
+        "results/fhe-evolve/fhe_evolve_optimizer_results.json",
+    ),
+    (
+        "fhe_evolve_raw_long_timeout",
+        "results/fhe-evolve/fhe_evolve_optimizer_results_long_timeout.json",
+    ),
+)
+
+EXPRESSION_VARIANT_NAMES: tuple[str, ...] = tuple(name for name, _ in EXPRESSION_VARIANTS)
+ALL_VARIANTS: tuple[str, ...] = tuple(BUILTIN_COMPILE_VARIANTS.keys()) + EXPRESSION_VARIANT_NAMES
 
 
 @dataclass(frozen=True)
@@ -85,7 +126,7 @@ class BenchmarkCase:
     slot_count: int
     tree_regime: Optional[str]
     tree_depth: Optional[int]
-    expressions: dict[str, str]  # variant -> optimized expression
+    expressions: dict[str, str]  # expression-variant -> optimized expression
 
     @property
     def is_tree(self) -> bool:
@@ -108,23 +149,41 @@ class CompileResult:
 def parse_args() -> argparse.Namespace:
     repo_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(
-        description="Compare all approaches (egraph, RL, codex, agentic, fhe-evolve) via shared runtime.",
+        description=(
+            "Compare optimizer approaches (egraph, rl, agentic_real_execution, "
+            "agentic_without_execution, fhe_evolve_raw, fhe_evolve_raw_long_timeout) "
+            "via the shared veclang_runtime + he_template path."
+        ),
+    )
+
+    # --- Expression-variant JSON paths (one flag per variant, with sensible defaults).
+    parser.add_argument(
+        "--agentic-real-execution-json", type=Path,
+        default=repo_root / "results" / "fhe-agentic-claude"
+        / "fhe-agentic-claude-real-execution"
+        / "agentic_fhe_optimizer_tools_only_results.json",
+        help="Path to Claude-Code agentic (real-execution / tools_only) results JSON.",
     )
     parser.add_argument(
-        "--codex-json", type=Path,
-        default=repo_root / "results" / "codex_fhe_optimizer_results.json",
-        help="Path to Codex results JSON.",
+        "--agentic-without-execution-json", type=Path,
+        default=repo_root / "results" / "fhe-agentic-claude"
+        / "fhe-agentic-claude-without-execution"
+        / "agentic_fhe_optimizer_results.json",
+        help="Path to Claude-Code agentic (without-execution) results JSON.",
     )
     parser.add_argument(
-        "--agentic-json", type=Path,
-        default=repo_root / "results" / "agentic_fhe_optimizer_results.json",
-        help="Path to agentic (Claude Code) results JSON.",
+        "--fhe-evolve-raw-json", type=Path,
+        default=repo_root / "results" / "fhe-evolve"
+        / "fhe_evolve_optimizer_results.json",
+        help="Path to FHE-Evolve (raw / default-timeout) results JSON.",
     )
     parser.add_argument(
-        "--fhe-evolve-json", type=Path,
-        default=repo_root / "results" / "fhe_evolve_optimizer_results.json",
-        help="Path to FHE-Evolve results JSON.",
+        "--fhe-evolve-raw-long-timeout-json", type=Path,
+        default=repo_root / "results" / "fhe-evolve"
+        / "fhe_evolve_optimizer_results_long_timeout.json",
+        help="Path to FHE-Evolve (raw_long_timeout) results JSON.",
     )
+
     parser.add_argument(
         "--benchmarks-file", type=Path,
         default=repo_root / "RL" / "fhe_rl" / "datasets" / "benchmarks_run_benchmarks_full.txt",
@@ -135,10 +194,28 @@ def parse_args() -> argparse.Namespace:
         default=repo_root / "results" / "all_vs_egraph_rl_benchmarks.csv",
         help="Output CSV path.",
     )
+
+    # --- Iteration / measurement knobs.
     parser.add_argument(
-        "--iterations", type=int, default=2,
-        help="Outer iterations and HE run count (minimum 2).",
+        "--iterations", type=int, default=3,
+        help=(
+            "Outer compile iterations (each runs compile + codegen + HE build). "
+            "Also seeds the number of compile_time samples for egraph/rl. "
+            "Minimum 2."
+        ),
     )
+    parser.add_argument(
+        "--he-warmup", type=int, default=3,
+        help="Number of initial HE runs to discard as warmup (default 3).",
+    )
+    parser.add_argument(
+        "--he-measurements", type=int, default=7,
+        help=(
+            "Number of HE runs recorded for the execution-time median after "
+            "the warmup runs (default 7). Increase for tighter medians."
+        ),
+    )
+
     parser.add_argument("--window-size", type=int, default=0)
     parser.add_argument("--compile-timeout-seconds", type=int, default=7200)
     parser.add_argument("--vectorize-code", type=int, default=1)
@@ -242,13 +319,18 @@ def _load_expressions_from_results(path: Path) -> dict[str, str]:
 
 def load_benchmark_cases(
     benchmarks_file: Path,
-    codex_exprs: dict[str, str],
-    agentic_exprs: dict[str, str],
-    evolve_exprs: dict[str, str],
+    expression_sources: dict[str, dict[str, str]],
 ) -> list[BenchmarkCase]:
-    """Load all benchmarks from file and attach any available optimized expressions."""
+    """Load all benchmarks from file and attach any available optimized expressions.
+
+    ``expression_sources`` maps each expression-variant name (e.g.
+    ``agentic_real_execution``) to its benchmark_name -> expression dict.
+    """
     cases: list[BenchmarkCase] = []
     seen: set[str] = set()
+
+    def _pack(name: str) -> dict[str, str]:
+        return {variant: src.get(name, "") for variant, src in expression_sources.items()}
 
     with benchmarks_file.open("r", encoding="utf-8") as f:
         for raw_line in f:
@@ -271,11 +353,7 @@ def load_benchmark_cases(
                     slot_count=1,
                     tree_regime=regime,
                     tree_depth=depth,
-                    expressions={
-                        "codex": codex_exprs.get(name, ""),
-                        "agentic": agentic_exprs.get(name, ""),
-                        "fhe_evolve": evolve_exprs.get(name, ""),
-                    },
+                    expressions=_pack(name),
                 ))
                 continue
 
@@ -290,11 +368,7 @@ def load_benchmark_cases(
                 slot_count=slot_count,
                 tree_regime=None,
                 tree_depth=None,
-                expressions={
-                    "codex": codex_exprs.get(name, ""),
-                    "agentic": agentic_exprs.get(name, ""),
-                    "fhe_evolve": evolve_exprs.get(name, ""),
-                },
+                expressions=_pack(name),
             ))
     return cases
 
@@ -523,17 +597,23 @@ def parse_latest_vectorized_output(repo_root: Path) -> tuple[tuple[str, ...], Op
 def run_he_main_with_benchmark_logic(
     he_main: Path,
     stats: dict[str, list[float | int]],
-    iterations: int,
+    warmup: int,
+    measurements: int,
     env: dict[str, str],
     errors: list[str],
 ) -> None:
-    for counter in range(iterations):
+    """Run the HE binary ``warmup + measurements`` times and record only the
+    measurement runs. Warmup runs are executed (to stabilize caches/JIT/etc.)
+    but their execution_time and noise-budget are discarded.
+    """
+    total_runs = warmup + measurements
+    for counter in range(total_runs):
         try:
             proc = run_cmd([str(he_main)], cwd=he_main.parent, env=env)
         except subprocess.CalledProcessError as exc:
             errors.append(f"he_main_failed:{exc.stderr.strip() or exc.stdout.strip()}")
             continue
-        if counter <= 0:
+        if counter < warmup:
             continue
         execution_time_ms, remaining_noise_budget = parse_exec_and_noise(proc.stdout, proc.stderr)
         if execution_time_ms is not None:
@@ -624,8 +704,8 @@ def run_variant_with_shared_runtime(
         expression_lines: list[str] = []
         runtime_vector_width: Optional[int] = None
 
-        if variant in {"egraph", "rl"}:
-            optimization_method = 0 if variant == "egraph" else 1
+        if variant in BUILTIN_COMPILE_VARIANTS:
+            optimization_method = BUILTIN_COMPILE_VARIANTS[variant]
             try:
                 compile_result = compile_optimizer_expression(
                     case=case, optimization_method=optimization_method,
@@ -656,7 +736,7 @@ def run_variant_with_shared_runtime(
                 errors.append(f"compile_failed:{variant}:iteration_{iteration + 1}:{exc}")
                 continue
         else:
-            # codex / agentic / fhe_evolve: use pre-computed expression
+            # expression-based variants: use pre-computed expression
             expr = case.expressions.get(variant, "")
             if not expr:
                 errors.append(f"missing_expression:{variant}")
@@ -696,7 +776,7 @@ def run_variant_with_shared_runtime(
             if runtime_compile_ms is None:
                 runtime_compile_ms = (time.perf_counter() - t0) * 1000.0
 
-            if variant not in {"egraph", "rl"}:
+            if variant not in BUILTIN_COMPILE_VARIANTS:
                 stats["compile_time (s)"].append(runtime_compile_ms)
         except subprocess.TimeoutExpired:
             errors.append(f"runtime_codegen_timeout:{variant}:iteration_{iteration + 1}")
@@ -733,7 +813,9 @@ def run_variant_with_shared_runtime(
                 errors.append(f"missing_he_main:{variant}:iteration_{iteration + 1}:{he_main}")
                 continue
             run_he_main_with_benchmark_logic(
-                he_main=he_main, stats=stats, iterations=args.iterations, env=env, errors=errors,
+                he_main=he_main, stats=stats,
+                warmup=args.he_warmup, measurements=args.he_measurements,
+                env=env, errors=errors,
             )
 
     return stats, compilation_timed_out, errors, observed_vector_width
@@ -753,34 +835,77 @@ def ensure_root_build(repo_root: Path, env: dict[str, str]) -> None:
 # ---------------------------------------------------------------------------
 
 def main() -> int:
+    """Entry point.
+
+    Time-fairness notes for the CSV this script produces:
+
+    * ``execution_time (s)``  — comparable across ALL variants. Every variant
+      builds its HE binary from the same he_template, runs on the same node,
+      and is measured by the same ``run_he_main_with_benchmark_logic`` loop
+      (``--he-warmup`` discarded runs followed by ``--he-measurements``
+      recorded runs; the CSV reports the median).
+
+    * ``Remaining_noise_budget`` — comparable across variants (same template,
+      same HE params).
+
+    * ``compile_time (s)``   — NOT directly comparable across families:
+        - egraph / rl:                     CHEHAB binary wall-clock (includes
+                                           the actual egraph / RL search).
+        - agentic_real_execution /
+          agentic_without_execution:       veclang_runtime codegen wall-clock
+                                           only. The real "search" cost for
+                                           these variants is the Claude Code
+                                           session's ``elapsed_seconds`` field
+                                           inside the source JSON (NOT in this
+                                           CSV; see each JSON's per-benchmark
+                                           entry for wall-clock).
+        - fhe_evolve_raw /
+          fhe_evolve_raw_long_timeout:     veclang_runtime codegen wall-clock
+                                           only. The real evolutionary search
+                                           cost is in the source JSON under
+                                           ``elapsed_seconds`` and per-iter
+                                           timings in ``evolution_trace.jsonl``.
+      So use ``compile_time (s)`` ONLY to compare egraph vs rl. For the other
+      variants, treat this column as a sanity check (codegen overhead) and pull
+      the optimizer wall-clock from the JSON when writing up the comparison.
+    """
     args = parse_args()
     repo_root = Path(__file__).resolve().parents[1]
     env = make_env(repo_root)
 
     if args.iterations < 2:
         raise ValueError("iterations must be >= 2 to preserve run_benchmarks-style warmup/measured behavior")
+    if args.he_warmup < 0:
+        raise ValueError("--he-warmup must be >= 0")
+    if args.he_measurements < 1:
+        raise ValueError("--he-measurements must be >= 1")
 
     if not args.skip_build:
         print("Running root configure/build ...", flush=True)
         ensure_root_build(repo_root=repo_root, env=env)
 
-    # Load pre-computed expressions from all result JSONs
-    codex_exprs = _load_expressions_from_results(args.codex_json)
-    agentic_exprs = _load_expressions_from_results(args.agentic_json)
-    evolve_exprs = _load_expressions_from_results(args.fhe_evolve_json)
+    # Load pre-computed expressions from all configured result JSONs.
+    # Each variant name gets its own dict {benchmark_name -> expression}.
+    variant_json_attr: dict[str, str] = {
+        "agentic_real_execution":     "agentic_real_execution_json",
+        "agentic_without_execution":  "agentic_without_execution_json",
+        "fhe_evolve_raw":             "fhe_evolve_raw_json",
+        "fhe_evolve_raw_long_timeout": "fhe_evolve_raw_long_timeout_json",
+    }
+    expression_sources: dict[str, dict[str, str]] = {}
+    for variant_name, attr in variant_json_attr.items():
+        json_path: Path = getattr(args, attr)
+        expression_sources[variant_name] = _load_expressions_from_results(json_path)
 
-    print(
-        f"Loaded expressions: codex={len(codex_exprs)}, agentic={len(agentic_exprs)}, "
-        f"fhe_evolve={len(evolve_exprs)}",
-        flush=True,
+    loaded_summary = ", ".join(
+        f"{name}={len(src)}" for name, src in expression_sources.items()
     )
+    print(f"Loaded expressions: {loaded_summary}", flush=True)
 
-    # Load benchmark cases from the full benchmark file
+    # Load benchmark cases from the full benchmark file.
     cases = load_benchmark_cases(
         benchmarks_file=args.benchmarks_file,
-        codex_exprs=codex_exprs,
-        agentic_exprs=agentic_exprs,
-        evolve_exprs=evolve_exprs,
+        expression_sources=expression_sources,
     )
 
     # Order by the standard run_benchmarks order where possible
@@ -807,10 +932,7 @@ def main() -> int:
 
     print(f"Selected {len(cases)} benchmark case(s), variants: {active_variants}", flush=True)
     for case in cases:
-        avail = []
-        for v in ("codex", "agentic", "fhe_evolve"):
-            if case.expressions.get(v):
-                avail.append(v)
+        avail = [v for v in EXPRESSION_VARIANT_NAMES if case.expressions.get(v)]
         print(
             f"  - {case.benchmark_name} -> bench={case.bench_name}, slot={case.slot_count}, "
             f"expressions_available={avail or 'none (egraph/rl only)'}",
@@ -850,10 +972,10 @@ def main() -> int:
 
                 for variant_name in active_variants:
                     # For expression-based variants, pass reference width from egraph/rl
-                    forced_width = reference_vector_width if variant_name not in {"egraph", "rl"} else None
+                    forced_width = reference_vector_width if variant_name not in BUILTIN_COMPILE_VARIANTS else None
 
-                    # Skip variants without expressions
-                    if variant_name in {"codex", "agentic", "fhe_evolve"}:
+                    # Skip expression-based variants without a loaded expression.
+                    if variant_name not in BUILTIN_COMPILE_VARIANTS:
                         if not case.expressions.get(variant_name):
                             row = {
                                 "benchmark": case.benchmark_name,
