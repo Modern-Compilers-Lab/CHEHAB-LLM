@@ -76,3 +76,39 @@ slurm_jobs/logs/
 openevolve
 ShinkaEvolve
 skydiscover
+
+# Web app (web/)
+# dependencies
+/web/node_modules/
+/web/.pnp
+/web/.pnp.js
+/web/.yarn/install-state.gz
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+/web/.env*.local
+
+# testing
+/web/coverage/
+
+# next.js
+/web/.next/
+/web/out/
+
+# production
+/web/build/
+
+# vercel
+/web/.vercel/
+
+# typescript
+/web/**/*.tsbuildinfo
+/web/next-env.d.ts
