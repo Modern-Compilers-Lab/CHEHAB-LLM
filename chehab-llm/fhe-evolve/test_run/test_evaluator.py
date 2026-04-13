@@ -3,7 +3,7 @@
 Test the veclang evaluator directly (no LLM required).
 
 Usage:
-    cd fhe-evolve
+    cd chehab-llm/fhe-evolve
     python test_run/test_evaluator.py
 """
 from __future__ import annotations

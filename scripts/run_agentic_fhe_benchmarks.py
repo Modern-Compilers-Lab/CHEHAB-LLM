@@ -29,7 +29,7 @@ DEFAULT_BENCHMARKS_FILE = Path("./RL/fhe_rl/datasets/benchmarks_run_benchmarks_f
 DEFAULT_PROMPT_TEMPLATE = Path("./scripts/claude_fhe_optimizer_prompt.txt")
 DEFAULT_OUTPUT_JSON = Path("./results/agentic_fhe_optimizer_results.json")
 DEFAULT_RAW_DIR = Path("./results/agentic_fhe_optimizer_raw")
-DEFAULT_WORKDIR = Path("./agentic-approach")
+DEFAULT_WORKDIR = Path("./chehab-llm/agentic-approach")
 DEFAULT_SCHEMA_VERSION = "lite-1.0"
 
 

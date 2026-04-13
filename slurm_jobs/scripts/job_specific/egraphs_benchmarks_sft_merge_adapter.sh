@@ -22,7 +22,7 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 
 # Default configuration (can be overridden by environment variables)
 ## Script locations
-: ${SFT_SCRIPT_DIR:="$REPO_ROOT/training/sft"}
+: ${SFT_SCRIPT_DIR:="$REPO_ROOT/chehab-llm/sft-grpo/training/sft"}
 : ${MERGE_SCRIPT:="$SFT_SCRIPT_DIR/merge_adapter.py"}
 
 ## Merge inputs/outputs
@@ -144,7 +144,7 @@ main() {
     check_gpu
 
     # Add repo root and script dir to PYTHONPATH so 'training' package is importable
-    export PYTHONPATH="$REPO_ROOT:${SFT_SCRIPT_DIR}:${PYTHONPATH}"
+    export PYTHONPATH="$REPO_ROOT/chehab-llm/sft-grpo:${SFT_SCRIPT_DIR}:${PYTHONPATH}"
 
     # Verify merge script exists
     verify_file "$MERGE_SCRIPT" "Merge adapter script" || return 1

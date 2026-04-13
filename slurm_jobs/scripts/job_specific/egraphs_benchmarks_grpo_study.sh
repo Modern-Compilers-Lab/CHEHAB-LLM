@@ -18,10 +18,10 @@ JOB_NAME="${JOB_NAME:-egraphs_benchmarks_grpo_study}"
 LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 
 : ${GRPO_STUDY_MODULE:="training.grpo.studies.step1_action_sanity"}
-: ${MODEL_PATH:="$REPO_ROOT/training/sft/artifacts/final_model"}
-: ${DATASET_PATH:="$REPO_ROOT/training/grpo/data/fully_random_1000_exprs.txt"}
-: ${OUTPUT_JSON:="$REPO_ROOT/training/grpo/outputs/study_output.json"}
-: ${STEP2_METRICS:="$REPO_ROOT/training/grpo/outputs/step2_reward_architecture.json"}
+: ${MODEL_PATH:="$REPO_ROOT/chehab-llm/sft-grpo/training/sft/artifacts/final_model"}
+: ${DATASET_PATH:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/data/fully_random_1000_exprs.txt"}
+: ${OUTPUT_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/study_output.json"}
+: ${STEP2_METRICS:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/step2_reward_architecture.json"}
 
 : ${MAX_EXPRESSIONS:=50}
 : ${MAX_NEW_TOKENS:=64}
@@ -38,11 +38,11 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${VALIDITY_THRESHOLD:=0.05}
 : ${FORMAT_THRESHOLD:=0.01}
 
-: ${ABLT_A_JSON:="$REPO_ROOT/training/grpo/outputs/A.json"}
-: ${ABLT_B_JSON:="$REPO_ROOT/training/grpo/outputs/B.json"}
-: ${ABLT_C_JSON:="$REPO_ROOT/training/grpo/outputs/C.json"}
-: ${ABLT_D_JSON:="$REPO_ROOT/training/grpo/outputs/D.json"}
-: ${ABLT_E_JSON:="$REPO_ROOT/training/grpo/outputs/E.json"}
+: ${ABLT_A_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/A.json"}
+: ${ABLT_B_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/B.json"}
+: ${ABLT_C_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/C.json"}
+: ${ABLT_D_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/D.json"}
+: ${ABLT_E_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs/E.json"}
 
 : ${CONDA_ENV_NAME:="/scratch/$USER/conda_envs/sft"}
 : ${CUDA_MODULE:="cuda/12.2.0"}
@@ -70,7 +70,7 @@ main() {
     }
 
     export PATH="$CONDA_ENV_NAME/bin:$PATH"
-    export PYTHONPATH="$REPO_ROOT:$PYTHONPATH"
+    export PYTHONPATH="$REPO_ROOT/chehab-llm/sft-grpo:$PYTHONPATH"
     export UNSLOTH_VLLM_STANDBY="${UNSLOTH_VLLM_STANDBY}"
     if [[ "$UNSLOTH_VLLM_STANDBY" == "1" ]]; then
         log_info "Enabled Unsloth vLLM standby mode (UNSLOTH_VLLM_STANDBY=1)."

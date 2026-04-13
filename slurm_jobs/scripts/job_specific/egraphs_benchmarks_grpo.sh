@@ -23,7 +23,7 @@ DATA_ROOT="${DATA_ROOT:-$SLURM_JOBS_ROOT/data}"
 
 # Default configuration (can be overridden by config file or environment variables)
 ## Script locations
-: ${GRPO_SCRIPT_DIR:="$REPO_ROOT/training/grpo"}
+: ${GRPO_SCRIPT_DIR:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo"}
 : ${PREPARE_SCRIPT:="$GRPO_SCRIPT_DIR/prepare_data.py"}
 : ${TRAIN_SCRIPT:="$GRPO_SCRIPT_DIR/train.py"}
 : ${TRAIN_MODULE:="training.grpo.train"}
@@ -51,7 +51,7 @@ DATA_ROOT="${DATA_ROOT:-$SLURM_JOBS_ROOT/data}"
 : ${GRPO_OMIT_EXPRESSION:=1}
 
 ## Policy / tokenizer
-: ${POLICY_MODEL:="$REPO_ROOT/training/sft/artifacts/final_model"}
+: ${POLICY_MODEL:="$REPO_ROOT/chehab-llm/sft-grpo/training/sft/artifacts/final_model"}
 : ${POLICY_IS_ADAPTER:=0}
 
 ## Environment
@@ -257,7 +257,7 @@ main() {
     setup_cache_environment
 
     # Add repo root and script dir to PYTHONPATH so 'training' package is importable
-    export PYTHONPATH="$REPO_ROOT:${GRPO_SCRIPT_DIR}:${PYTHONPATH}"
+    export PYTHONPATH="$REPO_ROOT/chehab-llm/sft-grpo:${GRPO_SCRIPT_DIR}:${PYTHONPATH}"
 
     # Verify required Python packages are available in this env
     if ! "$PYTHON_BIN" -c "import datasets" > /dev/null 2>&1; then

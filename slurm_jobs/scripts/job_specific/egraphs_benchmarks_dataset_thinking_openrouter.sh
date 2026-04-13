@@ -30,7 +30,7 @@ setup_cleanup_trap
 main() {
     log_info "Starting CoT (Thinking) Benchmarks Dataset Generation Job with OpenRouter..."
 
-    PYTHON_SCRIPT_DIR="$REPO_ROOT/data_generation"
+    PYTHON_SCRIPT_DIR="$REPO_ROOT/chehab-llm/sft-grpo/data_generation"
     PYTHON_SCRIPT="$PYTHON_SCRIPT_DIR/main.py"
 
     if [[ ! -f "$PYTHON_SCRIPT" ]]; then

@@ -9,8 +9,8 @@ For each benchmark in the dataset, this script:
      comparable with the agentic / codex results.
 
 Benchmark source: RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt
-Config:           fhe-evolve/test_run/test_config.yaml
-Evaluator:        fhe-evolve/evaluate_veclang.py
+Config:           chehab-llm/fhe-evolve/test_run/test_config.yaml
+Evaluator:        chehab-llm/fhe-evolve/evaluate_veclang.py
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ from typing import Any, Optional
 DEFAULT_BENCHMARKS_FILE = Path("./RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt")
 DEFAULT_OUTPUT_JSON = Path("./results/fhe_evolve_optimizer_results.json")
 DEFAULT_RAW_DIR = Path("./results/fhe_evolve_optimizer_raw")
-DEFAULT_CONFIG = Path("./fhe-evolve/test_run/test_config.yaml")
-DEFAULT_EVALUATOR = Path("./fhe-evolve/evaluate_veclang.py")
+DEFAULT_CONFIG = Path("./chehab-llm/fhe-evolve/test_run/test_config.yaml")
+DEFAULT_EVALUATOR = Path("./chehab-llm/fhe-evolve/evaluate_veclang.py")
 DEFAULT_SCHEMA_VERSION = "lite-1.0"
 
 # Regex to parse benchmark_name into bench_name + slot_count / tree params
@@ -656,7 +656,7 @@ def main() -> int:
             print(f"{idx:03d}. line {case.line_no}: {case.name}")
         return 0
 
-    fhe_evolve_dir = repo_root / "fhe-evolve"
+    fhe_evolve_dir = repo_root / "chehab-llm" / "fhe-evolve"
 
     for run_idx, case in enumerate(selected, start=1):
         safe_name = sanitize_filename(case.name)

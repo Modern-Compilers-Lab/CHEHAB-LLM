@@ -24,7 +24,7 @@ CHECKPOINT_ROOT="${CHECKPOINT_ROOT:-$SLURM_JOBS_ROOT/checkpoints}"
 
 # Default configuration (can be overridden by config file or environment variables)
 ## Script locations
-: ${SFT_SCRIPT_DIR:="$REPO_ROOT/training/sft"}
+: ${SFT_SCRIPT_DIR:="$REPO_ROOT/chehab-llm/sft-grpo/training/sft"}
 : ${PREPARE_SCRIPT:="$SFT_SCRIPT_DIR/prepare_data.py"}
 : ${TRAIN_SCRIPT:="$SFT_SCRIPT_DIR/train.py"}
 
@@ -234,7 +234,7 @@ main() {
     fi
 
     # Add repo root and script dir to PYTHONPATH so 'training' package is importable
-    export PYTHONPATH="$REPO_ROOT:${SFT_SCRIPT_DIR}:${PYTHONPATH}"
+    export PYTHONPATH="$REPO_ROOT/chehab-llm/sft-grpo:${SFT_SCRIPT_DIR}:${PYTHONPATH}"
 
     # Verify required Python packages are available in this env
     if ! python -c "import datasets" > /dev/null 2>&1; then

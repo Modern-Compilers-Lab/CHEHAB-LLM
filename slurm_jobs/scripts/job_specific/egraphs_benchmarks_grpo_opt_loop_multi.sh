@@ -17,8 +17,8 @@ source "$SCRIPT_DIR/cleanup.sh"
 JOB_NAME="${JOB_NAME:-egraphs_benchmarks_grpo_opt_loop_multi}"
 LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 
-: ${GRPO_TEST_SCRIPT:="$REPO_ROOT/training/grpo/test_grpo_opt_loop.py"}
-: ${MODEL_DIR:="${GRPO_ARTIFACT_DIR:-$REPO_ROOT/training/grpo/artifacts}/final_model"}
+: ${GRPO_TEST_SCRIPT:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/test_grpo_opt_loop.py"}
+: ${MODEL_DIR:="${GRPO_ARTIFACT_DIR:-$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/artifacts}/final_model"}
 : ${BASE_MODEL:=}
 : ${TOKENIZER:=}
 : ${BENCHMARKS_FILE:="$REPO_ROOT/RL/fhe_rl/datasets/benchmarks.txt"}
@@ -72,7 +72,7 @@ main() {
     }
 
     export PATH="$CONDA_ENV_NAME/bin:$PATH"
-    export PYTHONPATH="$REPO_ROOT:$PYTHONPATH"
+    export PYTHONPATH="$REPO_ROOT/chehab-llm/sft-grpo:$PYTHONPATH"
     export UNSLOTH_VLLM_STANDBY="${UNSLOTH_VLLM_STANDBY}"
     if [[ "$UNSLOTH_VLLM_STANDBY" == "1" ]]; then
         log_info "Enabled Unsloth vLLM standby mode (UNSLOTH_VLLM_STANDBY=1)."

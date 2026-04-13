@@ -365,7 +365,7 @@ def train():
     default_output_dir = base_dir / "outputs"
     default_artifact_dir = base_dir / "artifacts"
     default_dataset = base_dir / "data" / "hf_dataset"
-    default_policy = Path("training/sft/artifacts/final_model")
+    default_policy = base_dir.parent / "sft" / "artifacts" / "final_model"
 
     parser = argparse.ArgumentParser(
         description="GRPO Training for FHE Optimizer (Unsloth)"

@@ -538,7 +538,7 @@ def main() -> None:
         "--log_file",
         type=str,
         default=None,
-        help="Optional log file path (default: training/grpo/outputs/opt_loop_logs/...).",
+        help="Optional log file path (default: chehab-llm/sft-grpo/training/grpo/outputs/opt_loop_logs/...).",
     )
     parser.add_argument(
         "--output_file",
@@ -572,7 +572,7 @@ def main() -> None:
         if model_dir is None:
             default_hint = base_dir / "artifacts" / "final_model"
             raise FileNotFoundError(
-                "Could not find a final_model directory under training/grpo/artifacts or training/grpo/outputs. "
+                "Could not find a final_model directory under chehab-llm/sft-grpo/training/grpo/artifacts or chehab-llm/sft-grpo/training/grpo/outputs. "
                 f"Pass --model_dir explicitly (e.g., {default_hint})."
             )
     else:

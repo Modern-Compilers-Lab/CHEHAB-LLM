@@ -202,7 +202,7 @@ def main():
         if model_dir is None:
             default_hint = base_dir / "artifacts" / "final_model"
             raise FileNotFoundError(
-                "Could not find a final_model directory under training/sft/artifacts or training/sft/outputs. "
+                "Could not find a final_model directory under chehab-llm/sft-grpo/training/sft/artifacts or chehab-llm/sft-grpo/training/sft/outputs. "
                 f"Pass --model_dir explicitly (e.g., {default_hint})."
             )
     else:

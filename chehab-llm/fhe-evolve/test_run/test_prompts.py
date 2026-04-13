@@ -3,7 +3,7 @@
 Test that veclang prompts load and render correctly.
 
 Usage:
-    cd fhe-evolve
+    cd chehab-llm/fhe-evolve
     python test_run/test_prompts.py
 """
 from __future__ import annotations

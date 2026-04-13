@@ -46,7 +46,7 @@ main() {
 
     # 2. Setup Paths
     # Updated path
-    PYTHON_SCRIPT_DIR="$REPO_ROOT/data_generation"
+    PYTHON_SCRIPT_DIR="$REPO_ROOT/chehab-llm/sft-grpo/data_generation"
     PYTHON_SCRIPT="$PYTHON_SCRIPT_DIR/main.py"
 
     if [[ ! -f "$PYTHON_SCRIPT" ]]; then

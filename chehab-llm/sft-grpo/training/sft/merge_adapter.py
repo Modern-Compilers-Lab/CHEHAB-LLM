@@ -3,8 +3,8 @@
 
 Usage (on the cluster):
     python -m training.sft.merge_adapter \
-        --adapter_path /scratch/ylm5958/chehab/training/sft/artifacts_cod/final_model \
-        --output_path /scratch/ylm5958/chehab/training/sft/artifacts_cod/final_model_merged_16bit
+        --adapter_path /scratch/ylm5958/chehab/chehab-llm/sft-grpo/training/sft/artifacts_cod/final_model \
+        --output_path /scratch/ylm5958/chehab/chehab-llm/sft-grpo/training/sft/artifacts_cod/final_model_merged_16bit
 
 The script reads `base_model_name_or_path` from the adapter's adapter_config.json,
 loads the base model via Unsloth, applies the adapter, and exports a merged 16-bit
