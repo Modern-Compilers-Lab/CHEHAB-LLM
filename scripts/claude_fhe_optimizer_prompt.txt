@@ -7,3 +7,10 @@ Input expression:
 {expression}
 
 Do not use markdown or code fences.
+
+Your FINAL message must be a single JSON object matching the lite-1.0 schema
+from the skill. It MUST contain top-level keys: schema_version, benchmark_name,
+status, attempts, elapsed_seconds, expressions, think, metrics. A JSON with
+only actual_expression/optimized_expression is invalid and will be rejected.
+If no improvement is found, return status="no_more_actions" with
+optimized_expression equal to actual_expression.

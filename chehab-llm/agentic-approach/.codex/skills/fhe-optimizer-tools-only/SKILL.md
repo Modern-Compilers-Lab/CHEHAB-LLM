@@ -268,6 +268,14 @@ Report:
 
 ## Output Format
 
+- **Required keys (all mandatory)**: the final JSON object MUST contain every
+  one of these top-level keys — `schema_version`, `benchmark_name`, `status`,
+  `attempts`, `elapsed_seconds`, `expressions`, `think`, `metrics`. A JSON with
+  only `actual_expression`/`optimized_expression` (or any subset of the above)
+  is invalid and will be rejected. If no improvement is found, return
+  `status="no_more_actions"` with `optimized_expression` equal to
+  `actual_expression`.
+
 Return a compact JSON object only (no markdown) using this schema:
 
 ```json
