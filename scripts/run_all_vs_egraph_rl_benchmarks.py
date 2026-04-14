@@ -244,7 +244,7 @@ def parse_args() -> argparse.Namespace:
 
 def make_env(repo_root: Path) -> dict[str, str]:
     env = os.environ.copy()
-    venv_bin = repo_root / ".venv_rl" / "bin"
+    venv_bin = os.environ.get("RL_VENV_BIN") or str(repo_root / ".venv_rl" / "bin")
     env["PATH"] = f"{venv_bin}:{env.get('PATH', '')}"
     py_path = f"{repo_root / 'RL'}:{repo_root / 'RL' / 'pytrs'}"
     env["PYTHONPATH"] = f"{py_path}:{env.get('PYTHONPATH', '')}" if env.get("PYTHONPATH") else py_path

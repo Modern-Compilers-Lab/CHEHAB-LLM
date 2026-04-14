@@ -34,6 +34,7 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${SKIP_BUILD:=0}
 : ${STOP_ON_ERROR:=0}
 : ${GIT_LFS_PULL:=0}
+: ${RL_CONDA_ENV:=""}
 : ${AGENTIC_REAL_EXECUTION_JSON:=""}
 : ${AGENTIC_WITHOUT_EXECUTION_JSON:=""}
 : ${FHE_EVOLVE_RAW_JSON:=""}
@@ -97,12 +98,28 @@ main() {
         load_modules "$mod" || log_warn "module load $mod failed — continuing"
     done
 
-    # Python env: prefer .venv_rl (used by run_all_vs_egraph_rl_benchmarks.py's
-    # make_env) if present, otherwise fall back to the system python.
-    if [[ -d "$REPO_ROOT/.venv_rl" ]]; then
-        setup_python_env "$REPO_ROOT/.venv_rl" || log_warn "venv activation failed — continuing with system python"
-    else
-        log_warn ".venv_rl not found at $REPO_ROOT/.venv_rl — using system python"
+    # Python env: prefer an explicit conda env ($RL_CONDA_ENV, e.g. a Python
+    # 3.10+ env needed by RL/pytrs which uses PEP 604 `X | None` annotations).
+    # Otherwise fall back to .venv_rl, then system python. Whichever wins,
+    # export RL_VENV_BIN so run_all_vs_egraph_rl_benchmarks.py's make_env
+    # prepends the matching bin/ to PATH for its subprocesses.
+    if [[ -n "$RL_CONDA_ENV" ]]; then
+        if setup_conda_env "$RL_CONDA_ENV"; then
+            if [[ -n "$CONDA_PREFIX" && -d "$CONDA_PREFIX/bin" ]]; then
+                export RL_VENV_BIN="$CONDA_PREFIX/bin"
+                log_info "RL_VENV_BIN=$RL_VENV_BIN (from RL_CONDA_ENV=$RL_CONDA_ENV)"
+            fi
+        else
+            log_warn "RL_CONDA_ENV='$RL_CONDA_ENV' activation failed — falling back"
+        fi
+    fi
+    if [[ -z "$RL_VENV_BIN" ]]; then
+        if [[ -d "$REPO_ROOT/.venv_rl" ]]; then
+            setup_python_env "$REPO_ROOT/.venv_rl" || log_warn "venv activation failed — continuing with system python"
+            export RL_VENV_BIN="$REPO_ROOT/.venv_rl/bin"
+        else
+            log_warn ".venv_rl not found at $REPO_ROOT/.venv_rl — using system python"
+        fi
     fi
 
     # Optionally activate a conda env that has SEAL installed. This is layered
