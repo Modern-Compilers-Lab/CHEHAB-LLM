@@ -39,9 +39,47 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${FHE_EVOLVE_RAW_JSON:=""}
 : ${FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON:=""}
 
+# SEAL discovery: the per-iteration HE binary is built by an inner
+#   cmake -S . -B build
+# that calls find_package(SEAL 4.1 REQUIRED). Set ONE of:
+#   SEAL_DIR              -> dir containing SEALConfig.cmake (e.g. <prefix>/lib/cmake/SEAL-4.1)
+#   SEAL_CMAKE_PREFIX_PATH-> install prefix of SEAL (added to CMAKE_PREFIX_PATH)
+#   CONDA_ENV_FOR_SEAL    -> conda env name to activate (SEAL is usually installed into $CONDA_PREFIX)
+# If none are set, falls back to $CONDA_PREFIX (if active) before failing pre-flight.
+: ${SEAL_DIR:=""}
+: ${SEAL_CMAKE_PREFIX_PATH:=""}
+: ${CONDA_ENV_FOR_SEAL:=""}
+
 setup_job_logging "$JOB_NAME" "$LOG_BASE_DIR"
 log_job_header "$JOB_NAME"
 setup_cleanup_trap
+
+# Run a tiny throwaway cmake project that only does find_package(SEAL 4.1).
+# Returns 0 if SEAL is findable in the current env, non-zero otherwise.
+# Inherits SEAL_DIR / CMAKE_PREFIX_PATH from the calling shell.
+_seal_findable_check() {
+    if ! command -v cmake &>/dev/null; then
+        log_warn "cmake not on PATH — skipping SEAL pre-flight"
+        return 0
+    fi
+    local probe_dir
+    probe_dir="$(mktemp -d -t seal_probe.XXXXXX 2>/dev/null || echo "/tmp/seal_probe.$$")"
+    mkdir -p "$probe_dir"
+    cat > "$probe_dir/CMakeLists.txt" <<'EOF'
+cmake_minimum_required(VERSION 3.13)
+project(seal_probe LANGUAGES CXX)
+find_package(SEAL 4.1 REQUIRED)
+EOF
+    local probe_log="$probe_dir/cmake.log"
+    if cmake -S "$probe_dir" -B "$probe_dir/build" >"$probe_log" 2>&1; then
+        rm -rf "$probe_dir"
+        return 0
+    fi
+    log_warn "SEAL pre-flight cmake output:"
+    sed 's/^/    /' "$probe_log" | head -n 40 | while IFS= read -r line; do log_warn "$line"; done
+    rm -rf "$probe_dir"
+    return 1
+}
 
 main() {
     log_info "Environment:"
@@ -52,9 +90,12 @@ main() {
     log_info "  VARIANTS=$VARIANTS"
     log_info "  OUTPUT_CSV=$OUTPUT_CSV"
 
-    # CHEHAB uses SEAL + C++ toolchain; match the other jobs and load gcc/9.2.0.
+    # CHEHAB uses SEAL + C++ toolchain. Load each independently so a missing
+    # module name (e.g. cluster-specific cmake/x.y suffix) doesn't skip the rest.
     log_info "Loading required modules..."
-    load_modules gcc/9.2.0 || log_warn "module load gcc/9.2.0 failed — continuing"
+    for mod in gcc/9.2.0 cmake ninja python/3.10; do
+        load_modules "$mod" || log_warn "module load $mod failed — continuing"
+    done
 
     # Python env: prefer .venv_rl (used by run_all_vs_egraph_rl_benchmarks.py's
     # make_env) if present, otherwise fall back to the system python.
@@ -63,6 +104,39 @@ main() {
     else
         log_warn ".venv_rl not found at $REPO_ROOT/.venv_rl — using system python"
     fi
+
+    # Optionally activate a conda env that has SEAL installed. This is layered
+    # on top of the venv activation above; conda activation only changes
+    # CONDA_PREFIX/CMAKE-relevant env vars used by the inner cmake build.
+    if [[ -n "$CONDA_ENV_FOR_SEAL" ]]; then
+        setup_conda_env "$CONDA_ENV_FOR_SEAL" || log_warn "conda env '$CONDA_ENV_FOR_SEAL' activation failed — continuing"
+    fi
+
+    # Propagate SEAL discovery hints to subprocess cmake invocations.
+    if [[ -n "$SEAL_DIR" ]]; then
+        export SEAL_DIR
+        log_info "SEAL_DIR=$SEAL_DIR"
+    fi
+    if [[ -n "$SEAL_CMAKE_PREFIX_PATH" ]]; then
+        export CMAKE_PREFIX_PATH="${SEAL_CMAKE_PREFIX_PATH}${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+        log_info "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH (from SEAL_CMAKE_PREFIX_PATH)"
+    elif [[ -z "$SEAL_DIR" && -n "$CONDA_PREFIX" ]]; then
+        # README recipe installs SEAL via -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX,
+        # so $CONDA_PREFIX is the conventional fallback.
+        export CMAKE_PREFIX_PATH="${CONDA_PREFIX}${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+        log_info "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH (auto from CONDA_PREFIX)"
+    fi
+
+    # Pre-flight: fail fast if SEAL is unfindable, instead of letting every
+    # variant × iteration silently record he_build_failed.
+    if ! _seal_findable_check; then
+        log_error "SEAL 4.1 not findable by cmake. The inner HE build will fail for every iteration."
+        log_error "Set one of SEAL_DIR / SEAL_CMAKE_PREFIX_PATH / CONDA_ENV_FOR_SEAL in"
+        log_error "  $SLURM_JOBS_ROOT/configs/run_all_rl_egraph.conf"
+        log_error "or activate a conda env that has SEAL installed (see chehab README)."
+        return 1
+    fi
+    log_info "SEAL pre-flight OK."
 
     # Pull Git LFS objects (agentic JSONs) if requested.
     if [[ "$GIT_LFS_PULL" == "1" ]]; then

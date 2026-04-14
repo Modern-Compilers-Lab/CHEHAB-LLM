@@ -53,9 +53,43 @@ _output_suffix=""
 : ${EXTRA_ARGS:=""}
 : ${PYTHON_VENV:=""}
 
+# SEAL discovery: opencode's tools-only agent may invoke cmake to build the
+# generated HE binary as part of the optimization loop. find_package(SEAL 4.1)
+# needs SEAL_DIR or CMAKE_PREFIX_PATH. Set ONE of:
+#   SEAL_DIR              -> dir containing SEALConfig.cmake
+#   SEAL_CMAKE_PREFIX_PATH-> install prefix of SEAL (added to CMAKE_PREFIX_PATH)
+#   CONDA_ENV_FOR_SEAL    -> conda env name to activate
+# Falls back to $CONDA_PREFIX (if active) when none are set.
+: ${SEAL_DIR:=""}
+: ${SEAL_CMAKE_PREFIX_PATH:=""}
+: ${CONDA_ENV_FOR_SEAL:=""}
+
 setup_job_logging "$JOB_NAME" "$LOG_BASE_DIR"
 log_job_header "$JOB_NAME"
 setup_cleanup_trap
+
+# Probe whether cmake can resolve find_package(SEAL 4.1). Soft check for
+# opencode (the agent may not always build), so this only warns.
+_seal_findable_check() {
+    if ! command -v cmake &>/dev/null; then
+        log_warn "cmake not on PATH — skipping SEAL pre-flight"
+        return 0
+    fi
+    local probe_dir
+    probe_dir="$(mktemp -d -t seal_probe.XXXXXX 2>/dev/null || echo "/tmp/seal_probe.$$")"
+    mkdir -p "$probe_dir"
+    cat > "$probe_dir/CMakeLists.txt" <<'EOF'
+cmake_minimum_required(VERSION 3.13)
+project(seal_probe LANGUAGES CXX)
+find_package(SEAL 4.1 REQUIRED)
+EOF
+    if cmake -S "$probe_dir" -B "$probe_dir/build" >"$probe_dir/cmake.log" 2>&1; then
+        rm -rf "$probe_dir"
+        return 0
+    fi
+    rm -rf "$probe_dir"
+    return 1
+}
 
 main() {
     log_info "Environment:"
@@ -67,11 +101,44 @@ main() {
     log_info "  RAW_DIR=$RAW_DIR"
     log_info "  WORKDIR=$WORKDIR"
 
+    # Toolchain modules. Load each independently so a missing module name
+    # (cluster-specific suffix) doesn't skip the rest.
+    log_info "Loading required modules..."
+    for mod in gcc/9.2.0 cmake ninja python/3.10; do
+        load_modules "$mod" || log_warn "module load $mod failed — continuing"
+    done
+
     # Python env.
     if [[ -n "$PYTHON_VENV" && -d "$PYTHON_VENV" ]]; then
         setup_python_env "$PYTHON_VENV" || log_warn "venv activation failed — continuing"
     elif [[ -d "$REPO_ROOT/.venv_rl" ]]; then
         setup_python_env "$REPO_ROOT/.venv_rl" || log_warn "default venv activation failed — continuing"
+    fi
+
+    # Optional conda env for SEAL.
+    if [[ -n "$CONDA_ENV_FOR_SEAL" ]]; then
+        setup_conda_env "$CONDA_ENV_FOR_SEAL" || log_warn "conda env '$CONDA_ENV_FOR_SEAL' activation failed — continuing"
+    fi
+
+    # Propagate SEAL discovery hints to subprocesses (opencode shells these out to cmake).
+    if [[ -n "$SEAL_DIR" ]]; then
+        export SEAL_DIR
+        log_info "SEAL_DIR=$SEAL_DIR"
+    fi
+    if [[ -n "$SEAL_CMAKE_PREFIX_PATH" ]]; then
+        export CMAKE_PREFIX_PATH="${SEAL_CMAKE_PREFIX_PATH}${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+        log_info "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH (from SEAL_CMAKE_PREFIX_PATH)"
+    elif [[ -z "$SEAL_DIR" && -n "$CONDA_PREFIX" ]]; then
+        export CMAKE_PREFIX_PATH="${CONDA_PREFIX}${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+        log_info "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH (auto from CONDA_PREFIX)"
+    fi
+
+    # Soft pre-flight (opencode may or may not build during a run).
+    if _seal_findable_check; then
+        log_info "SEAL pre-flight OK."
+    else
+        log_warn "SEAL 4.1 not findable by cmake — opencode tool-driven builds will fail."
+        log_warn "Set SEAL_DIR / SEAL_CMAKE_PREFIX_PATH / CONDA_ENV_FOR_SEAL in the conf if needed."
     fi
 
     # Verify opencode CLI is reachable (skip if reparse-only).
