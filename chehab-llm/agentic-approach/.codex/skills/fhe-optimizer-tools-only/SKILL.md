@@ -73,12 +73,13 @@ of hard failing; random checks and symbolic checks can still run.
 
 The direct runner (`tools/veclang_runner.py`) requires a built CHEHAB tree:
 
-- `CHEHAB_WORKSPACE_ROOT` should point at the repository root that contains
-  `benchmarks/veclang_runtime/he_template/` and a `build/` directory with
+- Read `CHEHAB_WORKSPACE_ROOT` from the environment. It must point at the
+  repository root that contains `benchmarks/veclang_runtime/he_template/`
+  and a `build/` directory with
   `benchmarks/veclang_runtime/veclang_runtime` already built.
-- For this repo the defaults are
-  `workspace_root = /home/khaled/dev/PFE/extracting-paths-egraph-chehab` and
-  `build_dir = <workspace_root>/build`.
+- `build_dir` defaults to `<workspace_root>/build`.
+- Do NOT hardcode a workspace path — it varies by machine. Always resolve
+  it from `os.environ["CHEHAB_WORKSPACE_ROOT"]`.
 
 ### Tool Usage (Python)
 
@@ -101,6 +102,7 @@ eq = verify_equivalence("(+ a b)", "(+ b a)", contract=strict_contract())
 Direct HE execution (replaces MCP):
 
 ```python
+import os
 from pathlib import Path
 from tools.veclang_runner import (
     VecLangRunnerConfig,
@@ -109,7 +111,7 @@ from tools.veclang_runner import (
 )
 
 config = VecLangRunnerConfig(
-    workspace_root=Path("/home/khaled/dev/PFE/extracting-paths-egraph-chehab"),
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
     # build_dir defaults to <workspace_root>/build
     vector_width=None,            # infer from the expression
     input_slot_count=1,           # one logical scalar per input symbol
