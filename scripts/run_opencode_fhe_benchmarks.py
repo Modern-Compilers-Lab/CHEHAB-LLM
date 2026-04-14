@@ -96,11 +96,31 @@ def upsert_record(results: list[dict[str, Any]], record: dict[str, Any]) -> None
 
 
 def read_existing_names(path: Path) -> set[str]:
+    """Return benchmark names that are considered *done* in the aggregated JSON.
+
+    A record counts as done only when it has a usable result — i.e. ``status``
+    is present, non-empty, and NOT one of the error-shaped statuses produced
+    when the agent failed to return a parseable lite-1.0 payload. This is what
+    ``--skip-existing`` consults: failed records are NOT treated as done, so a
+    re-submit picks them up automatically.
+    """
+    FAILURE_STATUSES = {
+        "invalid_json_response",
+        "opencode_timeout",
+        "opencode_error",
+        "opencode_nonzero_exit",
+        "unknown",
+        "",
+    }
     names: set[str] = set()
     for row in load_existing_results(path):
         n = row.get("benchmark_name")
-        if isinstance(n, str) and n.strip():
-            names.add(n.strip())
+        if not isinstance(n, str) or not n.strip():
+            continue
+        status = row.get("status")
+        if not isinstance(status, str) or status.strip() in FAILURE_STATUSES:
+            continue
+        names.add(n.strip())
     return names
 
 

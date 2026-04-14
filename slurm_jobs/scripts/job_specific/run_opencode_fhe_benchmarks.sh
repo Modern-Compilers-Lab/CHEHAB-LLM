@@ -52,6 +52,7 @@ _output_suffix=""
 : ${REPARSE_ONLY:=0}
 : ${EXTRA_ARGS:=""}
 : ${PYTHON_VENV:=""}
+: ${THINK_CHAR_CAP:=""}  # optional override for {think_char_cap} placeholder
 
 # SEAL discovery: opencode's tools-only agent may invoke cmake to build the
 # generated HE binary as part of the optimization loop. find_package(SEAL 4.1)
@@ -182,7 +183,16 @@ main() {
                 log_error "Abort rather than submit 71 failing API calls."
                 return 1
             fi
-            log_info "$_need_key: <set, ${#_need_key} chars>"
+            # Indirect expansion: ${!_need_key} reads the VALUE of the var named in _need_key.
+            local _key_value="${!_need_key}"
+            log_info "$_need_key: <set, ${#_key_value} chars>"
+            # Real OpenRouter keys start with "sk-or-v1-" and are ~70+ chars.
+            # Anything under 40 is almost certainly truncated.
+            if [[ "$_need_key" == "OPENROUTER_API_KEY" && ${#_key_value} -lt 40 ]]; then
+                log_error "$_need_key looks truncated (${#_key_value} chars; OpenRouter keys are ~70+)."
+                log_error "Check your export didn't paste just a prefix."
+                return 1
+            fi
         fi
 
         # Verify opencode.json exists at the workdir (required for --agent resolution).
@@ -221,6 +231,7 @@ main() {
     [[ -n "$START_LINE"    ]] && py_cmd+=(--start-line "$START_LINE")
     [[ -n "$MAX_BENCHMARKS" ]] && py_cmd+=(--max-benchmarks "$MAX_BENCHMARKS")
     [[ -n "$NAME_REGEX"    ]] && py_cmd+=(--name-regex "$NAME_REGEX")
+    [[ -n "$THINK_CHAR_CAP" ]] && py_cmd+=(--think-char-cap "$THINK_CHAR_CAP")
 
     if [[ -n "$ONLY_BENCHMARK" ]]; then
         # shellcheck disable=SC2206
