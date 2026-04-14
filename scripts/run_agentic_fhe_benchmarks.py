@@ -475,6 +475,14 @@ def parse_args() -> argparse.Namespace:
         "--allow-duplicate-benchmarks", action="store_true",
         help="Append duplicate entries instead of replacing",
     )
+    parser.add_argument(
+        "--think-char-cap", type=int, default=2000,
+        help=(
+            "Max character length enforced on the agent's `think` field via the "
+            "{think_char_cap} placeholder in the prompt template (default: 2000). "
+            "Keeps final-message size small enough to avoid output-token limits."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -559,7 +567,11 @@ def main() -> int:
         message_path = prefix.with_suffix(".message.txt")
         json_path = prefix.with_suffix(".json")
 
-        prompt = template.format(benchmark_name=case.name, expression=case.expression)
+        prompt = template.format(
+            benchmark_name=case.name,
+            expression=case.expression,
+            think_char_cap=args.think_char_cap,
+        )
         prompt_path.write_text(prompt, encoding="utf-8")
 
         cmd = build_claude_command(args=args, message_file=message_path)
