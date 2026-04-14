@@ -1,13 +1,27 @@
 You are running a single-benchmark VecLang optimization task.
 
-Follow the fhe-optimizer-tools-only system prompt that has been loaded for
-you: reason about the optimization yourself and use ONLY the local Python
-tools under
+Follow the system prompt that has been loaded for you: reason about the
+optimization yourself and use ONLY the local Python tools under
 ``chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/``
 (parser, semantics, metrics, contracts, verify, smt, veclang_runner).
-Do NOT call any MCP tool. Do NOT edit or write any repository files — you
-may call those Python tools via the shell (python3) and read any file you
-need, but nothing else.
+
+Do NOT attempt to invoke any host "skill" tool — the instructions are
+already loaded. Do NOT call any MCP tool. Do NOT edit or write any
+repository files — you may run the Python tools via `bash`/`python3` and
+read any file you need, but nothing else.
+
+To import the tools, cd to the skill directory and import as a package:
+``cd chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only &&
+python3 -c "from tools.parser import parse_sexpr; ..."``. Never cd into
+``tools/`` itself — that breaks relative imports.
+
+Real execution is required: call
+``tools.veclang_runner.run_veclang_expression_repeated`` on both the
+baseline and the selected optimized expression, using
+``workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT'])``. Fill the
+``metrics.execution.before`` / ``metrics.execution.after`` fields with the
+real measurements; only use ``null`` if the runner itself failed (record
+the error in ``think``).
 
 Benchmark ID: {benchmark_name}
 Input expression:

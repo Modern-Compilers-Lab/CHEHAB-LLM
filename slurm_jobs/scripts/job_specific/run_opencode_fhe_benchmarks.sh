@@ -120,6 +120,13 @@ main() {
         setup_conda_env "$CONDA_ENV_FOR_SEAL" || log_warn "conda env '$CONDA_ENV_FOR_SEAL' activation failed — continuing"
     fi
 
+    # Point the tools-only skill's veclang_runner at the built CHEHAB tree.
+    # Defaults to the same $REPO_ROOT (which contains benchmarks/veclang_runtime
+    # and build/) unless the operator overrode it via the conf.
+    : ${CHEHAB_WORKSPACE_ROOT:="$REPO_ROOT"}
+    export CHEHAB_WORKSPACE_ROOT
+    log_info "CHEHAB_WORKSPACE_ROOT=$CHEHAB_WORKSPACE_ROOT"
+
     # Propagate SEAL discovery hints to subprocesses (opencode shells these out to cmake).
     if [[ -n "$SEAL_DIR" ]]; then
         export SEAL_DIR
