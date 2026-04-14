@@ -140,12 +140,18 @@ main() {
         log_info "CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH (auto from CONDA_PREFIX)"
     fi
 
-    # Soft pre-flight (opencode may or may not build during a run).
+    # Hard pre-flight: real execution requires veclang_runner → cmake → SEAL.
+    # If SEAL can't be resolved, every run will die at he_configure and emit
+    # empty JSON. Fail fast instead of burning hours on 71 broken runs.
     if _seal_findable_check; then
         log_info "SEAL pre-flight OK."
     else
-        log_warn "SEAL 4.1 not findable by cmake — opencode tool-driven builds will fail."
-        log_warn "Set SEAL_DIR / SEAL_CMAKE_PREFIX_PATH / CONDA_ENV_FOR_SEAL in the conf if needed."
+        log_error "SEAL 4.1 not findable by cmake — veclang_runner builds will fail."
+        log_error "Set ONE of these in $CONFIG_FILE (or your environment):"
+        log_error "  SEAL_DIR=/path/to/lib/cmake/SEAL-4.1"
+        log_error "  SEAL_CMAKE_PREFIX_PATH=/path/to/install/prefix"
+        log_error "  CONDA_ENV_FOR_SEAL=egraphs_benchmarks   # or your SEAL conda env"
+        return 1
     fi
 
     # Verify opencode CLI is reachable (skip if reparse-only).
