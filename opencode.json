@@ -1,11 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "skill": {
+      "fhe-optimizer-tools-only": "allow"
+    }
+  },
   "agent": {
     "fhe-tools-only": {
-      "description": "FHE VecLang expression optimizer — restricted to read + bash + discovery tools. No edit/write/MCP. Loads the fhe-optimizer-tools-only skill as its system prompt.",
+      "description": "FHE VecLang expression optimizer — restricted to read + bash + discovery tools. No edit/write/MCP. The fhe-optimizer-tools-only skill (discovered under .opencode/skills/) is auto-loaded on keyword match.",
       "mode": "primary",
       "model": "openrouter/qwen/qwen3-coder",
-      "prompt": "{file:./chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/SKILL.md}",
+      "prompt": "You are the FHE VecLang expression optimizer. The skill 'fhe-optimizer-tools-only' in .opencode/skills/ describes the tools and workflow — load it before answering any optimization request.",
       "tools": {
         "read": true,
         "bash": true,
@@ -19,7 +24,7 @@
         "task": false,
         "todowrite": false,
         "todoread": false,
-        "skill": false
+        "skill": true
       }
     }
   }
