@@ -151,6 +151,60 @@ def _escape_control_chars_in_strings(text: str) -> str:
     return "".join(out)
 
 
+_THINK_TAG_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+# Kimi K2 often appends a native think block immediately after the JSON's
+# "think" field string, producing `"...prose."<think>...</think>"` where the
+# trailing `"` is orphaned once the tag is stripped. Collapse the whole
+# `"<think>...</think>"` sequence back to a single `"` in that specific case.
+_THINK_TAG_BETWEEN_QUOTES_RE = re.compile(
+    r'"<think>.*?</think>"', re.DOTALL | re.IGNORECASE,
+)
+
+
+def _strip_think_tags(text: str) -> str:
+    """Remove ``<think>...</think>`` blocks that some models (notably Kimi K2)
+    emit outside of JSON strings, corrupting the envelope. The content inside
+    is reasoning-trace scratch that does not belong in the lite-1.0 payload.
+
+    Handles two common corruption patterns:
+      (a) `"prose."<think>scratch</think>"` — collapse to `"prose."`
+          (removes the orphan closing quote that follows the tag).
+      (b) plain `<think>scratch</think>` elsewhere in the text — remove.
+    """
+    out = _THINK_TAG_BETWEEN_QUOTES_RE.sub('"', text)
+    out = _THINK_TAG_RE.sub("", out)
+    return out
+
+
+def _balance_braces(text: str) -> str:
+    """Append missing closing ``}`` to balance an object whose tail was
+    truncated or whose outermost brace the model forgot to emit (Kimi K2
+    drops a final brace every so often). Only counts braces outside of
+    string literals (respects JSON escape sequences)."""
+    depth = 0
+    in_string = False
+    escape = False
+    for ch in text:
+        if escape:
+            escape = False
+            continue
+        if ch == "\\" and in_string:
+            escape = True
+            continue
+        if ch == '"':
+            in_string = not in_string
+            continue
+        if in_string:
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+    if depth <= 0:
+        return text
+    return text + ("}" * depth)
+
+
 def extract_json_payload(text: str) -> tuple[dict[str, Any] | None, str | None]:
     stripped = text.strip()
     if not stripped:
@@ -160,13 +214,31 @@ def extract_json_payload(text: str) -> tuple[dict[str, Any] | None, str | None]:
         stripped = re.sub(r"^```[a-zA-Z0-9_-]*\n?", "", stripped)
         stripped = re.sub(r"\n?```$", "", stripped).strip()
 
-    # Two candidates: the raw text and a repaired copy with control chars escaped
-    # inside string literals. The repaired copy lets us parse documents whose
-    # ``think`` (or other) fields contain unescaped newlines.
+    # Three candidates: the raw text, a copy with control chars escaped inside
+    # string literals (for unescaped newlines in a ``think`` paragraph), and a
+    # copy with stray ``<think>...</think>`` tags removed (Kimi K2 emits these
+    # natively even when forbidden in the prompt, and they appear OUTSIDE the
+    # JSON's own "think" string field, breaking the JSON envelope).
     candidates: list[str] = [stripped]
     repaired = _escape_control_chars_in_strings(stripped)
     if repaired != stripped:
         candidates.append(repaired)
+    no_think = _strip_think_tags(stripped).strip()
+    if no_think != stripped and no_think:
+        candidates.append(no_think)
+        # Also try the no-think copy with control chars escaped.
+        no_think_repaired = _escape_control_chars_in_strings(no_think)
+        if no_think_repaired != no_think:
+            candidates.append(no_think_repaired)
+
+    # Brace-balance every candidate we have so far — Kimi K2 occasionally
+    # drops the final outer `}`.
+    balanced_extras: list[str] = []
+    for candidate in list(candidates):
+        balanced = _balance_braces(candidate)
+        if balanced != candidate:
+            balanced_extras.append(balanced)
+    candidates.extend(balanced_extras)
 
     # First, try parsing each candidate as a complete JSON document.
     for candidate in candidates:
