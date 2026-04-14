@@ -7,15 +7,27 @@ import re
 from typing import Any, Dict, Optional, Sequence
 
 _BARE_INT_RE = re.compile(r"^\s*(\d+)\s*$")
-_ACTION_INDEX_RE = re.compile(r"(?im)^\s*Action\s*:\s*(\d+)\b")
+# Match "Action: 3", "Action:3", "Action 3", "action: 3" anywhere in the text
+# (not line-anchored). Required so CoD outputs like
+# "...so my choice is Action: 3" or "Final answer: Action 4" parse correctly;
+# the previous line-anchored pattern caused 47/47 invalid_index in the cod run.
+_ACTION_INDEX_RE = re.compile(r"(?i)\bAction\s*:?\s*(\d+)\b")
+# Trailing-integer fallback: model emits a final standalone integer after
+# reasoning (e.g. "...therefore the answer is\n3"). Only used if the
+# Action-keyword form isn't found.
+_TRAILING_INT_RE = re.compile(r"(?s)(\d+)\s*\Z")
 
 
 def parse_action_index(text: object) -> Optional[int]:
     """Parse an action index from a model response.
 
-    Expected format is either a bare integer (e.g. ``3``) or a line like
-    ``Action: 3``. We intentionally do *not* accept arbitrary digits found
-    elsewhere in the text (expressions often contain many numeric IDs).
+    Accepts (in priority order):
+      * a bare integer (``3``)
+      * an ``Action[:]?\\s*N`` token anywhere in the text
+      * a final integer at end of text (CoD fallback)
+
+    We intentionally avoid matching arbitrary digits in the middle of the
+    text — expressions contain many numeric IDs that would mis-parse.
     """
 
     if not isinstance(text, str) or not text:
@@ -30,12 +42,20 @@ def parse_action_index(text: object) -> Optional[int]:
             return None
 
     matches = _ACTION_INDEX_RE.findall(text)
-    if not matches:
-        return None
-    try:
-        return int(matches[-1])
-    except ValueError:
-        return None
+    if matches:
+        try:
+            return int(matches[-1])
+        except ValueError:
+            return None
+
+    tail = _TRAILING_INT_RE.search(text)
+    if tail:
+        try:
+            return int(tail.group(1))
+        except ValueError:
+            return None
+
+    return None
 
 
 def format_numbered_actions(actions: Sequence[Dict[str, Any]]) -> str:

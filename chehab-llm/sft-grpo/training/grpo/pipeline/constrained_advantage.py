@@ -204,6 +204,9 @@ def _format_violation(completion_text: str, *, action_mode: str) -> float:
     return 0.0 if (has_think and has_json_fence) else 1.0
 
 
+_NOOP_PENALTY: float = -0.05
+
+
 def _action_and_improvement(
     expression: Optional[str],
     completion_text: str,
@@ -246,8 +249,42 @@ def _action_and_improvement(
 
     before_cost = float(result.info.get("before_cost", 0.0))
     after_cost = float(result.info.get("after_cost", before_cost))
-    improvement = max(0.0, (before_cost - after_cost) / max(1.0, before_cost))
+    raw = (before_cost - after_cost) / max(1.0, before_cost)
+    # Terminal-style shaping: an applied rewrite that did not change cost is a
+    # wasted step. Penalize it so the policy learns "don't act if you can't
+    # improve" — this is the per-decision proxy for an episode-level cost-delta
+    # reward (training is single-step, so we cannot credit a multi-step return).
+    if abs(raw) < 1e-6:
+        return True, _NOOP_PENALTY
+    improvement = max(-1.0, min(1.0, raw))
     return True, float(improvement)
+
+
+def _extract_action_index(text: str, *, action_mode: str) -> Optional[int]:
+    if action_mode != "indexed":
+        return None
+    return rewards_mod.parse_action_index(text)
+
+
+def _diversity_bonus(
+    action_indices: Sequence[Optional[int]],
+    *,
+    weight: float = 0.1,
+) -> List[float]:
+    """Per-rollout novelty bonus: rarer actions in the group get higher reward.
+
+    Bonus = weight * (1 - count_of_my_action / group_size).
+    Identical groups produce a flat bonus that z-scoring will wipe out (no harm
+    done); diverse groups give the rare picks a real edge, so the policy learns
+    to break out of the SFT prior's action collapse.
+    """
+    n = len(action_indices)
+    if n == 0:
+        return []
+    counts: Dict[Any, int] = {}
+    for idx in action_indices:
+        counts[idx] = counts.get(idx, 0) + 1
+    return [weight * (1.0 - counts[idx] / n) for idx in action_indices]
 
 
 def build_constrained_reward_fn(
@@ -330,6 +367,7 @@ def build_constrained_reward_fn(
         )
 
         components: List[RewardComponent] = []
+        action_indices: List[Optional[int]] = []
         invalid_sum = 0.0
         format_sum = 0.0
         for expr, text, candidates in zip(aligned_exprs, completion_texts, aligned_candidates):
@@ -341,8 +379,10 @@ def build_constrained_reward_fn(
                 # In indexed mode, "format" means "Action: <index>" is present.
                 # Don't also count this as a validity violation; validity should measure
                 # invalid / non-applicable actions *given a correctly formatted output*.
+                # Floor improvement to -1.0 so format-broken rollouts cannot outrank
+                # valid-but-cost-increasing rollouts after independent z-scoring.
                 validity_violation = 0.0
-                improvement = 0.0
+                improvement = -1.0
             else:
                 valid, improvement = _action_and_improvement(
                     expr,
@@ -352,7 +392,7 @@ def build_constrained_reward_fn(
                 )
                 validity_violation = 0.0 if valid else 1.0
                 if validity_violation:
-                    improvement = 0.0
+                    improvement = -1.0
             components.append(
                 RewardComponent(
                     cost_improvement=float(improvement),
@@ -360,6 +400,7 @@ def build_constrained_reward_fn(
                     format_violation=float(fmt_violation),
                 )
             )
+            action_indices.append(_extract_action_index(text, action_mode=action_mode))
             invalid_sum += float(validity_violation)
             format_sum += float(fmt_violation)
 
@@ -375,7 +416,20 @@ def build_constrained_reward_fn(
         advantages = np.zeros((n,), dtype=np.float32)
         for start in range(0, n, config.group_size):
             group = components[start : start + config.group_size]
-            advantages[start : start + config.group_size] = scalarized_advantage(group, scalar_cfg)
+            group_indices = action_indices[start : start + config.group_size]
+            # Per-group novelty bonus: rare action picks get a bonus on
+            # cost_improvement before z-scoring, so the policy is rewarded for
+            # diversifying away from the SFT prior's collapsed action.
+            bonuses = _diversity_bonus(group_indices)
+            boosted = [
+                RewardComponent(
+                    cost_improvement=float(c.cost_improvement + b),
+                    validity_violation=c.validity_violation,
+                    format_violation=c.format_violation,
+                )
+                for c, b in zip(group, bonuses)
+            ]
+            advantages[start : start + config.group_size] = scalarized_advantage(boosted, scalar_cfg)
 
         # Record obs rates for step-end Lagrangian update (after optimizer step).
         ctx.record_obs(

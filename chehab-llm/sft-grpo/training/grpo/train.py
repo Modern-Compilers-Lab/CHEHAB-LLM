@@ -399,7 +399,10 @@ def train():
         "--run_name", type=str, default=None, help="Optional run name subfolder"
     )
     parser.add_argument("--max_seq_length", type=int, default=8192)
-    parser.add_argument("--max_new_tokens", type=int, default=128)
+    # Default raised from 128 → 256 so CoD reasoning + final "Action: N"
+    # line fits within the budget. nocod runs that pass an explicit smaller
+    # value via slurm (e.g. --max_new_tokens 64) are unaffected.
+    parser.add_argument("--max_new_tokens", type=int, default=256)
     parser.add_argument(
         "--max_prompt_length",
         type=int,
@@ -453,7 +456,7 @@ def train():
         default=0.01,
         help="KL penalty coefficient (set to 0 to disable the reference model)",
     )
-    parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--temperature", type=float, default=1.3)
     parser.add_argument("--top_p", type=float, default=0.95)
     parser.add_argument("--seed", type=int, default=3407)
     parser.add_argument(
