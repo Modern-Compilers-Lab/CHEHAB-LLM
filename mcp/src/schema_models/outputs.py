@@ -130,6 +130,35 @@ class RunVeclangExpressionRepeatedOutput(StrictModel):
     he_metrics_mean: RepeatedHEMetricsMeanOutput
 
 
+class VecLangParseCheckOutput(StrictModel):
+    ok: bool
+    error: str | None = None
+    head: str | None = None
+    top_arity: int | None = None
+
+
+class OptimizationOptionsOutput(StrictModel):
+    optimization_methods: list[int]
+    rulesets: dict[str, int]  # {"min": 0, "max": 256, "default": 2}
+    vector_widths: dict[str, int]  # {"min": 1, "max": 2048, "default": 4}
+    windows: dict[str, int]  # {"min": 0, "max": 4096, "default": 0}
+    slot_counts: dict[str, int]  # {"min": 1, "max": 65536, "default": 4}
+    toggle_flags: list[str]  # ["vectorize_code", "cse", "const_folding", "call_quantifier"]
+    rl_tokenizers: list[str]  # ["dynamic", "bpe"]
+
+
+class BenchmarkSourceFileOutput(StrictModel):
+    relative_path: str
+    content: str
+    size_bytes: int
+
+
+class GetBenchmarkSourceOutput(StrictModel):
+    benchmark: str
+    source_root: str
+    files: list[BenchmarkSourceFileOutput]
+
+
 class JobRecordOutput(StrictModel):
     job_id: str
     tool_name: str
@@ -235,6 +264,10 @@ __all__ = [
     "RunVeclangExpressionOutput",
     "RepeatedHEMetricsMeanOutput",
     "RunVeclangExpressionRepeatedOutput",
+    "VecLangParseCheckOutput",
+    "OptimizationOptionsOutput",
+    "BenchmarkSourceFileOutput",
+    "GetBenchmarkSourceOutput",
     "JobRecordOutput",
     "CancelJobOutput",
     "GetArtifactOutput",

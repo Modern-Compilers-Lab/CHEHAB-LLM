@@ -1,4 +1,17 @@
-"""Stdio transport and CLI entrypoint for CHEHAB MCP server."""
+"""Stdio transport and CLI entrypoint for CHEHAB MCP server.
+
+Supports two JSON-RPC framings, auto-detected per message:
+
+- **Newline-delimited JSON** (MCP 2024-11-05 stdio spec): one JSON object per
+  line, separated by ``\n``. This is what spec-compliant MCP clients
+  (Claude Code, PydanticAI, etc.) send.
+- **LSP-style Content-Length framing**: ``Content-Length: N\r\n\r\n<body>``.
+  Retained for backwards compatibility with early clients and tests.
+
+Responses are written in the same framing the server detected on the most
+recent inbound message. On server startup (before the first inbound frame)
+we default to newline-delimited JSON since that's what modern clients use.
+"""
 
 from __future__ import annotations
 
@@ -20,6 +33,23 @@ from jsonrpc import PARSE_ERROR, make_error
 
 from .core import ChehabMCPServer
 
+FRAMING_NDJSON = "ndjson"
+FRAMING_CONTENT_LENGTH = "content-length"
+
+
+class FramedReadError(ValueError):
+    """A parse error that also carries the framing already detected.
+
+    Raised when ``read_jsonrpc_message_auto`` has committed to a framing (e.g.
+    it saw a header line) but then failed to decode the body. The server uses
+    the ``framing`` attribute so it replies in the same framing the client
+    started to use.
+    """
+
+    def __init__(self, message: str, framing: str | None) -> None:
+        super().__init__(message)
+        self.framing = framing
+
 
 def _readline_with_timeout(stream, timeout: float | None):
     """Read one line from stream, honoring an optional timeout.
@@ -39,22 +69,15 @@ def _readline_with_timeout(stream, timeout: float | None):
     return stream.readline()
 
 
-def read_jsonrpc_message(
+def _read_content_length_body(
     stream,
-    max_content_length: int | None = None,
-    header_timeout: float | None = None,
-) -> Any | None:
-    """Read one Content-Length framed JSON-RPC message from stream."""
+    first_header_line: bytes,
+    max_content_length: int | None,
+    header_timeout: float | None,
+) -> Any:
+    """Continue reading a Content-Length framed message after the first header line."""
     headers: dict[str, str] = {}
-    line = b""
-    while True:
-        line = _readline_with_timeout(stream, header_timeout)
-        if not line:
-            return None
-        if line in (b"\r\n", b"\n"):
-            continue
-        break
-
+    line = first_header_line
     while True:
         if b":" not in line:
             raise ValueError("Malformed header line")
@@ -90,7 +113,66 @@ def read_jsonrpc_message(
     return json.loads(bytes(body).decode("utf-8"))
 
 
+def _looks_like_header(line: bytes) -> bool:
+    """Cheap heuristic: a Content-Length header starts with 'C' or 'c'."""
+    stripped = line.lstrip()
+    if not stripped:
+        return False
+    return stripped[:1] in (b"C", b"c") and b":" in stripped
+
+
+def read_jsonrpc_message(
+    stream,
+    max_content_length: int | None = None,
+    header_timeout: float | None = None,
+) -> Any | None:
+    """Backwards-compatible Content-Length reader (kept for existing tests)."""
+    line = b""
+    while True:
+        line = _readline_with_timeout(stream, header_timeout)
+        if not line:
+            return None
+        if line in (b"\r\n", b"\n"):
+            continue
+        break
+    return _read_content_length_body(stream, line, max_content_length, header_timeout)
+
+
+def read_jsonrpc_message_auto(
+    stream,
+    max_content_length: int | None = None,
+    header_timeout: float | None = None,
+) -> tuple[Any | None, str | None]:
+    """Read one JSON-RPC message and report which framing was observed.
+
+    Returns ``(message, framing)``. ``message`` is ``None`` on EOF, in which
+    case ``framing`` is also ``None``.
+    """
+    while True:
+        line = _readline_with_timeout(stream, header_timeout)
+        if not line:
+            return None, None
+        if line in (b"\r\n", b"\n"):
+            continue
+        break
+
+    if _looks_like_header(line):
+        try:
+            body = _read_content_length_body(stream, line, max_content_length, header_timeout)
+        except (ValueError, json.JSONDecodeError) as exc:
+            raise FramedReadError(str(exc), FRAMING_CONTENT_LENGTH) from exc
+        return body, FRAMING_CONTENT_LENGTH
+
+    # Newline-delimited JSON: the line we just read IS the message body.
+    try:
+        message = json.loads(line.decode("utf-8", errors="replace"))
+    except json.JSONDecodeError as exc:
+        raise FramedReadError(f"Invalid NDJSON line: {exc}", FRAMING_NDJSON) from exc
+    return message, FRAMING_NDJSON
+
+
 def write_jsonrpc_message(stream, payload: dict[str, Any]) -> None:
+    """Write one Content-Length framed JSON-RPC message (legacy framing)."""
     body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     header = f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
     stream.write(header)
@@ -98,15 +180,33 @@ def write_jsonrpc_message(stream, payload: dict[str, Any]) -> None:
     stream.flush()
 
 
+def write_jsonrpc_message_ndjson(stream, payload: dict[str, Any]) -> None:
+    """Write one newline-delimited JSON-RPC message (MCP stdio spec framing)."""
+    body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    stream.write(body)
+    stream.write(b"\n")
+    stream.flush()
+
+
+def _write_with_framing(stream, payload: dict[str, Any], framing: str) -> None:
+    if framing == FRAMING_CONTENT_LENGTH:
+        write_jsonrpc_message(stream, payload)
+    else:
+        write_jsonrpc_message_ndjson(stream, payload)
+
+
 def run_stdio_server(config: ServerConfig, stdin=None, stdout=None) -> None:
     server = ChehabMCPServer(config)
     stdin_stream = stdin if stdin is not None else sys.stdin.buffer
     stdout_stream = stdout if stdout is not None else sys.stdout.buffer
 
+    # Default to MCP-spec NDJSON before we've observed any inbound framing.
+    current_framing = FRAMING_NDJSON
+
     try:
         while True:
             try:
-                message = read_jsonrpc_message(
+                message, observed_framing = read_jsonrpc_message_auto(
                     stdin_stream,
                     max_content_length=config.max_content_length,
                     header_timeout=config.stdio_header_timeout_seconds,
@@ -115,17 +215,29 @@ def run_stdio_server(config: ServerConfig, stdin=None, stdout=None) -> None:
                 # Idle timeout on a client that went silent mid-frame: close
                 # the server instead of blocking the thread forever.
                 break
-            except (ValueError, json.JSONDecodeError) as exc:
-                write_jsonrpc_message(
+            except FramedReadError as exc:
+                if exc.framing is not None:
+                    current_framing = exc.framing
+                _write_with_framing(
                     stdout_stream,
                     make_error(None, PARSE_ERROR, "Parse error", {"details": str(exc)}),
+                    current_framing,
+                )
+                continue
+            except (ValueError, json.JSONDecodeError) as exc:
+                _write_with_framing(
+                    stdout_stream,
+                    make_error(None, PARSE_ERROR, "Parse error", {"details": str(exc)}),
+                    current_framing,
                 )
                 continue
             if message is None:
                 break
+            if observed_framing is not None:
+                current_framing = observed_framing
             responses = server.handle_jsonrpc_message(message)
             for response in responses:
-                write_jsonrpc_message(stdout_stream, response)
+                _write_with_framing(stdout_stream, response, current_framing)
     finally:
         server.close()
 
@@ -197,8 +309,12 @@ def main(argv: list[str] | None = None) -> None:
 
 
 __all__ = [
+    "FRAMING_NDJSON",
+    "FRAMING_CONTENT_LENGTH",
     "read_jsonrpc_message",
+    "read_jsonrpc_message_auto",
     "write_jsonrpc_message",
+    "write_jsonrpc_message_ndjson",
     "run_stdio_server",
     "parse_args",
     "main",

@@ -8,6 +8,26 @@ from typing import Any
 
 from errors import ValidationError
 
+from .veclang_parser import VecLangParseError, parse_check
+
+# Keep in sync with the ``Field(ge=..., le=..., default=...)`` declarations in
+# ``schema_models/args.py``. Breaks intentionally (e.g. via MCP tests) if the
+# validation bounds drift; the agent consumes this to enumerate the config space.
+_OPTIMIZATION_METHODS: list[int] = [0, 1]
+_RULESET_RANGE = {"min": 0, "max": 256, "default": 2}
+_VECTOR_WIDTH_RANGE = {"min": 1, "max": 2048, "default": 4}
+_WINDOW_RANGE = {"min": 0, "max": 4096, "default": 0}
+# Matches ``RunVeclangExpressionRepeatedArgs.input_slot_count`` — the primary
+# slot-count field the agent uses for candidate evaluation. Benchmark-level
+# slot counts (``GenerateIOArgs.slot_count``) allow a wider range but are
+# used only for static benchmark pipelines, not the agent's hot path.
+_SLOT_COUNT_RANGE = {"min": 1, "max": 8192, "default": 1}
+_TOGGLE_FLAGS: list[str] = ["vectorize_code", "cse", "const_folding", "call_quantifier"]
+_RL_TOKENIZERS: list[str] = ["dynamic", "bpe"]
+
+_BENCHMARK_SOURCE_SUFFIXES = {".cpp", ".cc", ".cxx", ".c", ".hpp", ".hh", ".hxx", ".h"}
+_MAX_BENCHMARK_FILE_BYTES = 512 * 1024
+
 
 class RunnerIntrospectionMixin:
     """Read-only introspection APIs used by MCP tools."""
@@ -182,6 +202,89 @@ class RunnerIntrospectionMixin:
                 )
 
         return {"diagnostics": diagnostics}
+
+    def veclang_parse_check(self, expression: str) -> dict[str, Any]:
+        """Cheap syntax-only check for a VecLang expression.
+
+        Returns ``{ok: True, head, top_arity}`` on success, or
+        ``{ok: False, error}`` on any parse/arity error. Never raises.
+        """
+        try:
+            outcome = parse_check(expression)
+        except VecLangParseError as exc:
+            return {"ok": False, "error": str(exc), "head": None, "top_arity": None}
+        return {
+            "ok": True,
+            "error": None,
+            "head": outcome.head,
+            "top_arity": outcome.top_arity,
+        }
+
+    def list_optimization_options(self) -> dict[str, Any]:
+        """Return the canonical Chehab optimization config space.
+
+        Kept in sync manually with ``schema_models/args.py``; the MCP test
+        suite asserts the reported bounds match the argument validators so
+        drift is caught at CI time.
+        """
+        return {
+            "optimization_methods": list(_OPTIMIZATION_METHODS),
+            "rulesets": dict(_RULESET_RANGE),
+            "vector_widths": dict(_VECTOR_WIDTH_RANGE),
+            "windows": dict(_WINDOW_RANGE),
+            "slot_counts": dict(_SLOT_COUNT_RANGE),
+            "toggle_flags": list(_TOGGLE_FLAGS),
+            "rl_tokenizers": list(_RL_TOKENIZERS),
+        }
+
+    def get_benchmark_source(
+        self,
+        benchmark: str,
+        include_generator: bool = True,
+    ) -> dict[str, Any]:
+        """Read all C/C++ source files (and optional generator) for a benchmark."""
+        bench = self._validated_benchmark(benchmark)
+        source_root = self.config.workspace_root / "benchmarks" / bench
+        if not source_root.is_dir():
+            raise ValidationError(f"Benchmark source directory not found: {source_root}")
+
+        files: list[dict[str, Any]] = []
+        for path in sorted(source_root.iterdir()):
+            if not path.is_file():
+                continue
+            suffix = path.suffix.lower()
+            if suffix in _BENCHMARK_SOURCE_SUFFIXES:
+                include = True
+            elif include_generator and suffix == ".py":
+                include = True
+            else:
+                include = False
+            if not include:
+                continue
+            try:
+                size = path.stat().st_size
+            except OSError:
+                continue
+            if size > _MAX_BENCHMARK_FILE_BYTES:
+                # Truncate rather than skip so the caller still sees the filename.
+                content = path.read_text(encoding="utf-8", errors="replace")[: _MAX_BENCHMARK_FILE_BYTES]
+            else:
+                try:
+                    content = path.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+            files.append(
+                {
+                    "relative_path": path.name,
+                    "content": content,
+                    "size_bytes": size,
+                }
+            )
+        return {
+            "benchmark": bench,
+            "source_root": str(source_root),
+            "files": files,
+        }
 
     def symbol_lookup(self, symbol: str, limit: int) -> dict[str, Any]:
         token = symbol.strip()

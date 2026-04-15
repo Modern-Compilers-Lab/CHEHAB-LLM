@@ -23,10 +23,14 @@ from schema_models import (
     GenerateIOOutput,
     GetArtifactArgs,
     GetArtifactOutput,
+    GetBenchmarkSourceArgs,
+    GetBenchmarkSourceOutput,
     JobRecordOutput,
     JobStatusArgs,
     ListBenchmarksArgs,
     ListBenchmarksOutput,
+    ListOptimizationOptionsArgs,
+    OptimizationOptionsOutput,
     ProjectDetailsArgs,
     ProjectDetailsOutput,
     RlOptimizeArgs,
@@ -39,6 +43,8 @@ from schema_models import (
     RunVeclangExpressionRepeatedOutput,
     SymbolLookupArgs,
     SymbolLookupOutput,
+    VecLangParseCheckArgs,
+    VecLangParseCheckOutput,
 )
 
 from .types import ToolSpec
@@ -225,6 +231,50 @@ def build_tool_registry(server: Any) -> dict[str, ToolSpec]:
             read_only=False,
             destructive=False,
             open_world=True,
+        ),
+        "chehab.veclang_parse_check": ToolSpec(
+            name="chehab.veclang_parse_check",
+            description=(
+                "Parse-only VecLang syntax check. Returns structured ok/error "
+                "without spinning up the Rust egraph binary — use this for "
+                "cheap validation before paying for egraph_optimize."
+            ),
+            args_model=VecLangParseCheckArgs,
+            handler=lambda args, _cancel: server.runner.veclang_parse_check(args.expression),
+            output_model=VecLangParseCheckOutput,
+            read_only=True,
+            destructive=False,
+            open_world=False,
+        ),
+        "chehab.list_optimization_options": ToolSpec(
+            name="chehab.list_optimization_options",
+            description=(
+                "Enumerate the Chehab optimization config space: valid "
+                "optimization_method values, ruleset/vector_width/window/slot_count "
+                "ranges, toggle flags, and RL tokenizers."
+            ),
+            args_model=ListOptimizationOptionsArgs,
+            handler=lambda _args, _cancel: server.runner.list_optimization_options(),
+            output_model=OptimizationOptionsOutput,
+            read_only=True,
+            destructive=False,
+            open_world=False,
+        ),
+        "chehab.get_benchmark_source": ToolSpec(
+            name="chehab.get_benchmark_source",
+            description=(
+                "Return the raw C/C++ source files (and optional Python "
+                "generator) for a named benchmark under benchmarks/<name>/."
+            ),
+            args_model=GetBenchmarkSourceArgs,
+            handler=lambda args, _cancel: server.runner.get_benchmark_source(
+                benchmark=args.benchmark,
+                include_generator=args.include_generator,
+            ),
+            output_model=GetBenchmarkSourceOutput,
+            read_only=True,
+            destructive=False,
+            open_world=False,
         ),
         "chehab.project_details": ToolSpec(
             name="chehab.project_details",

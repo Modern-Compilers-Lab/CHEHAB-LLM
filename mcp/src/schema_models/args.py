@@ -105,6 +105,22 @@ class RunVeclangExpressionRepeatedArgs(JobControlMixin):
     execution_runs: int = Field(default=10, ge=2, le=200)
 
 
+class VecLangParseCheckArgs(StrictModel):
+    expression: str = Field(min_length=1, description="VecLang S-expression to syntax-check.")
+
+
+class ListOptimizationOptionsArgs(StrictModel):
+    pass
+
+
+class GetBenchmarkSourceArgs(StrictModel):
+    benchmark: str
+    include_generator: bool = Field(
+        default=True,
+        description="Include the generator .py script if present under benchmarks/<name>/.",
+    )
+
+
 class JobStatusArgs(StrictModel):
     job_id: str
 
@@ -174,6 +190,9 @@ __all__ = [
     "RlOptimizeArgs",
     "RunVeclangExpressionArgs",
     "RunVeclangExpressionRepeatedArgs",
+    "VecLangParseCheckArgs",
+    "ListOptimizationOptionsArgs",
+    "GetBenchmarkSourceArgs",
     "JobStatusArgs",
     "CancelJobArgs",
     "GetArtifactArgs",
