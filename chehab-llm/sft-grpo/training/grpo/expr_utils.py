@@ -342,12 +342,25 @@ _IDENTITY_RULES = {
     "mul-a-b-1-a-b",
 }
 
-# Identity-style "expansion" rules that apply on almost any node. These tend to dominate
-# action enumeration on large expressions and are rarely useful under a tight context budget.
+# Identity-style "expansion" rules that apply on almost any node and are rarely useful
+# under a tight context budget.
+#
+# 2026-04-15: expanded from 3 to 8 after the 71-benchmark constrained-nocod eval showed
+# that 5 pattern-matched identity rules (previously classified "conditional" and thus
+# not filtered) dominated 91% of 1137 applied rewrites, all in cost-adding direction.
+# We keep the rarer literal-zero identity expansions (add-0-0+0, neg-0-0+0, sub-0-0-0,
+# mul-0-0*0) in the action list — they fire on fewer nodes and don't dominate.
 _UNCONDITIONAL_IDENTITY_RULES = {
+    # universal: apply anywhere
     "add-a-a+0",
     "mul-a-a*1",
     "sub-a-a-0",
+    # high-firing pattern expansions that dominated the eval (91% of bad rewrites)
+    "add-a*b-0+a*b",
+    "mul-a+b-1-a+b",
+    "add-a-b-0+a-b",
+    "mul-a-b-1-a-b",
+    "add--a-0+-a",
 }
 
 
