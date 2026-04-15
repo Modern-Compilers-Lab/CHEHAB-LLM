@@ -1,7 +1,16 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
 
-from .routes import benchmarks, replay, mcp_proxy
+from dotenv import load_dotenv
+
+# Load .env from the web/ directory (parent of server/), before importing routes
+# so CHEHAB_* env vars are visible to any module-level reads.
+_ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+load_dotenv(dotenv_path=_ENV_PATH, override=False)
+
+from fastapi import FastAPI  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+
+from .routes import agent, benchmarks, mcp_proxy, replay  # noqa: E402
 
 app = FastAPI(title="CHEHAB Web API", version="0.1.0")
 
@@ -16,8 +25,9 @@ app.add_middleware(
 app.include_router(benchmarks.router)
 app.include_router(replay.router)
 app.include_router(mcp_proxy.router)
+app.include_router(agent.router)
 
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "env_file": str(_ENV_PATH) if _ENV_PATH.exists() else "not found"}

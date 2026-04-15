@@ -60,7 +60,10 @@ export function PlaybackControls({
           value={[Math.round(progress * 1000)]}
           max={1000}
           step={1}
-          onValueChange={(v) => onSeek?.(v[0] / 1000)}
+          onValueChange={(v) => {
+            const n = Array.isArray(v) ? v[0] : v;
+            onSeek?.((n ?? 0) / 1000);
+          }}
           disabled={!onSeek || state === "loading"}
         />
         <span className="w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">

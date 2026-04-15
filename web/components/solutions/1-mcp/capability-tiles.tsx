@@ -4,59 +4,69 @@ import { DnaIcon, WrenchIcon, SparklesIcon, CogIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-interface Tile {
+export type FunctionalityId = "generate-dsl" | "verify-veclang" | "optimize-config" | "optimize-llm";
+
+export interface Functionality {
+  id: FunctionalityId;
   title: string;
-  prompt: string;
+  description: string;
   Icon: typeof SparklesIcon;
 }
 
-const TILES: Tile[] = [
+export const FUNCTIONALITIES: Functionality[] = [
   {
-    title: "Generate a VecLang expression",
-    prompt: "Generate a VecLang expression for a 3x3 matrix multiplication over encrypted vectors.",
+    id: "generate-dsl",
+    title: "Generate Chehab DSL + verify",
+    description: "Compile a named benchmark into the Chehab C++ DSL and confirm the build succeeds.",
+    Icon: WrenchIcon,
+  },
+  {
+    id: "verify-veclang",
+    title: "Generate VecLang IR + verify",
+    description: "Check that a VecLang S-expression parses, resolves head/arity, and is well-formed.",
     Icon: DnaIcon,
   },
   {
-    title: "Find optimal config",
-    prompt:
-      "Given this VecLang expression, recommend the best optimizer configuration (egraph or RL) and parameters: (Vec (+ ...))",
+    id: "optimize-config",
+    title: "Compiler-parameter optimization",
+    description: "Agent Loop 1: sweep compiler flags (vectorize, optimization_method, window, cse, etc.) to find the best config.",
     Icon: CogIcon,
   },
   {
-    title: "Optimize a VecLang expression",
-    prompt: "Optimize this VecLang expression to minimize multiplicative depth: (Vec (+ (* o1 c1) (* o2 c2)))",
+    id: "optimize-llm",
+    title: "LLM-driven VecLang optimization",
+    description: "Agent Loop 2: LLM proposes equivalent rewrites, verified by parse / random testing / SMT, then agentic selection.",
     Icon: SparklesIcon,
-  },
-  {
-    title: "Generate a DSL specification",
-    prompt: "Generate a DSL specification for a homomorphic image blur filter.",
-    Icon: WrenchIcon,
   },
 ];
 
-export function CapabilityTiles({ onPick }: { onPick: (prompt: string) => void }) {
+interface CapabilityTilesProps {
+  onPick: (f: Functionality) => void;
+}
+
+export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
       <div>
-        <h2 className="mb-1 text-xl font-semibold">What can I help you optimize?</h2>
+        <h2 className="mb-1 text-xl font-semibold">What can I help you with?</h2>
         <p className="text-sm text-muted-foreground">
-          Pick a template below or type your own request. Queries are dispatched to the MCP server.
+          Pick a capability. The MCP server and Chehab optimization agent handle the rest.
         </p>
       </div>
       <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-        {TILES.map((t) => (
+        {FUNCTIONALITIES.map((f) => (
           <Card
-            key={t.title}
-            onClick={() => onPick(t.prompt)}
+            key={f.id}
+            onClick={() => onPick(f)}
             className={cn(
               "cursor-pointer p-4 text-left transition-all hover:border-foreground/30 hover:bg-accent/40",
             )}
           >
             <div className="mb-2 flex items-center gap-2">
-              <t.Icon className="size-4 text-primary" />
-              <span className="font-medium">{t.title}</span>
+              <f.Icon className="size-4 text-primary" />
+              <span className="font-medium">{f.title}</span>
             </div>
-            <div className="text-xs text-muted-foreground line-clamp-2">{t.prompt}</div>
+            <div className="text-xs text-muted-foreground line-clamp-3">{f.description}</div>
           </Card>
         ))}
       </div>

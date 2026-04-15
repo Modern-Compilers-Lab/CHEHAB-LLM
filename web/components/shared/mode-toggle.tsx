@@ -15,7 +15,7 @@ interface ModeToggleProps {
 
 export function ModeToggle({ mode, onChange, liveAvailable = true, className }: ModeToggleProps) {
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider>
       <div className={cn("flex items-center gap-0.5 rounded-md border p-0.5", className)}>
         <Tooltip>
           <TooltipTrigger

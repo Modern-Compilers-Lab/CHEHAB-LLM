@@ -18,7 +18,7 @@ import { MapElitesGrid } from "@/components/d3/map-elites-grid";
 import { IslandView } from "@/components/solutions/4-evolve/island-view";
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { useReplay } from "@/lib/hooks/use-replay";
-import { getResult, getEvolveCheckpoint } from "@/lib/api";
+import { getResult, getEvolveCheckpoint, type CheckpointData } from "@/lib/api";
 import type { BenchmarkResult, ChatMessage, EvolutionTraceEntry, ReplayMode } from "@/lib/types";
 
 function newMessage(role: ChatMessage["role"], content: string, extras: Partial<ChatMessage> = {}): ChatMessage {
@@ -29,10 +29,7 @@ export default function Solution4Page() {
   const [mode, setMode] = useState<ReplayMode>("theater");
   const [selected, setSelected] = useState<string | null>(null);
   const [result, setResult] = useState<BenchmarkResult | null>(null);
-  const [checkpoint, setCheckpoint] = useState<{
-    nodes: Array<{ id: string; island?: number; parent_id?: string | null; generation?: number; metrics?: Record<string, number | null | undefined> }>;
-    edges: Array<{ source: string; target: string }>;
-  } | null>(null);
+  const [checkpoint, setCheckpoint] = useState<CheckpointData | null>(null);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const { data: benchmarks } = useBenchmarks("4-evolve");

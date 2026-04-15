@@ -23,7 +23,7 @@ import { EvolutionTree } from "@/components/d3/evolution-tree";
 import { MapElitesGrid } from "@/components/d3/map-elites-grid";
 import { PerformanceScatter } from "@/components/d3/performance-scatter";
 import { ProgramSidebar, type ProgramNode } from "@/components/solutions/4-evolve/program-sidebar";
-import { getAllResults, getEvolveCheckpoint } from "@/lib/api";
+import { getAllResults, getEvolveCheckpoint, type CheckpointData } from "@/lib/api";
 import type { BenchmarkResult } from "@/lib/types";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -47,11 +47,7 @@ export default function DashboardPage() {
     key: "combined_score",
     dir: "desc",
   });
-  const [checkpoint, setCheckpoint] = useState<{
-    archive: string[];
-    nodes: ProgramNode[];
-    edges: Array<{ source: string; target: string }>;
-  } | null>(null);
+  const [checkpoint, setCheckpoint] = useState<CheckpointData | null>(null);
   const [metric, setMetric] = useState("combined_score");
   const [highlightMode, setHighlightMode] = useState<HighlightMode>("none");
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
@@ -295,7 +291,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="ml-auto flex items-center gap-3">
                   <ControlGroup label="Metric">
-                    <Select value={metric} onValueChange={setMetric}>
+                    <Select value={metric} onValueChange={(v) => v && setMetric(v)}>
                       <SelectTrigger className="h-7 w-44 text-xs">
                         <SelectValue />
                       </SelectTrigger>
@@ -311,7 +307,7 @@ export default function DashboardPage() {
                   <ControlGroup label="Highlight">
                     <Select
                       value={highlightMode}
-                      onValueChange={(v) => setHighlightMode(v as HighlightMode)}
+                      onValueChange={(v) => v && setHighlightMode(v as HighlightMode)}
                     >
                       <SelectTrigger className="h-7 w-40 text-xs">
                         <SelectValue />
@@ -378,7 +374,7 @@ export default function DashboardPage() {
                             className="h-7 pl-8 text-xs"
                           />
                         </div>
-                        <Select value={nodeSort} onValueChange={(v) => setNodeSort(v as typeof nodeSort)}>
+                        <Select value={nodeSort} onValueChange={(v) => v && setNodeSort(v as typeof nodeSort)}>
                           <SelectTrigger className="h-7 w-32 text-xs">
                             <SelectValue />
                           </SelectTrigger>

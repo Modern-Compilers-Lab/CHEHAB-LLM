@@ -1,0 +1,360 @@
+"""Backend routes that integrate the Chehab PydanticAI agent + MCP direct tools.
+
+Four functionalities exposed to the web UI:
+  1. generate-dsl      - compile a named benchmark to verify the C++ DSL builds
+  2. verify-veclang    - local veclang parse + head/arity discovery
+  3. optimize-config   - agent Loop 1 compiler-parameter sweep
+  4. optimize-llm      - agent Loop 2 LLM-driven expression rewrites
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from ..config import WORKSPACE_ROOT
+
+router = APIRouter(prefix="/api/agent", tags=["agent"])
+
+AGENT_DIR = WORKSPACE_ROOT / "chehab-llm" / "agent"
+MCP_DIR = WORKSPACE_ROOT / "mcp"
+
+
+def _agent_cli() -> str:
+    """Return the chehab-agent command, preferring the installed binary."""
+    found = shutil.which("chehab-agent")
+    return found or f"{sys.executable} -m chehab_agent.cli"
+
+
+def _build_env() -> dict[str, str]:
+    env = os.environ.copy()
+    # Ensure source-based imports work even if packages are not pip-installed.
+    extra = os.pathsep.join([str(AGENT_DIR), str(MCP_DIR / "src")])
+    existing_pp = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = f"{extra}{os.pathsep}{existing_pp}" if existing_pp else extra
+    env.setdefault("CHEHAB_WORKSPACE_ROOT", str(WORKSPACE_ROOT))
+    return env
+
+
+async def _run_subprocess(
+    args: list[str], cwd: Path | None = None, timeout: float = 900.0
+) -> tuple[int, str, str]:
+    proc = await asyncio.create_subprocess_exec(
+        *args,
+        cwd=str(cwd or WORKSPACE_ROOT),
+        env=_build_env(),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+    except asyncio.TimeoutError:
+        proc.kill()
+        await proc.wait()
+        raise HTTPException(status_code=504, detail=f"Command timed out after {timeout}s")
+    return (
+        proc.returncode or 0,
+        stdout.decode("utf-8", errors="replace"),
+        stderr.decode("utf-8", errors="replace"),
+    )
+
+
+def _agent_cli_args() -> list[str]:
+    """Resolve the base argv for invoking chehab-agent.
+
+    Prefer the installed console script. Fall back to python -m chehab_agent.cli
+    using the current interpreter with PYTHONPATH pointing at the source tree.
+    """
+    found = shutil.which("chehab-agent")
+    if found:
+        return [found]
+    return [sys.executable, "-m", "chehab_agent.cli"]
+
+
+class ConfigStatus(BaseModel):
+    workspace_root: str
+    agent_installed: bool
+    mcp_server_installed: bool
+    pydantic_ai_available: bool
+    z3_available: bool
+    anthropic_key_set: bool
+    openai_key_set: bool
+    google_key_set: bool
+    openrouter_key_set: bool
+    benchmark_count: int
+
+
+@router.get("/status", response_model=ConfigStatus)
+def config_status() -> ConfigStatus:
+    """Report the state of the agent + MCP dependencies so the UI can warn early."""
+    try:
+        import pydantic_ai  # noqa: F401
+        pai = True
+    except ImportError:
+        pai = False
+    try:
+        import z3  # noqa: F401
+        z3_ok = True
+    except ImportError:
+        z3_ok = False
+    bench_dir = WORKSPACE_ROOT / "benchmarks"
+    bench_count = (
+        sum(1 for p in bench_dir.iterdir() if p.is_dir() and (p / "CMakeLists.txt").exists())
+        if bench_dir.exists()
+        else 0
+    )
+    return ConfigStatus(
+        workspace_root=str(WORKSPACE_ROOT),
+        agent_installed=shutil.which("chehab-agent") is not None,
+        mcp_server_installed=shutil.which("chehab-mcp-server") is not None,
+        pydantic_ai_available=pai,
+        z3_available=z3_ok,
+        anthropic_key_set=bool(os.environ.get("ANTHROPIC_API_KEY")),
+        openai_key_set=bool(os.environ.get("OPENAI_API_KEY")),
+        google_key_set=bool(os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")),
+        openrouter_key_set=bool(os.environ.get("OPENROUTER_API_KEY")),
+        benchmark_count=bench_count,
+    )
+
+
+class ListBenchmarksResponse(BaseModel):
+    benchmarks: list[str]
+
+
+@router.get("/list-benchmarks", response_model=ListBenchmarksResponse)
+async def list_benchmarks() -> ListBenchmarksResponse:
+    bench_dir = WORKSPACE_ROOT / "benchmarks"
+    if not bench_dir.exists():
+        return ListBenchmarksResponse(benchmarks=[])
+    names = [p.name for p in bench_dir.iterdir() if p.is_dir() and (p / "CMakeLists.txt").exists()]
+    return ListBenchmarksResponse(benchmarks=sorted(names))
+
+
+class GenerateDslRequest(BaseModel):
+    benchmark: str
+    slot_count: int = 4
+
+
+class GenerateDslResponse(BaseModel):
+    benchmark: str
+    slot_count: int
+    status: str
+    compile_ok: bool
+    stdout_tail: str
+    stderr_tail: str
+    error: str | None = None
+
+
+@router.post("/generate-dsl", response_model=GenerateDslResponse)
+async def generate_dsl(req: GenerateDslRequest) -> GenerateDslResponse:
+    bench_dir = WORKSPACE_ROOT / "benchmarks" / req.benchmark
+    if not bench_dir.exists():
+        raise HTTPException(status_code=404, detail=f"Benchmark '{req.benchmark}' not found")
+
+    # Use the agent's MCP client to call compile_benchmark - gives a clear one-shot check.
+    script = (
+        "import asyncio, json\n"
+        "from chehab_agent.mcp_client import build_chehab_mcp_server\n"
+        "from chehab_agent.settings import Settings\n"
+        "async def main():\n"
+        "    mcp = build_chehab_mcp_server(Settings())\n"
+        "    async with mcp:\n"
+        f"        out = await mcp.direct_call_tool('chehab.compile_benchmark', {{'benchmark': {req.benchmark!r}, 'slot_count': {req.slot_count}}})\n"
+        "        print(json.dumps(out, default=str))\n"
+        "asyncio.run(main())\n"
+    )
+    rc, out, err = await _run_subprocess([sys.executable, "-c", script], timeout=300.0)
+    compile_ok = rc == 0
+    return GenerateDslResponse(
+        benchmark=req.benchmark,
+        slot_count=req.slot_count,
+        status="ok" if compile_ok else "error",
+        compile_ok=compile_ok,
+        stdout_tail=out[-4000:],
+        stderr_tail=err[-4000:],
+        error=None if compile_ok else f"Compile failed (exit {rc})",
+    )
+
+
+class VerifyVeclangRequest(BaseModel):
+    expression: str
+
+
+class VerifyVeclangResponse(BaseModel):
+    expression: str
+    ok: bool
+    stage: str
+    head: str | None = None
+    arity: int | None = None
+    error: str | None = None
+
+
+@router.post("/verify-veclang", response_model=VerifyVeclangResponse)
+async def verify_veclang(req: VerifyVeclangRequest) -> VerifyVeclangResponse:
+    script = (
+        "import json\n"
+        "from chehab_agent.veclang.parser import parse_veclang, ParseError\n"
+        "from chehab_agent.veclang.grammar import VECLANG_HEADS\n"
+        f"expr = {req.expression!r}\n"
+        "try:\n"
+        "    ast = parse_veclang(expr)\n"
+        "    head = ast.head\n"
+        "    arity = len(ast.children)\n"
+        "    known = head in VECLANG_HEADS if head else False\n"
+        "    print(json.dumps({\n"
+        "        'ok': known,\n"
+        "        'stage': 'local_parse',\n"
+        "        'head': head,\n"
+        "        'arity': arity,\n"
+        "        'error': None if known else ('unknown head: ' + str(head)),\n"
+        "    }))\n"
+        "except ParseError as e:\n"
+        "    print(json.dumps({'ok': False, 'stage': 'local_parse', 'head': None, 'arity': None, 'error': str(e)}))\n"
+        "except Exception as e:\n"
+        "    print(json.dumps({'ok': False, 'stage': 'exception', 'head': None, 'arity': None, 'error': repr(e)}))\n"
+    )
+    rc, out, err = await _run_subprocess([sys.executable, "-c", script], timeout=30.0)
+    try:
+        payload = json.loads(out.strip().splitlines()[-1])
+    except Exception:
+        return VerifyVeclangResponse(
+            expression=req.expression,
+            ok=False,
+            stage="subprocess",
+            error=f"Agent unavailable (exit {rc}): {err.strip() or 'no output'}",
+        )
+    return VerifyVeclangResponse(expression=req.expression, **payload)
+
+
+class OptimizeConfigRequest(BaseModel):
+    benchmark: str
+    slot_count: int = 4
+    strategy: str = "stage_a"
+
+
+class OptimizeConfigResponse(BaseModel):
+    status: str
+    result: dict[str, Any] | None = None
+    error: str | None = None
+    stderr_tail: str | None = None
+
+
+@router.post("/optimize-config", response_model=OptimizeConfigResponse)
+async def optimize_config(req: OptimizeConfigRequest) -> OptimizeConfigResponse:
+    bench_dir = WORKSPACE_ROOT / "benchmarks" / req.benchmark
+    if not bench_dir.exists():
+        raise HTTPException(status_code=404, detail=f"Benchmark '{req.benchmark}' not found")
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", delete=False, dir=str(WORKSPACE_ROOT)
+    ) as fp:
+        out_path = Path(fp.name)
+    try:
+        args = [
+            *_agent_cli_args(),
+            "optimize-config",
+            "--benchmark",
+            req.benchmark,
+            "--slot-count",
+            str(req.slot_count),
+            "--strategy",
+            req.strategy,
+            "--out",
+            str(out_path),
+        ]
+        rc, _out, err = await _run_subprocess(args, timeout=1800.0)
+        if rc != 0 or not out_path.exists():
+            return OptimizeConfigResponse(
+                status="error",
+                error=f"Agent exited with code {rc}",
+                stderr_tail=err[-4000:],
+            )
+        payload = json.loads(out_path.read_text(encoding="utf-8"))
+        return OptimizeConfigResponse(status="ok", result=payload)
+    finally:
+        try:
+            out_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+class OptimizeLlmRequest(BaseModel):
+    expression: str
+    slot_count: int = 4
+    model: str | None = None
+    max_iterations: int = 2
+    max_candidates: int = 5
+    use_smt: bool = True
+    measure_execution: bool = True
+
+
+class OptimizeLlmResponse(BaseModel):
+    status: str
+    result: dict[str, Any] | None = None
+    error: str | None = None
+    stderr_tail: str | None = None
+
+
+@router.post("/optimize-llm", response_model=OptimizeLlmResponse)
+async def optimize_llm(req: OptimizeLlmRequest) -> OptimizeLlmResponse:
+    # Check for any LLM provider key before attempting.
+    if not any(
+        os.environ.get(k)
+        for k in (
+            "ANTHROPIC_API_KEY",
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "GEMINI_API_KEY",
+            "OPENROUTER_API_KEY",
+        )
+    ):
+        return OptimizeLlmResponse(
+            status="error",
+            error="No LLM provider API key configured. Set ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY, or OPENROUTER_API_KEY.",
+        )
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", delete=False, dir=str(WORKSPACE_ROOT)
+    ) as fp:
+        out_path = Path(fp.name)
+    try:
+        args = [
+            *_agent_cli_args(),
+            "optimize-llm",
+            "--expression",
+            req.expression,
+            "--slot-count",
+            str(req.slot_count),
+            "--max-iterations",
+            str(req.max_iterations),
+            "--max-candidates",
+            str(req.max_candidates),
+            "--out",
+            str(out_path),
+        ]
+        if req.model:
+            args.extend(["--model", req.model])
+        if not req.use_smt:
+            args.append("--no-smt")
+        if not req.measure_execution:
+            args.append("--no-execution")
+        rc, _out, err = await _run_subprocess(args, timeout=1800.0)
+        if rc != 0 or not out_path.exists():
+            return OptimizeLlmResponse(
+                status="error",
+                error=f"Agent exited with code {rc}",
+                stderr_tail=err[-4000:],
+            )
+        payload = json.loads(out_path.read_text(encoding="utf-8"))
+        return OptimizeLlmResponse(status="ok", result=payload)
+    finally:
+        try:
+            out_path.unlink(missing_ok=True)
+        except Exception:
+            pass

@@ -10,7 +10,6 @@ export interface EvolutionNode {
   parent_id?: string | null;
   generation?: number;
   metrics?: Record<string, number | null | undefined>;
-  [k: string]: unknown;
 }
 
 export interface EvolutionEdge {
@@ -144,9 +143,9 @@ export function EvolutionTree({
   );
 }
 
-function drag<T extends SimNode>(simulation: d3.Simulation<T, SimLink>) {
+function drag(simulation: d3.Simulation<SimNode, SimLink>) {
   return d3
-    .drag<SVGCircleElement, T>()
+    .drag<SVGCircleElement, SimNode>()
     .on("start", (event, d) => {
       if (!event.active) simulation.alphaTarget(0.3).restart();
       d.fx = d.x;
