@@ -50,13 +50,30 @@ class JobRecord:
         }
 
 
+_DEFAULT_MAX_ERROR_LENGTH = 5_000
+
+
+def _truncate(text: str, limit: int) -> str:
+    if limit <= 0 or len(text) <= limit:
+        return text
+    suffix = f"... [truncated {len(text) - limit} chars]"
+    return text[:limit] + suffix
+
+
 class JobManager:
     """Threaded background job manager with cooperative cancellation."""
 
-    def __init__(self, max_workers: int = 4) -> None:
+    def __init__(
+        self,
+        max_workers: int = 4,
+        max_error_length: int = _DEFAULT_MAX_ERROR_LENGTH,
+        shutdown_timeout_seconds: float = 10.0,
+    ) -> None:
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="chehab-mcp-job")
         self._jobs: dict[str, JobRecord] = {}
         self._lock = threading.Lock()
+        self._max_error_length = max_error_length
+        self._shutdown_timeout_seconds = shutdown_timeout_seconds
 
     def submit(
         self,
@@ -89,13 +106,20 @@ class JobManager:
                         record.status = JobState.SUCCEEDED
                         record.result = result
             except Exception as exc:  # pylint: disable=broad-except
+                try:
+                    exc_text = str(exc)
+                except Exception:  # pylint: disable=broad-except
+                    exc_text = f"<unrepresentable {type(exc).__name__}>"
+                exc_text = _truncate(exc_text, self._max_error_length)
                 with self._lock:
                     if record._cancel_event.is_set():
                         record.status = JobState.CANCELLED
-                        record.error = f"Job cancelled: {exc}"
+                        record.error = _truncate(
+                            f"Job cancelled: {exc_text}", self._max_error_length
+                        )
                     else:
                         record.status = JobState.FAILED
-                        record.error = str(exc)
+                        record.error = exc_text
             finally:
                 with self._lock:
                     record.finished_at = _utc_now()
@@ -127,7 +151,25 @@ class JobManager:
             return False
 
     def shutdown(self) -> None:
-        self._executor.shutdown(wait=False, cancel_futures=True)
+        # Signal cooperative cancellation to all in-flight jobs so long-running
+        # subprocess workers can exit promptly, then wait up to
+        # shutdown_timeout_seconds for the pool to drain.
+        with self._lock:
+            for record in self._jobs.values():
+                if record.status in {JobState.QUEUED, JobState.RUNNING}:
+                    record.cancellation_requested = True
+                    record._cancel_event.set()
+
+        def _wait_and_shutdown() -> None:
+            self._executor.shutdown(wait=True, cancel_futures=True)
+
+        waiter = threading.Thread(target=_wait_and_shutdown, name="chehab-mcp-shutdown", daemon=True)
+        waiter.start()
+        waiter.join(self._shutdown_timeout_seconds)
+        if waiter.is_alive():
+            # Best-effort: detach and stop waiting so the caller isn't pinned
+            # indefinitely by a runaway subprocess.
+            self._executor.shutdown(wait=False, cancel_futures=True)
 
 
 def _utc_now() -> str:

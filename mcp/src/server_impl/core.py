@@ -36,7 +36,11 @@ class ChehabMCPServer(CompletionMixin):
     def __init__(self, config: ServerConfig) -> None:
         self.config = config
         self.runner = ChehabRunner(config)
-        self.jobs = JobManager(max_workers=config.max_workers)
+        self.jobs = JobManager(
+            max_workers=config.max_workers,
+            max_error_length=config.max_error_message_length,
+            shutdown_timeout_seconds=config.job_shutdown_timeout_seconds,
+        )
         self.resources = ResourceProvider(self.runner, self.jobs)
         self.prompts = PromptProvider()
         self._initialize_received = False
@@ -265,7 +269,11 @@ class ChehabMCPServer(CompletionMixin):
         try:
             parsed = spec.args_model.model_validate(arguments)
         except PydanticValidationError as exc:
-            raise JsonRpcError(INVALID_PARAMS, "Invalid tool arguments", data=exc.errors()) from exc
+            raise JsonRpcError(
+                INVALID_PARAMS,
+                "Invalid tool arguments",
+                data=_summarize_validation_errors(exc),
+            ) from exc
 
         if hasattr(parsed, "timeout_seconds") and getattr(parsed, "timeout_seconds") is None:
             parsed = parsed.model_copy(update={"timeout_seconds": self.config.default_timeout_seconds})
@@ -294,7 +302,7 @@ class ChehabMCPServer(CompletionMixin):
             payload = {
                 "error": "Tool output did not match declared output schema",
                 "tool": name,
-                "details": exc.errors(),
+                "details": _summarize_validation_errors(exc),
             }
             payload = ToolErrorOutput.model_validate(payload).model_dump()
             return tool_error(payload)
@@ -348,6 +356,25 @@ class ChehabMCPServer(CompletionMixin):
         method = message.get("method")
         if not isinstance(method, str):
             raise JsonRpcError(INVALID_REQUEST, "method must be a string")
+
+
+_MAX_VALIDATION_ERRORS = 10
+
+
+def _summarize_validation_errors(exc: PydanticValidationError) -> dict[str, Any]:
+    errors = exc.errors()
+    summary = [
+        {
+            "loc": list(entry.get("loc", ())),
+            "msg": entry.get("msg", ""),
+            "type": entry.get("type", ""),
+        }
+        for entry in errors[:_MAX_VALIDATION_ERRORS]
+    ]
+    data: dict[str, Any] = {"error_count": len(errors), "errors": summary}
+    if len(errors) > _MAX_VALIDATION_ERRORS:
+        data["truncated"] = len(errors) - _MAX_VALIDATION_ERRORS
+    return data
 
 
 __all__ = ["ChehabMCPServer"]

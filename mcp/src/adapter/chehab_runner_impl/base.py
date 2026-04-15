@@ -9,6 +9,12 @@ import threading
 from pathlib import Path
 
 from config import ServerConfig
+from constants import (
+    HE_TEMPLATE_FILES,
+    HE_TEMPLATE_SUBDIR,
+    TEMP_SUBDIR_NAME,
+    VECLANG_RUNTIME_SUBPATH,
+)
 from errors import CommandExecutionError, ToolExecutionError, ValidationError
 from security import resolve_workspace_path, validate_benchmark_name
 from adapter.process import CommandResult, ProcessRunner
@@ -94,7 +100,7 @@ class RunnerBaseMixin:
             ) from exc
 
     def _create_temp_expression_file(self, expression: str) -> Path:
-        temp_dir = self.config.workspace_root / ".mcp_tmp"
+        temp_dir = self.config.workspace_root / TEMP_SUBDIR_NAME
         temp_dir.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", dir=temp_dir, suffix=".expr", delete=False, encoding="utf-8") as handle:
             handle.write(expression)
@@ -136,15 +142,14 @@ class RunnerBaseMixin:
         io_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def _copy_he_template_files(self, he_dir: Path) -> None:
-        template_dir = self.config.workspace_root / "benchmarks" / "veclang_runtime" / "he_template"
-        template_files = ("CMakeLists.txt", "main.cpp", "utils.cpp", "utils.hpp")
+        template_dir = self.config.workspace_root.joinpath(*VECLANG_RUNTIME_SUBPATH, HE_TEMPLATE_SUBDIR)
 
-        missing = [name for name in template_files if not (template_dir / name).exists()]
+        missing = [name for name in HE_TEMPLATE_FILES if not (template_dir / name).exists()]
         if missing:
             missing_files = ", ".join(missing)
             raise ValidationError(f"Missing HE template files in {template_dir}: {missing_files}")
 
-        for filename in template_files:
+        for filename in HE_TEMPLATE_FILES:
             shutil.copy2(template_dir / filename, he_dir / filename)
 
 

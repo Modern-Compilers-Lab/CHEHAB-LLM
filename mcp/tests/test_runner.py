@@ -8,7 +8,13 @@ from config import ServerConfig
 
 
 def _make_runner(root: Path) -> ChehabRunner:
-    config = ServerConfig.create(workspace_root=root)
+    # Tests assert on artifacts inside build/veclang_runs/<uuid>/, so disable
+    # post-run cleanup for the runner-level tests.
+    config = ServerConfig.create(
+        workspace_root=root,
+        cleanup_veclang_runs=False,
+        cleanup_tmp_files=False,
+    )
     return ChehabRunner(config)
 
 

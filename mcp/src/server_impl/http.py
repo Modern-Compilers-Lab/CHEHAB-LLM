@@ -6,7 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from config import ServerConfig
-from constants import DEFAULT_MAX_CONTENT_LENGTH
+from constants import (
+    DEFAULT_CLEANUP_TMP_FILES,
+    DEFAULT_CLEANUP_VECLANG_RUNS,
+    DEFAULT_MAX_CONTENT_LENGTH,
+    DEFAULT_TIMEOUT_SECONDS,
+)
 from jsonrpc import INVALID_REQUEST, PARSE_ERROR, make_error
 
 from .core import ChehabMCPServer
@@ -86,7 +91,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--workspace-root", default=".", help="Workspace root path")
     parser.add_argument("--build-dir", default="build", help="Build directory path (relative to workspace)")
     parser.add_argument("--egraphs-dir", default="egraphs", help="Egraphs directory path (relative to workspace)")
-    parser.add_argument("--default-timeout", type=float, default=1800.0, help="Default command timeout seconds")
+    parser.add_argument(
+        "--default-timeout",
+        type=float,
+        default=DEFAULT_TIMEOUT_SECONDS,
+        help="Default command timeout seconds",
+    )
     parser.add_argument("--max-output-bytes", type=int, default=2_000_000, help="Max bytes captured per stream")
     parser.add_argument(
         "--max-content-length",
@@ -95,6 +105,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Max accepted JSON-RPC Content-Length bytes",
     )
     parser.add_argument("--max-workers", type=int, default=4, help="Background worker pool size")
+    parser.add_argument(
+        "--cleanup-tmp-files",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_CLEANUP_TMP_FILES,
+        help="Delete per-call temp files (RL optimizer outputs) when work finishes",
+    )
+    parser.add_argument(
+        "--cleanup-veclang-runs",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_CLEANUP_VECLANG_RUNS,
+        help="Delete per-call build/veclang_runs/<uuid>/ directories when work finishes",
+    )
     return parser.parse_args(argv)
 
 
@@ -117,6 +139,8 @@ def main(argv: list[str] | None = None) -> None:
         max_output_bytes=args.max_output_bytes,
         max_content_length=args.max_content_length,
         max_workers=args.max_workers,
+        cleanup_tmp_files=args.cleanup_tmp_files,
+        cleanup_veclang_runs=args.cleanup_veclang_runs,
     )
     run_http_server(config=config, host=args.host, port=args.port)
 

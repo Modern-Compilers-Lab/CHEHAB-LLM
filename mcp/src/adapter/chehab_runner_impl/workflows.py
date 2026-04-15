@@ -5,7 +5,9 @@ from __future__ import annotations
 import json as _json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time as _time
 from datetime import datetime as _datetime, timezone as _timezone
@@ -13,7 +15,17 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from constants import ALLOWED_ARTIFACTS
+from constants import (
+    AGENTIC_TRACE_FILENAME,
+    ALLOWED_ARTIFACTS,
+    DEFAULT_AGENTIC_TRACE_DIR,
+    FHE_RL_MODULE,
+    MATPLOTLIB_CONFIG_SUBDIR,
+    TEMP_SUBDIR_NAME,
+    VECLANG_RUNS_SUBDIR,
+    VECLANG_RUNTIME_EXECUTABLE,
+    VECLANG_RUNTIME_SUBPATH,
+)
 from errors import ValidationError
 from security import resolve_workspace_path
 from adapter.process import CommandResult
@@ -27,8 +39,8 @@ from .parsing import (
 
 def _append_mcp_trace(entry: dict[str, Any]) -> None:
     """Append a structured trace line for agentic graph generation."""
-    trace_dir = os.environ.get("AGENTIC_TRACE_DIR", "results")
-    path = Path(trace_dir) / "agentic_mcp_trace.jsonl"
+    trace_dir = os.environ.get("AGENTIC_TRACE_DIR", DEFAULT_AGENTIC_TRACE_DIR)
+    path = Path(trace_dir) / AGENTIC_TRACE_FILENAME
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:
@@ -318,10 +330,9 @@ class RunnerWorkflowMixin:
 
         venv_python = self.config.workspace_root / ".venv_rl" / "bin" / "python"
         python_exe = str(venv_python) if venv_python.exists() else sys.executable
+        # Build PYTHONPATH from workspace-controlled paths only; do not
+        # inherit arbitrary entries from the server's environment.
         py_path_entries = [str(rl_dir), str(rl_dir / "pytrs")]
-        existing_py_path = os.environ.get("PYTHONPATH")
-        if existing_py_path:
-            py_path_entries.append(existing_py_path)
         py_path_value = ":".join(py_path_entries)
 
         temp_input_path: Path | None = None
@@ -333,17 +344,18 @@ class RunnerWorkflowMixin:
                 temp_input_path = self._create_temp_expression_file(expression or "")
                 input_path = temp_input_path
 
-            temp_dir = self.config.workspace_root / ".mcp_tmp"
+            temp_dir = self.config.workspace_root / TEMP_SUBDIR_NAME
             temp_dir.mkdir(parents=True, exist_ok=True)
             temp_output_path = temp_dir / f"rl_vectorized_{uuid4().hex}.txt"
 
+            mpl_config_dir = Path(tempfile.gettempdir()) / MATPLOTLIB_CONFIG_SUBDIR
             command = [
                 "env",
                 f"PYTHONPATH={py_path_value}",
-                "MPLCONFIGDIR=/tmp/matplotlib-chehab",
+                f"MPLCONFIGDIR={mpl_config_dir}",
                 python_exe,
                 "-m",
-                "fhe_rl",
+                FHE_RL_MODULE,
                 "--tokenizer_type",
                 tokenizer_type,
                 "run",
@@ -384,6 +396,12 @@ class RunnerWorkflowMixin:
         finally:
             if temp_input_path is not None and temp_input_path.exists():
                 temp_input_path.unlink(missing_ok=True)
+            if (
+                getattr(self.config, "cleanup_tmp_files", True)
+                and temp_output_path is not None
+                and temp_output_path.exists()
+            ):
+                temp_output_path.unlink(missing_ok=True)
 
     def run_veclang_expression(
         self,
@@ -395,13 +413,49 @@ class RunnerWorkflowMixin:
         input_values: dict[str, int | list[int]],
         timeout_seconds: float,
         cancel_event: threading.Event | None = None,
+        _keep_run_dir: bool = False,
     ) -> dict[str, Any]:
         expression_stripped = expression.strip()
         if not expression_stripped:
             raise ValidationError("Expression must not be empty")
 
         run_id = str(uuid4())
-        run_root = self.config.build_dir / "veclang_runs" / run_id
+        run_root = self.config.build_dir / VECLANG_RUNS_SUBDIR / run_id
+        success = False
+        try:
+            result = self._run_veclang_expression_core(
+                run_id=run_id,
+                run_root=run_root,
+                expression_stripped=expression_stripped,
+                vector_width=vector_width,
+                initial_ruleset=initial_ruleset,
+                input_slot_count=input_slot_count,
+                default_input_value=default_input_value,
+                input_values=input_values,
+                timeout_seconds=timeout_seconds,
+                cancel_event=cancel_event,
+            )
+            success = True
+            return result
+        finally:
+            cleanup_enabled = getattr(self.config, "cleanup_veclang_runs", True)
+            should_cleanup = cleanup_enabled and not _keep_run_dir
+            if (not success or should_cleanup) and run_root.exists():
+                shutil.rmtree(run_root, ignore_errors=True)
+
+    def _run_veclang_expression_core(
+        self,
+        run_id: str,
+        run_root: Path,
+        expression_stripped: str,
+        vector_width: int,
+        initial_ruleset: int,
+        input_slot_count: int,
+        default_input_value: int,
+        input_values: dict[str, int | list[int]],
+        timeout_seconds: float,
+        cancel_event: threading.Event | None,
+    ) -> dict[str, Any]:
         bench_dir = run_root / "bench"
         he_dir = bench_dir / "he"
         expression_file = run_root / "expression.txt"
@@ -434,7 +488,7 @@ class RunnerWorkflowMixin:
         )
         self._copy_he_template_files(he_dir)
 
-        runtime_exe = self.config.build_dir / "benchmarks" / "veclang_runtime" / "veclang_runtime"
+        runtime_exe = self.config.build_dir.joinpath(*VECLANG_RUNTIME_SUBPATH, VECLANG_RUNTIME_EXECUTABLE)
         if not runtime_exe.exists():
             raise ValidationError(
                 f"veclang_runtime executable not found at {runtime_exe}. "
@@ -513,23 +567,29 @@ class RunnerWorkflowMixin:
             input_values=input_values,
             timeout_seconds=timeout_seconds,
             cancel_event=cancel_event,
+            _keep_run_dir=True,
         )
 
         run_root = Path(single_run["run_root"])
-        he_main = run_root / "bench" / "he" / "build" / "main"
-        if not he_main.exists():
-            raise ValidationError(f"HE executable not found after initial run: {he_main}")
+        try:
+            he_main = run_root / "bench" / "he" / "build" / "main"
+            if not he_main.exists():
+                raise ValidationError(f"HE executable not found after initial run: {he_main}")
 
-        he_run_results: list[dict[str, Any]] = [single_run["he_run_result"]]
-        he_metrics_runs: list[dict[str, Any]] = [single_run["he_metrics"]]
-        latest_repeated_result: CommandResult | None = None
+            he_run_results: list[dict[str, Any]] = [single_run["he_run_result"]]
+            he_metrics_runs: list[dict[str, Any]] = [single_run["he_metrics"]]
+            latest_repeated_result: CommandResult | None = None
 
-        for _ in range(execution_runs - 1):
-            he_run_result = self._run([str(he_main)], he_main.parent, timeout_seconds, cancel_event)
-            he_metrics = parse_he_metrics(f"{he_run_result.stdout}\n{he_run_result.stderr}")
-            he_run_results.append(he_run_result.to_dict())
-            he_metrics_runs.append(he_metrics)
-            latest_repeated_result = he_run_result
+            for _ in range(execution_runs - 1):
+                he_run_result = self._run([str(he_main)], he_main.parent, timeout_seconds, cancel_event)
+                he_metrics = parse_he_metrics(f"{he_run_result.stdout}\n{he_run_result.stderr}")
+                he_run_results.append(he_run_result.to_dict())
+                he_metrics_runs.append(he_metrics)
+                latest_repeated_result = he_run_result
+        except BaseException:
+            if run_root.exists():
+                shutil.rmtree(run_root, ignore_errors=True)
+            raise
 
         execution_values = [
             float(metrics["execution_time_ms"])
@@ -555,7 +615,7 @@ class RunnerWorkflowMixin:
             with self._state_lock:
                 self._global_logs["run_veclang_expression_repeated"] = latest_repeated_result
 
-        return {
+        result = {
             "mode": "veclang_seal_execution_repeated",
             "run_id": single_run["run_id"],
             "run_root": single_run["run_root"],
@@ -571,6 +631,11 @@ class RunnerWorkflowMixin:
             "he_metrics_runs": he_metrics_runs,
             "he_metrics_mean": mean_metrics,
         }
+
+        if getattr(self.config, "cleanup_veclang_runs", True) and run_root.exists():
+            shutil.rmtree(run_root, ignore_errors=True)
+
+        return result
 
     def get_benchmark_artifact(self, benchmark: str, artifact: str) -> dict[str, Any] | str:
         bench = self._validated_benchmark(benchmark)
