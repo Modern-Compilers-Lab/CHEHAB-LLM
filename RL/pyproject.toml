@@ -19,6 +19,7 @@ dependencies = [
     "pandas>=3.0",
     "matplotlib>=3.10",
     "python-dotenv>=1.2",
+    "pytrs",
 ]
 
 # Pick exactly one at sync time:
@@ -48,4 +49,10 @@ explicit = true
 torch = [
     { index = "pytorch-cpu",   extra = "cpu" },
     { index = "pytorch-cu121", extra = "cu121" },
+]
+pytrs = { workspace = true, editable = true }
+
+[tool.uv.workspace]
+members = [
+    "pytrs",
 ]

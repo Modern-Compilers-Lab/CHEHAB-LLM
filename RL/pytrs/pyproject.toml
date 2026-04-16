@@ -5,5 +5,11 @@ requires-python = ">=3.12"
 dependencies = []
 
 [build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.backends._legacy:_Backend"
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Flat layout: the .py files sit at the package root (no nested pytrs/pytrs/),
+# so we map the package name to the current directory explicitly.
+[tool.setuptools]
+packages = ["pytrs"]
+package-dir = { "pytrs" = "." }

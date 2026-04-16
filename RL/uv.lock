@@ -18,6 +18,12 @@ conflicts = [[
     { package = "rl", extra = "cu121" },
 ]]
 
+[manifest]
+members = [
+    "pytrs",
+    "rl",
+]
+
 [[package]]
 name = "absl-py"
 version = "2.4.0"
@@ -1392,6 +1398,11 @@ wheels = [
 ]
 
 [[package]]
+name = "pytrs"
+version = "0.1.0"
+source = { editable = "pytrs" }
+
+[[package]]
 name = "pyyaml"
 version = "6.0.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1476,6 +1487,7 @@ dependencies = [
     { name = "pandas" },
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
+    { name = "pytrs" },
     { name = "sb3-contrib" },
     { name = "stable-baselines3" },
     { name = "tensorboard" },
@@ -1503,6 +1515,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=3.0" },
     { name = "pydantic-settings", specifier = ">=2.13" },
     { name = "python-dotenv", specifier = ">=1.2" },
+    { name = "pytrs", editable = "pytrs" },
     { name = "sb3-contrib", specifier = ">=2.8" },
     { name = "stable-baselines3", specifier = ">=2.8" },
     { name = "tensorboard", specifier = ">=2.20" },
@@ -1621,7 +1634,7 @@ resolution-markers = [
     "sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-2-rl-cpu' and extra != 'extra-2-rl-cu121'",
 ]
 dependencies = [
-    { name = "mpmath" },
+    { name = "mpmath", marker = "extra == 'extra-2-rl-cpu' or extra != 'extra-2-rl-cu121'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/83/d3/803453b36afefb7c2bb238361cd4ae6125a569b4db67cd9e79846ba2d68c/sympy-1.14.0.tar.gz", hash = "sha256:d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517", size = 7793921, upload-time = "2025-04-27T18:05:01.611Z" }
 wheels = [
