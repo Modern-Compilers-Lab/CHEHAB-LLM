@@ -1,6 +1,51 @@
 [project]
 name = "rl"
 version = "0.1.0"
-description = "Add your description here"
-requires-python = ">=3.12"
-dependencies = []
+description = "Reinforcement learning experiments with LLM-driven agents (stable-baselines3 + LangChain/LangGraph)."
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "gymnasium>=1.2",
+    "stable-baselines3>=2.8",
+    "sb3-contrib>=2.8",
+    "langchain>=1.2",
+    "langchain-community>=0.4",
+    "langchain-experimental>=0.4",
+    "langchain-openai>=1.1",
+    "langgraph>=1.1",
+    "tensorboard>=2.20",
+    "openai>=2.32",
+    "pydantic-settings>=2.13",
+    "pandas>=3.0",
+    "matplotlib>=3.10",
+    "python-dotenv>=1.2",
+]
+
+# Pick exactly one at sync time:
+#   uv sync --extra cpu     # local / laptop
+#   uv sync --extra cu121   # Jubail HPC (CUDA 12.1)
+[project.optional-dependencies]
+cpu = ["torch>=2.9"]
+# cu121 wheels stopped at torch 2.5.1 — PyTorch moved to cu124+ for newer releases.
+cu121 = ["torch>=2.3,<2.6"]
+
+[tool.uv]
+conflicts = [
+    [{ extra = "cpu" }, { extra = "cu121" }],
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu",   extra = "cpu" },
+    { index = "pytorch-cu121", extra = "cu121" },
+]
