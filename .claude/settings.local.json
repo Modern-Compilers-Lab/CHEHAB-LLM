@@ -50,7 +50,12 @@
       "Bash(ls results/opencode_fhe_optimizer_tools_only_raw__openrouter_moonshotai_kimi-k2-thinking/018_0019_hamming_dist_4.*)",
       "Bash(ls results/opencode_fhe_optimizer_tools_only_raw__openrouter_moonshotai_kimi-k2-thinking/*.json)",
       "Bash(python3)",
-      "Bash(python3 -c \"import ast; ast.parse\\(open\\('scripts/run_opencode_fhe_benchmarks.py'\\).read\\(\\)\\); print\\('syntax ok'\\)\")"
+      "Bash(python3 -c \"import ast; ast.parse\\(open\\('scripts/run_opencode_fhe_benchmarks.py'\\).read\\(\\)\\); print\\('syntax ok'\\)\")",
+      "Bash(awk -F',' 'NR>1 {print $2}' /home/khaled/dev/chehab/results/all_vs_egraph_rl_benchmarks.csv)",
+      "Bash(awk -F',' 'NR>1 {print $3}' /home/khaled/dev/chehab/results/all_vs_egraph_rl_benchmarks.csv)",
+      "Bash(awk -F',' 'NR>1 {print $1\"|\"$2}' /home/khaled/dev/chehab/results/all_vs_egraph_rl_benchmarks.csv)",
+      "Bash(awk -F'|' '{print $1}')",
+      "Bash(python -)"
     ]
   }
 }

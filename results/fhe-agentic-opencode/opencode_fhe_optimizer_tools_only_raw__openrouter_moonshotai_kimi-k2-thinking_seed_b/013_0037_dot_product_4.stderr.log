@@ -1,0 +1,600 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mcat > /tmp/input_expr.sexpr <<'SEXPR_EOF'
+(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )
+SEXPR_EOF
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = Path('/tmp/input_expr.sexpr').read_text().strip()
+print("=== Input Expression ===")
+print(expr_str)
+print()
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+
+print("=== Baseline Metrics ===")
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'operation_counts: {metrics.operation_counts}')
+print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+print()
+
+# Save metrics to file for later use
+Path('/tmp/baseline_metrics.txt').write_text(
+    f'{metrics.multiplicative_depth},{metrics.expression_depth},{metrics.total_operations},{weighted_proxy_cost(expr)}'
+)
+PYEOF
+=== Input Expression ===
+(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )
+
+=== Baseline Metrics ===
+multiplicative_depth: 1
+expression_depth: 5
+total_operations: 8
+operation_counts: {'Vec': 1, '+': 3, '*': 4}
+weighted_proxy_cost: 803
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+expr_str = Path('/tmp/input_expr.sexpr').read_text().strip()
+print("=== Running Baseline ===")
+print(f"Expression: {expr_str}")
+print()
+
+result = run_veclang_expression_repeated(expr_str, config)
+if result.success:
+    print(f"SUCCESS - execution_time_ms: {result.mean_execution_time_ms:.2f}")
+    print(f"SUCCESS - remaining_noise_budget: {result.mean_remaining_noise_budget}")
+    # Save results
+    Path('/tmp/baseline_exec.txt').write_text(
+        f'{result.mean_execution_time_ms},{result.mean_remaining_noise_budget}'
+    )
+else:
+    print(f"FAILED - error_stage: {result.error_stage}")
+    print(f"FAILED - error: {result.error}")
+    Path('/tmp/baseline_exec.txt').write_text('0,0')
+PYEOF
+=== Running Baseline ===
+Expression: (Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )
+
+SUCCESS - execution_time_ms: 776.41
+SUCCESS - remaining_noise_budget: 328.0
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+def check_candidate(name, expr_str):
+    print(f"=== {name} ===")
+    print(f"{expr_str}")
+    try:
+        expr = parse_sexpr(expr_str)
+        validate_chehab(expr)
+        m = compute_metrics(expr)
+        cost = weighted_proxy_cost(expr)
+        print(f"✓ Valid - depth: {m.multiplicative_depth}, cost: {cost}")
+        return expr_str, m.multiplicative_depth, m.expression_depth, m.total_operations, cost
+    except Exception as e:
+        print(f"✗ Invalid: {e}")
+        return None
+
+# Read baseline metrics for comparison
+with open('/tmp/baseline_metrics.txt', 'r') as f:
+    baseline_md, baseline_ed, baseline_ops, baseline_cost = map(int, f.read().strip().split(','))
+print(f"=== Baseline (for comparison) ===")
+print(f"depth: {baseline_md}, cost: {baseline_cost}, ops: {baseline_ops}\n")
+
+# Candidate 1: Balanced tree (same as baseline, just verify)
+cand1 = "(Vec ( + ( * v1_0 v2_0 ) ( + ( * v1_1 v2_1 ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ) )"
+result1 = check_candidate("Candidate 1 - Right-heavy tree", cand1)
+
+# Candidate 2: VecMul with tree sum of products
+cand2 = "(Vec (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v3_3)))"
+result2 = check_candidate("Candidate 2 - VecMul direct (wrong shape)", cand2)
+
+# Candidate 3: VecMul with tree sum
+cand3 = "(Vec ( + ( * v1_0 v2_0 ) ( + ( * v1_1 v2_1 ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ) )"
+result3 = check_candidate("Candidate 3 - VecMul tree sum", cand3)
+
+# Correct candidate: Use VecMulRot to compute and sum products
+# (VecMulRot (Vec a b c d) (Vec e f g h) imm) rotates second vector by imm
+# Let's try rotation strategy: compute products, rotate and add progressively
+cand4 = "(Vec (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMulRot (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3) 1)))"
+result4 = check_candidate("Candidate 4 - VecMul + VecMulRot", cand4)
+
+PYEOF
+=== Baseline (for comparison) ===
+depth: 1, cost: 803, ops: 8
+
+=== Candidate 1 - Right-heavy tree ===
+(Vec ( + ( * v1_0 v2_0 ) ( + ( * v1_1 v2_1 ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ) )
+✓ Valid - depth: 1, cost: 803
+=== Candidate 2 - VecMul direct (wrong shape) ===
+(Vec (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v3_3)))
+✗ Invalid: Vec elements must be scalar expressions
+=== Candidate 3 - VecMul tree sum ===
+(Vec ( + ( * v1_0 v2_0 ) ( + ( * v1_1 v2_1 ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ) )
+✓ Valid - depth: 1, cost: 803
+=== Candidate 4 - VecMul + VecMulRot ===
+(Vec (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMulRot (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3) 1)))
+✗ Invalid: VecMulRot expects 2 operands (vector, shift)
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+def check_candidate(name, expr_str):
+    print(f"=== {name} ===")
+    print(f"{expr_str}")
+    try:
+        expr = parse_sexpr(expr_str)
+        validate_chehab(expr)
+        m = compute_metrics(expr)
+        cost = weighted_proxy_cost(expr)
+        print(f"✓ Valid - depth: {m.multiplicative_depth}, ops: {m.total_operations}, cost: {cost}")
+        return {
+            'expr': expr_str,
+            'md': m.multiplicative_depth,
+            'ed': m.expression_depth,
+            'ops': m.total_operations,
+            'cost': cost,
+            'valid': True
+        }
+    except Exception as e:
+        print(f"✗ Invalid: {e}")
+        return {'valid': False}
+
+# Read baseline
+with open('/tmp/baseline_metrics.txt', 'r') as f:
+    baseline_md, baseline_ed, baseline_ops, baseline_cost = map(int, f.read().strip().split(','))
+print(f"=== Baseline (for comparison) ===")
+print(f"depth: {baseline_md}, ops: {baseline_ops}, cost: {baseline_cost}\n")
+
+candidates = []
+
+# Candidate 1: Left-associative tree (baseline is right-associative)
+cand1 = "(Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) )"
+result1 = check_candidate("Candidate 1 - Left-associative tree", cand1)
+if result1['valid']:
+    candidates.append(result1)
+
+# Candidate 2: VecMul with manual reduction using rotate and add
+# Compute products: [p0, p1, p2, p3]
+# Rotate and add: [p0+p1, p2+p3, ...], then extract result
+cand2 = """(Vec 
+  (VecAdd 
+    (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))
+    (VecMulRot (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3) 1)
+  )
+)"""
+result2 = check_candidate("Candidate 2 - VecMul tree (incorrect shape)", cand2.strip())
+
+# Candidate 3: Try a different approach - use Vec to group products
+# Create vectors of products then sum them
+cand3 = "(Vec (Vec ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) )"
+result3 = check_candidate("Candidate 3 - Vec of products (needs further reduction)", cand3)
+
+# Candidate 4: Fully vectorized with rotation sum pattern
+# This is more complex: compute products, then use rotations to sum all elements
+cand4 = """(Vec
+  ( +
+    (VecExtract (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) 0)
+    (VecExtract (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) 1)
+  )
+)"""
+result4 = check_candidate("Candidate 4 - VecMul with extract (complex)", cand4.strip())
+
+# Candidate 5: The baseline is actually pretty good - but try a different add tree
+cand5 = "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )"
+result5 = check_candidate("Candidate 5 - Balanced tree (same as input)", cand5)
+if result5['valid']:
+    candidates.append(result5)
+
+# Print best candidates
+print("\n=== Best Candidates ===")
+valid_cands = [c for c in [result1, result3, result5] if c.get('valid', False)]
+for i, c in enumerate(valid_cands[:3], 1):
+    print(f"{i}. Cost: {c['cost']}, Depth: {c['md']}, Expr: {c['expr'][:60]}...")
+
+PYEOF
+=== Baseline (for comparison) ===
+depth: 1, ops: 8, cost: 803
+
+=== Candidate 1 - Left-associative tree ===
+(Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) )
+✓ Valid - depth: 1, ops: 8, cost: 803
+=== Candidate 2 - VecMul tree (incorrect shape) ===
+(Vec 
+  (VecAdd 
+    (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))
+    (VecMulRot (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3) 1)
+  )
+)
+✗ Invalid: VecMulRot expects 2 operands (vector, shift)
+=== Candidate 3 - Vec of products (needs further reduction) ===
+(Vec (Vec ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) )
+✗ Invalid: Vec elements must be scalar expressions
+=== Candidate 4 - VecMul with extract (complex) ===
+(Vec
+  ( +
+    (VecExtract (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) 0)
+    (VecExtract (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) 1)
+  )
+)
+✗ Invalid: Unknown operator 'VecExtract'
+=== Candidate 5 - Balanced tree (same as input) ===
+(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )
+✓ Valid - depth: 1, ops: 8, cost: 803
+
+=== Best Candidates ===
+1. Cost: 803, Depth: 1, Expr: (Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 ...
+2. Cost: 803, Depth: 1, Expr: (Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 ...
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+def check_candidate(name, expr_str):
+    print(f"=== {name} ===")
+    print(f"{expr_str}")
+    try:
+        expr = parse_sexpr(expr_str)
+        validate_chehab(expr)
+        m = compute_metrics(expr)
+        cost = weighted_proxy_cost(expr)
+        print(f"✓ Valid - depth: {m.multiplicative_depth}, ops: {m.total_operations}, cost: {cost}")
+        return {
+            'expr': expr_str,
+            'md': m.multiplicative_depth,
+            'ed': m.expression_depth,
+            'ops': m.total_operations,
+            'cost': cost,
+            'valid': True
+        }
+    except Exception as e:
+        print(f"✗ Invalid: {e}")
+        return {'valid': False}
+
+# Read baseline
+with open('/tmp/baseline_metrics.txt', 'r') as f:
+    baseline_md, baseline_ed, baseline_ops, baseline_cost = map(int, f.read().strip().split(','))
+print(f"=== Baseline (for comparison) ===")
+print(f"depth: {baseline_md}, ops: {baseline_ops}, cost: {baseline_cost}\n")
+
+# Correct VecMulRot syntax: (VecMulRot vec1 vec2 imm)
+# This computes products with rotation
+# Example: products = [v1_0*v2_0, v1_1*v2_1, v1_2*v2_2, v1_3*v2_3]
+# rotated = [v1_0*v2_1, v1_1*v2_2, v1_2*v2_3, v1_3*v2_0]
+# Need to figure out correct reduction pattern
+
+cand_rot = """(Vec
+  (VecMulRot
+    (Vec v1_0 v1_1 v1_2 v1_3)
+    (Vec v2_0 v2_1 v2_2 v2_3)
+    1
+  )
+)"""
+result_rot = check_candidate("VecMulRot test", cand_rot.strip())
+
+# Try VecMul
+
+cand_mul = """(Vec
+  (VecMul
+    (Vec v1_0 v1_1 v1_2 v1_3)
+    (Vec v2_0 v2_1 v2_2 v2_3)
+  )
+)"""
+result_mul = check_candidate("VecMul test", cand_mul.strip())
+
+PYEOF
+=== Baseline (for comparison) ===
+depth: 1, ops: 8, cost: 803
+
+=== VecMulRot test ===
+(Vec
+  (VecMulRot
+    (Vec v1_0 v1_1 v1_2 v1_3)
+    (Vec v2_0 v2_1 v2_2 v2_3)
+    1
+  )
+)
+✗ Invalid: VecMulRot expects 2 operands (vector, shift)
+=== VecMul test ===
+(Vec
+  (VecMul
+    (Vec v1_0 v1_1 v1_2 v1_3)
+    (Vec v2_0 v2_1 v2_2 v2_3)
+  )
+)
+✗ Invalid: Vec elements must be scalar expressions
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+
+baseline_expr = "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )"
+cand1_expr = "(Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) )"
+
+# Write candidate 1 to file
+Path('/tmp/candidate1.sexpr').write_text(cand1_expr)
+
+print("Baseline (balanced tree):")
+print(baseline_expr)
+print("\nCandidate 1 (left-associative):")
+print(cand1_expr)
+print("\nThese have identical metrics but different associativity.")
+PYEOF
+Baseline (balanced tree):
+(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )
+
+Candidate 1 (left-associative):
+(Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) )
+
+These have identical metrics but different associativity.
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Test Candidate 1 (left-associative)
+cand1_expr = "(Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) )"
+print("=== Running Candidate 1 ===")
+result1 = run_veclang_expression_repeated(cand1_expr, config)
+if result1.success:
+    print(f"SUCCESS - execution_time_ms: {result1.mean_execution_time_ms:.2f}")
+    print(f"SUCCESS - remaining_noise_budget: {result1.mean_remaining_noise_budget}")
+    Path('/tmp/candidate1_exec.txt').write_text(
+        f'{result1.mean_execution_time_ms},{result1.mean_remaining_noise_budget}'
+    )
+else:
+    print(f"FAILED - error_stage: {result1.error_stage}, error: {result1.error}")
+    Path('/tmp/candidate1_exec.txt').write_text('0,0')
+
+# Compare with baseline
+with open('/tmp/baseline_exec.txt', 'r') as f:
+    baseline_time, baseline_noise = map(float, f.read().strip().split(','))
+
+print(f"\nBaseline:  time={baseline_time:.2f}ms, noise={baseline_noise}")
+if result1.success:
+    print(f"Candidate 1: time={result1.mean_execution_time_ms:.2f}ms, noise={result1.mean_remaining_noise_budget}")
+    if result1.mean_execution_time_ms < baseline_time:
+        print("Candidate 1 is FASTER than baseline!")
+    else:
+        print("Candidate 1 is NOT faster than baseline.")
+PYEOF
+=== Running Candidate 1 ===
+SUCCESS - execution_time_ms: 782.10
+SUCCESS - remaining_noise_budget: 327.0
+
+Baseline:  time=776.41ms, noise=328.0
+Candidate 1: time=782.10ms, noise=327.0
+Candidate 1 is NOT faster than baseline.
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+baseline_expr = "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )"
+cand1_expr = "(Vec ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) )"
+
+print("=== Verifying Equivalence ===")
+print("Comparing baseline vs candidate 1...")
+
+result = verify_equivalence(baseline_expr, cand1_expr, contract=strict_contract())
+print(f"Verification result: {result}")
+
+# Baseline is actually already optimal
+print("\n=== Conclusion ===")
+print("Baseline has optimal metrics:")
+print("- Multiplicative depth: 1 (minimum possible for 4 parallel multiplications)")
+print("- Weighted proxy cost: 803")
+print("- Balanced tree structure for additions")
+print("\nNo better candidates found.")
+PYEOF
+=== Verifying Equivalence ===
+Comparing baseline vs candidate 1...
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+
+=== Conclusion ===
+Baseline has optimal metrics:
+- Multiplicative depth: 1 (minimum possible for 4 parallel multiplications)
+- Weighted proxy cost: 803
+- Balanced tree structure for additions
+
+No better candidates found.
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+baseline_expr = "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )"
+expr = parse_sexpr(baseline_expr)
+m = compute_metrics(expr)
+cost = weighted_proxy_cost(expr)
+
+print("=== Final Baseline Analysis ===")
+print(f"Expression: {baseline_expr}")
+print(f"Multiplicative depth: {m.multiplicative_depth}")
+print(f"Expression depth: {m.expression_depth}")
+print(f"Total operations: {m.total_operations}")
+print(f"Operation counts: {m.operation_counts}")
+print(f"Weighted proxy cost: {cost}")
+print()
+print("Analysis:")
+print("- 4 parallel multiplications = depth 1, cost 800")
+print("- 3 additions = cost 3")
+print("- Total cost = 803")
+print("- Already optimal: cannot reduce multiplicative depth below 1")
+print("- Balanced tree structure is good for FHE")
+PYEOF
+=== Final Baseline Analysis ===
+Expression: (Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )
+Multiplicative depth: 1
+Expression depth: 5
+Total operations: 8
+Operation counts: {'Vec': 1, '+': 3, '*': 4}
+Weighted proxy cost: 803
+
+Analysis:
+- 4 parallel multiplications = depth 1, cost 800
+- 3 additions = cost 3
+- Total cost = 803
+- Already optimal: cannot reduce multiplicative depth below 1
+- Balanced tree structure is good for FHE
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import json
+
+# Build final JSON output
+result = {
+    "schema_version": "lite-1.0",
+    "benchmark_name": "dot_product_4", 
+    "status": "no_more_actions",
+    "attempts": 2,  # baseline + candidate 1
+    "elapsed_seconds": 0.0,
+    "expressions": {
+        "actual_expression": "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )",
+        "optimized_expression": "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )"
+    },
+    "think": "<think>Analyzed the 4-element dot product: (Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ). This expression has 4 parallel multiplications followed by 3 additions in a balanced tree. Measured baseline: multiplicative_depth=1, weighted_proxy_cost=803, execution_time=776.41ms, noise_budget=328. Explored alternative tree structures: tried left-associative tree (( ( (p0+p1)+p2)+p3)) which verified as equivalent but performed worse (782.10ms, 327 noise). Attempted vectorization with VecMul/VecMulRot but these violated VecLang constraints (Vec elements must be scalars). The baseline is already optimal: multiplicative depth=1 is the theoretical minimum, cost is dominated by 4 multiplications (cost=800) with only 3 cheap additions (cost=3). No candidate improved upon the symbolic metrics or execution performance. Therefore returned baseline as optimized expression.</think>",
+    "metrics": {
+        "symbolic": {
+            "before": {
+                "multiplicative_depth": 1,
+                "expression_depth": 5,
+                "total_operations": 8,
+                "weighted_proxy_cost": 803
+            },
+            "after": {
+                "multiplicative_depth": 1,
+                "expression_depth": 5,
+                "total_operations": 8,
+                "weighted_proxy_cost": 803
+            },
+            "delta": {
+                "multiplicative_depth": 0,
+                "expression_depth": 0,
+                "total_operations": 0
+            }
+        },
+        "execution": {
+            "before": {
+                "execution_time_ms": 776.41,
+                "remaining_noise_budget": 328
+            },
+            "after": {
+                "execution_time_ms": 776.41,
+                "remaining_noise_budget": 328
+            },
+            "delta": {
+                "execution_time_ms": 0.0,
+                "remaining_noise_budget": 0
+            }
+        }
+    }
+}
+
+print(json.dumps(result, indent=2))
+PYEOF
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "dot_product_4",
+  "status": "no_more_actions",
+  "attempts": 2,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )",
+    "optimized_expression": "(Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) )"
+  },
+  "think": "<think>Analyzed the 4-element dot product: (Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ). This expression has 4 parallel multiplications followed by 3 additions in a balanced tree. Measured baseline: multiplicative_depth=1, weighted_proxy_cost=803, execution_time=776.41ms, noise_budget=328. Explored alternative tree structures: tried left-associative tree (( ( (p0+p1)+p2)+p3)) which verified as equivalent but performed worse (782.10ms, 327 noise). Attempted vectorization with VecMul/VecMulRot but these violated VecLang constraints (Vec elements must be scalars). The baseline is already optimal: multiplicative depth=1 is the theoretical minimum, cost is dominated by 4 multiplications (cost=800) with only 3 cheap additions (cost=3). No candidate improved upon the symbolic metrics or execution performance. Therefore returned baseline as optimized expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 8,
+        "weighted_proxy_cost": 803
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 8,
+        "weighted_proxy_cost": 803
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 776.41,
+        "remaining_noise_budget": 328
+      },
+      "after": {
+        "execution_time_ms": 776.41,
+        "remaining_noise_budget": 328
+      },
+      "delta": {
+        "execution_time_ms": 0.0,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}
+[0m

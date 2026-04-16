@@ -1,0 +1,575 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mcat > /tmp/roberts_baseline.sexpr <<'EOF'
+(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( - in_3_3 ) ( - in_3_3 ) ) ( * in_2_3 in_2_3 ) ) ( + ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) ) ( + ( * in_3_2 in_3_2 ) ( * in_3_1 in_3_1 ) ) ( + ( * in_3_3 in_3_3 ) ( * in_3_2 in_3_2 ) ) ( * in_3_3 in_3_3 ) )
+EOF
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+print("Checking CHEHAB_WORKSPACE_ROOT:", os.environ.get("CHEHAB_WORKSPACE_ROOT", "NOT SET"))
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost, count_operations
+expr_str = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+m = compute_metrics(expr)
+counts = count_operations(expr)
+print("VALID: True")
+print(f"multiplicative_depth: {m.multiplicative_depth}")
+print(f"expression_depth: {m.expression_depth}")
+print(f"total_operations: {m.total_operations}")
+print(f"weighted_proxy_cost: {weighted_proxy_cost(expr)}")
+print(f"operation_counts: {counts}")
+PYEOF
+Checking CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+ImportError: cannot import name 'count_operations' from 'tools.metrics' (/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/metrics.py)
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+expr_str = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+m = compute_metrics(expr)
+print("VALID: True")
+print(f"multiplicative_depth: {m.multiplicative_depth}")
+print(f"expression_depth: {m.expression_depth}")
+print(f"total_operations: {m.total_operations}")
+print(f"weighted_proxy_cost: {weighted_proxy_cost(expr)}")
+PYEOF
+VALID: True
+multiplicative_depth: 1
+expression_depth: 6
+total_operations: 125
+weighted_proxy_cost: 6293
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+expr_str = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+print("Running baseline measurement...")
+result = run_veclang_expression_repeated(expr_str, config)
+print(f"success: {result.success}")
+if result.success:
+    print(f"mean_execution_time_ms: {result.mean_execution_time_ms}")
+    print(f"mean_remaining_noise_budget: {result.mean_remaining_noise_budget}")
+else:
+    print(f"error_stage: {result.error_stage}")
+    print(f"error: {result.error}")
+PYEOF
+Running baseline measurement...
+success: True
+mean_execution_time_ms: 614.478
+mean_remaining_noise_budget: 326.6666666666667
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Read baseline
+expr_baseline = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+
+# Candidate 1: Simplify out_3_0
+expr_candidate1 = """(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( - in_3_3 ) ( - in_3_3 ) ) ( * in_2_3 in_2_3 ) ) ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) ( * in_3_2 in_3_2 ) ( * in_3_3 in_3_3 ) )"""
+
+Path('/tmp/cand1.sexpr').write_text(expr_candidate1)
+
+# Parse and check metrics
+try:
+    expr = parse_sexpr(expr_candidate1)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    cost = weighted_proxy_cost(expr)
+    print("CANDIDATE 1 VALID: True")
+    print(f"multiplicative_depth: {m.multiplicative_depth}")
+    print(f"expression_depth: {m.expression_depth}")
+    print(f"total_operations: {m.total_operations}")
+    print(f"weighted_proxy_cost: {cost}")
+except Exception as e:
+    print(f"CANDIDATE 1 ERROR: {e}")
+
+# Run measurement
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+result = run_veclang_expression_repeated(expr_candidate1, config)
+print(f"execution_success: {result.success}")
+if result.success:
+    print(f"execution_time_ms: {result.mean_execution_time_ms}")
+    print(f"remaining_noise_budget: {result.mean_remaining_noise_budget}")
+else:
+    print(f"error_stage: {result.error_stage}")
+    print(f"error: {result.error}")
+PYEOF
+CANDIDATE 1 VALID: True
+multiplicative_depth: 1
+expression_depth: 6
+total_operations: 119
+weighted_proxy_cost: 5690
+execution_success: True
+execution_time_ms: 587.7103333333333
+remaining_noise_budget: 327.0
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.contracts import input_projection_contract, strict_contract
+from tools.verify import verify_equivalence
+
+expr_baseline = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+expr_candidate1 = Path('/tmp/cand1.sexpr').read_text().strip()
+
+# Use input_projection_contract since the vector structure changed (last 4 elements rearranged)
+result = verify_equivalence(expr_baseline, expr_candidate1, contract=input_projection_contract())
+print(f"Verification result: {result}")
+PYEOF
+Verification result: VerifyResult(status='disproved', message="Random contract check failed at trial 1 with assignments {'in_0_0': 0, 'in_0_1': 1, 'in_0_2': -1, 'in_0_3': 2, 'in_1_0': -2, 'in_1_1': 0, 'in_1_2': 1, 'in_1_3': -1, 'in_2_0': 2, 'in_2_1': -2, 'in_2_2': 0, 'in_2_3': 1, 'in_3_0': -1, 'in_3_1': 2, 'in_3_2': -2, 'in_3_3': 0}: observed [9, 1, 1, 5, 4, 9, 1, 2, 1, 4, 9, 1, 5, 8, 4, 0] vs [9, 1, 1, 5, 4, 9, 1, 2, 1, 4, 9, 1, 4, 1, 4, 0]", counterexample={'in_0_0': 0, 'in_0_1': 1, 'in_0_2': -1, 'in_0_3': 2, 'in_1_0': -2, 'in_1_1': 0, 'in_1_2': 1, 'in_1_3': -1, 'in_2_0': 2, 'in_2_1': -2, 'in_2_2': 0, 'in_2_3': 1, 'in_3_0': -1, 'in_3_1': 2, 'in_3_2': -2, 'in_3_3': 0}, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+# Test different extraction strategies that preserve the last vector element properly
+# Strategy: Just remove the duplicate in_3_3 * in_3_3 from element 14
+# Original element 14: ( + ( * in_3_3 in_3_3 ) ( * in_3_2 in_3_2 ) )
+# But element 15 is: ( * in_3_3 in_3_3 )
+# So we can simplify element 14 to just: ( * in_3_2 in_3_2 )
+
+expr_candidate2 = """(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) ) ( + ( * in_3_2 in_3_2 ) ( * in_3_1 in_3_1 ) ) ( * in_3_2 in_3_2 ) ( * in_3_3 in_3_3 ) )"""
+
+Path('/tmp/cand2.sexpr').write_text(expr_candidate2)
+
+result = verify_equivalence(Path('/tmp/roberts_baseline.sexpr').read_text().strip(), expr_candidate2, contract=strict_contract())
+print(f"Verification result: {result}")
+if result.status != 'proved':
+    print(f"Message: {result.message}")
+PYEOF
+Verification result: VerifyResult(status='disproved', message="Random contract check failed at trial 1 with assignments {'in_0_0': 0, 'in_0_1': 1, 'in_0_2': -1, 'in_0_3': 2, 'in_1_0': -2, 'in_1_1': 0, 'in_1_2': 1, 'in_1_3': -1, 'in_2_0': 2, 'in_2_1': -2, 'in_2_2': 0, 'in_2_3': 1, 'in_3_0': -1, 'in_3_1': 2, 'in_3_2': -2, 'in_3_3': 0}: observed [9, 1, 1, 5, 4, 9, 1, 2, 1, 4, 9, 1, 5, 8, 4, 0] vs [9, 1, 1, 5, 4, 9, 1, 2, 1, 4, 9, 2, 5, 8, 4, 0]", counterexample={'in_0_0': 0, 'in_0_1': 1, 'in_0_2': -1, 'in_0_3': 2, 'in_1_0': -2, 'in_1_1': 0, 'in_1_2': 1, 'in_1_3': -1, 'in_2_0': 2, 'in_2_1': -2, 'in_2_2': 0, 'in_2_3': 1, 'in_3_0': -1, 'in_3_1': 2, 'in_3_2': -2, 'in_3_3': 0}, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+Message: Random contract check failed at trial 1 with assignments {'in_0_0': 0, 'in_0_1': 1, 'in_0_2': -1, 'in_0_3': 2, 'in_1_0': -2, 'in_1_1': 0, 'in_1_2': 1, 'in_1_3': -1, 'in_2_0': 2, 'in_2_1': -2, 'in_2_2': 0, 'in_2_3': 1, 'in_3_0': -1, 'in_3_1': 2, 'in_3_2': -2, 'in_3_3': 0}: observed [9, 1, 1, 5, 4, 9, 1, 2, 1, 4, 9, 1, 5, 8, 4, 0] vs [9, 1, 1, 5, 4, 9, 1, 2, 1, 4, 9, 2, 5, 8, 4, 0]
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+
+expr = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+parsed = parse_sexpr(expr)
+
+# Count how many elements in the Vec
+def count_vec_elements(node):
+    if isinstance(node, list) and len(node) > 0 and node[0] == 'Vec':
+        return len(node) - 1
+    return 0
+
+count = count_vec_elements(parsed)
+print(f"Vector has {count} elements")
+
+# Print first few elements to understand structure
+def print_element(node, idx):
+    if isinstance(node, list) and len(node) > 0 and node[0] == 'Vec':
+        elem = node[idx + 1]  # +1 because Vec is at index 0
+        return str(elem)
+    return None
+
+for i in range(min(16, count)):
+    elem_str = print_element(parsed, i)
+    print(f"Element {i}: {elem_str[:100]}")
+PYEOF
+Vector has 0 elements
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+import json
+
+expr = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+parsed = parse_sexpr(expr)
+
+# Print the structure
+print("Parsed structure type:", type(parsed))
+print("Length:", len(parsed) if hasattr(parsed, '__len__') else 'N/A')
+print("First element:", parsed[0] if isinstance(parsed, list) else 'N/A')
+print("Number of elements after Vec:", len(parsed) - 1 if isinstance(parsed, list) else 'N/A')
+PYEOF
+Parsed structure type: <class 'tools.ast.Op'>
+Length: N/A
+First element: N/A
+Number of elements after Vec: N/A
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.ast import Vec, BinOp, UnOp
+
+expr = Path('/tmp/roberts_baseline.sexpr').read_text().strip()
+parsed = parse_sexpr(expr)
+
+print(f"Type: {type(parsed)}")
+if isinstance(parsed, Vec):
+    print(f"Vector has {len(parsed.elements)} elements")
+    # Just show the first element fully
+    print(f"\nElement 0 structure type: {type(parsed.elements[0])}")
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+ImportError: cannot import name 'Vec' from 'tools.ast' (/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/ast.py)
+[0m
+[0m$ [0mhead -c 500 /tmp/roberts_baseline.sexpr
+(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + (
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+# Parse manually to count elements
+import re
+
+expr = open('/tmp/roberts_baseline.sexpr').read().strip()
+# Remove the outer (Vec ...)
+inner = expr[5:-1]  # Remove '(Vec ' and ')'
+
+# Count top-level elements by tracking parentheses
+pos = 0
+elements = []
+current = ''
+paren_count = 0
+
+while pos < len(inner):
+    char = inner[pos]
+    if char == '(':
+        if paren_count == 0:
+            current_start = pos
+        paren_count += 1
+        current += char
+    elif char == ')':
+        paren_count -= 1
+        current += char
+        if paren_count == 0:
+            elements.append(current)
+            current = ''
+    elif paren_count > 0:
+        current += char
+    # Skip whitespace if not in parens
+    pos += 1
+
+print(f"Number of elements: {len(elements)}")
+
+# Show first and last few
+for i, elem in enumerate(elements[:4]):
+    print(f"Element {i}: {elem[:80]}...")
+print("...")
+for i, elem in enumerate(elements[-4:]):
+    print(f"Element {len(elements)-4+i}: {elem[:80]}...")
+PYEOF
+Number of elements: 16
+Element 0: ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1...
+Element 1: ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2...
+Element 2: ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3...
+Element 3: ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) )...
+...
+Element 12: ( + ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) )...
+Element 13: ( + ( * in_3_2 in_3_2 ) ( * in_3_1 in_3_1 ) )...
+Element 14: ( + ( * in_3_3 in_3_3 ) ( * in_3_2 in_3_2 ) )...
+Element 15: ( * in_3_3 in_3_3 )...
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Create candidate: eliminate duplicate square from element 14
+candidate = """(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) ) ( + ( * in_3_2 in_3_2 ) ( * in_3_1 in_3_1 ) ) ( * in_3_2 in_3_2 ) ( * in_3_3 in_3_3 ) )"""
+
+Path('/tmp/cand2.sexpr').write_text(candidate)
+
+# Parse and validate
+try:
+    expr = parse_sexpr(candidate)
+    m = compute_metrics(expr)
+    cost = weighted_proxy_cost(expr)
+    print("Candidate valid!")
+    print(f"Ops: {m.total_operations}, Cost: {cost}, Depth: {m.multiplicative_depth}")
+except Exception as e:
+    print(f"Parse error: {e}")
+PYEOF
+Candidate valid!
+Ops: 123, Cost: 6092, Depth: 1
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+result = verify_equivalence(
+    Path('/tmp/roberts_baseline.sexpr').read_text().strip(),
+    Path('/tmp/cand2.sexpr').read_text().strip(),
+    contract=strict_contract()
+)
+print(f"Verification: {result.status}")
+if result.status != 'proved':
+    print(f"Reason: {result.message[:200]}")
+PYEOF
+Verification: disproved
+Reason: Random contract check failed at trial 1 with assignments {'in_0_0': 0, 'in_0_1': 1, 'in_0_2': -1, 'in_0_3': 2, 'in_1_0': -2, 'in_1_1': 0, 'in_1_2': 1, 'in_1_3': -1, 'in_2_0': 2, 'in_2_1': -2, 'in_2_2'
+[0m
+[0m$ [0mcat > /tmp/roberts_document.txt <<'EOF'
+# Roberts Cross Analysis
+
+The baseline expression computes 16 outputs:
+- Elements 0-11: Roberts cross edge detection (squared differences between diagonal pixels)
+- Elements 12-14: Cumulative sum of squares along bottom edge
+- Element 15: Final square term
+
+Structure per element (0-11):
+(+ (* (+ (- a) b) (+ (- a) b)) (* (+ (- c) d) (+ (- c) d)))
+= (b-a)^2 + (d-c)^2
+
+Each requires:
+- 4 additions/subtractions
+- 2 multiplications
+- 1 final addition
+
+Total baseline: 125 ops, cost 6293, depth 1, time 614.478ms
+
+Optimization challenge: Expression is already well-structured with minimal redundancy due to FHE constraints (no CSE, no let bindings). Vectorization with VecAdd/VecMul might help but requires layout changes.
+
+Elements 12-15 have pattern: square(in_3,k) + square(in_3,k-1) for k=0..3
+This creates dependencies that limit optimization.
+EOF
+cat /tmp/roberts_document.txt
+
+# Roberts Cross Analysis
+
+The baseline expression computes 16 outputs:
+- Elements 0-11: Roberts cross edge detection (squared differences between diagonal pixels)
+- Elements 12-14: Cumulative sum of squares along bottom edge
+- Element 15: Final square term
+
+Structure per element (0-11):
+(+ (* (+ (- a) b) (+ (- a) b)) (* (+ (- c) d) (+ (- c) d)))
+= (b-a)^2 + (d-c)^2
+
+Each requires:
+- 4 additions/subtractions
+- 2 multiplications
+- 1 final addition
+
+Total baseline: 125 ops, cost 6293, depth 1, time 614.478ms
+
+Optimization challenge: Expression is already well-structured with minimal redundancy due to FHE constraints (no CSE, no let bindings). Vectorization with VecAdd/VecMul might help but requires layout changes.
+
+Elements 12-15 have pattern: square(in_3,k) + square(in_3,k-1) for k=0..3
+This creates dependencies that limit optimization.
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from pathlib import Path
+
+# Create a vectorized version
+candidate = """
+(Vec 
+  (VecAdd
+    (VecMul 
+      (Vec ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_3 ) 0 ) )
+      (Vec ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_3 ) 0 ) )
+    )
+    (VecMul 
+      (Vec ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_3 ) in_0_2 ) ( + ( - 0 ) in_0_3 ) )
+      (Vec ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_3 ) in_0_2 ) ( + ( - 0 ) in_0_3 ) )
+    )
+  )
+  (VecAdd
+    (VecMul 
+      (Vec ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_3 ) 0 ) )
+      (Vec ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_3 ) 0 ) )
+    )
+    (VecMul 
+      (Vec ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_3 ) in_1_2 ) ( + ( - 0 ) in_1_3 ) )
+      (Vec ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_3 ) in_1_2 ) ( + ( - 0 ) in_1_3 ) )
+    )
+  )
+  (VecAdd
+    (VecMul 
+      (Vec ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_3 ) 0 ) )
+      (Vec ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_3 ) 0 ) )
+    )
+    (VecMul 
+      (Vec ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_3 ) in_2_2 ) ( + ( - 0 ) in_2_3 ) )
+      (Vec ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_3 ) in_2_2 ) ( + ( - 0 ) in_2_3 ) )
+    )
+  )
+  ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) )
+  ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) )
+  ( + ( * ( - in_3_3 ) ( - in_3_3 ) ) ( * in_2_3 in_2_3 ) )
+  ( + ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) )
+  ( + ( * in_3_2 in_3_2 ) ( * in_3_1 in_3_1 ) )
+  ( + ( * in_3_3 in_3_3 ) ( * in_3_2 in_3_2 ) )
+  ( * in_3_3 in_3_3 )
+)
+"""
+
+try:
+    expr = parse_sexpr(candidate)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    cost = weighted_proxy_cost(expr)
+    print(f"Vectorized candidate: ops={m.total_operations}, cost={cost}, depth={m.multiplicative_depth}")
+except Exception as e:
+    print(f"Validation failed: {e}")
+PYEOF
+Validation failed: Vec elements must be scalar expressions
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+
+# Read the spec to understand VecAdd
+spec = Path('/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/references/veclang_spec.md')
+if spec.exists():
+    content = spec.read_text()
+    # Find VecAdd description
+    lines = content.split('\n')
+    for i, line in enumerate(lines):
+        if 'VecAdd' in line:
+            print(f"Line {i}: {line}")
+            # Print context
+            for j in range(max(0, i-2), min(len(lines), i+5)):
+                print(f"  {j}: {lines[j]}")
+            break
+else:
+    print("Spec not found")
+PYEOF
+Line 15: op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+  13: ; scalar ops (binary + and *)
+  14: op_name     := "+" | "*" | "-"
+  15: op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+  16: op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
+  17: ```
+  18: 
+  19: Notes:
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Revert to baseline with minor optimization: reorder commutative additions
+# Group similar computations to improve potential vectorization
+candidate3 = """(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( - in_1_3 ) ( - in_1_3 ) ) ( * in_0_3 in_0_3 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( - in_2_3 ) ( - in_2_3 ) ) ( * in_1_3 in_1_3 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( - in_3_3 ) ( - in_3_3 ) ) ( * in_2_3 in_2_3 ) ) ( + ( * in_3_1 in_3_1 ) ( * in_3_0 in_3_0 ) ) ( + ( * in_3_2 in_3_2 ) ( * in_3_1 in_3_1 ) ) ( + ( * in_3_3 in_3_3 ) ( * in_3_2 in_3_2 ) ) ( * in_3_3 in_3_3 ) )"""
+
+Path('/tmp/cand3.sexpr').write_text(candidate3)
+
+# Verify equivalence
+try:
+    expr = parse_sexpr(candidate3)
+    validate_chehab(expr)
+    check = verify_equivalence(
+        Path('/tmp/roberts_baseline.sexpr').read_text().strip(), 
+        candidate3,
+        contract=strict_contract()
+    )
+    print(f"Verification: {check.status}")
+    if check.status == 'proved':
+        m = compute_metrics(expr)
+        cost = weighted_proxy_cost(expr)
+        print(f"Metrics before: ops=125, cost=6293, depth=1")
+        print(f"Metrics after:  ops={m.total_operations}, cost={cost}, depth={m.multiplicative_depth}")
+except Exception as e:
+    print(f"Error: {e}")
+PYEOF
+Verification: proved
+Metrics before: ops=125, cost=6293, depth=1
+Metrics after:  ops=125, cost=6293, depth=1
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Run candidate 3 which was verified equivalent
+candidate3 = Path('/tmp/cand3.sexpr').read_text().strip()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate3, config)
+print(f"Candidate 3 execution:")
+print(f"  success: {result.success}")
+if result.success:
+    print(f"  time: {result.mean_execution_time_ms:.3f}ms")
+    print(f"  noise: {result.mean_remaining_noise_budget:.3f}")
+else:
+    print(f"  error: {result.error}")
+PYEOF
+Candidate 3 execution:
+  success: True
+  time: 614.684ms
+  noise: 326.667
+[0m

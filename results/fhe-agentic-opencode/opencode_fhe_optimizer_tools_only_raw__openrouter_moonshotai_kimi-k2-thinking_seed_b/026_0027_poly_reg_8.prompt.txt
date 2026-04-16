@@ -1,0 +1,74 @@
+Load the fhe-optimizer-tools-only skill and follow its workflow for this
+VecLang / FHE expression optimization task.
+
+Benchmark ID: poly_reg_8
+Input expression:
+(Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ) ( + c1_2 ( + c2_2 ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ) ( + c1_3 ( + c2_3 ( * c0_3 ( + c3_3 ( * c0_3 c4_3 ) ) ) ) ) ( + c1_4 ( + c2_4 ( * c0_4 ( + c3_4 ( * c0_4 c4_4 ) ) ) ) ) ( + c1_5 ( + c2_5 ( * c0_5 ( + c3_5 ( * c0_5 c4_5 ) ) ) ) ) ( + c1_6 ( + c2_6 ( * c0_6 ( + c3_6 ( * c0_6 c4_6 ) ) ) ) ) ( + c1_7 ( + c2_7 ( * c0_7 ( + c3_7 ( * c0_7 c4_7 ) ) ) ) ) )
+
+HARD WORKFLOW LIMITS (critical — do not exceed):
+
+0. Every step that touches state MUST be an actual bash tool call that
+   invokes python3 against the skill's tools/ modules. Do NOT narrate what
+   you would do — invoke the tool. If a bash call fails (permission denied,
+   ParseError, anything), do NOT give up — fix the command and retry. Only
+   stop calling tools once you have enough data to emit the final JSON.
+1. Run ONE baseline measurement with
+   tools/veclang_runner.py::run_veclang_expression_repeated. Record metrics.
+2. Propose AT MOST 3 optimized candidates.
+3. For each candidate, parse + check metrics; only run the HE runner on it
+   if its symbolic metrics (multiplicative_depth, weighted_proxy_cost) look
+   better than the current best.
+4. After at most 3 candidates, STOP. Even if you suspect a better one
+   exists, you MUST stop and emit the final JSON.
+5. Do NOT retry a candidate that failed to parse or failed verify_equivalence
+   — move on. If all 3 fail, return the baseline as the optimized expression
+   with status="no_more_actions".
+6. If the baseline measurement itself fails (veclang_runner build/exec
+   error), STILL emit the final JSON with the symbolic metrics you can
+   compute, status="no_more_actions", and nulls/zeros in execution.* —
+   never end a run with prose-only output.
+
+FINAL MESSAGE FORMAT — this is not optional:
+
+Your final assistant message must be a single valid JSON object and
+NOTHING else. No prose. No markdown fences. No commentary before or after.
+Inside every JSON string, replace real newlines with the two-character
+escape sequence \n. Do not emit <think> tags outside the JSON's "think"
+string field.
+
+Use exactly this schema (lite-1.0), filling every field with your real
+measurements — do not leave nulls where a value is available:
+
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_8",
+  "status": "ok" or "no_more_actions",
+  "attempts": <integer, candidates tried including the chosen one>,
+  "elapsed_seconds": <float, your own timing if available, else 0>,
+  "expressions": {
+    "actual_expression": "<the input expression verbatim>",
+    "optimized_expression": "<the best candidate you found, or actual_expression if none beat baseline>"
+  },
+  "think": "<brief reasoning (<= 2000 chars) explaining the transformation you picked>",
+  "metrics": {
+    "symbolic": {
+      "before": {"multiplicative_depth": <int>, "expression_depth": <int>, "total_operations": <int>, "weighted_proxy_cost": <int>},
+      "after":  {"multiplicative_depth": <int>, "expression_depth": <int>, "total_operations": <int>, "weighted_proxy_cost": <int>},
+      "delta":  {"multiplicative_depth": <int>, "expression_depth": <int>, "total_operations": <int>}
+    },
+    "execution": {
+      "before": {"execution_time_ms": <float>, "remaining_noise_budget": <int>},
+      "after":  {"execution_time_ms": <float>, "remaining_noise_budget": <int>},
+      "delta":  {"execution_time_ms": <float>, "remaining_noise_budget": <int>}
+    }
+  }
+}
+
+If you did not find an improvement over baseline, set:
+  - status = "no_more_actions"
+  - optimized_expression = actual_expression
+  - metrics.*.after = metrics.*.before
+  - metrics.*.delta = all zeros
+
+When you are ready to emit the final JSON, STOP using tools and output only
+the JSON object. That single JSON object is the whole assistant message.

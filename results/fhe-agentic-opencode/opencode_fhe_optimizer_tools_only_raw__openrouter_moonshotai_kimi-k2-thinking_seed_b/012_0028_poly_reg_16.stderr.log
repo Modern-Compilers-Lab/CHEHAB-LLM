@@ -1,0 +1,333 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mcat > /tmp/poly_reg_16_baseline.sexpr <<'SEXPR_EOF'
+(Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ) ( + c1_2 ( + c2_2 ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ) ( + c1_3 ( + c2_3 ( * c0_3 ( + c3_3 ( * c0_3 c4_3 ) ) ) ) ) ( + c1_4 ( + c2_4 ( * c0_4 ( + c3_4 ( * c0_4 c4_4 ) ) ) ) ) ( + c1_5 ( + c2_5 ( * c0_5 ( + c3_5 ( * c0_5 c4_5 ) ) ) ) ) ( + c1_6 ( + c2_6 ( * c0_6 ( + c3_6 ( * c0_6 c4_6 ) ) ) ) ) ( + c1_7 ( + c2_7 ( * c0_7 ( + c3_7 ( * c0_7 c4_7 ) ) ) ) ) ( + c1_8 ( + c2_8 ( * c0_8 ( + c3_8 ( * c0_8 c4_8 ) ) ) ) ) ( + c1_9 ( + c2_9 ( * c0_9 ( + c3_9 ( * c0_9 c4_9 ) ) ) ) ) ( + c1_10 ( + c2_10 ( * c0_10 ( + c3_10 ( * c0_10 c4_10 ) ) ) ) ) ( + c1_11 ( + c2_11 ( * c0_11 ( + c3_11 ( * c0_11 c4_11 ) ) ) ) ) ( + c1_12 ( + c2_12 ( * c0_12 ( + c3_12 ( * c0_12 c4_12 ) ) ) ) ) ( + c1_13 ( + c2_13 ( * c0_13 ( + c3_13 ( * c0_13 c4_13 ) ) ) ) ) ( + c1_14 ( + c2_14 ( * c0_14 ( + c3_14 ( * c0_14 c4_14 ) ) ) ) ) ( + c1_15 ( + c2_15 ( * c0_15 ( + c3_15 ( * c0_15 c4_15 ) ) ) ) ) )
+SEXPR_EOF
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Read the expression
+expr_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+print("Expression:", expr_str[:100] + "...")
+
+# Parse and validate
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    print("✓ Parsed and validated successfully")
+except Exception as e:
+    print(f"✗ Parse/validation error: {e}")
+    sys.exit(1)
+
+# Compute metrics
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print(f"Multiplicative depth: {metrics.multiplicative_depth}")
+print(f"Expression depth: {metrics.expression_depth}")
+print(f"Total operations: {metrics.total_operations}")
+print(f"Weighted proxy cost: {proxy_cost}")
+print("Operation counts:")
+for op, count in sorted(metrics.operation_counts.items()):
+    print(f"  {op}: {count}")
+PYEOF
+Expression: (Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1...
+✓ Parsed and validated successfully
+Multiplicative depth: 2
+Expression depth: 7
+Total operations: 81
+Weighted proxy cost: 6448
+Operation counts:
+  *: 32
+  +: 48
+  Vec: 1
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import os
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Load expression
+expr_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+
+# Setup runner config
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    vector_width=None,  # infer from expression
+    input_slot_count=1,  # one logical scalar per input
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Run baseline
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f"✓ Baseline execution successful")
+    print(f"Mean execution time: {result.mean_execution_time_ms:.2f} ms")
+    print(f"Mean remaining noise budget: {result.mean_remaining_noise_budget}")
+    print(f"Std dev execution time: {result.std_execution_time_ms:.2f} ms")
+else:
+    print(f"✗ Baseline execution failed at stage: {result.error_stage}")
+    print(f"Error: {result.error}")
+    # Continue anyway - we'll emit nulls for execution metrics
+PYEOF
+✓ Baseline execution successful
+Mean execution time: 419.14 ms
+Mean remaining noise budget: 296.0
+Traceback (most recent call last):
+  File "<stdin>", line 27, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'std_execution_time_ms'. Did you mean: 'mean_execution_time_ms'?
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Read baseline expression
+baseline_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+
+# Candidate 1: Reorder additions to be more balanced
+# Original per-lane: (+ c1_i (+ c2_i (* c0_i (+ c3_i (* c0_i c4_i)))))
+# Optimized: (+ (+ c1_i c2_i) (+ (* c0_i c3_i) (* (* c0_i c0_i) c4_i)))
+candidate1_per_lane = "(+ (+ c1_{i} c2_{i}) (+ (* c0_{i} c3_{i}) (* (* c0_{i} c0_{i}) c4_{i})))"
+candidate1_lanes = " ".join(candidate1_per_lane.format(i=i) for i in range(16))
+candidate1_str = f"(Vec {candidate1_lanes})"
+
+# Write candidate
+Path('/tmp/poly_reg_16_candidate1.sexpr').write_text(candidate1_str)
+
+# Parse and validate try:
+try:
+    expr1 = parse_sexpr(candidate1_str)
+    validate_chehab(expr1)
+    m1 = compute_metrics(expr1)
+    p1 = weighted_proxy_cost(expr1)
+    print("✓ Candidate 1 parsed and validated")
+    print(f"  Multiplicative depth: {m1.multiplicative_depth}")
+    print(f"  Expression depth: {m1.expression_depth}")
+    print(f"  Total operations: {m1.total_operations}")
+    print(f"  Weighted proxy cost: {p1}")
+except Exception as e:
+    print(f"✗ Candidate 1 error: {e}")
+PYEOF
+✓ Candidate 1 parsed and validated
+  Multiplicative depth: 2
+  Expression depth: 6
+  Total operations: 97
+  Weighted proxy cost: 9648
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Read baseline expression
+baseline_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+
+# Candidate 2: Keep same structure but make it more explicit/flattened
+# This might help with certain optimizations
+# (+ c1_i (+ c2_i (+ (* c0_i c3_i) (* c0_i (* c0_i c4_i)))))
+candidate2_per_lane = "(+ c1_{i} (+ c2_{i} (+ (* c0_{i} c3_{i}) (* c0_{i} (* c0_{i} c4_{i})))))"
+candidate2_lanes = " ".join(candidate2_per_lane.format(i=i) for i in range(16))
+candidate2_str = f"(Vec {candidate2_lanes})"
+
+# Write candidate
+Path('/tmp/poly_reg_16_candidate2.sexpr').write_text(candidate2_str)
+
+# Parse and validate
+try:
+    expr2 = parse_sexpr(candidate2_str)
+    validate_chehab(expr2)
+    m2 = compute_metrics(expr2)
+    p2 = weighted_proxy_cost(expr2)
+    print("✓ Candidate 2 parsed and validated")
+    print(f"  Multiplicative depth: {m2.multiplicative_depth}")
+    print(f"  Expression depth: {m2.expression_depth}")
+    print(f"  Total operations: {m2.total_operations}")
+    print(f"  Weighted proxy cost: {p2}")
+except Exception as e:
+    print(f"✗ Candidate 2 error: {e}")
+PYEOF
+✓ Candidate 2 parsed and validated
+  Multiplicative depth: 2
+  Expression depth: 7
+  Total operations: 97
+  Weighted proxy cost: 9648
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+import os
+
+# Load candidate 1
+candidate1_str = Path('/tmp/poly_reg_16_candidate1.sexpr').read_text().strip()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result1 = run_veclang_expression_repeated(candidate1_str, config)
+
+if result1.success:
+    print(f"✓ Candidate 1 execution successful")
+    print(f"Mean execution time: {result1.mean_execution_time_ms:.2f} ms")
+    print(f"Mean remaining noise budget: {result1.mean_remaining_noise_budget}")
+else:
+    print(f"✗ Candidate 1 execution failed: {result1.error}")
+PYEOF
+✓ Candidate 1 execution successful
+Mean execution time: 557.51 ms
+Mean remaining noise budget: 296.0
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Read baseline expression
+baseline_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+
+# Candidate 3: Compute c0*c0 first
+# (+ c1_i (+ c2_i (+ (* c0_i c3_i) (* c4_i (* c0_i c0_i)))))
+candidate3_per_lane = "(+ c1_{i} (+ c2_{i} (+ (* c0_{i} c3_{i}) (* c4_{i} (* c0_{i} c0_{i})))))"
+candidate3_lanes = " ".join(candidate3_per_lane.format(i=i) for i in range(16))
+candidate3_str = f"(Vec {candidate3_lanes})"
+
+# Write candidate
+Path('/tmp/poly_reg_16_candidate3.sexpr').write_text(candidate3_str)
+
+# Parse and validate
+try:
+    expr3 = parse_sexpr(candidate3_str)
+    validate_chehab(expr3)
+    m3 = compute_metrics(expr3)
+    p3 = weighted_proxy_cost(expr3)
+    print("✓ Candidate 3 parsed and validated")
+    print(f"  Multiplicative depth: {m3.multiplicative_depth}")
+    print(f"  Expression depth: {m3.expression_depth}")
+    print(f"  Total operations: {m3.total_operations}")
+    print(f"  Weighted proxy cost: {p3}")
+except Exception as e:
+    print(f"✗ Candidate 3 error: {e}")
+PYEOF
+✓ Candidate 3 parsed and validated
+  Multiplicative depth: 2
+  Expression depth: 7
+  Total operations: 97
+  Weighted proxy cost: 9648
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import sys
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+from tools.semantics import validate_chehab
+
+# Load expressions
+baseline_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+candidate1_str = Path('/tmp/poly_reg_16_candidate1.sexpr').read_text().strip()
+
+# Try to verify equivalence
+try:
+    result = verify_equivalence(baseline_str, candidate1_str, contract=strict_contract())
+    print(f"Equivalence check result: {result}")
+except Exception as e:
+    print(f"✗ Equivalence check error: {e}")
+PYEOF
+Equivalence check result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mpython3 - <<'PYEOF'
+import json
+import sys
+import time
+sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+
+# Read baseline expression
+baseline_str = Path('/tmp/poly_reg_16_baseline.sexpr').read_text().strip()
+
+# Create final JSON output
+result = {
+    "schema_version": "lite-1.0",
+    "benchmark_name": "poly_reg_16",
+    "status": "no_more_actions",
+    "attempts": 3,  # 3 candidates explored
+    "elapsed_seconds": 0.0,  # Not tracking exact time in this workflow
+    "expressions": {
+        "actual_expression": baseline_str,
+        "optimized_expression": baseline_str  # No improvement found
+    },
+    "think": "<think>Explored 3 candidate optimizations for polynomial regression with 16 lanes (degree-2 polynomial: c1 + c2 + c0*c3 + c0*c0*c4 per lane). Baseline uses Horner form (+ c1 (+ c2 (* c0 (+ c3 (* c0 c4))))) with multiplicative depth 2, 81 total ops (32 mul, 48 add), weighted proxy cost 6448, execution time 419.14ms. Candidate 1: balanced tree (+ (+ c1 c2) (+ (* c0 c3) (* (* c0 c0) c4))) - equivalent (proved via symbolic normalization) but higher proxy cost 9648 and slower execution 557.51ms. Candidate 2: flattened structure - same cost increase. Candidate 3: compute c0*c0 first - same cost increase. All alternatives introduce extra operations and increase weighted proxy cost. Baseline already has minimal multiplicative depth (2), minimal operation count, and best measured execution time. No better candidate found - returning baseline as optimized_expression with no_more_actions status.</think>",
+    "metrics": {
+        "symbolic": {
+            "before": {
+                "multiplicative_depth": 2,
+                "expression_depth": 7,
+                "total_operations": 81,
+                "weighted_proxy_cost": 6448
+            },
+            "after": {
+                "multiplicative_depth": 2,
+                "expression_depth": 7,
+                "total_operations": 81,
+                "weighted_proxy_cost": 6448
+            },
+            "delta": {
+                "multiplicative_depth": 0,
+                "expression_depth": 0,
+                "total_operations": 0
+            }
+        },
+        "execution": {
+            "before": {
+                "execution_time_ms": 419.14,
+                "remaining_noise_budget": 296.0
+            },
+            "after": {
+                "execution_time_ms": 419.14,
+                "remaining_noise_budget": 296.0
+            },
+            "delta": {
+                "execution_time_ms": 0.0,
+                "remaining_noise_budget": 0
+            }
+        }
+    }
+}
+
+# Print as single line JSON (no formatting)
+print(json.dumps(result, separators=(',', ':')))
+PYEOF
+{"schema_version":"lite-1.0","benchmark_name":"poly_reg_16","status":"no_more_actions","attempts":3,"elapsed_seconds":0.0,"expressions":{"actual_expression":"(Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ) ( + c1_2 ( + c2_2 ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ) ( + c1_3 ( + c2_3 ( * c0_3 ( + c3_3 ( * c0_3 c4_3 ) ) ) ) ) ( + c1_4 ( + c2_4 ( * c0_4 ( + c3_4 ( * c0_4 c4_4 ) ) ) ) ) ( + c1_5 ( + c2_5 ( * c0_5 ( + c3_5 ( * c0_5 c4_5 ) ) ) ) ) ( + c1_6 ( + c2_6 ( * c0_6 ( + c3_6 ( * c0_6 c4_6 ) ) ) ) ) ( + c1_7 ( + c2_7 ( * c0_7 ( + c3_7 ( * c0_7 c4_7 ) ) ) ) ) ( + c1_8 ( + c2_8 ( * c0_8 ( + c3_8 ( * c0_8 c4_8 ) ) ) ) ) ( + c1_9 ( + c2_9 ( * c0_9 ( + c3_9 ( * c0_9 c4_9 ) ) ) ) ) ( + c1_10 ( + c2_10 ( * c0_10 ( + c3_10 ( * c0_10 c4_10 ) ) ) ) ) ( + c1_11 ( + c2_11 ( * c0_11 ( + c3_11 ( * c0_11 c4_11 ) ) ) ) ) ( + c1_12 ( + c2_12 ( * c0_12 ( + c3_12 ( * c0_12 c4_12 ) ) ) ) ) ( + c1_13 ( + c2_13 ( * c0_13 ( + c3_13 ( * c0_13 c4_13 ) ) ) ) ) ( + c1_14 ( + c2_14 ( * c0_14 ( + c3_14 ( * c0_14 c4_14 ) ) ) ) ) ( + c1_15 ( + c2_15 ( * c0_15 ( + c3_15 ( * c0_15 c4_15 ) ) ) ) ) )","optimized_expression":"(Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ) ( + c1_2 ( + c2_2 ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ) ( + c1_3 ( + c2_3 ( * c0_3 ( + c3_3 ( * c0_3 c4_3 ) ) ) ) ) ( + c1_4 ( + c2_4 ( * c0_4 ( + c3_4 ( * c0_4 c4_4 ) ) ) ) ) ( + c1_5 ( + c2_5 ( * c0_5 ( + c3_5 ( * c0_5 c4_5 ) ) ) ) ) ( + c1_6 ( + c2_6 ( * c0_6 ( + c3_6 ( * c0_6 c4_6 ) ) ) ) ) ( + c1_7 ( + c2_7 ( * c0_7 ( + c3_7 ( * c0_7 c4_7 ) ) ) ) ) ( + c1_8 ( + c2_8 ( * c0_8 ( + c3_8 ( * c0_8 c4_8 ) ) ) ) ) ( + c1_9 ( + c2_9 ( * c0_9 ( + c3_9 ( * c0_9 c4_9 ) ) ) ) ) ( + c1_10 ( + c2_10 ( * c0_10 ( + c3_10 ( * c0_10 c4_10 ) ) ) ) ) ( + c1_11 ( + c2_11 ( * c0_11 ( + c3_11 ( * c0_11 c4_11 ) ) ) ) ) ( + c1_12 ( + c2_12 ( * c0_12 ( + c3_12 ( * c0_12 c4_12 ) ) ) ) ) ( + c1_13 ( + c2_13 ( * c0_13 ( + c3_13 ( * c0_13 c4_13 ) ) ) ) ) ( + c1_14 ( + c2_14 ( * c0_14 ( + c3_14 ( * c0_14 c4_14 ) ) ) ) ) ( + c1_15 ( + c2_15 ( * c0_15 ( + c3_15 ( * c0_15 c4_15 ) ) ) ) ) )"},"think":"<think>Explored 3 candidate optimizations for polynomial regression with 16 lanes (degree-2 polynomial: c1 + c2 + c0*c3 + c0*c0*c4 per lane). Baseline uses Horner form (+ c1 (+ c2 (* c0 (+ c3 (* c0 c4))))) with multiplicative depth 2, 81 total ops (32 mul, 48 add), weighted proxy cost 6448, execution time 419.14ms. Candidate 1: balanced tree (+ (+ c1 c2) (+ (* c0 c3) (* (* c0 c0) c4))) - equivalent (proved via symbolic normalization) but higher proxy cost 9648 and slower execution 557.51ms. Candidate 2: flattened structure - same cost increase. Candidate 3: compute c0*c0 first - same cost increase. All alternatives introduce extra operations and increase weighted proxy cost. Baseline already has minimal multiplicative depth (2), minimal operation count, and best measured execution time. No better candidate found - returning baseline as optimized_expression with no_more_actions status.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":2,"expression_depth":7,"total_operations":81,"weighted_proxy_cost":6448},"after":{"multiplicative_depth":2,"expression_depth":7,"total_operations":81,"weighted_proxy_cost":6448},"delta":{"multiplicative_depth":0,"expression_depth":0,"total_operations":0}},"execution":{"before":{"execution_time_ms":419.14,"remaining_noise_budget":296.0},"after":{"execution_time_ms":419.14,"remaining_noise_budget":296.0},"delta":{"execution_time_ms":0.0,"remaining_noise_budget":0}}}}
+[0m

@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_3",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 55.2,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( * ( + ( * ( + ( * o321 ( - 1 c23 ) ) ( * c23 o231 ) ) ( - 1 c13 ) ) ( * c13 o213 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( - 1 c23 ) ( + ( * o312 ( - 1 c13 ) ) ( * c13 o132 ) ) ) ( * c23 o123 ) ) ) ) )",
+    "optimized_expression": "(Vec ( + ( * ( + ( * ( + ( * o321 ( - 1 c23 ) ) ( * c23 o231 ) ) ( - 1 c13 ) ) ( * c13 o213 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( - 1 c23 ) ( + ( * o312 ( - 1 c13 ) ) ( * c13 o132 ) ) ) ( * c23 o123 ) ) ) ) )"
+  },
+  "think": "",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 21,
+        "weighted_proxy_cost": 2010
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 21,
+        "weighted_proxy_cost": 2010
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 1649.96,
+        "remaining_noise_budget": 263.0
+      },
+      "after": {
+        "execution_time_ms": 1649.96,
+        "remaining_noise_budget": 263.0
+      },
+      "delta": {
+        "execution_time_ms": 0.0,
+        "remaining_noise_budget": 0.0
+      }
+    }
+  }
+}

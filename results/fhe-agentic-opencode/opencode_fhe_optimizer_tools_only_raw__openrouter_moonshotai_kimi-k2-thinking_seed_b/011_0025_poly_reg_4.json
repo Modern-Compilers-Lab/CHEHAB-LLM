@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_4",
+  "status": "ok",
+  "attempts": 2,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ) ( + c1_2 ( + c2_2 ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ) ( + c1_3 ( + c2_3 ( * c0_3 ( + c3_3 ( * c0_3 c4_3 ) ) ) ) ) )",
+    "optimized_expression": "(Vec ( + ( + c1_0 c2_0 ) ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ( + ( + c1_1 c2_1 ) ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ( + ( + c1_2 c2_2 ) ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ( + ( + c1_3 c2_3 ) ( * c0_3 ( + c3_3 ( * c0_3 c4_3 ) ) ) ) )"
+  },
+  "think": "",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 21,
+        "weighted_proxy_cost": 1612
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 21,
+        "weighted_proxy_cost": 1612
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": -1,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 419.26,
+        "remaining_noise_budget": 296
+      },
+      "after": {
+        "execution_time_ms": 419.11,
+        "remaining_noise_budget": 296
+      },
+      "delta": {
+        "execution_time_ms": -0.15,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}
