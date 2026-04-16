@@ -1,0 +1,57 @@
+[
+  {
+    "schema_version": "lite-1.0",
+    "run_utc": "2026-04-16T11:55:28.921542+00:00",
+    "benchmark_name": "max_3",
+    "attempts": 1,
+    "status": "fhe_evolve_timeout",
+    "elapsed_seconds": 91.726,
+    "expressions": {
+      "actual_expression": "(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )",
+      "optimized_expression": ""
+    },
+    "think": "<think>fhe-evolve run: combined_score=N/A</think>",
+    "metrics": {
+      "symbolic": {
+        "before": {},
+        "after": {},
+        "delta": {}
+      },
+      "execution": {
+        "before": {
+          "execution_time_ms": null,
+          "remaining_noise_budget": null
+        },
+        "after": {
+          "execution_time_ms": null,
+          "remaining_noise_budget": null
+        },
+        "delta": {
+          "execution_time_ms": null,
+          "remaining_noise_budget": null
+        }
+      }
+    },
+    "error": "timeout_after_90s",
+    "fhe_evolve_metrics": {
+      "combined_score": null,
+      "correctness": null,
+      "compiler_evaluated": null,
+      "raw_weighted_cost": null,
+      "raw_rotation_count": null,
+      "raw_total_ops": null,
+      "raw_mul_depth": null,
+      "raw_expression_depth": null,
+      "vectorization_ratio": null,
+      "rotation_share": null,
+      "runtime_cv": null,
+      "execution_time_ms": null,
+      "robust_execution_time_ms": null,
+      "reference_execution_time_ms": null,
+      "runtime_component": null,
+      "runtime_confidence": null,
+      "remaining_noise_budget": null,
+      "operation_counts": null
+    }
+  }
+]

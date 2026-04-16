@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangleIcon, CheckCircle2Icon, XCircleIcon } from "lucide-react";
 import { agentApi, type AgentConfigStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+/**
+ * Quiet-by-default banner: renders nothing when everything is configured,
+ * and a single thin line only when something is missing or unreachable.
+ */
 export function ConfigBanner() {
   const [status, setStatus] = useState<AgentConfigStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -17,61 +20,51 @@ export function ConfigBanner() {
   }, []);
 
   if (error) {
-    return (
-      <div className="flex items-center gap-2 border-b border-rose-500/30 bg-rose-500/5 px-4 py-1.5 text-xs">
-        <XCircleIcon className="size-3.5 text-rose-500" />
-        <span className="text-rose-500">Backend unreachable:</span>
-        <span className="truncate text-muted-foreground">{error}</span>
-      </div>
-    );
+    return <Line tone="error" label="Backend unreachable" detail={error} />;
   }
-
   if (!status) return null;
 
-  const anyKey =
-    status.anthropic_key_set ||
-    status.openai_key_set ||
-    status.google_key_set ||
-    status.openrouter_key_set;
-  const fullyOk = status.agent_installed && status.mcp_server_installed && status.pydantic_ai_available;
+  const providerCount = [
+    status.anthropic_key_set,
+    status.openai_key_set,
+    status.google_key_set,
+    status.openrouter_key_set,
+  ].filter(Boolean).length;
+  const fullyOk =
+    status.agent_installed && status.mcp_server_installed && status.pydantic_ai_available;
 
-  if (fullyOk && anyKey) {
-    return (
-      <div className="flex items-center gap-2 border-b border-emerald-500/30 bg-emerald-500/5 px-4 py-1.5 text-xs">
-        <CheckCircle2Icon className="size-3.5 text-emerald-500" />
-        <span className="text-muted-foreground">All four agent functionalities ready.</span>
-        <span className="ml-auto flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-          <KeyTag label="Anthropic" on={status.anthropic_key_set} />
-          <KeyTag label="OpenAI" on={status.openai_key_set} />
-          <KeyTag label="Google" on={status.google_key_set} />
-          <KeyTag label="OpenRouter" on={status.openrouter_key_set} />
-          <span>· {status.benchmark_count} benchmarks</span>
-        </span>
-      </div>
-    );
-  }
+  // Everything is configured: stay out of the way.
+  if (fullyOk && providerCount > 0) return null;
+
+  const missing: string[] = [];
+  if (!status.agent_installed) missing.push("chehab-agent");
+  if (!status.mcp_server_installed) missing.push("chehab-mcp-server");
+  if (!status.pydantic_ai_available) missing.push("pydantic-ai");
+  if (providerCount === 0) missing.push("an LLM API key");
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-amber-500/30 bg-amber-500/5 px-4 py-1.5 text-xs">
-      <AlertTriangleIcon className="size-3.5 text-amber-500" />
-      <span className="text-amber-500">Partial setup</span>
-      <span className="text-muted-foreground">
-        {!status.agent_installed && "chehab-agent not on PATH · "}
-        {!status.mcp_server_installed && "chehab-mcp-server not on PATH · "}
-        {!status.pydantic_ai_available && "pydantic-ai not installed · "}
-        {!anyKey && "no LLM provider key (ANTHROPIC_API_KEY / OPENAI_API_KEY / GOOGLE_API_KEY / OPENROUTER_API_KEY)"}
-      </span>
-      <span className="ml-auto font-mono text-[10px] text-muted-foreground">
-        {status.benchmark_count} benchmarks
-      </span>
-    </div>
+    <Line tone="warn" label="Partial setup" detail={`missing: ${missing.join(", ")}`} />
   );
 }
 
-function KeyTag({ label, on }: { label: string; on: boolean }) {
+function Line({
+  tone,
+  label,
+  detail,
+}: {
+  tone: "warn" | "error";
+  label: string;
+  detail?: string;
+}) {
+  const dot = tone === "warn" ? "bg-amber-500" : "bg-rose-500";
+  const labelCls = tone === "warn" ? "text-amber-500" : "text-rose-500";
   return (
-    <span className={cn("rounded border px-1 py-0", on ? "border-emerald-500/40 text-emerald-500" : "border-muted text-muted-foreground")}>
-      {label}
-    </span>
+    <div className="border-b bg-background/50">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1.5 text-xs">
+        <span className={cn("size-1.5 shrink-0 rounded-full", dot)} />
+        <span className={cn("font-medium", labelCls)}>{label}</span>
+        {detail && <span className="truncate text-muted-foreground">{detail}</span>}
+      </div>
+    </div>
   );
 }

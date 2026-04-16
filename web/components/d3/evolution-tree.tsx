@@ -81,7 +81,11 @@ export function EvolutionTree({
         .force("link", d3.forceLink<SimNode, SimLink>(simLinks).id((d) => d.id).distance(70))
         .force("charge", d3.forceManyBody().strength(-180))
         .force("center", d3.forceCenter(width / 2, height / 2))
-        .force("collide", d3.forceCollide<SimNode>().radius((d) => rScale(d.metrics?.[metric] as number ?? 0) + 4));
+        .force("collide", d3.forceCollide<SimNode>().radius((d) => rScale(d.metrics?.[metric] as number ?? 0) + 4))
+        .alphaDecay(0.04)
+        .velocityDecay(0.55);
+      // Stop the simulation once it cools so nodes settle instead of jittering forever.
+      simulation.on("end", () => simulation.stop());
 
       const linkSel = root
         .append("g")

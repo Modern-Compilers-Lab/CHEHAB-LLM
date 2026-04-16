@@ -1,0 +1,27 @@
+2026-04-16 13:54:06.946 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:173 | Logging to /mnt/d/chehab/results/fhe_evolve_optimizer_raw/001_max_3/logs/fhe_evolve_20260416_135406.log
+2026-04-16 13:54:07.015 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:91 | Set random seed to 42
+2026-04-16 13:54:07.015 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:192 | Loaded initial program | path=/tmp/max_3_ref_91fxdhw1.vec chars=121
+2026-04-16 13:54:07.016 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.expression_validator:79 | Using default veclang expression validator
+2026-04-16 13:54:07.636 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: google/gemini-2.5-flash
+2026-04-16 13:54:07.697 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: deepseek/deepseek-v3.2
+2026-04-16 13:54:07.755 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: google/gemini-2.5-pro
+2026-04-16 13:54:07.756 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.llm.ensemble:64 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-04-16 13:54:07.940 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.prompt.sampler:32 | Initialized prompt sampler
+2026-04-16 13:54:08.067 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.prompt.sampler:40 | Set custom templates: system=evaluator_system_message, user=None
+2026-04-16 13:54:08.068 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.database:179 | Initialized program database with 0 programs
+2026-04-16 13:54:08.289 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.evaluator:88 | Successfully loaded evaluation function from /mnt/d/chehab/chehab-llm/fhe-evolve/evaluate_veclang.py
+2026-04-16 13:54:08.290 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.evaluator:60 | Initialized evaluator with /mnt/d/chehab/chehab-llm/fhe-evolve/evaluate_veclang.py
+2026-04-16 13:54:08.290 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:137 | Initialized FHEEvolve with /tmp/max_3_ref_91fxdhw1.vec
+2026-04-16 13:54:08.291 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.evolution_trace:130 | Evolution tracer initialized: /mnt/d/chehab/results/fhe_evolve_optimizer_raw/001_max_3/evolution_trace.jsonl
+2026-04-16 13:54:08.291 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:155 | Evolution tracing enabled: /mnt/d/chehab/results/fhe_evolve_optimizer_raw/001_max_3/evolution_trace.jsonl
+2026-04-16 13:54:08.291 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:207 | Run configuration | requested_iterations=None resolved_iterations=200 target_score=None workers=4 islands=4 checkpoint_interval=10
+2026-04-16 13:54:08.292 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.controller:232 | Adding initial expression to database
+2026-04-16 13:54:08.292 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.evaluator:144 | Evaluation start | program_id=2f556805-1888-41ea-abd6-7c94142c11c5 code_chars=121 cascade=False timeout=1500s max_retries=3
+2026-04-16 13:54:08.292 | INFO | MainProcess[pid=1922] | MainThread | fhe_evolve.evaluator:159 | Evaluation attempt | program_id=2f556805-1888-41ea-abd6-7c94142c11c5 attempt=1/4
+2026-04-16 13:54:08.312 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:617 | VecLang repeated run start | requested_runs=3 effective_runs=3
+2026-04-16 13:54:08.312 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:622 | VecLang repeated run | input_slot_count=3 | vector_width=infer-from-expression
+2026-04-16 13:54:08.312 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:376 | VecLang run start | run_id=6d12695e-5800-468b-a323-7a79e7566e71 workspace_root=/mnt/d/chehab build_dir=/mnt/d/chehab/build timeout=180.00s execution_runs=3
+2026-04-16 13:54:08.321 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:400 | VecLang run params | input_slot_count=3 | vector_width=1 (inferred)
+2026-04-16 13:54:08.483 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:440 | VecLang stage start | run_id=6d12695e-5800-468b-a323-7a79e7566e71 stage=codegen cwd=/mnt/d/chehab/build/veclang_runs/6d12695e-5800-468b-a323-7a79e7566e71/bench command=['/mnt/d/chehab/build/benchmarks/veclang_runtime/veclang_runtime']
+2026-04-16 13:54:08.576 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:447 | VecLang stage end | run_id=6d12695e-5800-468b-a323-7a79e7566e71 stage=codegen exit_code=0 duration=0.09s timed_out=False stdout_bytes=138 stderr_bytes=0
+2026-04-16 13:54:08.577 | INFO | MainProcess[pid=1922] | asyncio_0 | veclang_tools.veclang_runner:471 | VecLang stage start | run_id=6d12695e-5800-468b-a323-7a79e7566e71 stage=he_configure cwd=/mnt/d/chehab/build/veclang_runs/6d12695e-5800-468b-a323-7a79e7566e71/bench/he command=['cmake', '-S', '.', '-B', 'build']

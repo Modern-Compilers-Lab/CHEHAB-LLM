@@ -15,8 +15,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BenchmarkSelector } from "@/components/shared/benchmark-selector";
 import { agentApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type { Functionality } from "./capability-tiles";
+
+// Powers of 2 commonly used as SEAL poly-modulus degrees / slot counts.
+const COMMON_SLOT_COUNTS = [4, 8, 16, 32, 64, 128, 256, 512, 1024, 4096, 8192, 16384, 32768];
 
 export interface FormValues {
   benchmark?: string;
@@ -112,34 +117,48 @@ export function FunctionalityForm({
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs">Benchmark</Label>
-              <Select value={benchmark} onValueChange={(v) => setBenchmark(v ?? "")}>
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Select a benchmark" />
-                </SelectTrigger>
-                <SelectContent>
-                  {benchmarks.length === 0 && (
-                    <SelectItem value="__none" disabled>
-                      No benchmarks (backend not running?)
-                    </SelectItem>
-                  )}
-                  {benchmarks.map((b) => (
-                    <SelectItem key={b} value={b}>
-                      {b}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <BenchmarkSelector
+                benchmarks={benchmarks.map((b) => ({ name: b }))}
+                value={benchmark || null}
+                onChange={setBenchmark}
+                placeholder={
+                  benchmarks.length === 0 ? "No benchmarks (backend not running?)" : "Search or select…"
+                }
+              />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs">Slot count</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs">Slot count</Label>
+                <span className="text-[10px] text-muted-foreground">
+                  common: 4, 8, 16, 4096, 8192
+                </span>
+              </div>
               <Input
                 type="number"
                 min={1}
-                max={32768}
+                max={65536}
+                step={1}
                 value={slotCount}
                 onChange={(e) => setSlotCount(parseInt(e.target.value || "1", 10))}
-                className="h-9"
+                className="h-9 font-mono"
               />
+              <div className="flex flex-wrap gap-1">
+                {COMMON_SLOT_COUNTS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setSlotCount(n)}
+                    className={cn(
+                      "rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:border-foreground/40",
+                      slotCount === n
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "bg-background text-muted-foreground",
+                    )}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

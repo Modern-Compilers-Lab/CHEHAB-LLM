@@ -33,13 +33,15 @@ export function McpToolCall({ tool, args, result, status = "success" }: McpToolC
         {args && (
           <>
             <div className="mb-1 text-muted-foreground">inputs</div>
-            <pre className="mb-2 whitespace-pre-wrap break-all rounded bg-background p-2">{JSON.stringify(args, null, 2)}</pre>
+            <pre className="mb-2 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded bg-background p-2">
+              {JSON.stringify(args, null, 2)}
+            </pre>
           </>
         )}
         {result !== undefined && (
           <>
             <div className="mb-1 text-muted-foreground">output</div>
-            <pre className="whitespace-pre-wrap break-all rounded bg-background p-2">
+            <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-background p-2">
               {typeof result === "string" ? result : JSON.stringify(result, null, 2)}
             </pre>
           </>

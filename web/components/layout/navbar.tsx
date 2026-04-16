@@ -104,12 +104,6 @@ export function Navbar() {
               Compare
             </Button>
           </Link>
-
-          <Link href="/solutions/4-evolve/dashboard">
-            <Button variant={pathname.includes("/dashboard") ? "secondary" : "ghost"} size="sm">
-              Dashboard
-            </Button>
-          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

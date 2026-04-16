@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { BarChart3Icon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SolutionHeader } from "@/components/shared/solution-header";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { BenchmarkSelector } from "@/components/shared/benchmark-selector";
 import { ModeToggle } from "@/components/shared/mode-toggle";
 import { PlaybackControls } from "@/components/shared/playback-controls";
@@ -18,7 +20,7 @@ import { MapElitesGrid } from "@/components/d3/map-elites-grid";
 import { IslandView } from "@/components/solutions/4-evolve/island-view";
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { useReplay } from "@/lib/hooks/use-replay";
-import { getResult, getEvolveCheckpoint, type CheckpointData } from "@/lib/api";
+import { getResult, getEvolveCheckpoint, type CheckpointData, agentApi } from "@/lib/api";
 import type { BenchmarkResult, ChatMessage, EvolutionTraceEntry, ReplayMode } from "@/lib/types";
 
 function newMessage(role: ChatMessage["role"], content: string, extras: Partial<ChatMessage> = {}): ChatMessage {
@@ -67,10 +69,51 @@ export default function Solution4Page() {
     getEvolveCheckpoint(selected).then(setCheckpoint).catch(() => setCheckpoint(null));
   }, [selected]);
 
+  const [liveRunning, setLiveRunning] = useState(false);
+
+  const runLive = async (name: string) => {
+    setLiveRunning(true);
+    setMessages((prev) => [
+      ...prev,
+      newMessage("assistant", `Running FHE-Evolve live on "${name}". This can take a long time (tens of minutes).`),
+    ]);
+    try {
+      const resp = await agentApi.runEvolve(name);
+      setMessages((prev) => [
+        ...prev,
+        newMessage(
+          "assistant",
+          resp.status === "ok"
+            ? `Live evolution complete (${resp.elapsed_seconds?.toFixed(1)}s).`
+            : `Live run failed: ${resp.error}`,
+        ),
+      ]);
+      if (resp.status === "ok" && resp.result) {
+        setResult(resp.result as unknown as BenchmarkResult);
+      }
+    } catch (e) {
+      const err = e instanceof Error ? e.message : String(e);
+      setMessages((prev) => [...prev, newMessage("assistant", `Error: ${err}`)]);
+    } finally {
+      setLiveRunning(false);
+    }
+  };
+
   const loadBenchmark = (name: string) => {
     setSelected(name);
-    setMessages([newMessage("user", `Evolve optimizer on benchmark ${name}`)]);
-    setTimeout(() => replay.start(), 100);
+    setMessages([
+      newMessage(
+        "user",
+        mode === "live"
+          ? `Run FHE-Evolve live on "${name}".`
+          : `Replay the cached evolve run of "${name}".`,
+      ),
+    ]);
+    if (mode === "live") {
+      runLive(name);
+    } else {
+      setTimeout(() => replay.start(), 100);
+    }
   };
 
   const submit = () => {
@@ -114,11 +157,18 @@ export default function Solution4Page() {
         number={4}
         title="FHE-Evolve"
         tagline="Evolutionary search with MAP-Elites and islands, guided by multiple LLMs"
-        tags={["Non-TRS", "MAP-Elites", mode === "live" ? "Live" : "Theater"]}
         right={
           <div className="flex items-center gap-2">
+            <Link href="/solutions/4-evolve/dashboard">
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <BarChart3Icon className="size-3.5" />
+                Open dashboard
+              </Button>
+            </Link>
+            <span className="hidden items-center gap-1 rounded-full border bg-background/80 px-2.5 py-1 font-mono text-[11px] text-muted-foreground sm:inline-flex">
+              ensemble: deepseek · gemini-flash · gemini-pro
+            </span>
             <ModeToggle mode={mode} onChange={setMode} />
-            <StatusBadge state={replay.state === "idle" && mode === "live" ? "live" : replay.state} />
           </div>
         }
       />

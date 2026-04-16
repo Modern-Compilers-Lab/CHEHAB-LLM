@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { BotIcon, UserIcon, WrenchIcon } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { ExpressionDisplay } from "./expression-display";
 import { ThinkBlock } from "./think-block";
 import type { ChatMessage } from "@/lib/types";
@@ -33,23 +32,27 @@ function roleIcon(role: ChatMessage["role"]) {
 
 export function ChatPanel({ messages, emptyState, children, className }: ChatPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-  }, [messages]);
+    // Use scrollIntoView on an anchor at the bottom so the native scroll container
+    // smoothly animates to the newest message regardless of wrapper depth.
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length]);
 
   return (
-    <div className={cn("flex h-full flex-col", className)}>
-      <ScrollArea className="flex-1">
-        <div ref={scrollRef} className="flex flex-col gap-4 p-4">
+    <div className={cn("flex h-full min-h-0 flex-col", className)}>
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto overscroll-contain scroll-smooth"
+      >
+        <div className="flex flex-col gap-4 p-4">
           {messages.length === 0 && emptyState}
           {messages.map((m) => (
             <div
               key={m.id}
               className={cn(
-                "flex flex-col gap-2",
+                "flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-1 duration-200",
                 m.role === "user" ? "items-end" : "items-start",
               )}
             >
@@ -64,7 +67,8 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
               </div>
               <div
                 className={cn(
-                  "max-w-[85%] rounded-lg border px-3 py-2 text-sm leading-relaxed",
+                  "rounded-lg border px-3 py-2 text-sm leading-relaxed",
+                  m.render ? "max-w-[95%] w-full" : "max-w-[85%]",
                   m.role === "user"
                     ? "bg-primary text-primary-foreground"
                     : m.role === "tool"
@@ -72,18 +76,33 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
                       : "bg-card",
                 )}
               >
-                {looksLikeExpression(m.content) ? (
+                {m.pending ? (
+                  <TypingDots />
+                ) : m.render ? (
+                  m.render
+                ) : looksLikeExpression(m.content) ? (
                   <ExpressionDisplay expression={m.content} className="border-0 bg-transparent p-0" />
                 ) : (
-                  <div className="whitespace-pre-wrap">{m.content}</div>
+                  <div className="whitespace-pre-wrap break-words">{m.content}</div>
                 )}
               </div>
               {m.think && <ThinkBlock content={m.think} defaultOpen={false} className="w-full max-w-[85%]" />}
             </div>
           ))}
+          <div ref={endRef} aria-hidden="true" />
         </div>
-      </ScrollArea>
+      </div>
       {children && <div className="border-t bg-background/50 p-3">{children}</div>}
+    </div>
+  );
+}
+
+function TypingDots() {
+  return (
+    <div className="flex items-center gap-1 py-0.5" aria-label="Thinking">
+      <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+      <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+      <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
     </div>
   );
 }

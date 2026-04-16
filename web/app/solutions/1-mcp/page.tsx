@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { SolutionHeader } from "@/components/shared/solution-header";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { ChatPanel } from "@/components/shared/chat-panel";
 import { ExpressionInput } from "@/components/shared/expression-input";
+import { ModeToggle } from "@/components/shared/mode-toggle";
+import { ModelPill } from "@/components/shared/model-pill";
 import {
   CapabilityTiles,
   type Functionality,
@@ -24,13 +25,13 @@ import {
 } from "@/components/solutions/1-mcp/functionality-result";
 import { McpToolCall } from "@/components/solutions/1-mcp/mcp-tool-call";
 import { agentApi } from "@/lib/api";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, ReplayMode } from "@/lib/types";
 
-interface RichMessage extends ChatMessage {
-  render?: React.ReactNode;
-}
-
-function newMsg(role: ChatMessage["role"], content: string, extras: Partial<RichMessage> = {}): RichMessage {
+function newMsg(
+  role: ChatMessage["role"],
+  content: string,
+  extras: Partial<ChatMessage> = {},
+): ChatMessage {
   return {
     id: crypto.randomUUID(),
     role,
@@ -41,71 +42,76 @@ function newMsg(role: ChatMessage["role"], content: string, extras: Partial<Rich
 }
 
 export default function Solution1Page() {
-  const [messages, setMessages] = useState<RichMessage[]>([]);
+  const [mode, setMode] = useState<ReplayMode>("live");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activeFunctionality, setActiveFunctionality] = useState<Functionality | null>(null);
   const [running, setRunning] = useState(false);
   const [freeInput, setFreeInput] = useState("");
 
-  const pickFromTile = (f: Functionality) => {
-    setActiveFunctionality(f);
-  };
-
+  const pickFromTile = (f: Functionality) => setActiveFunctionality(f);
   const cancelForm = () => setActiveFunctionality(null);
+
+  /** Replace a single message by id with a patched version. */
+  const updateMsg = (id: string, patch: Partial<ChatMessage>) => {
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  };
 
   const submitForm = async (values: FormValues) => {
     if (!activeFunctionality) return;
+    const f = activeFunctionality;
     setRunning(true);
-    const userMsg = newMsg(
-      "user",
-      summarizeCall(activeFunctionality, values),
-    );
-    setMessages((prev) => [...prev, userMsg]);
+    // Append the user message
+    setMessages((prev) => [...prev, newMsg("user", summarizeCall(f, values))]);
+
+    // Append a "thinking" assistant placeholder we'll update in place
+    const thinkingId = crypto.randomUUID();
+    setMessages((prev) => [
+      ...prev,
+      { id: thinkingId, role: "assistant", content: thinkingCopy(f), timestamp: Date.now(), pending: true },
+    ]);
 
     try {
-      switch (activeFunctionality.id) {
+      switch (f.id) {
         case "generate-dsl": {
-          setMessages((prev) => [
-            ...prev,
-            newMsg("tool", `chehab.compile_benchmark(${values.benchmark}, slot_count=${values.slot_count})`, {
-              render: (
+          const resp = await agentApi.generateDsl(values.benchmark!, values.slot_count);
+          updateMsg(thinkingId, {
+            pending: false,
+            content: resp.compile_ok ? "Build succeeded." : "Build failed.",
+            render: (
+              <div className="flex flex-col gap-2">
                 <McpToolCall
                   tool="chehab.compile_benchmark"
                   args={{ benchmark: values.benchmark, slot_count: values.slot_count }}
-                  status="pending"
+                  status={resp.compile_ok ? "success" : "error"}
                 />
-              ),
-            }),
-          ]);
-          const resp = await agentApi.generateDsl(values.benchmark!, values.slot_count);
-          setMessages((prev) => [
-            ...prev,
-            newMsg("assistant", resp.compile_ok ? "Build succeeded." : "Build failed.", {
-              render: <DslResultCard result={resp} />,
-            }),
-          ]);
+                <DslResultCard result={resp} />
+              </div>
+            ),
+          });
           break;
         }
         case "verify-veclang": {
           const resp = await agentApi.verifyVeclang(values.expression!);
-          setMessages((prev) => [
-            ...prev,
-            newMsg(
-              "assistant",
-              resp.ok
-                ? `VecLang valid. head=${resp.head} arity=${resp.arity}.`
-                : `VecLang invalid: ${resp.error}`,
-              {
-                render: <VeclangVerifyResultCard result={resp} />,
-              },
-            ),
-          ]);
+          updateMsg(thinkingId, {
+            pending: false,
+            content: resp.ok
+              ? `VecLang valid. head=${resp.head} arity=${resp.arity}.`
+              : `VecLang invalid: ${resp.error}`,
+            render: <VeclangVerifyResultCard result={resp} />,
+          });
           break;
         }
         case "optimize-config": {
-          setMessages((prev) => [
-            ...prev,
-            newMsg("tool", "agent.optimize_compiler_config() running…", {
-              render: (
+          const resp = await agentApi.optimizeConfig(
+            values.benchmark!,
+            values.slot_count,
+            values.strategy,
+          );
+          updateMsg(thinkingId, {
+            pending: false,
+            content: resp.status === "ok" ? "Config sweep complete." : `Error: ${resp.error}`,
+            render: (
+              <div className="flex flex-col gap-2">
                 <McpToolCall
                   tool="agent.optimize_compiler_config"
                   args={{
@@ -113,46 +119,15 @@ export default function Solution1Page() {
                     slot_count: values.slot_count,
                     strategy: values.strategy,
                   }}
-                  status="pending"
+                  status={resp.status === "ok" ? "success" : "error"}
                 />
-              ),
-            }),
-          ]);
-          const resp = await agentApi.optimizeConfig(
-            values.benchmark!,
-            values.slot_count,
-            values.strategy,
-          );
-          setMessages((prev) => [
-            ...prev,
-            newMsg(
-              "assistant",
-              resp.status === "ok" ? "Config sweep complete." : `Error: ${resp.error}`,
-              { render: <OptimizeConfigResultCard result={resp} /> },
+                <OptimizeConfigResultCard result={resp} />
+              </div>
             ),
-          ]);
+          });
           break;
         }
         case "optimize-llm": {
-          setMessages((prev) => [
-            ...prev,
-            newMsg("tool", "agent.optimize_expression_llm() running (this can take a few minutes)…", {
-              render: (
-                <McpToolCall
-                  tool="agent.optimize_expression_llm"
-                  args={{
-                    expression: values.expression,
-                    model: values.model,
-                    max_iterations: values.max_iterations,
-                    max_candidates: values.max_candidates,
-                    use_smt: values.use_smt,
-                    measure_execution: values.measure_execution,
-                  }}
-                  status="pending"
-                />
-              ),
-            }),
-          ]);
           const resp = await agentApi.optimizeLlm(values.expression!, {
             slot_count: values.slot_count,
             model: values.model,
@@ -161,21 +136,33 @@ export default function Solution1Page() {
             use_smt: values.use_smt,
             measure_execution: values.measure_execution,
           });
-          setMessages((prev) => [
-            ...prev,
-            newMsg(
-              "assistant",
-              resp.status === "ok" ? "LLM optimization complete." : `Error: ${resp.error}`,
-              { render: <OptimizeLlmResultCard result={resp} /> },
+          updateMsg(thinkingId, {
+            pending: false,
+            content: resp.status === "ok" ? "LLM optimization complete." : `Error: ${resp.error}`,
+            render: (
+              <div className="flex flex-col gap-2">
+                <McpToolCall
+                  tool="agent.optimize_expression_llm"
+                  args={{
+                    model: values.model,
+                    max_iterations: values.max_iterations,
+                    max_candidates: values.max_candidates,
+                    use_smt: values.use_smt,
+                    measure_execution: values.measure_execution,
+                  }}
+                  status={resp.status === "ok" ? "success" : "error"}
+                />
+                <OptimizeLlmResultCard result={resp} />
+              </div>
             ),
-          ]);
+          });
           break;
         }
       }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      toast.error(`Call failed: ${msg}`);
-      setMessages((prev) => [...prev, newMsg("assistant", `Error: ${msg}`)]);
+      const err = e instanceof Error ? e.message : String(e);
+      toast.error(`Call failed: ${err}`);
+      updateMsg(thinkingId, { pending: false, content: `Error: ${err}` });
     } finally {
       setRunning(false);
       setActiveFunctionality(null);
@@ -186,19 +173,24 @@ export default function Solution1Page() {
     const text = freeInput.trim();
     if (!text) return;
     setFreeInput("");
-    // Best-effort routing based on input shape
     if (text.startsWith("(")) {
-      setActiveFunctionality(FUNCTIONALITIES.find((f) => f.id === "verify-veclang") ?? null);
-    } else {
-      setMessages((prev) => [
-        ...prev,
-        newMsg("user", text),
-        newMsg(
-          "assistant",
-          "Pick one of the four capabilities above to run a specific agent workflow. Free-form prompting is not connected to an LLM on this page.",
-        ),
-      ]);
+      // Verify VecLang immediately from a free-form expression paste.
+      const vf = FUNCTIONALITIES.find((f) => f.id === "verify-veclang") ?? null;
+      if (vf) {
+        setActiveFunctionality(vf);
+        // Pre-fill isn't wired through the form yet, so just nudge the user.
+        toast.info("Pre-filling an expression: paste it into the form that opened.");
+      }
+      return;
     }
+    setMessages((prev) => [
+      ...prev,
+      newMsg("user", text),
+      newMsg(
+        "assistant",
+        "Pick one of the four capabilities above, or paste a VecLang expression starting with '('.",
+      ),
+    ]);
   };
 
   return (
@@ -207,17 +199,19 @@ export default function Solution1Page() {
         number={1}
         title="MCP + LLM"
         tagline="Tool-driven FHE optimization via the Model Context Protocol"
-        tags={["Live", "Non-TRS", "Interactive"]}
-        right={<StatusBadge state="live" />}
+        tags={["Non-TRS", "Agent", mode === "live" ? "Live" : "Theater"]}
+        right={
+          <>
+            <ModelPill />
+            <ModeToggle mode={mode} onChange={setMode} />
+          </>
+        }
       />
       <ConfigBanner />
 
       <div className="mx-auto flex h-[calc(100vh-12rem)] w-full max-w-5xl flex-col">
         <ChatPanel
-          messages={messages.map((m) => ({
-            ...m,
-            content: m.render ? "" : m.content,
-          }))}
+          messages={messages}
           emptyState={<CapabilityTiles onPick={pickFromTile} />}
         >
           {activeFunctionality ? (
@@ -228,31 +222,32 @@ export default function Solution1Page() {
               running={running}
             />
           ) : (
-            <ExpressionInput
-              value={freeInput}
-              onChange={setFreeInput}
-              onSubmit={submitFree}
-              disabled={running}
-              placeholder="Paste a VecLang expression, or click a capability above."
-            />
+            <div className="flex flex-col gap-2">
+              {messages.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {FUNCTIONALITIES.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setActiveFunctionality(f)}
+                      className="flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+                    >
+                      <f.Icon className="size-3" />
+                      {f.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <ExpressionInput
+                value={freeInput}
+                onChange={setFreeInput}
+                onSubmit={submitFree}
+                disabled={running}
+                placeholder="Paste a VecLang expression, or click a capability above."
+              />
+            </div>
           )}
         </ChatPanel>
-
-        {/* Render rich message content below the chat bubble flow */}
-        {messages.filter((m) => m.render).length > 0 && (
-          <div className="overflow-hidden border-t">
-            <div className="max-h-[40vh] overflow-auto p-3">
-              <div className="flex flex-col gap-3">
-                {messages
-                  .filter((m) => m.render)
-                  .slice(-3)
-                  .map((m) => (
-                    <div key={m.id}>{m.render}</div>
-                  ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -261,12 +256,25 @@ export default function Solution1Page() {
 function summarizeCall(f: Functionality, v: FormValues): string {
   switch (f.id) {
     case "generate-dsl":
-      return `Generate & verify Chehab DSL for benchmark "${v.benchmark}" (slot_count=${v.slot_count}).`;
+      return `Generate and verify Chehab DSL for "${v.benchmark}" (slot_count=${v.slot_count}).`;
     case "verify-veclang":
-      return `Verify VecLang expression: ${(v.expression ?? "").slice(0, 80)}…`;
+      return `Verify VecLang expression: ${(v.expression ?? "").slice(0, 80)}${(v.expression ?? "").length > 80 ? "…" : ""}`;
     case "optimize-config":
       return `Find best compiler config for "${v.benchmark}" (slot_count=${v.slot_count}, strategy=${v.strategy}).`;
     case "optimize-llm":
       return `LLM-optimize VecLang (model=${v.model ?? "default"}, iters=${v.max_iterations}).`;
+  }
+}
+
+function thinkingCopy(f: Functionality): string {
+  switch (f.id) {
+    case "generate-dsl":
+      return "Compiling the benchmark through the Chehab MCP server…";
+    case "verify-veclang":
+      return "Parsing and validating the VecLang expression…";
+    case "optimize-config":
+      return "Sweeping compiler parameters to find the best configuration…";
+    case "optimize-llm":
+      return "Proposing rewrites and verifying each candidate…";
   }
 }

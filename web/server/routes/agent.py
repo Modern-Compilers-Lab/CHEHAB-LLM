@@ -41,6 +41,11 @@ def _build_env() -> dict[str, str]:
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{extra}{os.pathsep}{existing_pp}" if existing_pp else extra
     env.setdefault("CHEHAB_WORKSPACE_ROOT", str(WORKSPACE_ROOT))
+    # fhe-evolve uses the official openai SDK with api_base pointed at OpenRouter.
+    # The SDK insists on OPENAI_API_KEY being set, so alias it from OPENROUTER_API_KEY
+    # when the user only configured the OpenRouter one.
+    if not env.get("OPENAI_API_KEY") and env.get("OPENROUTER_API_KEY"):
+        env["OPENAI_API_KEY"] = env["OPENROUTER_API_KEY"]
     return env
 
 
@@ -90,6 +95,7 @@ class ConfigStatus(BaseModel):
     google_key_set: bool
     openrouter_key_set: bool
     benchmark_count: int
+    default_model: str
 
 
 @router.get("/status", response_model=ConfigStatus)
@@ -122,6 +128,7 @@ def config_status() -> ConfigStatus:
         google_key_set=bool(os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")),
         openrouter_key_set=bool(os.environ.get("OPENROUTER_API_KEY")),
         benchmark_count=bench_count,
+        default_model=os.environ.get("CHEHAB_AGENT_MODEL", "anthropic:claude-opus-4-6"),
     )
 
 
@@ -300,6 +307,107 @@ class OptimizeLlmResponse(BaseModel):
     result: dict[str, Any] | None = None
     error: str | None = None
     stderr_tail: str | None = None
+
+
+class RunPipelineRequest(BaseModel):
+    benchmark: str
+    timeout_seconds: int = 1800
+
+
+class RunPipelineResponse(BaseModel):
+    status: str
+    result: dict[str, Any] | None = None
+    error: str | None = None
+    stderr_tail: str | None = None
+    elapsed_seconds: float | None = None
+
+
+def _find_benchmark_entry(results_path: Path, benchmark: str) -> dict[str, Any] | None:
+    if not results_path.exists():
+        return None
+    try:
+        data = json.loads(results_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(data, list):
+        return None
+    for entry in data:
+        if isinstance(entry, dict) and entry.get("benchmark_name") == benchmark:
+            return entry
+    return None
+
+
+@router.post("/run-agentic", response_model=RunPipelineResponse)
+async def run_agentic(req: RunPipelineRequest) -> RunPipelineResponse:
+    """Live run of the FHE-Agentic pipeline for a single benchmark.
+
+    Shells out to scripts/run_agentic_fhe_benchmarks.py with --only-benchmark.
+    """
+    import time as _time
+
+    results_path = WORKSPACE_ROOT / "results" / "agentic_fhe_optimizer_results.json"
+    script = WORKSPACE_ROOT / "scripts" / "run_agentic_fhe_benchmarks.py"
+    if not script.exists():
+        return RunPipelineResponse(
+            status="error", error=f"Script not found: {script}"
+        )
+
+    args = [
+        sys.executable,
+        str(script),
+        "--only-benchmark",
+        req.benchmark,
+        "--timeout-seconds",
+        str(req.timeout_seconds),
+    ]
+    start = _time.time()
+    rc, _out, err = await _run_subprocess(args, cwd=WORKSPACE_ROOT, timeout=float(req.timeout_seconds) + 120.0)
+    elapsed = _time.time() - start
+    entry = _find_benchmark_entry(results_path, req.benchmark)
+    if rc != 0 or entry is None:
+        return RunPipelineResponse(
+            status="error",
+            error=f"Agentic pipeline exited with code {rc}"
+            + ("" if entry is not None else " (no matching benchmark entry in results JSON)"),
+            stderr_tail=err[-4000:],
+            elapsed_seconds=elapsed,
+        )
+    return RunPipelineResponse(status="ok", result=entry, elapsed_seconds=elapsed)
+
+
+@router.post("/run-evolve", response_model=RunPipelineResponse)
+async def run_evolve(req: RunPipelineRequest) -> RunPipelineResponse:
+    """Live run of the FHE-Evolve pipeline for a single benchmark."""
+    import time as _time
+
+    results_path = WORKSPACE_ROOT / "results" / "fhe_evolve_optimizer_results.json"
+    script = WORKSPACE_ROOT / "scripts" / "run_fhe_evolve_benchmarks.py"
+    if not script.exists():
+        return RunPipelineResponse(
+            status="error", error=f"Script not found: {script}"
+        )
+
+    args = [
+        sys.executable,
+        str(script),
+        "--only-benchmark",
+        req.benchmark,
+        "--timeout-seconds",
+        str(req.timeout_seconds),
+    ]
+    start = _time.time()
+    rc, _out, err = await _run_subprocess(args, cwd=WORKSPACE_ROOT, timeout=float(req.timeout_seconds) + 120.0)
+    elapsed = _time.time() - start
+    entry = _find_benchmark_entry(results_path, req.benchmark)
+    if rc != 0 or entry is None:
+        return RunPipelineResponse(
+            status="error",
+            error=f"FHE-Evolve pipeline exited with code {rc}"
+            + ("" if entry is not None else " (no matching benchmark entry in results JSON)"),
+            stderr_tail=err[-4000:],
+            elapsed_seconds=elapsed,
+        )
+    return RunPipelineResponse(status="ok", result=entry, elapsed_seconds=elapsed)
 
 
 @router.post("/optimize-llm", response_model=OptimizeLlmResponse)

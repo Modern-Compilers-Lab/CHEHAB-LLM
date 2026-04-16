@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { SolutionHeader } from "@/components/shared/solution-header";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { BenchmarkSelector } from "@/components/shared/benchmark-selector";
 import { ModeToggle } from "@/components/shared/mode-toggle";
+import { ModelPill } from "@/components/shared/model-pill";
 import { PlaybackControls } from "@/components/shared/playback-controls";
 import { ChatPanel } from "@/components/shared/chat-panel";
 import { ExpressionInput } from "@/components/shared/expression-input";
@@ -17,7 +17,7 @@ import { CompilerFeedbackPanel } from "@/components/solutions/3-agentic/compiler
 import { CostBreakdownPanel } from "@/components/solutions/3-agentic/cost-breakdown-panel";
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { useReplay } from "@/lib/hooks/use-replay";
-import { getResult } from "@/lib/api";
+import { getResult, agentApi } from "@/lib/api";
 import type { AgenticToolTraceEntry, BenchmarkResult, ChatMessage, ReplayMode } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 
@@ -51,15 +51,52 @@ export default function Solution3Page() {
     getResult("3-agentic", selected).then(setResult).catch(() => setResult(null));
   }, [selected]);
 
+  const [liveRunning, setLiveRunning] = useState(false);
+
+  const runLive = async (name: string) => {
+    setLiveRunning(true);
+    setMessages((prev) => [
+      ...prev,
+      newMessage("assistant", `Running the agentic pipeline on "${name}". This can take several minutes.`),
+    ]);
+    try {
+      const resp = await agentApi.runAgentic(name);
+      setMessages((prev) => [
+        ...prev,
+        newMessage(
+          "assistant",
+          resp.status === "ok"
+            ? `Live run complete (${resp.elapsed_seconds?.toFixed(1)}s).`
+            : `Live run failed: ${resp.error}`,
+        ),
+      ]);
+      if (resp.status === "ok" && resp.result) {
+        setResult(resp.result as unknown as BenchmarkResult);
+      }
+    } catch (e) {
+      const err = e instanceof Error ? e.message : String(e);
+      setMessages((prev) => [...prev, newMessage("assistant", `Error: ${err}`)]);
+    } finally {
+      setLiveRunning(false);
+    }
+  };
+
   const loadBenchmark = (name: string) => {
     setSelected(name);
     setMessages([
       newMessage(
         "user",
-        `Optimize benchmark ${name} using the FHE-Agentic approach (tools-only mode).`,
+        mode === "live"
+          ? `Run the FHE-Agentic pipeline live on "${name}".`
+          : `Replay the cached agentic run of "${name}".`,
       ),
     ]);
-    setTimeout(() => replay.start(), 100);
+    if (mode === "live") {
+      runLive(name);
+      getResult("3-agentic", name).then(setResult).catch(() => setResult(null));
+    } else {
+      setTimeout(() => replay.start(), 100);
+    }
   };
 
   const submit = () => {
@@ -162,12 +199,11 @@ export default function Solution3Page() {
         number={3}
         title="FHE-Agentic"
         tagline="Claude Code with tools, compiler feedback, and SMT verification"
-        tags={["Non-TRS", "Verification", mode === "live" ? "Live" : "Theater"]}
         right={
-          <div className="flex items-center gap-2">
+          <>
+            <ModelPill />
             <ModeToggle mode={mode} onChange={setMode} />
-            <StatusBadge state={replay.state === "idle" && mode === "live" ? "live" : replay.state} />
-          </div>
+          </>
         }
       />
 

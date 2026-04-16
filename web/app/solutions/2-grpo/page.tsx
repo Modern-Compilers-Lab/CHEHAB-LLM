@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SolutionHeader } from "@/components/shared/solution-header";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { ChatPanel } from "@/components/shared/chat-panel";
 import { ExpressionInput } from "@/components/shared/expression-input";
 import { ModeToggle } from "@/components/shared/mode-toggle";
 import { PlaybackControls } from "@/components/shared/playback-controls";
+import { BenchmarkSelector } from "@/components/shared/benchmark-selector";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { RuleStepCard, type RuleStep } from "@/components/solutions/2-grpo/rule-step-card";
+import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
+import { getResult } from "@/lib/api";
 import type { ChatMessage, ReplayMode, ReplayState } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 
@@ -53,6 +55,17 @@ export default function Solution2Page() {
   const [steps, setSteps] = useState<RuleStep[]>([]);
   const [input, setInput] = useState("");
   const [speed, setSpeed] = useState(10);
+  const [selectedBenchmark, setSelectedBenchmark] = useState<string | null>(null);
+  const { data: benchmarks } = useBenchmarks("3-agentic");
+
+  useEffect(() => {
+    if (!selectedBenchmark) return;
+    getResult("3-agentic", selectedBenchmark)
+      .then((r) => {
+        setInput(r.expressions.actual_expression);
+      })
+      .catch(() => {});
+  }, [selectedBenchmark]);
 
   const submit = async () => {
     if (!input.trim()) return;
@@ -85,13 +98,7 @@ export default function Solution2Page() {
         number={2}
         title="GRPO Model"
         tagline="A fine-tuned model picks rewriting rules step-by-step"
-        tags={["TRS-based", mode === "live" ? "Live" : "Theater"]}
-        right={
-          <div className="flex items-center gap-2">
-            <ModeToggle mode={mode} onChange={setMode} />
-            <StatusBadge state={mode === "live" ? (replayState === "idle" ? "live" : replayState) : replayState} />
-          </div>
-        }
+        right={<ModeToggle mode={mode} onChange={setMode} />}
       />
 
       {mode === "theater" && (
@@ -119,13 +126,26 @@ export default function Solution2Page() {
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-0 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex h-[calc(100vh-10rem)] flex-col border-r">
           <ChatPanel messages={messages}>
-            <ExpressionInput
-              value={input}
-              onChange={setInput}
-              onSubmit={submit}
-              placeholder="(Vec (+ (* o1 c1) (* o2 c2)))"
-              disabled={replayState === "playing"}
-            />
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                  Pick benchmark
+                </span>
+                <BenchmarkSelector
+                  benchmarks={benchmarks}
+                  value={selectedBenchmark}
+                  onChange={setSelectedBenchmark}
+                  placeholder="Search or type your own expression…"
+                />
+              </div>
+              <ExpressionInput
+                value={input}
+                onChange={setInput}
+                onSubmit={submit}
+                placeholder="(Vec (+ (* o1 c1) (* o2 c2)))"
+                disabled={replayState === "playing"}
+              />
+            </div>
           </ChatPanel>
         </div>
 
