@@ -3,7 +3,6 @@
 #SBATCH --partition=compute
 #SBATCH --qos=c2
 #SBATCH --nodes=1
-#SBATCH --nodelist=cn245
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
