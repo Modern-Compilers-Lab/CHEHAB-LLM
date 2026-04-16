@@ -1,0 +1,320 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics
+from tools.semantics import validate_chehab
+
+expr_str = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+expr = parse_sexpr(expr_str)
+print('Parsed successfully:', expr)
+print()
+validate_chehab(expr)
+print('Validated successfully')
+print()
+metrics = compute_metrics(expr)
+print('Baseline metrics:')
+for k, v in metrics.items():
+    print(f'  {k}: {v}')
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics
+from tools.semantics import validate_chehab
+
+expr_str = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+expr = parse_sexpr(expr_str)
+print('Parsed successfully:', expr)
+print()
+validate_chehab(expr)
+print('Validated successfully')
+print()
+metrics = compute_metrics(expr)
+print('Baseline metrics:')
+for k, v in metrics.items():
+    print(f'  {k}: {v}')
+"
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+AttributeError: 'Metrics' object has no attribute 'items'
+Parsed successfully: Op(op='Vec', args=(Op(op='+', args=(Var(name='v2_0'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_0'), Const(value=5))))))), Op(op='+', args=(Var(name='v2_1'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_1'), Const(value=5))))))), Op(op='+', args=(Var(name='v2_2'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_2'), Const(value=5)))))))))
+
+Validated successfully
+
+Baseline metrics:
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics
+
+expr_str = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+expr = parse_sexpr(expr_str)
+metrics = compute_metrics(expr)
+print('Metrics attributes:')
+for attr in dir(metrics):
+    if not attr.startswith('_'):
+        print(f'  {attr}: {getattr(metrics, attr)}')
+"
+Metrics attributes:
+  expression_depth: 5
+  multiplicative_depth: 1
+  operation_counts: {'Vec': 1, '+': 6, '*': 3}
+  rotation_count: 0
+  total_operations: 10
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import weighted_proxy_cost
+
+expr_str = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+expr = parse_sexpr(expr_str)
+cost = weighted_proxy_cost(expr)
+print('Weighted proxy cost:', cost)
+"
+Weighted proxy cost: 51
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+import time
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Start timing
+start_time = time.time()
+
+# Set up runner config
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=3,  # Vec has 3 elements
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+expr_str = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+expr = parse_sexpr(expr_str)
+print('Running baseline measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+
+elapsed = time.time() - start_time
+print(f'Elapsed time: {elapsed:.2f} seconds')
+"
+Running baseline measurement...
+SUCCESS: mean_execution_time_ms=55.21696666666666, mean_remaining_noise_budget=358.6666666666667
+Elapsed time: 21.99 seconds
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+expr_str = '(VecAdd (Vec v2_0 v2_1 v2_2) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2) 5) 2))'
+print('Candidate 1:', expr_str)
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(f'  multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'  expression_depth: {metrics.expression_depth}')
+print(f'  total_operations: {metrics.total_operations}')
+print(f'  weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+print(f'  operation_counts: {metrics.operation_counts}')
+"
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 58, in validate_chehab
+    t = _infer_type(expr, ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 97, in _infer_type
+    t2 = _infer_type(args[1], ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 96, in _infer_type
+    t1 = _infer_type(args[0], ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 99, in _infer_type
+    raise ValidationError(f"{op} operands must be vectors")
+tools.semantics.ValidationError: VecMul operands must be vectors
+Candidate 1: (VecAdd (Vec v2_0 v2_1 v2_2) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2) 5) 2))
+[0m
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/references/veclang_spec.md
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Try a simpler vectorization that might be valid
+# Just combine the v2 components into a vector, but keep scalar ops for the rest
+expr_str = '(VecAdd (Vec v2_0 v2_1 v2_2) (Vec (+ 2 (* v1_0 5)) (+ 2 (* v1_1 5)) (+ 2 (* v1_2 5))))'
+print('Candidate 1a:', expr_str)
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    print(f'  multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'  expression_depth: {metrics.expression_depth}')
+    print(f'  total_operations: {metrics.total_operations}')
+    print(f'  weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+    print(f'  operation_counts: {metrics.operation_counts}')
+except Exception as e:
+    print(f'  ERROR: {e}')
+"
+Candidate 1a: (VecAdd (Vec v2_0 v2_1 v2_2) (Vec (+ 2 (* v1_0 5)) (+ 2 (* v1_1 5)) (+ 2 (* v1_2 5))))
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 9
+  weighted_proxy_cost: 49
+  operation_counts: {'VecAdd': 1, 'Vec': 2, '+': 3, '*': 3}
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+import time
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+start_time = time.time()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=3,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+expr_str = '(VecAdd (Vec v2_0 v2_1 v2_2) (Vec (+ 2 (* v1_0 5)) (+ 2 (* v1_1 5)) (+ 2 (* v1_2 5))))'
+print('Running Candidate 1a measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+
+elapsed = time.time() - start_time
+print(f'Elapsed time: {elapsed:.2f} seconds')
+"
+Running Candidate 1a measurement...
+SUCCESS: mean_execution_time_ms=54.70903333333334, mean_remaining_noise_budget=359.0
+Elapsed time: 22.24 seconds
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+expr_str = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5))) (Vec 2 2 2))'
+print('Candidate 2:', expr_str)
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    print(f'  multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'  expression_depth: {metrics.expression_depth}')
+    print(f'  total_operations: {metrics.total_operations}')
+    print(f'  weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+    print(f'  operation_counts: {metrics.operation_counts}')
+except Exception as e:
+    print(f'  ERROR: {e}')
+"
+Candidate 2: (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5))) (Vec 2 2 2))
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 7
+  weighted_proxy_cost: 17
+  operation_counts: {'VecAdd': 2, 'Vec': 4, 'VecMul': 1}
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+import time
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+start_time = time.time()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=3,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+expr_str = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5))) (Vec 2 2 2))'
+print('Running Candidate 2 measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+
+elapsed = time.time() - start_time
+print(f'Elapsed time: {elapsed:.2f} seconds')
+"
+Running Candidate 2 measurement...
+SUCCESS: mean_execution_time_ms=55.48753333333334, mean_remaining_noise_budget=359.0
+Elapsed time: 22.00 seconds
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+baseline = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+candidate_1a = '(VecAdd (Vec v2_0 v2_1 v2_2) (Vec (+ 2 (* v1_0 5)) (+ 2 (* v1_1 5)) (+ 2 (* v1_2 5))))'
+
+print('Verifying equivalence of Candidate 1a...')
+result = verify_equivalence(baseline, candidate_1a, contract=strict_contract())
+print(f'Result: {result}')
+"
+Verifying equivalence of Candidate 1a...
+Result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+baseline = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+candidate_2 = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (VecMul (Vec v1_0 v1_1 v2_2) (Vec 5 5 5))) (Vec 2 2 2))'
+
+print('Verifying equivalence of Candidate 2...')
+result = verify_equivalence(baseline, candidate_2, contract=strict_contract())
+print(f'Result: {result}')
+"
+Verifying equivalence of Candidate 2...
+Result: VerifyResult(status='disproved', message="Random contract check failed at trial 1 with assignments {'v1_0': 0, 'v1_1': 1, 'v1_2': -1, 'v2_0': 2, 'v2_1': -2, 'v2_2': 0}: observed [4, 5, -3] vs [4, 5, 2]", counterexample={'v1_0': 0, 'v1_1': 1, 'v1_2': -1, 'v2_0': 2, 'v2_1': -2, 'v2_2': 0}, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+baseline = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )'
+candidate_2_fixed = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5))) (Vec 2 2 2))'
+
+print('Verifying equivalence of Candidate 2 (fixed typo)...')
+result = verify_equivalence(baseline, candidate_2_fixed, contract=strict_contract())
+print(f'Result: {result}')
+"
+Verifying equivalence of Candidate 2 (fixed typo)...
+Result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mecho "CHEHAB_WORKSPACE_ROOT: $CHEHAB_WORKSPACE_ROOT"
+CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+[0m

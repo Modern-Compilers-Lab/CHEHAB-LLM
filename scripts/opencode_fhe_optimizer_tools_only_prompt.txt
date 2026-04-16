@@ -12,6 +12,44 @@ HARD WORKFLOW LIMITS (critical — do not exceed):
    you would do — invoke the tool. If a bash call fails (permission denied,
    ParseError, anything), do NOT give up — fix the command and retry. Only
    stop calling tools once you have enough data to emit the final JSON.
+
+SHELL-QUOTING RULE (avoid wasted retries):
+
+   Never embed a VecLang S-expression directly inside a
+   `python3 -c "..."` argument. Bash mangles nested parentheses and
+   quoting, producing ParseError("Unclosed '(' at position 0") loops that
+   burn your turn budget for no progress.
+
+   Instead, ALWAYS write the expression to a temp file first, then read it
+   from Python. Use exactly this pattern (heredoc sends raw bytes to bash,
+   no quote-escaping needed):
+
+       cat > /tmp/expr.sexpr <<'SEXPR_EOF'
+       (Vec ( + x y ) ... )
+       SEXPR_EOF
+
+       python3 - <<'PYEOF'
+       import sys
+       sys.path.insert(0, '.opencode/skills/fhe-optimizer-tools-only')
+       from pathlib import Path
+       from tools.parser import parse_sexpr
+       from tools.semantics import validate_chehab
+       from tools.metrics import compute_metrics, weighted_proxy_cost
+
+       expr_str = Path('/tmp/expr.sexpr').read_text().strip()
+       expr = parse_sexpr(expr_str)
+       validate_chehab(expr)
+       m = compute_metrics(expr)
+       print('multiplicative_depth:', m.multiplicative_depth)
+       print('expression_depth:', m.expression_depth)
+       print('total_operations:', m.total_operations)
+       print('weighted_proxy_cost:', weighted_proxy_cost(expr))
+       PYEOF
+
+   The SEXPR_EOF and PYEOF delimiters are quoted, so bash does NO
+   interpolation inside — the S-expression and the python code survive
+   verbatim. Use a distinct file per candidate (`/tmp/cand1.sexpr`,
+   `/tmp/cand2.sexpr`, ...).
 1. Run ONE baseline measurement with
    tools/veclang_runner.py::run_veclang_expression_repeated. Record metrics.
 2. Propose AT MOST 3 optimized candidates.

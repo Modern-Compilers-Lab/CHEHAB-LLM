@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -196,6 +197,46 @@ def _strip_think_tags(text: str) -> str:
     return out
 
 
+def _strip_trailing_commas(text: str) -> str:
+    """Remove trailing commas before ``}`` or ``]`` that sit OUTSIDE a string
+    literal. Kimi K2 occasionally emits ``"key": "v",}`` (seen in the
+    ``tree_100-100-10_poly`` run), which strict JSON rejects."""
+    out: list[str] = []
+    in_string = False
+    escape = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if escape:
+            out.append(ch)
+            escape = False
+            i += 1
+            continue
+        if ch == "\\" and in_string:
+            out.append(ch)
+            escape = True
+            i += 1
+            continue
+        if ch == '"':
+            in_string = not in_string
+            out.append(ch)
+            i += 1
+            continue
+        if not in_string and ch == ",":
+            # Look ahead past whitespace for the next non-space char.
+            j = i + 1
+            while j < n and text[j] in " \t\r\n":
+                j += 1
+            if j < n and text[j] in "}]":
+                # Drop the comma; keep the whitespace.
+                i += 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def _balance_braces(text: str) -> str:
     """Append missing closing ``}`` to balance an object whose tail was
     truncated or whose outermost brace the model forgot to emit (Kimi K2
@@ -259,6 +300,16 @@ def extract_json_payload(text: str) -> tuple[dict[str, Any] | None, str | None]:
         if balanced != candidate:
             balanced_extras.append(balanced)
     candidates.extend(balanced_extras)
+
+    # Trailing-comma cleanup — Kimi K2 sometimes emits `"key": "value",}` or
+    # `[..,]`, which strict JSON rejects. Strip the offending comma outside
+    # string literals.
+    comma_extras: list[str] = []
+    for candidate in list(candidates):
+        fixed = _strip_trailing_commas(candidate)
+        if fixed != candidate:
+            comma_extras.append(fixed)
+    candidates.extend(comma_extras)
 
     # First, try parsing each candidate as a complete JSON document.
     for candidate in candidates:
@@ -358,7 +409,12 @@ def normalize_lite(record: dict[str, Any], schema_version: str) -> dict[str, Any
             metrics = _d(formal.get("metrics"))
         else:
             expressions = {
-                "actual_expression": _s(formal.get("input_expression")),
+                # Accept either the formal-schema key (``input_expression``) or
+                # the lite-schema key (``actual_expression``), since some agent
+                # payloads (e.g. flat ``{actual_expression, optimized_expression}``
+                # from Kimi K2) skip the wrapper.
+                "actual_expression": _s(formal.get("input_expression"))
+                or _s(formal.get("actual_expression")),
                 "optimized_expression": _s(formal.get("optimized_expression")),
             }
             sym_before = _d(formal.get("baseline_metrics"))
@@ -431,16 +487,26 @@ def normalize_lite(record: dict[str, Any], schema_version: str) -> dict[str, Any
 
     think = _s(record.get("think")) or _s(formal.get("think"))
 
+    status = _s(record.get("status"), "unknown")
+    actual_expr = _s(expressions.get("actual_expression"))
+    optimized_expr = _s(expressions.get("optimized_expression"))
+    # Convention across every other ``no_more_actions`` row: when the agent
+    # concludes no candidate beats baseline, it repeats the input as the
+    # optimized expression. Some payloads omit ``optimized_expression`` in
+    # that case — fill it in so downstream consumers see a complete pair.
+    if status == "no_more_actions" and actual_expr and not optimized_expr:
+        optimized_expr = actual_expr
+
     return {
         "schema_version": schema_version,
         "run_utc": _s(record.get("run_utc")),
         "benchmark_name": _s(record.get("benchmark_name")),
         "attempts": _i(record.get("attempts")),
-        "status": _s(record.get("status"), "unknown"),
+        "status": status,
         "elapsed_seconds": _f(record.get("elapsed_seconds")),
         "expressions": {
-            "actual_expression": _s(expressions.get("actual_expression")),
-            "optimized_expression": _s(expressions.get("optimized_expression")),
+            "actual_expression": actual_expr,
+            "optimized_expression": optimized_expr,
         },
         "think": _ensure_think(think),
         "metrics": {
@@ -561,6 +627,14 @@ def should_retry(exit_code: int | None, run_error: str | None, stderr_text: str)
         "connection reset",
         "timed out",
         "retrying sampling request",
+        # OpenRouter upstream drops (dominant failure mode on long Kimi K2 sessions):
+        # {"code":502,"message":"Network connection lost.","metadata":{"error_type":"provider_unavailable"}}
+        "network connection lost",
+        "provider_unavailable",
+        '"code":502',
+        '"code":503',
+        '"code":504',
+        '"code":529',
     ]
     return any(marker in text for marker in retry_markers)
 
@@ -906,7 +980,10 @@ def main() -> int:
             if not should_retry(exit_code=exit_code, run_error=run_error, stderr_text=last_stderr):
                 break
             if attempt < max_attempts:
-                delay = args.retry_backoff_seconds * attempt
+                # Exponential back-off with jitter. 502 clusters are minute-scale
+                # transients on OpenRouter — linear backoff hits the same bad
+                # replica twice in a row.
+                delay = args.retry_backoff_seconds * (2 ** (attempt - 1)) + random.uniform(0, 5)
                 print(f"    transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
                 time.sleep(delay)
 
