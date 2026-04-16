@@ -4,12 +4,26 @@
 #SBATCH --qos=c2
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=128GB
 #SBATCH --time=4-00:00:00
 #SBATCH --export=ALL
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=ylm5958@nyu.edu,kb5253@nyu.edu
+
+#
+# SLURM job: run_opencode_fhe_benchmarks_seed_b
+#
+# Runs scripts/run_all_vs_egraph_rl_benchmarks.py against the opencode
+# (Kimi K2 Thinking, seed_b) results JSON so the CHEHAB veclang_runtime +
+# he_template pipeline measures compile_time / execution_time / noise_budget
+# for the opencode-optimized expressions — exactly the same pipeline used for
+# the egraph / rl / agentic / fhe_evolve variants in run_all_rl_egraph.
+#
+# The opencode JSON is plugged into the "agentic_real_execution" variant
+# slot (schema is identical) and that is the only variant enabled, so the
+# run produces opencode-only timings without touching the main variants CSV.
+#
 
 if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
     if [[ "$(basename "$SLURM_SUBMIT_DIR")" == "slurm_jobs" ]]; then
@@ -34,8 +48,11 @@ if [[ ! -d "$PROJECT_ROOT" ]]; then
     exit 1
 fi
 
-# Reuse the shared job script; only the config differs.
-JOB_SCRIPT="$PROJECT_ROOT/scripts/job_specific/run_opencode_fhe_benchmarks.sh"
+# Reuse the run_all_rl_egraph job script — it's the one that drives
+# scripts/run_all_vs_egraph_rl_benchmarks.py (SEAL pre-flight, module load,
+# conda/venv activation, argv assembly). The config below narrows it to a
+# single variant sourced from the opencode seed_b JSON.
+JOB_SCRIPT="$PROJECT_ROOT/scripts/job_specific/run_all_rl_egraph.sh"
 if [[ ! -f "$JOB_SCRIPT" ]]; then
     echo "ERROR: Job script not found: $JOB_SCRIPT"
     exit 1
