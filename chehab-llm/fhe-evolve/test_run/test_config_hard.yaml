@@ -1,0 +1,141 @@
+# FHE-Evolve HARD configuration — for benchmarks stuck in local optima
+# Derived from test_config.yaml with 4 targeted changes:
+#   1. Boost breakthrough model (gemini-pro) weight 0.10 -> 0.25 (helps escape local optima)
+#   2. Longer patience 40 -> 80 (give breakthrough model 2x more firing opportunities)
+#   3. More iterations 200 -> 300 (extended budget tied to longer patience)
+#   4. Higher exploration i_max 0.70 -> 0.85 (more aggressive search when stagnating)
+#
+# Use this for benchmarks where default config found a local optimum that multi-seed
+# alone couldn't escape. Expect each run to take longer (more gemini-pro calls).
+
+max_iterations: 300          # was 200 — give extended patience room to work
+checkpoint_interval: 10
+log_level: "INFO"
+language: "veclang"
+file_suffix: ".vec"
+max_expression_length: 100000
+
+expression_validator_module: null
+
+# Longer patience: 80 iterations of no improvement before stopping.
+# At ~8-15% breakthrough model firing rate, this gives ~8-12 breakthrough attempts
+# before giving up, vs ~4-6 in the default config.
+early_stopping_patience: 80
+convergence_threshold: 0.001
+early_stopping_metric: "combined_score"
+
+llm:
+  api_base: "https://openrouter.ai/api/v1"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16384
+  timeout: 300
+  retries: 2
+  retry_delay: 5
+  # HARD CONFIG ENSEMBLE: shifted toward breakthrough reasoning
+  # - Bulk explorer (55%): Gemini 2.5 Flash — was 70%
+  # - Diversity explorer (20%): DeepSeek V3.2 — unchanged
+  # - Breakthrough model (25%): Gemini 2.5 Pro — was 10%, now 2.5x more firing
+  models:
+    - name: "google/gemini-2.5-flash"
+      weight: 0.55
+      temperature: 0.8
+      max_tokens: 16384
+      timeout: 300
+    - name: "deepseek/deepseek-v3.2"
+      weight: 0.20
+      temperature: 0.9
+      max_tokens: 16384
+      timeout: 120
+    - name: "google/gemini-2.5-pro"
+      weight: 0.25
+      temperature: 0.6
+      max_tokens: 16384
+      timeout: 600
+  evaluator_models:
+    - name: "google/gemini-2.5-flash"
+      weight: 1.0
+      temperature: 0.3
+  tools:
+    enabled: true
+    max_tool_rounds: 4
+    tool_call_timeout: 20.0
+    fail_open: false
+    syntax_tool_enabled: true
+    random_semantics_tool_enabled: true
+    random_semantics:
+      trials: 24
+      min_value: -16
+      max_value: 16
+      max_failures_reported: 3
+      default_min_pass_rate: 1.0
+
+
+prompt:
+  template_dir: "../fhe_evolve/prompts/veclang"
+  system_message: "system_message"
+  num_top_programs: 3
+  num_diverse_programs: 3
+  include_artifacts: true
+  max_artifact_bytes: 32768
+  artifact_security_filter: true
+  suggest_simplification_after_chars: 8000
+  include_changes_under_chars: 500
+  concise_implementation_max_lines: 10
+  comprehensive_implementation_min_lines: 50
+  use_template_stochasticity: true
+
+database:
+  population_size: 40
+  archive_size: 40
+  num_islands: 4
+  feature_dimensions:
+    - "raw_weighted_cost"
+    - "raw_mul_depth"
+  feature_bins: 10
+  exploration_ratio: 0.25
+  exploitation_ratio: 0.60
+  elite_selection_ratio: 0.15
+  migration_interval: 25
+  migration_rate: 0.1
+  diversity_reference_size: 20
+  dedup_enabled: true
+  db_path: null
+  log_prompts: true
+  cleanup_old_artifacts: true
+  artifact_retention_days: 7
+
+
+# Adaptive evolution — HARD CONFIG boosts i_max for more aggressive exploration
+adaptive:
+  enabled: true
+  i_min: 0.10
+  i_max: 0.85           # was 0.70 — allow near-full exploration when stagnating
+  rho: 0.92
+  ucb_c: 1.414
+  stagnation_spawn_threshold: 0.02
+  max_islands: 8
+  meta_stagnation_threshold: 0.12
+  meta_pattern_window: 50
+  max_meta_hints: 3
+  crossover_probability: 0.15
+  max_retries_on_parse_fail: 2
+  temp_min: 0.4
+  temp_max: 1.0
+  offspring_penalty_enabled: true
+  sigmoid_lambda: 5.0
+
+
+evaluator:
+  parallel_evaluations: 4
+  timeout: 1500
+  cascade_evaluation: false
+  llm_feedback: false
+
+evolution_trace:
+  enabled: true
+  format: "jsonl"
+  include_code: false
+  include_prompts: false
+  include_changes_description: true
+  buffer_size: 1

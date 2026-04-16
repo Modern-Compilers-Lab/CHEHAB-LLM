@@ -1,0 +1,950 @@
+
+##################################################################################################################################
+  FAMILY: LIN_REG
+##################################################################################################################################
+
+  INPUT expression form (from lin_reg_3):
+    (Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  lin_reg_3  ->  score=89.57  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=13  weighted_cost=6.0  noise_budget=359/359  vec_ratio=0.461538
+    Runtime:    optimized=46.1ms  reference=63.9ms  speedup=1.38x
+    Operations: {'Vec': 7, 'VecAdd': 6}
+    Expression: input=102 chars  output=191 chars  ratio=1.87x  
+    Evolution:  63/69 successful mutations (91.3%)  best at iter 47  (17.2 min)
+    Trajectory: it3=60.1 -> it5=60.2 -> it8=61.9 -> it10=63.8 -> it15=85.6 -> it24=88.0 -> it42=88.0 -> it46=89.5 -> it47=89.6
+    PHASE JUMPS: it10->it15: +21.8  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (Vec 2 2 2)) (VecAdd (VecAdd (Vec v1_0 v1_1 v1_2) (Vec v1_0 v1_1 v1_2)) (VecAdd (VecAdd (Vec v1_0 v1_1 v1_2) (Vec v1_0 v1_1 v1_2)) (Vec v1_0 v1_1 v1_2))))
+    INSIGHT: Discovered vectorized form (46% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  lin_reg_4  ->  score=90.85  [EXCELLENT]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=13  weighted_cost=6.0  noise_budget=359/359  vec_ratio=0.461538
+    Runtime:    optimized=48.2ms  reference=57.4ms  speedup=1.19x
+    Operations: {'Vec': 7, 'VecAdd': 6}
+    Expression: input=134 chars  output=223 chars  ratio=1.66x  
+    Evolution:  71/86 successful mutations (82.6%)  best at iter 81  (30.3 min)
+    Trajectory: it2=62.7 -> it1=63.1 -> it5=63.4 -> it12=71.1 -> it15=88.7 -> it30=89.9 -> it35=90.7 -> it81=90.8
+    PHASE JUMPS: it12->it15: +17.6  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec 2 2 2 2) (VecAdd (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (VecAdd (Vec ... _0 v1_1 v1_2 v1_3) (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v1_0 v1_1 v1_2 v1_3))))) (Vec v2_0 v2_1 v2_2 v2_3)))
+    INSIGHT: Discovered vectorized form (46% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  lin_reg_5  ->  score=91.66  [EXCELLENT]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=13  weighted_cost=6.0  noise_budget=359/359  vec_ratio=0.461538
+    Runtime:    optimized=59.4ms  reference=84.1ms  speedup=1.42x
+    Operations: {'Vec': 7, 'VecAdd': 6}
+    Expression: input=166 chars  output=255 chars  ratio=1.54x  
+    Evolution:  52/65 successful mutations (80.0%)  best at iter 42  (14.4 min)
+    Trajectory: it3=67.3 -> it24=89.1 -> it36=89.3 -> it39=90.4 -> it42=91.7
+    PHASE JUMPS: it3->it24: +21.8  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (Vec 2 2 2 2 2) (VecAdd (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4)  ... cAdd (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec v1_0 v1_1 v1_2 v1_3 v1_4)) (Vec v1_0 v1_1 v1_2 v1_3 v1_4)))))
+    INSIGHT: Discovered vectorized form (46% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  lin_reg_8  ->  score=93.32  [EXCELLENT]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=13  weighted_cost=6.0  noise_budget=359/359  vec_ratio=0.461538
+    Runtime:    optimized=67.0ms  reference=132.1ms  speedup=1.97x
+    Operations: {'Vec': 7, 'VecAdd': 6}
+    Expression: input=262 chars  output=351 chars  ratio=1.34x  
+    Evolution:  53/71 successful mutations (74.7%)  best at iter 44  (20.7 min)
+    Trajectory: it1=68.7 -> it5=68.9 -> it14=69.7 -> it15=91.2 -> it25=92.3 -> it31=93.0 -> it44=93.3
+    PHASE JUMPS: it14->it15: +21.5  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7) (Vec v1_0 v1_1 v1_2 v1_3 ...  v1_2 v1_3 v1_4 v1_5 v1_6 v1_7)) (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7) (Vec 2 2 2 2 2 2 2 2)))
+    INSIGHT: Discovered vectorized form (46% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  lin_reg_16  ->  score=96.71  [EXCELLENT]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=13  weighted_cost=6.0  noise_budget=358/359  vec_ratio=0.461538
+    Runtime:    optimized=46.6ms  reference=54.6ms  speedup=1.17x
+    Operations: {'Vec': 7, 'VecAdd': 6}
+    Expression: input=530 chars  output=643 chars  ratio=1.21x  
+    Evolution:  57/69 successful mutations (82.6%)  best at iter 46  (19.1 min)
+    Trajectory: it2=71.9 -> it16=74.7 -> it15=94.7 -> it41=95.9 -> it46=96.7
+    PHASE JUMPS: it16->it15: +20.0  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecAdd (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 ... 13 v1_14 v1_15))) (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15))
+    INSIGHT: Discovered vectorized form (46% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  lin_reg_32  ->  score=98.02  [EXCELLENT]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=13  weighted_cost=6.0  noise_budget=358/359  vec_ratio=0.461538
+    Runtime:    optimized=52.9ms  reference=68.2ms  speedup=1.29x
+    Operations: {'Vec': 7, 'VecAdd': 6}
+    Expression: input=1,074 chars  output=1,251 chars  ratio=1.16x  
+    Evolution:  59/83 successful mutations (71.1%)  best at iter 78  (39.3 min)
+    Trajectory: it4=75.7 -> it30=76.1 -> it44=96.5 -> it78=98.0
+    PHASE JUMPS: it30->it44: +20.4  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 ... 4 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31)))))))
+    INSIGHT: Discovered vectorized form (46% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+##################################################################################################################################
+  FAMILY: GX_KERNEL
+##################################################################################################################################
+
+  INPUT expression form (from gx_kernel_3):
+    (Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) )  ...  + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ( + ( - in_1_1 ) ( * in_2_1 -2 ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gx_kernel_3  ->  score=86.44  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=34  weighted_cost=31.0  noise_budget=359/359  vec_ratio=0.058824
+    Runtime:    optimized=258.4ms  reference=407.1ms  speedup=1.58x
+    Operations: {'-': 20, '+': 9, 'Vec': 3, 'VecAdd': 2}
+    Expression: input=466 chars  output=443 chars  ratio=0.95x  
+    Evolution:  50/78 successful mutations (64.1%)  best at iter 53  (34.2 min)
+    Trajectory: it5=57.7 -> it14=67.6 -> it20=81.0 -> it22=81.6 -> it39=82.4 -> it48=84.0 -> it53=86.4
+    PHASE JUMPS: it14->it20: +13.4  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec in_1_1 (- in_1_2 in_1_0) (- in_1_1) in_2_1 (- in_2_2 in_2_0) (- in_2_1) in_1_1 (- in_1_2 in_1_0)  ... 2_1))) (Vec 0 0 0 (+ in_1_1 in_1_1) (+ (- in_1_2 in_1_0) (- in_1_2 in_1_0)) (+ (- in_1_1) (- in_1_1)) 0 0 0)))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gx_kernel_4  ->  score=88.01  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=63  weighted_cost=61.0  noise_budget=359/359  vec_ratio=0.015873
+    Runtime:    optimized=202.5ms  reference=546.4ms  speedup=2.70x
+    Operations: {'-': 32, '+': 28, 'Vec': 2, 'VecAdd': 1}
+    Expression: input=1,002 chars  output=856 chars  ratio=0.85x  
+    Evolution:  57/114 successful mutations (50.0%)  best at iter 127  (77.4 min)
+    Trajectory: it3=78.0 -> it6=80.2 -> it21=82.8 -> it30=83.0 -> it51=83.5 -> it69=84.7 -> it103=86.4 -> it127=88.0
+    Output: (VecAdd (Vec in_1_1 (- in_1_2 in_1_0) (- in_1_3 in_1_1) 0 in_2_1 (- in_2_2 in_2_0) (- in_2_3 in_2_1) 0 in_3_1  ... - in_3_2 in_3_0) (- in_3_2 in_3_0)) (+ (- in_3_3 in_3_1) (- in_3_3 in_3_1)) (- (+ in_2_2 (+ in_3_2 in_3_2)))))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gx_kernel_5  ->  score=85.68  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=110  weighted_cost=108.0  noise_budget=359/359  vec_ratio=0.009091
+    Runtime:    optimized=211.8ms  reference=259.3ms  speedup=1.22x
+    Operations: {'+': 55, '-': 52, 'Vec': 2, 'VecAdd': 1}
+    Expression: input=1,740 chars  output=1,456 chars  ratio=0.84x  
+    Evolution:  33/59 successful mutations (55.9%)  best at iter 25  (16.7 min)
+    Trajectory: it5=43.4 -> it2=81.2 -> it25=85.7
+    PHASE JUMPS: it5->it2: +37.8  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec in_1_1 (- in_1_2 in_1_0) (- in_1_3 in_1_1) (- in_1_4 in_1_2) (- in_1_3) in_2_1 (- in_2_2 in_2_0)  ... _4_0)) (- (+ in_4_3 in_4_3) (+ in_4_1 in_4_1)) (- (+ in_4_4 in_4_4) (+ in_4_2 in_4_2)) (- (+ in_4_3 in_4_3))))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gx_kernel_8  ->  score=85.17  [STRONG]  status=fhe_evolve_timeout
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=317  weighted_cost=315.0  noise_budget=358/359  vec_ratio=0.003155
+    Runtime:    optimized=221.6ms  reference=261.9ms  speedup=1.18x
+    Operations: {'+': 160, '-': 154, 'Vec': 2, 'VecAdd': 1}
+    Expression: input=5,166 chars  output=4,216 chars  ratio=0.82x  
+    Evolution:  38/111 successful mutations (34.2%)  best at iter 136  (140.5 min)
+    Trajectory: it5=49.2 -> it10=50.5 -> it15=79.0 -> it34=79.1 -> it44=83.0 -> it59=83.2 -> it64=85.2 -> it109=86.3 -> it136=86.6
+    PHASE JUMPS: it10->it15: +28.5  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec in_1_1 (- in_1_2 in_1_0) (- in_1_3 in_1_1) (- in_1_4 in_1_2) (- in_1_5 in_1_3) (- in_1_6 in_1_4)  ... _7_3)) (- (+ in_7_6 in_7_6) (+ in_7_4 in_7_4)) (- (+ in_7_7 in_7_7) (+ in_7_5 in_7_5)) (- (+ in_7_6 in_7_6))))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gx_kernel_16  ->  score=47.07  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=2055  weighted_cost=8774.0  noise_budget=337/359  vec_ratio=0.0
+    Runtime:    optimized=246.2ms  reference=316.9ms  speedup=1.29x
+    Operations: {'+': 1124, '*': 480, '-': 450, 'Vec': 1}
+    Expression: input=24,206 chars  output=24,206 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 24,206 chars — likely beyond LLM context capacity
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gx_kernel_32  ->  score=45.09  [BASELINE/STUCK]  status=fhe_evolve_timeout
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=8711  weighted_cost=36486.0  noise_budget=336/359  vec_ratio=0.0
+    Runtime:    optimized=251.5ms  reference=253.6ms  speedup=1.01x
+    Operations: {'+': 4804, '*': 1984, '-': 1922, 'Vec': 1}
+    Expression: input=106,094 chars  output=106,094 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/39 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 106,094 chars — likely beyond LLM context capacity
+
+##################################################################################################################################
+  FAMILY: GY_KERNEL
+##################################################################################################################################
+
+  INPUT expression form (from gy_kernel_3):
+    (Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_1 ( * in_1_2 2 )  ... _0 -2 ) ) ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gy_kernel_3  ->  score=87.12  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=31  weighted_cost=29.0  noise_budget=359/359  vec_ratio=0.032258
+    Runtime:    optimized=198.7ms  reference=288.9ms  speedup=1.45x
+    Operations: {'+': 28, 'Vec': 2, 'VecMinus': 1}
+    Expression: input=466 chars  output=426 chars  ratio=0.91x  
+    Evolution:  51/96 successful mutations (53.1%)  best at iter 89  (49.1 min)
+    Trajectory: it5=81.4 -> it15=81.5 -> it51=84.8 -> it55=86.5 -> it89=87.1
+    Output: (VecMinus (Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_1 (+ in_1_2 in_1_2 ... 2 in_0_2)) (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_1 (+ in_1_2 in_1_2))))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gy_kernel_4  ->  score=85.65  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=71  weighted_cost=69.0  noise_budget=359/359  vec_ratio=0.014085
+    Runtime:    optimized=193.0ms  reference=390.3ms  speedup=2.02x
+    Operations: {'+': 56, '-': 12, 'Vec': 2, 'VecAdd': 1}
+    Expression: input=1,002 chars  output=888 chars  ratio=0.89x  
+    Evolution:  48/121 successful mutations (39.7%)  best at iter 155  (91.3 min)
+    Trajectory: it3=79.9 -> it10=80.3 -> it19=82.4 -> it31=83.0 -> it36=83.1 -> it73=83.3 -> it98=84.1 -> it117=84.3 -> it122=85.1 -> it155=85.7
+    Output: (VecAdd (Vec in_1_1 in_1_2 in_1_3 in_1_2 (+ in_2_1 (+ in_2_0 in_2_0)) (+ in_2_2 (+ (+ in_2_1 in_2_1) in_2_0))  ...  (+ (+ in_2_1 in_2_1) in_2_0))) (- (+ in_2_3 (+ in_2_1 (+ in_2_2 in_2_2)))) (- (+ in_2_2 (+ in_2_3 in_2_3)))))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gy_kernel_5  ->  score=84.11  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=125  weighted_cost=124.0  noise_budget=359/359  vec_ratio=0.0
+    Runtime:    optimized=387.0ms  reference=653.6ms  speedup=1.69x
+    Operations: {'+': 65, '-': 59, 'Vec': 1}
+    Expression: input=1,740 chars  output=1,509 chars  ratio=0.87x  
+    Evolution:  27/63 successful mutations (42.9%)  best at iter 39  (24.6 min)
+    Trajectory: it4=80.2 -> it36=81.5 -> it39=84.1
+    Output: (Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_3 (+ in_1_1 (+ in_1_2 in_1_2 ... _3_3 in_3_1) (+ in_3_2 in_3_2))) (- (+ (+ in_3_4 in_3_2) (+ in_3_3 in_3_3))) (- (+ in_3_3 (+ in_3_4 in_3_4))))
+    INSIGHT: Pure scalar form — never discovered vectorization, hence stuck at baseline | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gy_kernel_8  ->  score=82.86  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=465  weighted_cost=463.0  noise_budget=359/359  vec_ratio=0.002151
+    Runtime:    optimized=305.1ms  reference=475.9ms  speedup=1.56x
+    Operations: {'+': 308, '-': 154, 'Vec': 2, 'VecAdd': 1}
+    Expression: input=5,166 chars  output=4,952 chars  ratio=0.96x  
+    Evolution:  14/65 successful mutations (21.5%)  best at iter 41  (50.4 min)
+    Trajectory: it8=47.7 -> it29=78.3 -> it38=78.4 -> it41=82.9
+    PHASE JUMPS: it8->it29: +30.6  (the LLM discovered the vectorized form)
+    Output: (VecAdd (Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_3 (+ in_1_1 (+ in_1_ ... _6_5 in_6_5)))) (+ (- in_6_7) (+ (- in_6_5) (- 0 (+ in_6_6 in_6_6)))) (+ (- in_6_6) (- 0 (+ in_6_7 in_6_7)))))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gy_kernel_16  ->  score=45.60  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=2055  weighted_cost=8774.0  noise_budget=337/359  vec_ratio=0.0
+    Runtime:    optimized=323.9ms  reference=363.0ms  speedup=1.12x
+    Operations: {'+': 1124, '*': 480, '-': 450, 'Vec': 1}
+    Expression: input=24,206 chars  output=24,206 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 24,206 chars — likely beyond LLM context capacity
+
+----------------------------------------------------------------------------------------------------------------------------------
+  gy_kernel_32  ->  score=44.51  [BASELINE/STUCK]  status=fhe_evolve_timeout
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=8711  weighted_cost=36486.0  noise_budget=336/359  vec_ratio=0.0
+    Runtime:    optimized=312.9ms  reference=330.2ms  speedup=1.06x
+    Operations: {'+': 4804, '*': 1984, '-': 1922, 'Vec': 1}
+    Expression: input=106,094 chars  output=106,094 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/35 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 106,094 chars — likely beyond LLM context capacity
+
+##################################################################################################################################
+  FAMILY: BOX_BLUR
+##################################################################################################################################
+
+  INPUT expression form (from box_blur_3):
+    (Vec ( + ( + in_1_1 in_1_0 ) ( + in_0_1 in_0_0 ) ) ( + ( + ( + in_1_2 in_1_1 ) ( + in_1_0 in_0_2 ) ) ... in_2_1 ) ( + in_2_0 in_1_2 ) ) ( + in_1_1 in_1_0 ) ) ( + ( + in_2_2 in_2_1 ) ( + in_1_2 in_1_1 ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  box_blur_3  ->  score=83.88  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=17  weighted_cost=8.0  noise_budget=359/359  vec_ratio=0.470588
+    Runtime:    optimized=147.9ms  reference=431.0ms  speedup=2.91x
+    Operations: {'Vec': 9, 'VecAdd': 8}
+    Expression: input=589 chars  output=532 chars  ratio=0.90x  
+    Evolution:  32/79 successful mutations (40.5%)  best at iter 45  (30.6 min)
+    Trajectory: it6=80.8 -> it24=81.6 -> it44=83.5 -> it45=83.9
+    Output: (VecAdd (VecAdd (Vec in_0_0 in_0_0 0 in_0_0 in_0_0 0 0 0 0) (VecAdd (Vec in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 in ... n_2_0 0) (Vec 0 0 0 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1)) (Vec 0 0 0 0 in_2_2 in_2_2 0 in_2_2 in_2_2))))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  box_blur_4  ->  score=88.94  [STRONG]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=17  weighted_cost=8.0  noise_budget=359/359  vec_ratio=0.470588
+    Runtime:    optimized=161.1ms  reference=357.2ms  speedup=2.22x
+    Operations: {'Vec': 9, 'VecAdd': 8}
+    Expression: input=1,210 chars  output=913 chars  ratio=0.75x  
+    Evolution:  13/63 successful mutations (20.6%)  best at iter 24  (20.4 min)
+    Trajectory: it3=44.9 -> it13=54.9 -> it14=88.1 -> it24=88.9
+    PHASE JUMPS: it13->it14: +33.2  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecAdd (VecAdd (Vec in_1_1 in_1_2 in_1_3 in_1_3 in_2_1 in_2_2 in_2_3 in_2_3 in_3_1 in_3_2 in_3_3 in_3 ... 0 0 0 in_0_1 in_0_2 0 0 in_1_1 in_1_2 0 0 0 0 0)) (Vec 0 0 0 0 0 in_0_0 in_0_1 0 0 in_1_0 in_1_1 0 0 0 0 0))))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  box_blur_5  ->  score=92.78  [EXCELLENT]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=17  weighted_cost=8.0  noise_budget=359/359  vec_ratio=0.470588
+    Runtime:    optimized=169.2ms  reference=334.6ms  speedup=1.98x
+    Operations: {'Vec': 9, 'VecAdd': 8}
+    Expression: input=2,053 chars  output=1,420 chars  ratio=0.69x  
+    Evolution:  6/47 successful mutations (12.8%)  best at iter 8  (5.6 min)
+    Trajectory: it8=92.8
+    Output: (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (Vec in_1_1 in_1_2 in_1_3 in_1_4 in_1_4 in_2_1 ...  0 0 0)) (Vec 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 0 0 in_1_0 in_1_1 in_1_2 0 0 in_2_0 in_2_1 in_2_2 0 0 0 0 0 0))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score | Zero multiplicative depth -> noise budget preserved (359/359) | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  box_blur_8  ->  score=57.67  [WEAK]  status=fhe_evolve_timeout
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=359  weighted_cost=357.0  noise_budget=359/359  vec_ratio=0.002786
+    Runtime:    optimized=251.8ms  reference=336.5ms  speedup=1.34x
+    Operations: {'+': 356, 'Vec': 2, 'VecAdd': 1}
+    Expression: input=5,914 chars  output=4,832 chars  ratio=0.82x  
+    Evolution:  12/71 successful mutations (16.9%)  best at iter 87  (79.9 min)
+    Trajectory: it5=57.1 -> it57=57.7 -> it87=58.1
+    Output: (VecAdd (Vec (+ in_1_1 in_1_0) (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) ...  (+ in_6_2 in_6_1) (+ in_6_3 in_6_2) (+ in_6_4 in_6_3) (+ in_6_5 in_6_4) (+ in_6_6 in_6_5) (+ in_6_7 in_6_6)))
+    INSIGHT: Zero multiplicative depth -> noise budget preserved (359/359) | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  box_blur_16  ->  score=52.69  [BASELINE/STUCK]  status=fhe_evolve_timeout
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=1861  weighted_cost=1860.0  noise_budget=359/359  vec_ratio=0.0
+    Runtime:    optimized=298.2ms  reference=357.1ms  speedup=1.20x
+    Operations: {'+': 1860, 'Vec': 1}
+    Expression: input=27,542 chars  output=27,542 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/22 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 27,542 chars — likely beyond LLM context capacity | Zero multiplicative depth -> noise budget preserved (359/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  box_blur_32  ->  score=52.98  [BASELINE/STUCK]  status=fhe_evolve_timeout
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=0.0  ops=7813  weighted_cost=7812.0  noise_budget=359/359  vec_ratio=0.0
+    Runtime:    optimized=290.1ms  reference=310.5ms  speedup=1.07x
+    Operations: {'+': 7812, 'Vec': 1}
+    Expression: input=120,950 chars  output=120,950 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/30 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 120,950 chars — likely beyond LLM context capacity | Zero multiplicative depth -> noise budget preserved (359/359)
+
+##################################################################################################################################
+  FAMILY: POLY_REG
+##################################################################################################################################
+
+  INPUT expression form (from poly_reg_3):
+    (Vec ( + c1_0 ( + c2_0 ( * c0_0 ( + c3_0 ( * c0_0 c4_0 ) ) ) ) ) ( + c1_1 ( + c2_1 ( * c0_1 ( + c3_1 ( * c0_1 c4_1 ) ) ) ) ) ( + c1_2 ( + c2_2 ( * c0_2 ( + c3_2 ( * c0_2 c4_2 ) ) ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  poly_reg_3  ->  score=63.61  [WEAK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=12  weighted_cost=405.0  noise_budget=296/359  vec_ratio=0.333333
+    Runtime:    optimized=307.9ms  reference=432.3ms  speedup=1.40x
+    Operations: {'Vec': 5, '+': 3, 'VecAdd': 2, 'VecMul': 2}
+    Expression: input=186 chars  output=167 chars  ratio=0.90x  
+    Evolution:  67/80 successful mutations (83.8%)  best at iter 75  (35.7 min)
+    Trajectory: it4=57.6 -> it3=60.0 -> it5=63.6 -> it75=63.6
+    Output: (VecAdd (Vec (+ c1_0 c2_0) (+ c1_1 c2_1) (+ c1_2 c2_2)) (VecMul (Vec c0_0 c0_1 c0_2) (VecAdd (Vec c3_0 c3_1 c3_2) (VecMul (Vec c0_0 c0_1 c0_2) (Vec c4_0 c4_1 c4_2)))))
+    INSIGHT: Discovered vectorized form (33% Vec ops) -> key reason for high score | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  poly_reg_4  ->  score=65.21  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=11  weighted_cost=403.0  noise_budget=296/359  vec_ratio=0.454545
+    Runtime:    optimized=302.4ms  reference=448.2ms  speedup=1.48x
+    Operations: {'Vec': 6, 'VecAdd': 3, 'VecMul': 2}
+    Expression: input=246 chars  output=200 chars  ratio=0.81x  
+    Evolution:  34/42 successful mutations (81.0%)  best at iter 3  (0.3 min)
+    Trajectory: it3=65.2
+    Output: (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (VecAdd (Vec c2_0 c2_1 c2_2 c2_3) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (Vec c4_0 c4_1 c4_2 c4_3))))))
+    INSIGHT: Discovered vectorized form (45% Vec ops) -> key reason for high score | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  poly_reg_5  ->  score=68.81  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=11  weighted_cost=403.0  noise_budget=296/359  vec_ratio=0.454545
+    Runtime:    optimized=301.7ms  reference=511.6ms  speedup=1.70x
+    Operations: {'Vec': 6, 'VecAdd': 3, 'VecMul': 2}
+    Expression: input=306 chars  output=230 chars  ratio=0.75x  
+    Evolution:  70/83 successful mutations (84.3%)  best at iter 87  (50.7 min)
+    Trajectory: it4=65.8 -> it5=66.4 -> it16=66.6 -> it36=66.9 -> it48=67.1 -> it65=67.8 -> it87=68.8
+    Output: (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (VecAdd (Vec c2_0 c2_1 c2_2 c2_3 c2_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 ... cAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c4_0 c4_1 c4_2 c4_3 c4_4))))))
+    INSIGHT: Discovered vectorized form (45% Vec ops) -> key reason for high score | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  poly_reg_8  ->  score=71.61  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=11  weighted_cost=403.0  noise_budget=296/359  vec_ratio=0.454545
+    Runtime:    optimized=330.2ms  reference=741.7ms  speedup=2.25x
+    Operations: {'Vec': 6, 'VecAdd': 3, 'VecMul': 2}
+    Expression: input=486 chars  output=320 chars  ratio=0.66x  
+    Evolution:  60/73 successful mutations (82.2%)  best at iter 72  (41.4 min)
+    Trajectory: it4=69.7 -> it16=70.1 -> it41=71.1 -> it72=71.6
+    Output: (VecAdd (VecAdd (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7)) ( ...  c3_7) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4 c0_5 c0_6 c0_7) (Vec c4_0 c4_1 c4_2 c4_3 c4_4 c4_5 c4_6 c4_7)))))
+    INSIGHT: Discovered vectorized form (45% Vec ops) -> key reason for high score | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  poly_reg_16  ->  score=74.88  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=11  weighted_cost=403.0  noise_budget=296/359  vec_ratio=0.454545
+    Runtime:    optimized=284.3ms  reference=416.4ms  speedup=1.46x
+    Operations: {'Vec': 6, 'VecAdd': 3, 'VecMul': 2}
+    Expression: input=1,002 chars  output=596 chars  ratio=0.59x  
+    Evolution:  52/73 successful mutations (71.2%)  best at iter 61  (34.6 min)
+    Trajectory: it2=72.4 -> it12=72.6 -> it14=73.3 -> it36=73.6 -> it61=74.9
+    Output: (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15) (VecAdd (V ...  c4_14 c4_15))) (Vec c0_0 c0_1 c0_2 c0_3 c0_4 c0_5 c0_6 c0_7 c0_8 c0_9 c0_10 c0_11 c0_12 c0_13 c0_14 c0_15))))
+    INSIGHT: Discovered vectorized form (45% Vec ops) -> key reason for high score | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  poly_reg_32  ->  score=76.91  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=11  weighted_cost=403.0  noise_budget=296/359  vec_ratio=0.454545
+    Runtime:    optimized=356.6ms  reference=544.3ms  speedup=1.53x
+    Operations: {'Vec': 6, 'VecAdd': 3, 'VecMul': 2}
+    Expression: input=2,058 chars  output=1,172 chars  ratio=0.57x  
+    Evolution:  28/54 successful mutations (51.8%)  best at iter 17  (5.3 min)
+    Trajectory: it3=68.6 -> it2=72.1 -> it1=72.4 -> it11=72.9 -> it15=75.9 -> it17=76.9
+    Output: (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 ... 14 c4_15 c4_16 c4_17 c4_18 c4_19 c4_20 c4_21 c4_22 c4_23 c4_24 c4_25 c4_26 c4_27 c4_28 c4_29 c4_30 c4_31))))))
+    INSIGHT: Discovered vectorized form (45% Vec ops) -> key reason for high score
+
+##################################################################################################################################
+  FAMILY: ROBERTS_CROSS
+##################################################################################################################################
+
+  INPUT expression form (from roberts_cross_3):
+    (Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ... 1 in_2_1 ) ( * in_2_0 in_2_0 ) ) ( + ( * in_2_2 in_2_2 ) ( * in_2_1 in_2_1 ) ) ( * in_2_2 in_2_2 ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  roberts_cross_3  ->  score=70.53  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=43  weighted_cost=437.0  noise_budget=327/359  vec_ratio=0.069767
+    Runtime:    optimized=1015.7ms  reference=1289.9ms  speedup=1.27x
+    Operations: {'-': 20, '+': 16, 'Vec': 4, 'VecMul': 2, 'VecAdd': 1}
+    Expression: input=722 chars  output=548 chars  ratio=0.76x  
+    Evolution:  22/51 successful mutations (43.1%)  best at iter 11  (7.7 min)
+    Trajectory: it6=68.8 -> it8=68.8 -> it11=70.5
+    Output: (VecAdd (VecMul (Vec (+ (- in_1_0) in_0_1) (+ (- in_1_1) in_0_2) (- in_1_2) (+ (- in_2_0) in_1_1) (+ (- in_2_1 ... _1) in_0_0) (+ (- in_1_2) in_0_1) in_0_2 (+ (- in_2_1) in_1_0) (+ (- in_2_2) in_1_1) in_1_2 in_2_0 in_2_1 0)))
+    INSIGHT: Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  roberts_cross_4  ->  score=75.66  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=15  weighted_cost=405.0  noise_budget=327/359  vec_ratio=0.466667
+    Runtime:    optimized=255.6ms  reference=643.4ms  speedup=2.52x
+    Operations: {'Vec': 8, 'VecMinus': 4, 'VecMul': 2, 'VecAdd': 1}
+    Expression: input=1,436 chars  output=864 chars  ratio=0.60x  
+    Evolution:  32/76 successful mutations (42.1%)  best at iter 54  (34.1 min)
+    Trajectory: it5=71.0 -> it8=71.3 -> it35=71.5 -> it54=75.7
+    Output: (VecAdd (VecMul (VecMinus (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 in ...  in_3_0 in_3_1 in_3_2 0) (Vec in_0_0 in_0_1 in_0_2 0 in_1_0 in_1_1 in_1_2 0 in_2_0 in_2_1 in_2_2 0 0 0 0 0))))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score
+
+----------------------------------------------------------------------------------------------------------------------------------
+  roberts_cross_5  ->  score=75.82  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=79  weighted_cost=473.0  noise_budget=327/359  vec_ratio=0.037975
+    Runtime:    optimized=277.6ms  reference=553.6ms  speedup=1.99x
+    Operations: {'-': 72, 'Vec': 4, 'VecMul': 2, 'VecAdd': 1}
+    Expression: input=2,394 chars  output=1,476 chars  ratio=0.62x  
+    Evolution:  20/55 successful mutations (36.4%)  best at iter 24  (17.4 min)
+    Trajectory: it5=45.3 -> it9=74.9 -> it8=75.1 -> it24=75.8
+    PHASE JUMPS: it5->it9: +29.6  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecMul (Vec (- in_0_1 in_1_0) (- in_0_2 in_1_1) (- in_0_3 in_1_2) (- in_0_4 in_1_3) (- in_1_4) (- in_ ... - in_3_0 in_4_1) (- in_3_1 in_4_2) (- in_3_2 in_4_3) (- in_3_3 in_4_4) in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 0)))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  roberts_cross_8  ->  score=76.99  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=15  weighted_cost=405.0  noise_budget=327/359  vec_ratio=0.466667
+    Runtime:    optimized=442.0ms  reference=750.7ms  speedup=1.70x
+    Operations: {'Vec': 8, 'VecMinus': 4, 'VecMul': 2, 'VecAdd': 1}
+    Expression: input=6,732 chars  output=3,392 chars  ratio=0.50x  
+    Evolution:  12/48 successful mutations (25.0%)  best at iter 10  (3.5 min)
+    Trajectory: it5=46.9 -> it7=72.1 -> it10=77.0
+    PHASE JUMPS: it5->it7: +25.2  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecMul (VecMinus (Vec in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 0 in_1_1 in_1_2 in_1_3 in_1_4  ... _2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 0 0 0 0 0 0 0 0 0))))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  roberts_cross_16  ->  score=46.35  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=2597  weighted_cost=104285.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=406.4ms  reference=424.6ms  speedup=1.04x
+    Operations: {'+': 1155, '-': 930, '*': 511, 'Vec': 1}
+    Expression: input=30,524 chars  output=30,524 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 30,524 chars — likely beyond LLM context capacity
+
+----------------------------------------------------------------------------------------------------------------------------------
+  roberts_cross_32  ->  score=47.65  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=10821  weighted_cost=418173.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=400.1ms  reference=458.9ms  speedup=1.15x
+    Operations: {'+': 4867, '-': 3906, '*': 2047, 'Vec': 1}
+    Expression: input=131,580 chars  output=131,580 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 131,580 chars — likely beyond LLM context capacity
+
+##################################################################################################################################
+  FAMILY: MATRIX_MUL
+##################################################################################################################################
+
+  INPUT expression form (from matrix_mul_3):
+    (Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * ... _1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  matrix_mul_3  ->  score=70.93  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=11  weighted_cost=602.0  noise_budget=328/359  vec_ratio=0.454545
+    Runtime:    optimized=435.1ms  reference=567.5ms  speedup=1.30x
+    Operations: {'Vec': 6, 'VecMul': 3, 'VecAdd': 2}
+    Expression: input=600 chars  output=404 chars  ratio=0.67x  
+    Evolution:  36/76 successful mutations (47.4%)  best at iter 57  (44.9 min)
+    Trajectory: it1=46.5 -> it5=67.4 -> it11=68.8 -> it44=70.4 -> it57=70.9
+    PHASE JUMPS: it1->it5: +20.9  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_2_0 a_2_0 a_2_0) (Vec b_0_0 b_0_1 b_0_2 b_0 ... a_0_2 a_0_2 a_1_2 a_1_2 a_1_2 a_2_2 a_2_2 a_2_2) (Vec b_2_0 b_2_1 b_2_2 b_2_0 b_2_1 b_2_2 b_2_0 b_2_1 b_2_2)))
+    INSIGHT: Discovered vectorized form (45% Vec ops) -> key reason for high score
+
+----------------------------------------------------------------------------------------------------------------------------------
+  matrix_mul_4  ->  score=74.94  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=15  weighted_cost=803.0  noise_budget=327/359  vec_ratio=0.466667
+    Runtime:    optimized=489.6ms  reference=584.0ms  speedup=1.19x
+    Operations: {'Vec': 8, 'VecMul': 4, 'VecAdd': 3}
+    Expression: input=1,446 chars  output=878 chars  ratio=0.61x  
+    Evolution:  15/59 successful mutations (25.4%)  best at iter 24  (15.4 min)
+    Trajectory: it1=44.2 -> it6=70.1 -> it8=71.3 -> it24=74.9
+    PHASE JUMPS: it1->it6: +25.9  (the LLM discovered the vectorized form)
+    Output: (VecAdd (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_1_0 a_2_0 a_2_0 a_2_0 a_2_0 a_3_0 a_3 ... _3_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3 b_3_0 b_3_1 b_3_2 b_3_3 b_3_0 b_3_1 b_3_2 b_3_3 b_3_0 b_3_1 b_3_2 b_3_3))))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score
+
+----------------------------------------------------------------------------------------------------------------------------------
+  matrix_mul_5  ->  score=75.13  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=19  weighted_cost=1004.0  noise_budget=327/359  vec_ratio=0.473684
+    Runtime:    optimized=568.2ms  reference=620.1ms  speedup=1.09x
+    Operations: {'Vec': 10, 'VecMul': 5, 'VecAdd': 4}
+    Expression: input=2,856 chars  output=1,640 chars  ratio=0.57x  
+    Evolution:  18/49 successful mutations (36.7%)  best at iter 13  (6.0 min)
+    Trajectory: it5=74.1 -> it13=75.1
+    Output: (VecAdd (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_1_0 a_1_0 a_2_0 a_2_0 a_2_0 a_2 ... 4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4)))))
+    INSIGHT: Discovered vectorized form (47% Vec ops) -> key reason for high score | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  matrix_mul_8  ->  score=73.42  [MODERATE]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=31  weighted_cost=1607.0  noise_budget=327/359  vec_ratio=0.483871
+    Runtime:    optimized=1014.3ms  reference=1008.8ms  speedup=0.99x
+    Operations: {'Vec': 16, 'VecMul': 8, 'VecAdd': 7}
+    Expression: input=11,910 chars  output=6,374 chars  ratio=0.54x  
+    Evolution:  2/44 successful mutations (4.5%)  best at iter 6  (2.5 min)
+    Trajectory: it6=73.4
+    Output: (VecAdd (VecAdd (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0 a_0_0 a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_1_0 a ... 7_6 b_7_7 b_7_0 b_7_1 b_7_2 b_7_3 b_7_4 b_7_5 b_7_6 b_7_7 b_7_0 b_7_1 b_7_2 b_7_3 b_7_4 b_7_5 b_7_6 b_7_7)))))
+    INSIGHT: Discovered vectorized form (48% Vec ops) -> key reason for high score | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  matrix_mul_16  ->  score=47.98  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=7937  weighted_cost=823040.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=2105.5ms  reference=2330.1ms  speedup=1.11x
+    Operations: {'*': 4096, '+': 3840, 'Vec': 1}
+    Expression: input=102,918 chars  output=102,918 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 102,918 chars — likely beyond LLM context capacity
+
+----------------------------------------------------------------------------------------------------------------------------------
+  matrix_mul_32  ->  score=43.42  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=64513  weighted_cost=6585344.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=6617.9ms  reference=6601.0ms  speedup=1.00x
+    Operations: {'*': 32768, '+': 31744, 'Vec': 1}
+    Expression: input=870,406 chars  output=870,406 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/0 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | Input is 870,406 chars — likely beyond LLM context capacity
+
+##################################################################################################################################
+  FAMILY: MAX
+##################################################################################################################################
+
+  INPUT expression form (from max_3):
+    (Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  max_3  ->  score=55.58  [WEAK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=16  weighted_cost=805.0  noise_budget=296/359  vec_ratio=0.375
+    Runtime:    optimized=838.5ms  reference=1161.4ms  speedup=1.38x
+    Operations: {'Vec': 7, 'VecAdd': 2, 'VecMul': 2, 'VecMinus': 2, '*': 2, '-': 1}
+    Expression: input=120 chars  output=144 chars  ratio=1.20x  
+    Evolution:  89/132 successful mutations (67.4%)  best at iter 132  (60.2 min)
+    Trajectory: it3=41.3 -> it4=43.9 -> it6=50.8 -> it8=50.8 -> it18=52.5 -> it68=55.2 -> it132=55.6
+    Output: (VecAdd (Vec o3) (VecAdd (VecMul (VecMinus (Vec o2) (Vec o3)) (Vec (* c23 (- 1 c12)))) (VecMul (VecMinus (Vec o1) (Vec o3)) (Vec (* c12 c13)))))
+    INSIGHT: Discovered vectorized form (38% Vec ops) -> key reason for high score | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  max_4  ->  score=57.32  [WEAK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=27  weighted_cost=1812.0  noise_budget=295/359  vec_ratio=0.185185
+    Runtime:    optimized=1438.8ms  reference=1752.8ms  speedup=1.22x
+    Operations: {'Vec': 6, '*': 6, '-': 6, '+': 4, 'VecMul': 3, 'VecAdd': 2}
+    Expression: input=268 chars  output=219 chars  ratio=0.82x  
+    Evolution:  66/113 successful mutations (58.4%)  best at iter 185  (90.3 min)
+    Trajectory: it4=50.0 -> it27=51.8 -> it42=54.1 -> it58=54.1 -> it81=54.8 -> it100=56.4 -> it185=57.3
+    Output: (VecAdd (VecAdd (VecMul (Vec (+ o4 (* (- o3 o4) c34))) (Vec (+ (- 1 c23) (* c12 (- c23 c13))))) (VecMul (Vec (+ o4 (* (- o2 o4) c24))) (Vec (* c23 (- 1 c12))))) (VecMul (Vec (+ o4 (* (- o1 o4) c14))) (Vec (* c13 c12))))
+    INSIGHT: Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  max_5  ->  score=59.50  [WEAK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=3.0  ops=37  weighted_cost=3419.0  noise_budget=263/359  vec_ratio=0.0
+    Runtime:    optimized=1897.7ms  reference=4787.3ms  speedup=2.52x
+    Operations: {'*': 17, '-': 14, '+': 5, 'Vec': 1}
+    Expression: input=564 chars  output=274 chars  ratio=0.49x  
+    Evolution:  32/117 successful mutations (27.4%)  best at iter 91  (48.8 min)
+    Trajectory: it2=51.5 -> it22=53.3 -> it34=58.5 -> it62=58.7 -> it91=59.5
+    Output: (Vec (+ (+ o5 (* c45 (- o4 o5))) (+ (+ (* (* (* c12 c13) c14) (- (* c15 (- o1 o5)) (* c45 (- o4 o5)))) (* (* ( ... 4 o5))))) (* (* c34 (+ (* (- 1 c12) (- 1 c23)) (* c12 (- 1 c13)))) (- (* c35 (- o3 o5)) (* c45 (- o4 o5)))))))
+    INSIGHT: High mul_depth=3.0 -> noise budget heavily consumed (263/359)
+
+##################################################################################################################################
+  FAMILY: HAMMING_DIST
+##################################################################################################################################
+
+  INPUT expression form (from hamming_dist_3):
+    (Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  hamming_dist_3  ->  score=48.84  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=13  weighted_cost=623.0  noise_budget=327/359  vec_ratio=0.0
+    Runtime:    optimized=416.8ms  reference=451.8ms  speedup=1.08x
+    Operations: {'+': 7, '*': 4, 'Vec': 1, '-': 1}
+    Expression: input=156 chars  output=115 chars  ratio=0.74x  
+    Evolution:  25/59 successful mutations (42.4%)  best at iter 21  (11.0 min)
+    Trajectory: it1=45.0 -> it2=46.7 -> it10=47.8 -> it21=48.8
+    Output: (Vec (- (+ (+ v1_0 (+ v1_1 v1_2)) (+ v2_0 (+ v2_1 v2_2))) (* 2 (+ (* v1_0 v2_0) (+ (* v1_1 v2_1) (* v1_2 v2_2))))))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  hamming_dist_4  ->  score=48.40  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=17  weighted_cost=826.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=500.2ms  reference=726.5ms  speedup=1.45x
+    Operations: {'+': 10, '*': 5, 'Vec': 1, '-': 1}
+    Expression: input=208 chars  output=151 chars  ratio=0.73x  
+    Evolution:  38/109 successful mutations (34.9%)  best at iter 175  (79.8 min)
+    Trajectory: it11=46.7 -> it25=46.9 -> it28=46.9 -> it32=47.2 -> it27=47.3 -> it86=47.5 -> it136=47.9 -> it175=48.4
+    Output: (Vec (- (+ (+ (+ v1_0 v2_0) (+ v1_2 v2_2)) (+ (+ v1_1 v2_1) (+ v1_3 v2_3))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_2 v2_2)) (+ (* v1_1 v2_1) (* v1_3 v2_3))))))
+    INSIGHT: Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  hamming_dist_5  ->  score=52.09  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=25  weighted_cost=1019.0  noise_budget=327/359  vec_ratio=0.0
+    Runtime:    optimized=602.1ms  reference=1469.9ms  speedup=2.44x
+    Operations: {'+': 14, '*': 5, '-': 5, 'Vec': 1}
+    Expression: input=260 chars  output=211 chars  ratio=0.81x  
+    Evolution:  26/55 successful mutations (47.3%)  best at iter 17  (6.3 min)
+    Trajectory: it2=34.6 -> it4=45.2 -> it3=47.8 -> it6=48.4 -> it17=52.1
+    PHASE JUMPS: it2->it4: +10.6  (the LLM discovered the vectorized form)
+    Output: (Vec (+ (+ (+ (+ (+ (+ (+ (+ (+ (* v1_0 (- 1 (+ v2_0 v2_0))) v2_0) (* v1_1 (- 1 (+ v2_1 v2_1)))) v2_1) (* v1_2 (- 1 (+ v2_2 v2_2)))) v2_2) (* v1_3 (- 1 (+ v2_3 v2_3)))) v2_3) (* v1_4 (- 1 (+ v2_4 v2_4)))) v2_4))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  hamming_dist_8  ->  score=49.04  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=40  weighted_cost=1631.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=1535.6ms  reference=1998.8ms  speedup=1.30x
+    Operations: {'+': 23, '*': 8, '-': 8, 'Vec': 1}
+    Expression: input=416 chars  output=337 chars  ratio=0.81x  
+    Evolution:  26/100 successful mutations (26.0%)  best at iter 69  (35.2 min)
+    Trajectory: it6=45.6 -> it26=46.9 -> it42=48.6 -> it70=48.8 -> it69=49.0
+    Output: (Vec (+ (+ (+ (+ (* v1_0 (- 1 (+ v2_0 v2_0))) v2_0) (+ (* v1_1 (- 1 (+ v2_1 v2_1))) v2_1)) (+ (+ (* v1_2 (- 1  ... (- 1 (+ v2_5 v2_5))) v2_5)) (+ (+ (* v1_6 (- 1 (+ v2_6 v2_6))) v2_6) (+ (* v1_7 (- 1 (+ v2_7 v2_7))) v2_7)))))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  hamming_dist_16  ->  score=48.45  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=80  weighted_cost=3487.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=2055.0ms  reference=2389.4ms  speedup=1.16x
+    Operations: {'*': 32, '+': 31, '-': 16, 'Vec': 1}
+    Expression: input=856 chars  output=697 chars  ratio=0.81x  
+    Evolution:  10/72 successful mutations (13.9%)  best at iter 34  (17.0 min)
+    Trajectory: it25=43.5 -> it27=44.6 -> it34=48.4
+    Output: (Vec (+ (+ (+ (+ (- (+ v1_0 v2_0) (* v1_0 (* 2 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (* 2 v2_1)))) (+ (- (+ v1_2 v2 ... _13 (* 2 v2_13)))) (+ (- (+ v1_14 v2_14) (* v1_14 (* 2 v2_14))) (- (+ v1_15 v2_15) (* v1_15 (* 2 v2_15))))))))
+    INSIGHT: Pure scalar form — never discovered vectorization, hence stuck at baseline
+
+----------------------------------------------------------------------------------------------------------------------------------
+  hamming_dist_32  ->  score=48.15  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=160  weighted_cost=6527.0  noise_budget=325/359  vec_ratio=0.0
+    Runtime:    optimized=3433.6ms  reference=5483.9ms  speedup=1.60x
+    Operations: {'+': 95, '*': 32, '-': 32, 'Vec': 1}
+    Expression: input=1,752 chars  output=1,433 chars  ratio=0.82x  
+    Evolution:  6/78 successful mutations (7.7%)  best at iter 49  (32.4 min)
+    Trajectory: it11=48.0 -> it49=48.2
+    Output: (Vec (+ (+ (+ (+ (+ (+ (* v1_0 (- 1 (+ v2_0 v2_0))) v2_0) (+ (* v1_1 (- 1 (+ v2_1 v2_1))) v2_1)) (+ (+ (* v1_2 ...  v2_29))) v2_29)) (+ (+ (* v1_30 (- 1 (+ v2_30 v2_30))) v2_30) (+ (* v1_31 (- 1 (+ v2_31 v2_31))) v2_31)))))))
+    INSIGHT: Pure scalar form — never discovered vectorization, hence stuck at baseline
+
+##################################################################################################################################
+  FAMILY: DOT_PRODUCT
+##################################################################################################################################
+
+  INPUT expression form (from dot_product_3):
+    (Vec ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  dot_product_3  ->  score=47.47  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=6  weighted_cost=602.0  noise_budget=328/359  vec_ratio=0.0
+    Runtime:    optimized=401.0ms  reference=463.8ms  speedup=1.16x
+    Operations: {'*': 3, '+': 2, 'Vec': 1}
+    Expression: input=66 chars  output=55 chars  ratio=0.83x  
+    Evolution:  21/64 successful mutations (32.8%)  best at iter 33  (14.5 min)
+    Trajectory: it3=45.5 -> it33=47.5
+    Output: (Vec (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  dot_product_4  ->  score=47.56  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=8  weighted_cost=803.0  noise_budget=327/359  vec_ratio=0.0
+    Runtime:    optimized=513.0ms  reference=685.3ms  speedup=1.34x
+    Operations: {'*': 4, '+': 3, 'Vec': 1}
+    Expression: input=88 chars  output=73 chars  ratio=0.83x  
+    Evolution:  19/50 successful mutations (38.0%)  best at iter 10  (3.2 min)
+    Trajectory: it2=42.3 -> it10=47.6
+    Output: (Vec (+ (+ (* v1_0 v2_0) (* v1_3 v2_3)) (+ (* v1_1 v2_1) (* v1_2 v2_2))))
+    INSIGHT: Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  dot_product_5  ->  score=48.22  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=10  weighted_cost=1004.0  noise_budget=327/359  vec_ratio=0.0
+    Runtime:    optimized=621.5ms  reference=683.9ms  speedup=1.10x
+    Operations: {'*': 5, '+': 4, 'Vec': 1}
+    Expression: input=110 chars  output=91 chars  ratio=0.83x  
+    Evolution:  12/46 successful mutations (26.1%)  best at iter 3  (2.8 min)
+    Trajectory: it3=48.2
+    Output: (Vec (+ (* v1_0 v2_0) (+ (* v1_1 v2_1) (+ (* v1_2 v2_2) (+ (* v1_3 v2_3) (* v1_4 v2_4))))))
+    INSIGHT: Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  dot_product_8  ->  score=46.95  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=16  weighted_cost=1607.0  noise_budget=327/359  vec_ratio=0.0
+    Runtime:    optimized=987.2ms  reference=1073.9ms  speedup=1.09x
+    Operations: {'*': 8, '+': 7, 'Vec': 1}
+    Expression: input=176 chars  output=145 chars  ratio=0.82x  
+    Evolution:  15/53 successful mutations (28.3%)  best at iter 30  (11.6 min)
+    Trajectory: it17=44.5 -> it30=47.0
+    Output: (Vec (+ (* v1_0 v2_0) (+ (* v1_1 v2_1) (+ (* v1_2 v2_2) (+ (* v1_3 v2_3) (+ (* v1_4 v2_4) (+ (* v1_5 v2_5) (+ (* v1_6 v2_6) (* v1_7 v2_7)))))))))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  dot_product_16  ->  score=48.32  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=32  weighted_cost=3215.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=1947.4ms  reference=2559.4ms  speedup=1.31x
+    Operations: {'*': 16, '+': 15, 'Vec': 1}
+    Expression: input=364 chars  output=364 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  11/40 successful mutations (27.5%)  best at iter 48  (21.0 min)
+    Trajectory: it10=46.8 -> it25=47.8 -> it48=48.0
+    INSIGHT: Returned input unchanged — failed to optimize at all | Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  dot_product_32  ->  score=47.89  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=64  weighted_cost=6431.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=3763.7ms  reference=4249.8ms  speedup=1.13x
+    Operations: {'*': 32, '+': 31, 'Vec': 1}
+    Expression: input=748 chars  output=621 chars  ratio=0.83x  
+    Evolution:  10/83 successful mutations (12.0%)  best at iter 59  (29.9 min)
+    Trajectory: it2=47.7 -> it59=47.9
+    Output: (Vec (+ (+ (+ (+ (+ (* v1_16 v2_16) (* v1_17 v2_17)) (+ (* v1_18 v2_18) (* v1_19 v2_19))) (+ (+ (* v1_20 v2_20 ... v1_10 v2_10) (* v1_11 v2_11))) (+ (+ (* v1_12 v2_12) (* v1_13 v2_13)) (+ (* v1_14 v2_14) (* v1_15 v2_15)))))))
+    INSIGHT: Pure scalar form — never discovered vectorization, hence stuck at baseline
+
+##################################################################################################################################
+  FAMILY: L2_DISTANCE
+##################################################################################################################################
+
+  INPUT expression form (from l2_distance_3):
+    (Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  l2_distance_3  ->  score=48.52  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=13  weighted_cost=608.0  noise_budget=327/359  vec_ratio=0.076923
+    Runtime:    optimized=371.2ms  reference=473.6ms  speedup=1.28x
+    Operations: {'-': 6, '*': 3, 'Vec': 2, 'VecAdd': 1, '+': 1}
+    Expression: input=132 chars  output=120 chars  ratio=0.91x  
+    Evolution:  25/109 successful mutations (22.9%)  best at iter 143  (66.4 min)
+    Trajectory: it12=45.4 -> it51=46.1 -> it77=47.7 -> it103=48.4 -> it143=48.5
+    Output: (VecAdd (Vec (* (- c2_0 c1_0) (- c2_0 c1_0))) (Vec (+ (* (- c2_1 c1_1) (- c2_1 c1_1)) (* (- c2_2 c1_2) (- c2_2 c1_2)))))
+    INSIGHT: Found best late — search was still climbing when stopped
+
+----------------------------------------------------------------------------------------------------------------------------------
+  l2_distance_4  ->  score=48.20  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=16  weighted_cost=811.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=488.4ms  reference=561.7ms  speedup=1.15x
+    Operations: {'-': 8, '*': 4, '+': 3, 'Vec': 1}
+    Expression: input=176 chars  output=145 chars  ratio=0.82x  
+    Evolution:  16/58 successful mutations (27.6%)  best at iter 24  (13.6 min)
+    Trajectory: it8=45.8 -> it27=47.6 -> it24=48.2
+    Output: (Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_2 c1_2) (- c2_2 c1_2))) (+ (* (- c2_1 c1_1) (- c2_1 c1_1)) (* (- c2_3 c1_3) (- c2_3 c1_3)))))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  l2_distance_5  ->  score=47.81  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=24  weighted_cost=1014.0  noise_budget=326/359  vec_ratio=0.166667
+    Runtime:    optimized=626.6ms  reference=738.1ms  speedup=1.18x
+    Operations: {'-': 10, 'Vec': 5, '*': 5, 'VecAdd': 4}
+    Expression: input=220 chars  output=225 chars  ratio=1.02x  
+    Evolution:  17/74 successful mutations (23.0%)  best at iter 46  (15.1 min)
+    Trajectory: it21=44.6 -> it25=46.9 -> it31=47.1 -> it46=47.8
+    Output: (VecAdd (VecAdd (VecAdd (VecAdd (Vec (* (- c2_0 c1_0) (- c2_0 c1_0))) (Vec (* (- c2_1 c1_1) (- c2_1 c1_1)))) ( ... * (- c2_2 c1_2) (- c2_2 c1_2)))) (Vec (* (- c2_3 c1_3) (- c2_3 c1_3)))) (Vec (* (- c2_4 c1_4) (- c2_4 c1_4))))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  l2_distance_8  ->  score=48.50  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=32  weighted_cost=1623.0  noise_budget=326/359  vec_ratio=0.0
+    Runtime:    optimized=964.4ms  reference=1144.2ms  speedup=1.19x
+    Operations: {'-': 16, '*': 8, '+': 7, 'Vec': 1}
+    Expression: input=352 chars  output=352 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  9/40 successful mutations (22.5%)  best at iter 24  (12.7 min)
+    Trajectory: it4=21.2 -> it9=44.1 -> it16=45.8 -> it24=46.1
+    PHASE JUMPS: it4->it9: +22.9  (the LLM discovered the vectorized form)
+    INSIGHT: Returned input unchanged — failed to optimize at all
+
+----------------------------------------------------------------------------------------------------------------------------------
+  l2_distance_16  ->  score=47.40  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=64  weighted_cost=3247.0  noise_budget=325/359  vec_ratio=0.0
+    Runtime:    optimized=1921.1ms  reference=2102.5ms  speedup=1.09x
+    Operations: {'-': 32, '*': 16, '+': 15, 'Vec': 1}
+    Expression: input=728 chars  output=601 chars  ratio=0.83x  
+    Evolution:  10/71 successful mutations (14.1%)  best at iter 38  (23.1 min)
+    Trajectory: it33=46.9 -> it38=47.4
+    Output: (Vec (+ (+ (+ (+ (* (- c2_8 c1_8) (- c2_8 c1_8)) (* (- c2_9 c1_9) (- c2_9 c1_9))) (+ (* (- c2_10 c1_10) (- c2_ ... 1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7)))))))
+    INSIGHT: Pure scalar form — never discovered vectorization, hence stuck at baseline
+
+----------------------------------------------------------------------------------------------------------------------------------
+  l2_distance_32  ->  score=43.14  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=1.0  ops=128  weighted_cost=6495.0  noise_budget=325/359  vec_ratio=0.0
+    Runtime:    optimized=4500.5ms  reference=4457.0ms  speedup=0.99x
+    Operations: {'-': 64, '*': 32, '+': 31, 'Vec': 1}
+    Expression: input=1,496 chars  output=1,496 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all
+
+##################################################################################################################################
+  FAMILY: SORT
+##################################################################################################################################
+
+  INPUT expression form (from sort_3):
+    (Vec ( + ( * ( + ( * ( + ( * o321 ( - 1 c23 ) ) ( * c23 o231 ) ) ( - 1 c13 ) ) ( * c13 o213 ) ) ( -  ... ) ) ( * c12 ( + ( * ( - 1 c23 ) ( + ( * o312 ( - 1 c13 ) ) ( * c13 o132 ) ) ) ( * c23 o123 ) ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  sort_3  ->  score=48.92  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=3.0  ops=23  weighted_cost=1614.0  noise_budget=263/359  vec_ratio=0.0
+    Runtime:    optimized=1113.5ms  reference=2412.4ms  speedup=2.17x
+    Operations: {'*': 8, '+': 7, '-': 7, 'Vec': 1}
+    Expression: input=206 chars  output=197 chars  ratio=0.96x  
+    Evolution:  34/63 successful mutations (54.0%)  best at iter 20  (11.8 min)
+    Trajectory: it1=44.6 -> it3=45.3 -> it12=47.3 -> it14=48.3 -> it20=48.9
+    Output: (Vec (+ (* (- 1 c12) (+ (+ o321 (* c23 (- o231 o321))) (* c13 (- o213 (+ o321 (* c23 (- o231 o321))))))) (* c12 (+ (+ o312 (* c13 (- o132 o312))) (* c23 (- o123 (+ o312 (* c13 (- o132 o312)))))))))
+    INSIGHT: High mul_depth=3.0 -> noise budget heavily consumed (263/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  sort_4  ->  score=42.05  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=6.0  ops=117  weighted_cost=11658.0  noise_budget=164/359  vec_ratio=0.0
+    Runtime:    optimized=6545.9ms  reference=6226.6ms  speedup=0.95x
+    Operations: {'*': 58, '+': 29, '-': 29, 'Vec': 1}
+    Expression: input=1,172 chars  output=1,172 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  1/40 successful mutations (2.5%)  best at iter 19  (10.6 min)
+    Trajectory: it19=34.2
+    INSIGHT: Returned input unchanged — failed to optimize at all | High mul_depth=6.0 -> noise budget heavily consumed (164/359)
+
+##################################################################################################################################
+  FAMILY: TREE
+##################################################################################################################################
+
+  INPUT expression form (from tree_50-50-5_poly):
+    (Vec ( * ( + x9602 x9604 ) ( + ( + x9608 x9610 ) ( + ( * x9613 x9615 ) x9617 ) ) ) )
+
+----------------------------------------------------------------------------------------------------------------------------------
+  tree_50-50-5_poly  ->  score=48.28  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=2.0  ops=9  weighted_cost=404.0  noise_budget=296/359  vec_ratio=0.222222
+    Runtime:    optimized=245.1ms  reference=287.8ms  speedup=1.17x
+    Operations: {'Vec': 3, '+': 3, 'VecMul': 1, 'VecAdd': 1, '*': 1}
+    Expression: input=84 chars  output=93 chars  ratio=1.11x  
+    Evolution:  48/81 successful mutations (59.3%)  best at iter 58  (19.3 min)
+    Trajectory: it7=43.9 -> it10=48.0 -> it54=48.2 -> it58=48.3
+    Output: (VecMul (Vec (+ x9602 x9604)) (VecAdd (Vec (+ (* x9613 x9615) x9617)) (Vec (+ x9608 x9610))))
+
+----------------------------------------------------------------------------------------------------------------------------------
+  tree_50-50-10_poly  ->  score=48.67  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=5.0  ops=33  weighted_cost=3216.0  noise_budget=198/359  vec_ratio=0.0
+    Runtime:    optimized=1991.5ms  reference=2974.0ms  speedup=1.49x
+    Operations: {'*': 16, '+': 16, 'Vec': 1}
+    Expression: input=429 chars  output=364 chars  ratio=0.85x  
+    Evolution:  32/78 successful mutations (41.0%)  best at iter 52  (27.1 min)
+    Trajectory: it1=45.9 -> it10=46.4 -> it45=47.1 -> it52=48.7
+    Output: (Vec (* (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142))  ... 176 x10178)))))) (+ x10181 x10183)) (* (* x10117 x10119) (* (+ (* (* x10106 x10108) x10110) x10112) x10115))))
+    INSIGHT: High mul_depth=5.0 -> noise budget heavily consumed (198/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  tree_100-50-5_poly  ->  score=48.36  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=3.0  ops=32  weighted_cost=3016.0  noise_budget=263/359  vec_ratio=0.0
+    Runtime:    optimized=2068.7ms  reference=2454.9ms  speedup=1.19x
+    Operations: {'+': 16, '*': 15, 'Vec': 1}
+    Expression: input=384 chars  output=321 chars  ratio=0.84x  
+    Evolution:  14/50 successful mutations (28.0%)  best at iter 12  (6.2 min)
+    Trajectory: it2=44.5 -> it10=45.9 -> it12=48.4
+    Output: (Vec (+ (+ (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630))) (* (+ (* x9604 x9605) ( ...  x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660))))))
+    INSIGHT: High mul_depth=3.0 -> noise budget heavily consumed (263/359) | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  tree_100-50-10_poly  ->  score=4.53  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=8.0  ops=1024  weighted_cost=104304.0  noise_budget=100/359  vec_ratio=0.0
+    Runtime:    optimized=98449.8ms  reference=76803.9ms  speedup=0.78x
+    Operations: {'*': 519, '+': 504, 'Vec': 1}
+    Expression: input=13,312 chars  output=13,312 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | High mul_depth=8.0 -> noise budget heavily consumed (100/359)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  tree_100-100-5_poly  ->  score=45.75  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=4.0  ops=33  weighted_cost=5802.0  noise_budget=229/359  vec_ratio=0.030303
+    Runtime:    optimized=7267.6ms  reference=8150.7ms  speedup=1.12x
+    Operations: {'*': 28, 'Vec': 2, '+': 2, 'VecMul': 1}
+    Expression: input=384 chars  output=332 chars  ratio=0.86x  
+    Evolution:  17/52 successful mutations (32.7%)  best at iter 14  (15.0 min)
+    Trajectory: it10=42.4 -> it14=45.7
+    Output: (VecMul (Vec (+ (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615))) (* (* (* x9619 x96 ...  x9641 x9642) (* x9644 x9645))) (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660))))))
+    INSIGHT: High mul_depth=4.0 -> noise budget heavily consumed (229/359) | Found best early — search converged quickly (likely a clean algebraic answer)
+
+----------------------------------------------------------------------------------------------------------------------------------
+  tree_100-100-10_poly  ->  score=0.37  [BASELINE/STUCK]  status=completed
+----------------------------------------------------------------------------------------------------------------------------------
+    Metrics:    mul_depth=9.0  ops=1024  weighted_cost=204401.0  noise_budget=None/359  vec_ratio=None
+    Runtime:    optimized=0.0ms  reference=0.0ms  speedup=0.00x
+    Operations: {}
+    Expression: input=13,312 chars  output=13,312 chars  ratio=1.00x  (IDENTICAL)
+    Evolution:  0/40 successful mutations (0.0%)  best at iter None  (0.0 min)
+    Trajectory: no convergence — 0 mutations succeeded
+    >> The output is BIT-IDENTICAL to the input. The LLM never produced a valid alternative.
+    INSIGHT: Returned input unchanged — failed to optimize at all | High mul_depth=9.0 -> noise budget heavily consumed (None/359)
+
+##################################################################################################################################
