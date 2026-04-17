@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "roberts_cross_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.029,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_1))) (+ (* (+ (- in_1_2) in_0_3) (+ (- in_1_2) in_0_3)) (* (+ (- in_1_3) in_0_2) (+ (- in_1_3) in_0_2))) (+ (* (- in_1_3) (- in_1_3)) (* in_0_3 in_0_3)) (+ (* (+ (- in_2_0) in_1_1) (+ (- in_2_0) in_1_1)) (* (+ (- in_2_1) in_1_0) (+ (- in_2_1) in_1_0))) (+ (* (+ (- in_2_1) in_1_2) (+ (- in_2_1) in_1_2)) (* (+ (- in_2_2) in_1_1) (+ (- in_2_2) in_1_1))) (+ (* (+ (- in_2_2) in_1_3) (+ (- in_2_2) in_1_3)) (* (+ (- in_2_3) in_1_2) (+ (- in_2_3) in_1_2))) (+ (* (- in_2_3) (- in_2_3)) (* in_1_3 in_1_3)) (+ (* (+ (- in_3_0) in_2_1) (+ (- in_3_0) in_2_1)) (* (+ (- in_3_1) in_2_0) (+ (- in_3_1) in_2_0))) (+ (* (+ (- in_3_1) in_2_2) (+ (- in_3_1) in_2_2)) (* (+ (- in_3_2) in_2_1) (+ (- in_3_2) in_2_1))) (+ (* (+ (- in_3_2) in_2_3) (+ (- in_3_2) in_2_3)) (* (+ (- in_3_3) in_2_2) (+ (- in_3_3) in_2_2))) (+ (* (- in_3_3) (- in_3_3)) (* in_2_3 in_2_3)) (+ (* in_3_1 in_3_1) (* in_3_0 in_3_0)) (+ (* in_3_2 in_3_2) (* in_3_1 in_3_1)) (+ (* in_3_3 in_3_3) (* in_3_2 in_3_2)) (* in_3_3 in_3_3))",
+    "optimized_expression": "(VecAdd (VecMul (VecMinus (Vec in_0_1 in_0_2 in_0_3 0 in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0 in_3_1 in_3_2 in_3_3 in_3_3) (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 in_3_3 0 0 0 0)) (VecMinus (Vec in_0_1 in_0_2 in_0_3 0 in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0 in_3_1 in_3_2 in_3_3 in_3_3) (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 in_3_3 0 0 0 0))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 0) (Vec in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0 in_3_1 in_3_2 in_3_3 0 0 0 0 0)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 0) (Vec in_1_1 in_1_2 in_1_3 0 in_2_1 in_2_2 in_2_3 0 in_3_1 in_3_2 in_3_3 0 0 0 0 0))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for roberts_cross_4 while preserving full 16-lane output under strict same-shape equivalence. Constraints: valid VecLang only, binary scalar +/* only, no let/CSE, and no MCP or direct HE runner use because CHEHAB_WORKSPACE_ROOT is unset in this shell so execution metrics are unavailable. Baseline analysis: canonical input validates as a 16-lane Vec with multiplicative_depth=1, expression_depth=6, total_operations=125, weighted_proxy_cost=6293, operation_counts={'Vec': 1, '+': 51, '*': 31, '-': 42}. The dominant cost is 31 ciphertext-ciphertext squarings plus 42 scalar subtractions/additive negate patterns spread across repeated per-lane Roberts Cross formulas. Candidate exploration kept five concrete candidates alive: baseline; scalar cleanup cand1 replacing (+ (- x) y) with (- y x) and removing squared unary negations; packed cand2 using two VecMul nodes but still embedding 36 scalar minus nodes inside the packed Vecs; packed cand3 using raw source-lane packing plus VecMinus to build the two Roberts difference fields before squaring; and sign-flipped packed cand4 as a boundary-handling variant. cand1 was verified safe and improved only minor structural metrics: multiplicative_depth stayed 1, expression_depth dropped 6->5, total_operations dropped 125->83, and weighted_proxy_cost dropped 6293->6251, so it did not materially address the multiplication-dominated cost. cand2 was also verified safe and performed the main vectorization step: it reduced scalar multiplications to two VecMul nodes and one VecAdd, reaching multiplicative_depth=1, expression_depth=5, total_operations=43, weighted_proxy_cost=437. This was a strong candidate, but it still paid for 36 scalar minus nodes because each packed lane carried its own subtraction tree. cand3 then removed that remaining scalar overhead by packing the raw source lanes into Vec nodes and forming both difference fields with VecMinus. Since Vec has zero proxy cost in this metric model and VecMinus costs 1 regardless of width, cand3 keeps the same multiplicative depth while replacing dozens of scalar subtract nodes with four vector subtracts. Boundary lanes are handled explicitly with zero padding and one duplicated in_3_3 lane so the final row and bottom-right corner match the original semantics exactly: the first squared field contributes [in_3_1, in_3_2, in_3_3, in_3_3] on the tail, while the second contributes [in_3_0, in_3_1, in_3_2, 0]. cand3 dominates the verified frontier on weighted cost: multiplicative_depth=1, expression_depth=5, total_operations=15, weighted_proxy_cost=405, operation_counts={VecAdd:1, VecMul:2, VecMinus:4, Vec:8}. Relative to baseline this is a 5888-point proxy reduction (about 93.6 percent) and 110 fewer operator nodes, with no multiplicative-depth regression. cand4 had the same proxy metrics as cand3 but was rejected because equivalence failed on the last-row boundary lanes during random contract checking; it zeroed lanes where the original program required squared bottom-row values. Verification evidence for the selected candidate: strict_contract() check returned status=proved with message='Symbolic normalization proved contract equivalence'. That means the selected optimized expression is symbolically proved lane-wise equal to the canonical baseline after passing validation. Final decision: select cand3 because it preserves the irreducible multiplicative depth of one squaring stage while achieving the lowest verified weighted_proxy_cost among explored safe candidates. No execution-time ranking was produced because the local HE runner could not be calibrated without CHEHAB_WORKSPACE_ROOT.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 125,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 51,
+          "*": 31,
+          "-": 42
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 15,
+        "operation_counts": {
+          "VecAdd": 1,
+          "VecMul": 2,
+          "VecMinus": 4,
+          "Vec": 8
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

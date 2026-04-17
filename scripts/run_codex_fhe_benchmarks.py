@@ -9,14 +9,16 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 
-DEFAULT_BENCHMARKS_FILE = Path("./RL/fhe_rl/datasets/benchmarks.txt")
+DEFAULT_BENCHMARKS_FILE = Path("./RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt")
 DEFAULT_PROMPT_TEMPLATE = Path("./scripts/codex_fhe_optimizer_prompt.txt")
 DEFAULT_OUTPUT_JSON = Path("./results/codex_fhe_optimizer_results.json")
 DEFAULT_RAW_DIR = Path("./results/codex_fhe_optimizer_raw")
@@ -113,18 +115,6 @@ def parse_args() -> argparse.Namespace:
         help="Per-benchmark codex timeout (default: 1800)",
     )
     parser.add_argument(
-        "--chehab-mcp-startup-timeout-seconds",
-        type=int,
-        default=120,
-        help="Codex MCP startup timeout for chehab server (default: 120)",
-    )
-    parser.add_argument(
-        "--chehab-mcp-tool-timeout-seconds",
-        type=int,
-        default=7200,
-        help="Codex MCP tool timeout for chehab server (default: 7200)",
-    )
-    parser.add_argument(
         "--retries",
         type=int,
         default=2,
@@ -140,7 +130,13 @@ def parse_args() -> argparse.Namespace:
         "--sleep-seconds",
         type=float,
         default=0.0,
-        help="Delay between benchmarks (default: 0)",
+        help="Delay between benchmarks (default: 0). In parallel mode, used to stagger submissions.",
+    )
+    parser.add_argument(
+        "--parallelism",
+        type=int,
+        default=1,
+        help="Max concurrent codex invocations (default: 1, sequential).",
     )
     parser.add_argument(
         "--skip-existing",
@@ -342,6 +338,416 @@ def extract_json_payload(text: str) -> tuple[dict[str, Any] | None, str | None]:
             if isinstance(data, dict):
                 return data, None
         return None, "json_parse_failed"
+
+
+def extract_largest_lite_json(
+    text: str,
+    prefer_benchmark_name: str | None = None,
+) -> dict[str, Any] | None:
+    """Scan text for embedded JSON objects and return the largest lite-1.0-looking
+    dict found. Useful when codex cats a sidecar result into stdout/stderr.
+
+    When ``prefer_benchmark_name`` is set, payloads whose inner benchmark_name
+    matches are preferred over any other. This guards against parallel runs
+    where one worker's stderr captures another worker's JSON.
+    """
+    if not text:
+        return None
+    decoder = json.JSONDecoder()
+    best_match: dict[str, Any] | None = None
+    best_match_size = 0
+    best_any: dict[str, Any] | None = None
+    best_any_size = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] != "{":
+            i += 1
+            continue
+        try:
+            obj, end = decoder.raw_decode(text, i)
+        except json.JSONDecodeError:
+            i += 1
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("expressions"), dict):
+            size = end - i
+            if size > best_any_size:
+                best_any = obj
+                best_any_size = size
+            if prefer_benchmark_name and obj.get("benchmark_name") == prefer_benchmark_name:
+                if size > best_match_size:
+                    best_match = obj
+                    best_match_size = size
+        i = max(i + 1, end)
+    if prefer_benchmark_name and best_match is not None:
+        return best_match
+    if prefer_benchmark_name and best_any is not None:
+        # Only return an unmatched payload if its name is empty/missing; never
+        # return a payload whose benchmark_name refers to a different benchmark.
+        inner = best_any.get("benchmark_name")
+        if not isinstance(inner, str) or not inner.strip():
+            return best_any
+        return None
+    return best_any
+
+
+_EXPRESSION_REF_RE = re.compile(r"^(?P<path>[/\\].+?\.json)#(?P<pointer>[A-Za-z0-9_.\[\]]+)$")
+
+
+def resolve_expression_reference(value: Any) -> tuple[str | None, bool]:
+    """If value is a '<abs_path.json>#<dotted.key>' reference, read the file and
+    navigate. Returns (resolved_string_or_None, was_reference).
+    """
+    if not isinstance(value, str):
+        return None, False
+    m = _EXPRESSION_REF_RE.match(value.strip())
+    if not m:
+        return None, False
+    path = Path(m.group("path"))
+    pointer = m.group("pointer")
+    if not path.exists():
+        return None, True
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None, True
+    current: Any = data
+    for key in re.split(r"[.\[\]]+", pointer):
+        if not key:
+            continue
+        if isinstance(current, dict):
+            current = current.get(key)
+        elif isinstance(current, list):
+            try:
+                current = current[int(key)]
+            except (ValueError, IndexError):
+                return None, True
+        else:
+            return None, True
+    if isinstance(current, str):
+        return current, True
+    return None, True
+
+
+_SIDECAR_NAME_SUFFIXES = (
+    "_result.json",
+    "_result_verified.json",
+    "_validated.json",
+    "_optimized.json",
+)
+
+
+def _candidate_sidecar_paths(benchmark_name: str, search_dirs: list[Path]) -> list[Path]:
+    """Enumerate plausible sidecar JSON paths for a benchmark.
+
+    Covers flat layout (<dir>/<name><suffix>) and codex's _vecopt subdirectory
+    layout (<dir>/<name>_vecopt/<name><suffix>).
+    """
+    safe = sanitize_filename(benchmark_name)
+    name_roots = {benchmark_name, safe}
+    paths: list[Path] = []
+    seen: set[str] = set()
+
+    def add(p: Path) -> None:
+        s = p.as_posix()
+        if s in seen:
+            return
+        seen.add(s)
+        paths.append(p)
+
+    for d in search_dirs:
+        try:
+            if not d.exists():
+                continue
+        except OSError:
+            continue
+        for root in name_roots:
+            for suffix in _SIDECAR_NAME_SUFFIXES:
+                add(d / f"{root}{suffix}")
+            subdir = d / f"{root}_vecopt"
+            if subdir.is_dir():
+                for suffix in _SIDECAR_NAME_SUFFIXES:
+                    add(subdir / f"{root}{suffix}")
+    return paths
+
+
+def _load_sidecar_file(path: Path, benchmark_name: str) -> tuple[dict[str, Any], float] | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    inner = data.get("benchmark_name") or data.get("benchmark_id")
+    if isinstance(inner, str) and inner.strip() and inner != benchmark_name:
+        return None
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    return data, mtime
+
+
+def _coerce_to_lite_payload(
+    data: dict[str, Any],
+    benchmark_name: str,
+    source_dir: Path,
+) -> dict[str, Any]:
+    """Convert a non-lite result.json (e.g. ``baseline``/``optimized``/
+    ``expression_path`` shape) into a lite-1.0-shaped dict so the existing
+    pipeline can consume it. If ``data`` already looks lite, return as-is.
+    """
+    if isinstance(data.get("expressions"), dict):
+        return data
+    if not (isinstance(data.get("baseline"), dict) and isinstance(data.get("optimized"), dict)):
+        return data
+
+    optimized = data["optimized"]
+    baseline = data["baseline"]
+
+    expr_path_str = optimized.get("expression_path")
+    optimized_expr = ""
+    if isinstance(expr_path_str, str) and expr_path_str:
+        candidate = Path(expr_path_str)
+        if not candidate.is_absolute():
+            candidate = source_dir / candidate
+        if candidate.exists():
+            try:
+                optimized_expr = candidate.read_text(encoding="utf-8").strip()
+            except Exception:
+                optimized_expr = ""
+
+    metric_keys = ("multiplicative_depth", "expression_depth", "total_operations", "operation_counts")
+
+    def slice_metrics(d: dict[str, Any]) -> dict[str, Any]:
+        return {k: d.get(k) for k in metric_keys if k in d}
+
+    return {
+        "schema_version": "lite-1.0",
+        "benchmark_name": benchmark_name,
+        "status": ensure_string(data.get("status"), "completed") or "completed",
+        "expressions": {
+            "actual_expression": "",
+            "optimized_expression": optimized_expr,
+        },
+        "metrics": {
+            "symbolic": {
+                "before": slice_metrics(baseline),
+                "after": slice_metrics(optimized),
+                "delta": {},
+            },
+            "execution": {
+                "before": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "after": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "delta": {"execution_time_ms": None, "remaining_noise_budget": None},
+            },
+        },
+        "think": ensure_string(data.get("strategy")) or ensure_string(data.get("think")),
+    }
+
+
+def find_sidecar_payload(benchmark_name: str, search_dirs: list[Path]) -> dict[str, Any] | None:
+    """Locate a sidecar JSON for ``benchmark_name`` and return it as a lite-1.0
+    payload (coercing non-lite shapes when possible).
+
+    Considers extended name suffixes (`_result.json`, `_result_verified.json`,
+    `_validated.json`, `_optimized.json`) and the `<name>_vecopt/` subdirectory
+    layout codex sometimes uses for large outputs. Picks the most recently
+    modified matching file.
+    """
+    matches: list[tuple[float, dict[str, Any], Path]] = []
+    for path in _candidate_sidecar_paths(benchmark_name, search_dirs):
+        loaded = _load_sidecar_file(path, benchmark_name)
+        if loaded is None:
+            continue
+        data, mtime = loaded
+        matches.append((mtime, data, path))
+    if not matches:
+        return None
+    matches.sort(key=lambda x: x[0], reverse=True)
+    _, data, path = matches[0]
+    return _coerce_to_lite_payload(data, benchmark_name, path.parent)
+
+
+def _follow_artifact_reference(payload: dict[str, Any], search_dirs: list[Path]) -> dict[str, Any] | None:
+    """If the parsed payload points at another file via ``result_file`` /
+    ``artifact_path``, load that file and return its parsed dict.
+    """
+    for key in ("result_file", "artifact_path"):
+        ref = payload.get(key)
+        if not isinstance(ref, str) or not ref.strip():
+            continue
+        candidate = Path(ref)
+        candidates = [candidate] if candidate.is_absolute() else []
+        for d in search_dirs:
+            candidates.append(d / candidate)
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if isinstance(data, dict):
+                return data
+    return None
+
+
+_RAW_SEXP_OPS = ("Vec", "VecAdd", "VecMul", "VecMinus", "VecAddRot", "VecMulRot")
+_RAW_SEXP_HEAD_RE = re.compile(
+    r"^\s*\(\s*(?:" + "|".join(_RAW_SEXP_OPS) + r")\b",
+)
+
+
+def is_raw_sexp(text: str) -> bool:
+    """True when ``text`` looks like a bare VecLang S-expression (no JSON wrapper)."""
+    if not isinstance(text, str):
+        return False
+    head = text.strip()
+    if not head.startswith("(") or not head.endswith(")"):
+        return False
+    return _RAW_SEXP_HEAD_RE.match(head) is not None
+
+
+def build_lite_from_raw_sexp(
+    benchmark_name: str,
+    actual_expression: str,
+    optimized_expression: str,
+) -> dict[str, Any]:
+    """Wrap a raw S-expression message into a minimal lite-1.0 payload."""
+    return {
+        "schema_version": "lite-1.0",
+        "benchmark_name": benchmark_name,
+        "status": "completed",
+        "expressions": {
+            "actual_expression": actual_expression,
+            "optimized_expression": optimized_expression.strip(),
+        },
+        "think": "recovered from raw S-expression message (no JSON wrapper from codex)",
+        "metrics": {
+            "symbolic": {"before": {}, "after": {}, "delta": {}},
+            "execution": {
+                "before": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "after": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "delta": {"execution_time_ms": None, "remaining_noise_budget": None},
+            },
+        },
+    }
+
+
+_CHOSEN_EXPR_RE = re.compile(
+    r"Chosen\s+optimized\s+expression\s*:\s*(?P<expr>\(.+?\))\s*\n\s*(?:Verification|Metrics|$)",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def extract_chosen_optimized_expression(text: str) -> str | None:
+    """Extract '(VecAdd …)' that follows a 'Chosen optimized expression:' header
+    in a free-form message. Returns the raw S-expression or None.
+    """
+    if not isinstance(text, str) or not text:
+        return None
+    m = _CHOSEN_EXPR_RE.search(text)
+    if not m:
+        return None
+    return m.group("expr").strip()
+
+
+def backfill_expressions(
+    payload: dict[str, Any],
+    benchmark_name: str,
+    search_dirs: list[Path],
+    fallback_actual_expression: str | None = None,
+) -> list[str]:
+    """Backfill missing/reference expressions in ``payload.expressions``.
+
+    Strategies, in order, per missing/reference expression:
+      1. Resolve ``<path>#<pointer>`` in-band reference.
+      2. Follow ``payload.result_file`` / ``payload.artifact_path``.
+      3. Load a sidecar via :func:`find_sidecar_payload`.
+      4. For ``actual_expression``, fall back to ``fallback_actual_expression``
+         (typically ``case.expression``).
+
+    Returns a list of short notes describing what was backfilled.
+    """
+    exprs = payload.get("expressions")
+    if not isinstance(exprs, dict):
+        exprs = {}
+        payload["expressions"] = exprs
+
+    notes: list[str] = []
+    _cache: dict[str, dict[str, Any] | None] = {}
+
+    def get(name: str, loader: Any) -> dict[str, Any] | None:
+        if name not in _cache:
+            _cache[name] = loader()
+        return _cache[name]
+
+    def get_artifact() -> dict[str, Any] | None:
+        return get("artifact", lambda: _follow_artifact_reference(payload, search_dirs))
+
+    def get_sidecar() -> dict[str, Any] | None:
+        return get("sidecar", lambda: find_sidecar_payload(benchmark_name, search_dirs))
+
+    def expression_from(other: dict[str, Any] | None, key: str) -> str | None:
+        if not isinstance(other, dict):
+            return None
+        side_exprs = other.get("expressions")
+        if not isinstance(side_exprs, dict):
+            return None
+        v = side_exprs.get(key)
+        if isinstance(v, str) and v.strip():
+            return v
+        return None
+
+    for key in ("actual_expression", "optimized_expression"):
+        val = exprs.get(key)
+        resolved, was_ref = resolve_expression_reference(val)
+        if was_ref and resolved is not None:
+            exprs[key] = resolved
+            notes.append(f"resolved_ref:{key}")
+            continue
+
+        if was_ref or not isinstance(val, str) or not val.strip() or _looks_like_placeholder(val):
+            from_artifact = expression_from(get_artifact(), key)
+            if from_artifact is not None:
+                exprs[key] = from_artifact
+                notes.append(f"artifact:{key}")
+                continue
+            from_sidecar = expression_from(get_sidecar(), key)
+            if from_sidecar is not None:
+                exprs[key] = from_sidecar
+                notes.append(f"sidecar:{key}")
+                continue
+            if key == "actual_expression" and isinstance(fallback_actual_expression, str) and fallback_actual_expression.strip():
+                exprs[key] = fallback_actual_expression.strip()
+                notes.append("fallback:actual_expression")
+
+    return notes
+
+
+_PLACEHOLDER_HINTS = (
+    "same as provided",
+    "stored in",
+    "see ",
+    "written to",
+    "see /",
+)
+
+
+def _looks_like_placeholder(value: Any) -> bool:
+    """Heuristic: codex sometimes returns prose like 'same as provided input
+    expression' or 'stored in <file>' instead of an actual S-expression.
+    """
+    if not isinstance(value, str):
+        return False
+    s = value.strip()
+    if s.startswith("(") and s.endswith(")"):
+        return False
+    lowered = s.lower()
+    return any(h in lowered for h in _PLACEHOLDER_HINTS)
 
 
 def nested_dict_value(obj: dict[str, Any] | None, *keys: str) -> Any:
@@ -848,10 +1254,12 @@ def build_lite_record_from_lite_payload(
     status: str,
     elapsed_seconds: float | None,
 ) -> dict[str, Any]:
+    # Always trust the runner's benchmark_name — under parallelism a payload
+    # scraped from stderr/stdout may belong to a different benchmark.
     seed = {
         "schema_version": ensure_string(payload.get("schema_version"), schema_version),
         "run_utc": run_utc,
-        "benchmark_name": ensure_string(payload.get("benchmark_name"), benchmark_name) or benchmark_name,
+        "benchmark_name": benchmark_name,
         "attempts": attempts,
         "status": ensure_string(payload.get("status"), status) or status,
         "elapsed_seconds": elapsed_seconds,
@@ -1106,14 +1514,6 @@ def build_codex_command(
     message_file: Path,
 ) -> list[str]:
     cmd = [args.codex_bin, "exec", "--cd", str(args.workdir)]
-    cmd.extend(
-        [
-            "-c",
-            f"mcp_servers.chehab.startup_timeout_sec={args.chehab_mcp_startup_timeout_seconds}",
-            "-c",
-            f"mcp_servers.chehab.tool_timeout_sec={args.chehab_mcp_tool_timeout_seconds}",
-        ]
-    )
     if args.full_auto:
         cmd.append("--full-auto")
     if args.skip_git_repo_check:
@@ -1174,13 +1574,9 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
-    workspace_root = args.workdir.parent
     runner_defaults: dict[str, Any] = {
         "codex_workdir": str(args.workdir),
-        "mcp_startup_timeout_seconds": args.chehab_mcp_startup_timeout_seconds,
-        "mcp_tool_timeout_seconds": args.chehab_mcp_tool_timeout_seconds,
         "run_veclang_mode": args.run_veclang_mode,
-        "mcp_server_commit": get_git_commit(workspace_root),
     }
     normalized_existing: list[dict[str, Any]] = []
     for row in results:
@@ -1235,28 +1631,30 @@ def main() -> int:
         return 0
 
     template = args.prompt_template.read_text(encoding="utf-8")
-    for run_idx, case in enumerate(selected_cases, start=1):
+    total = len(selected_cases)
+    state_lock = threading.Lock()
+
+    def run_case(run_idx: int, case: BenchmarkCase) -> tuple[dict[str, Any], str]:
         safe_name = sanitize_filename(case.name)
         base_prefix = args.raw_dir / f"{run_idx:03d}_{case.line_no:04d}_{safe_name}"
-        prefix = reserve_unique_raw_prefix(base_prefix)
-        prompt_path = prefix.with_suffix(".prompt.txt")
-        stdout_path = prefix.with_suffix(".stdout.log")
-        stderr_path = prefix.with_suffix(".stderr.log")
-        message_path = prefix.with_suffix(".message.txt")
-        json_path = prefix.with_suffix(".json")
-
         prompt = build_prompt(
             template=template,
             benchmark_name=case.name,
             expression=case.expression,
         )
-        prompt_path.write_text(prompt, encoding="utf-8")
+
+        with state_lock:
+            prefix = reserve_unique_raw_prefix(base_prefix)
+            prompt_path = prefix.with_suffix(".prompt.txt")
+            prompt_path.write_text(prompt, encoding="utf-8")
+
+        stdout_path = prefix.with_suffix(".stdout.log")
+        stderr_path = prefix.with_suffix(".stderr.log")
+        message_path = prefix.with_suffix(".message.txt")
+        json_path = prefix.with_suffix(".json")
 
         cmd = build_codex_command(args=args, message_file=message_path)
-        print(
-            f"[{run_idx:03d}/{len(selected_cases):03d}] "
-            f"{case.name} (line {case.line_no})"
-        )
+        print(f"[{run_idx:03d}/{total:03d}] {case.name} (line {case.line_no})")
 
         started = time.time()
         exit_code: int | None = None
@@ -1308,7 +1706,7 @@ def main() -> int:
                 break
             if attempt < max_attempts:
                 delay = args.retry_backoff_seconds * attempt
-                print(f"    transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
+                print(f"    [{case.name}] transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
                 time.sleep(delay)
 
         stdout_path.write_text(last_stdout, encoding="utf-8")
@@ -1332,6 +1730,61 @@ def main() -> int:
                 parse_error = None
             elif parse_error == "missing_or_empty_message_file":
                 parse_error = f"stdout_fallback_{fallback_error}"
+
+        # Fallback: scan stderr/stdout for an embedded lite-1.0 result (codex
+        # sometimes writes the full JSON via `cat <sidecar>` during its exec turn).
+        # Filter by benchmark_name to avoid picking up another worker's payload.
+        if parsed_payload is None:
+            scanned = extract_largest_lite_json(last_stderr, prefer_benchmark_name=case.name) \
+                or extract_largest_lite_json(last_stdout, prefer_benchmark_name=case.name)
+            if scanned is not None:
+                parsed_payload = scanned
+                parse_error = None
+
+        search_dirs = [args.workdir, Path("/tmp")]
+
+        # Fallback: load <benchmark>_{result,result_verified,validated,optimized}.json
+        # from workdir, /tmp, or a <name>_vecopt/ subdirectory.
+        if parsed_payload is None:
+            sidecar = find_sidecar_payload(case.name, search_dirs)
+            if sidecar is not None:
+                parsed_payload = sidecar
+                parse_error = None
+
+        # Fallback: codex returned a free-form message containing
+        # 'Chosen optimized expression: (...)'.
+        if parsed_payload is None:
+            chosen = extract_chosen_optimized_expression(message_text) \
+                or extract_chosen_optimized_expression(last_stdout)
+            if chosen:
+                parsed_payload = build_lite_from_raw_sexp(
+                    benchmark_name=case.name,
+                    actual_expression=case.expression,
+                    optimized_expression=chosen,
+                )
+                parse_error = None
+
+        # Fallback: message file is a bare S-expression (no JSON wrapper).
+        if parsed_payload is None and is_raw_sexp(message_text):
+            parsed_payload = build_lite_from_raw_sexp(
+                benchmark_name=case.name,
+                actual_expression=case.expression,
+                optimized_expression=message_text,
+            )
+            parse_error = None
+
+        # Resolve '<path>#<pointer>' refs, follow result_file/artifact_path,
+        # backfill empties from a sidecar, and finally fall back to the input
+        # benchmark expression for actual_expression when nothing else was
+        # found.
+        backfill_notes: list[str] = []
+        if isinstance(parsed_payload, dict):
+            backfill_notes = backfill_expressions(
+                payload=parsed_payload,
+                benchmark_name=case.name,
+                search_dirs=search_dirs,
+                fallback_actual_expression=case.expression,
+            )
 
         if parsed_payload is not None:
             json_path.write_text(
@@ -1404,23 +1857,82 @@ def main() -> int:
                 schema_version=args.schema_version,
             )
         validate_lite_record(lite_record)
-        if args.allow_duplicate_benchmarks:
-            results.append(lite_record)
-        else:
-            upsert_record_by_benchmark(results, lite_record)
-        write_results(args.output_json, results)
 
         short_result = status
         if error_text:
             short_result += f" ({error_text})"
-        print(f"    -> {short_result}")
+        if backfill_notes:
+            short_result += f" [backfilled: {','.join(backfill_notes)}]"
+        print(f"    -> [{case.name}] {short_result}")
 
-        if args.stop_on_error and error_text:
+        return lite_record, error_text
+
+    def commit_record(lite_record: dict[str, Any]) -> None:
+        with state_lock:
+            if args.allow_duplicate_benchmarks:
+                results.append(lite_record)
+            else:
+                upsert_record_by_benchmark(results, lite_record)
+            write_results(args.output_json, results)
+
+    parallelism = max(1, args.parallelism)
+    stop = False
+
+    if parallelism == 1:
+        for run_idx, case in enumerate(selected_cases, start=1):
+            lite_record, error_text = run_case(run_idx, case)
+            commit_record(lite_record)
+            if args.stop_on_error and error_text:
+                print("Stopping on error as requested.")
+                return 1
+            if args.sleep_seconds > 0:
+                time.sleep(args.sleep_seconds)
+    else:
+        print(f"Running with parallelism={parallelism}")
+        case_iter = iter(enumerate(selected_cases, start=1))
+        future_to_case: dict[Any, tuple[int, BenchmarkCase]] = {}
+        with ThreadPoolExecutor(max_workers=parallelism) as pool:
+            def submit_next() -> Any:
+                try:
+                    run_idx, case = next(case_iter)
+                except StopIteration:
+                    return None
+                if args.sleep_seconds > 0:
+                    time.sleep(args.sleep_seconds)
+                fut = pool.submit(run_case, run_idx, case)
+                future_to_case[fut] = (run_idx, case)
+                return fut
+
+            pending: set[Any] = set()
+            for _ in range(parallelism):
+                fut = submit_next()
+                if fut is None:
+                    break
+                pending.add(fut)
+
+            while pending:
+                done, pending = wait(pending, return_when=FIRST_COMPLETED)
+                for fut in done:
+                    run_idx, case = future_to_case.pop(fut)
+                    try:
+                        lite_record, error_text = fut.result()
+                    except Exception as exc:
+                        print(f"ERROR running {case.name}: {exc}", file=sys.stderr)
+                        if args.stop_on_error:
+                            stop = True
+                        continue
+                    commit_record(lite_record)
+                    if args.stop_on_error and error_text:
+                        stop = True
+                if not stop:
+                    while len(pending) < parallelism:
+                        fut = submit_next()
+                        if fut is None:
+                            break
+                        pending.add(fut)
+        if stop:
             print("Stopping on error as requested.")
             return 1
-
-        if args.sleep_seconds > 0:
-            time.sleep(args.sleep_seconds)
 
     print(f"Finished. JSON written to: {args.output_json}")
     return 0

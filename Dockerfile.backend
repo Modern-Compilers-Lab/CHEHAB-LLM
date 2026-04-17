@@ -6,13 +6,16 @@
 #   * backend : FastAPI web server (uvicorn server.main:app)
 #   * mcp     : chehab-mcp-server-http on port 8765
 #
-# The image carries everything both services need:
-#   - Microsoft SEAL 4.1   (all fheco benchmarks link against SEAL::seal)
-#   - fheco C++ compiler   (CMakeLists.txt at repo root builds libfheco.a + benchmarks)
-#   - Rust toolchain       (MCP runs `cargo run --release --bin egraphs-vectorization`)
-#   - Python 3.12          (FastAPI, chehab-agent, chehab-mcp-server, fhe_rl, fhe_evolve)
-#   - RL (CPU torch)       (MCP runs `python -m fhe_rl` inside /app/RL)
-#   - Pre-built egraphs target so `cargo run` is instant at runtime
+# Build layout:
+#   egraphs-builder  -> /build/egraphs             (Rust, independent)
+#   seal-builder     -> /opt/seal                  (C++, independent)
+#   fheco-builder    -> /app/build                 (C++, needs SEAL)
+#   python-base      -> uv + apt deps              (shared parent)
+#   runtime          -> linear Python installs + assembly (FROM python-base)
+#
+# The C++/Rust stages are isolated so Python edits never trigger them, and
+# BuildKit runs them in parallel on cold builds. Python installs are kept
+# linear (single shared env) to avoid cross-project site-packages collisions.
 #
 # All Python dependency installs use `uv` (copied from the official uv image).
 
@@ -28,8 +31,7 @@ COPY egraphs/src ./src
 RUN cargo build --release
 
 # --- Stage 2: build Microsoft SEAL -------------------------------------------
-# Done in a separate stage because SEAL takes ~10 min to build and rarely
-# changes; the resulting /opt/seal is copied into the runtime stage.
+# Separate stage because SEAL takes ~10 min to build and rarely changes.
 FROM ${PYTHON_IMAGE} AS seal-builder
 ARG SEAL_VERSION
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -46,108 +48,20 @@ RUN git clone --depth 1 --branch v${SEAL_VERSION} https://github.com/microsoft/S
  && cmake --install /tmp/SEAL/build \
  && rm -rf /tmp/SEAL
 
-# --- Stage 3: runtime --------------------------------------------------------
-FROM ${PYTHON_IMAGE} AS runtime
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    UV_SYSTEM_PYTHON=1 \
-    UV_LINK_MODE=copy \
-    CARGO_HOME=/usr/local/cargo \
-    RUSTUP_HOME=/usr/local/rustup \
-    PATH=/usr/local/cargo/bin:$PATH
-
-# uv: fast Python installer, used for every pip install below.
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
-
-# System packages:
-#   - build-essential, cmake, ninja-build: needed to build fheco + benchmarks
-#   - clang, lld: alt toolchain some benchmark CMakeLists prefer
-#   - libgmp-dev, libssl-dev, libtinfo-dev: linked by fheco / SEAL consumers
-#   - git, curl, ca-certificates: rustup + general HTTPS
-#   - pkg-config: pulled in by a few native wheels
+# --- Stage 3: build fheco compiler + benchmark binaries ----------------------
+# Isolated so Python-side edits never trigger a C++ rebuild. Only invalidated
+# when CMakeLists.txt, src/, or benchmarks/ change. Skippable via
+# --build-arg SKIP_FHECO_BUILD=1 for fast iteration on Python services.
+FROM ${PYTHON_IMAGE} AS fheco-builder
+ARG SKIP_FHECO_BUILD=0
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential \
-        cmake \
-        ninja-build \
-        clang \
-        lld \
-        git \
-        curl \
-        ca-certificates \
-        pkg-config \
-        libgmp-dev \
-        libssl-dev \
-        libtinfo-dev \
+        build-essential cmake ninja-build \
     && rm -rf /var/lib/apt/lists/*
-
-# Microsoft SEAL: copy pre-built installation from the seal-builder stage.
 COPY --from=seal-builder /opt/seal /opt/seal
 ENV CMAKE_PREFIX_PATH=/opt/seal \
-    LD_LIBRARY_PATH=/opt/seal/lib:${LD_LIBRARY_PATH:-} \
     CC=/usr/bin/gcc \
     CXX=/usr/bin/g++
-
-# Rust toolchain (MCP calls `cargo run` at request time).
-RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal \
-    && rustc --version \
-    && cargo --version
-
 WORKDIR /app
-
-# ---- Python: install each project with uv (CPU torch for RL) -----------------
-# Installed in order of least-to-most deps to keep layer caching sane.
-
-# 1. MCP server (pydantic + http extras for the HTTP entrypoint) — uses pyproject + uv.lock.
-#    `uv export` emits `-e .` for the project itself, so installing the req file
-#    also installs the mcp package (registering console scripts like
-#    chehab-mcp-server-http).
-COPY mcp/ /app/mcp/
-RUN cd /app/mcp \
- && uv export --frozen --no-hashes --extra http --format requirements-txt -o /tmp/mcp.txt \
- && uv pip install --system -r /tmp/mcp.txt \
- && rm /tmp/mcp.txt
-
-# 2. chehab-agent CLI (pydantic-ai + provider SDKs).
-COPY chehab-llm/agent/ /app/chehab-llm/agent/
-RUN uv pip install --system '/app/chehab-llm/agent'
-
-# 3. RL project with CPU torch wheels. Extra "cpu" is declared in RL/pyproject.toml
-#    and mapped to the pytorch-cpu index via [tool.uv.sources]. The editable
-#    workspace member pytrs is installed explicitly first.
-COPY RL/ /app/RL/
-RUN uv pip install --system /app/RL/pytrs \
- && uv pip install --system '/app/RL[cpu]'
-
-# 4. FHE-evolve — uses its pyproject.toml + uv.lock for reproducible pinned installs.
-COPY chehab-llm/fhe-evolve/ /app/chehab-llm/fhe-evolve/
-RUN cd /app/chehab-llm/fhe-evolve \
- && uv export --frozen --no-hashes --format requirements-txt -o /tmp/fhe-evolve.txt \
- && uv pip install --system -r /tmp/fhe-evolve.txt \
- && rm /tmp/fhe-evolve.txt
-
-# 5. Web backend (FastAPI, uvicorn, etc.) — uses its pyproject.toml + uv.lock.
-COPY web/server/ /app/web/server/
-RUN cd /app/web/server \
- && uv export --frozen --no-hashes --format requirements-txt -o /tmp/web-server.txt \
- && uv pip install --system -r /tmp/web-server.txt \
- && rm /tmp/web-server.txt
-
-# 6. Supporting project files the web backend / agent read at runtime.
-COPY chehab-llm/agentic-approach/ /app/chehab-llm/agentic-approach/
-COPY scripts/ /app/scripts/
-COPY results/ /app/results/
-
-# ---- Egraphs: copy source + pre-built target so `cargo run` is instant -------
-COPY --from=egraphs-builder /build/egraphs /app/egraphs
-
-# ---- fheco compiler + benchmark binaries -------------------------------------
-# MCP's veclang execution tools invoke the compiled benchmark binaries under
-# /app/build/. Build once at image-build time so runtime requests are fast.
-# Skippable via --build-arg SKIP_FHECO_BUILD=1 for faster iteration when you
-# only need Python services.
-ARG SKIP_FHECO_BUILD=0
 COPY CMakeLists.txt /app/CMakeLists.txt
 COPY src/ /app/src/
 COPY benchmarks/ /app/benchmarks/
@@ -158,7 +72,144 @@ RUN if [ "$SKIP_FHECO_BUILD" = "0" ]; then \
         && cmake --build /app/build ; \
     else \
         echo "SKIP_FHECO_BUILD=1 — skipping fheco build" ; \
+        mkdir -p /app/build ; \
     fi
+
+# --- Stage 4: shared Python base ---------------------------------------------
+# Parent for the runtime stage. Centralises uv + the apt packages needed by
+# every `uv pip install` below. If you add more Python-consuming stages later
+# (test runners, etc.), inherit from this too.
+FROM ${PYTHON_IMAGE} AS python-base
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    UV_SYSTEM_PYTHON=1 \
+    UV_LINK_MODE=copy
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        git \
+        ca-certificates \
+        pkg-config \
+        libgmp-dev \
+        libssl-dev \
+        libtinfo-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+
+# --- Stage 5: runtime --------------------------------------------------------
+FROM python-base AS runtime
+
+# Runtime-only apt additions:
+#   - cmake, ninja-build: MCP compiles per-request veclang runtime binaries.
+#   - curl: rustup bootstrap.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        cmake \
+        ninja-build \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV CARGO_HOME=/usr/local/cargo \
+    RUSTUP_HOME=/usr/local/rustup \
+    PATH=/usr/local/cargo/bin:$PATH
+
+# Microsoft SEAL (headers + libs linked by per-request builds).
+COPY --from=seal-builder /opt/seal /opt/seal
+ENV CMAKE_PREFIX_PATH=/opt/seal \
+    LD_LIBRARY_PATH=/opt/seal/lib \
+    CC=/usr/bin/gcc \
+    CXX=/usr/bin/g++
+
+# Rust toolchain (MCP calls `cargo run` at request time).
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal \
+ && rustc --version \
+ && cargo --version
+
+# ---- Python: install each project with uv (CPU torch for RL) ----------------
+# Pattern for projects with uv.lock: COPY lockfile-only → install deps → COPY
+# source → install project `--no-deps`. A source edit then invalidates only
+# the project install step, not the expensive deps install.
+#
+# Every `uv pip install` uses a BuildKit cache mount so wheels (notably torch)
+# are downloaded once per host and reused across builds.
+
+# 1. MCP server (pydantic + http extras for the HTTP entrypoint).
+COPY mcp/pyproject.toml mcp/uv.lock /app/mcp/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    cd /app/mcp \
+ && uv export --frozen --no-hashes --no-emit-project --extra http \
+        --format requirements-txt -o /tmp/mcp.txt \
+ && uv pip install --system -r /tmp/mcp.txt \
+ && rm /tmp/mcp.txt
+COPY mcp/ /app/mcp/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system --no-deps /app/mcp
+
+# 2. chehab-agent CLI (pydantic-ai + provider SDKs). No uv.lock, so we resolve
+#    against pyproject.toml via `uv pip compile` — same pyproject produces the
+#    same pins, so the deps layer stays cached until pyproject changes.
+COPY chehab-llm/agent/pyproject.toml /app/chehab-llm/agent/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    cd /app/chehab-llm/agent \
+ && uv pip compile pyproject.toml -o /tmp/agent.txt \
+ && uv pip install --system -r /tmp/agent.txt \
+ && rm /tmp/agent.txt
+COPY chehab-llm/agent/ /app/chehab-llm/agent/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system --no-deps /app/chehab-llm/agent
+
+# 3. RL project with CPU torch wheels. Extra "cpu" is declared in RL/pyproject.toml
+#    and mapped to the pytorch-cpu index via [tool.uv.sources], so the install
+#    must see pyproject.toml + workspace member pyprojects. Splitting is avoided
+#    here because the index mapping lives in pyproject (not the export); the
+#    cache mount makes torch download once and reuse forever.
+COPY RL/ /app/RL/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system /app/RL/pytrs \
+ && uv pip install --system '/app/RL[cpu]'
+
+# 4. FHE-evolve — pyproject + uv.lock, no workspace, no extras.
+COPY chehab-llm/fhe-evolve/pyproject.toml chehab-llm/fhe-evolve/uv.lock /app/chehab-llm/fhe-evolve/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    cd /app/chehab-llm/fhe-evolve \
+ && uv export --frozen --no-hashes --no-emit-project \
+        --format requirements-txt -o /tmp/fhe-evolve.txt \
+ && uv pip install --system -r /tmp/fhe-evolve.txt \
+ && rm /tmp/fhe-evolve.txt
+COPY chehab-llm/fhe-evolve/ /app/chehab-llm/fhe-evolve/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system --no-deps /app/chehab-llm/fhe-evolve
+
+# 5. Web backend (FastAPI, uvicorn, etc.) — pyproject + uv.lock.
+COPY web/server/pyproject.toml web/server/uv.lock /app/web/server/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    cd /app/web/server \
+ && uv export --frozen --no-hashes --no-emit-project \
+        --format requirements-txt -o /tmp/web-server.txt \
+ && uv pip install --system -r /tmp/web-server.txt \
+ && rm /tmp/web-server.txt
+COPY web/server/ /app/web/server/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system --no-deps /app/web/server
+
+# 6. Supporting project files the web backend / agent read at runtime.
+COPY chehab-llm/agentic-approach/ /app/chehab-llm/agentic-approach/
+COPY scripts/ /app/scripts/
+COPY results/ /app/results/
+
+# ---- Egraphs: copy source + pre-built target so `cargo run` is instant ------
+COPY --from=egraphs-builder /build/egraphs /app/egraphs
+
+# ---- fheco: copy sources + pre-built binaries from fheco-builder ------------
+# Placed after the Python installs so Python edits never invalidate the fheco
+# source COPYs, and fheco source edits only invalidate the trivial metadata
+# layers below. The compiled binaries under /app/build are what MCP's veclang
+# execution tools invoke at runtime; source is kept for tools / scripts that
+# read benchmark input files at runtime.
+COPY CMakeLists.txt /app/CMakeLists.txt
+COPY src/ /app/src/
+COPY benchmarks/ /app/benchmarks/
+COPY --from=fheco-builder /app/build /app/build
 
 # fhe_evolve is imported directly from source, so it needs to be on PYTHONPATH.
 ENV PYTHONPATH=/app:/app/chehab-llm/fhe-evolve \
