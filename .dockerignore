@@ -1,0 +1,52 @@
+# Keep the build context lean. Each COPY line in the Dockerfile narrows what
+# actually ends up in the image, but excluding heavy dirs here speeds up the
+# `docker build` send phase dramatically.
+
+# VCS / editor state
+.git
+.gitignore
+.gitattributes
+.claude
+.agents
+.opencode
+.windsurf
+.mcp_tmp
+.pytest_cache
+.idea
+.vscode
+
+# Python
+**/.venv
+.venv-wsl
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+
+# Node
+**/node_modules
+web/.next
+
+# Rust build artifacts (rebuilt in Dockerfile.backend egraphs-builder stage)
+**/target
+
+# CMake / C++ build output (rebuilt inside the image)
+# NOTE: src/, benchmarks/, CMakeLists.txt are REQUIRED — they are the fheco
+# compiler sources that the runtime stage builds against SEAL.
+build
+CMakeFiles
+ufhe
+generate_statistics_graphs/__pycache__
+
+# HPC job scripts are not used by the web image
+slurm_jobs
+
+# Miscellaneous large or secret-bearing files
+outputs.txt
+*.log
+web/.env
+skills-lock.json
+opencode.json
+

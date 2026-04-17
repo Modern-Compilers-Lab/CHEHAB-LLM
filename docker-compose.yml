@@ -1,0 +1,60 @@
+# CHEHAB web stack: frontend (Next.js) + backend (FastAPI) + mcp (chehab-mcp-server-http).
+#
+# `backend` and `mcp` share the same image (Dockerfile.backend) — they differ only
+# in CMD. This keeps build time manageable and matches the runtime fact that
+# chehab-agent can spawn an in-process MCP over stdio with the same dependencies.
+
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: chehab-backend:latest
+    command:
+      - chehab-mcp-server-http
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8765"
+      - --workspace-root
+      - /app
+      - --egraphs-dir
+      - egraphs
+    working_dir: /app
+    env_file:
+      - web/.env
+    environment:
+      CHEHAB_WORKSPACE_ROOT: /app
+    ports:
+      - "8765:8765"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: chehab-backend:latest
+    depends_on:
+      - mcp
+    env_file:
+      - web/.env
+    environment:
+      CHEHAB_WORKSPACE_ROOT: /app
+      CHEHAB_MCP_URL: http://mcp:8765/mcp
+    ports:
+      - "8000:8000"
+    volumes:
+      # Live-edit results without rebuilding the image.
+      - ./results:/app/results
+
+  frontend:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: chehab-frontend:latest
+    depends_on:
+      - backend
+    environment:
+      # Browser-side calls hit the host-exposed backend port, not service DNS.
+      NEXT_PUBLIC_API_BASE: http://localhost:8000
+    ports:
+      - "3000:3000"

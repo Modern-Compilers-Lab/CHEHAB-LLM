@@ -57,7 +57,12 @@
       "Bash(awk -F'|' '{print $1}')",
       "Bash(python -)",
       "Bash(awk -F',' 'NR>1 {print $1}' /home/khaled/dev/chehab/results/comparaisons/fhe_evolve-claude_agentic-rl-egraph/all_vs_egraph_rl_benchmarks.csv)",
-      "Bash(awk -F',' 'NR>1 {print $2}' /home/khaled/dev/chehab/results/comparaisons/fhe_evolve-claude_agentic-rl-egraph/all_vs_egraph_rl_benchmarks.csv)"
+      "Bash(awk -F',' 'NR>1 {print $2}' /home/khaled/dev/chehab/results/comparaisons/fhe_evolve-claude_agentic-rl-egraph/all_vs_egraph_rl_benchmarks.csv)",
+      "Bash(find /home/khaled/dev/chehab -maxdepth 2 -name \"*.py\" -type f -exec grep -l \"if __name__\" {} \\\\;)",
+      "Bash(awk '{print $2}')",
+      "Bash(uv lock *)",
+      "Bash(uv export *)",
+      "Bash(/bin/ls -la /home/khaled/dev/chehab/web/)"
     ]
   }
 }
