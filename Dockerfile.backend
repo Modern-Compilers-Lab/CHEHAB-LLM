@@ -118,7 +118,7 @@ RUN uv pip install --system '/app/chehab-llm/agent'
 #    workspace member pytrs is installed explicitly first.
 COPY RL/ /app/RL/
 RUN uv pip install --system /app/RL/pytrs \
- && uv pip install --system --extra cpu /app/RL
+ && uv pip install --system '/app/RL[cpu]'
 
 # 4. FHE-evolve — uses its pyproject.toml + uv.lock for reproducible pinned installs.
 COPY chehab-llm/fhe-evolve/ /app/chehab-llm/fhe-evolve/
