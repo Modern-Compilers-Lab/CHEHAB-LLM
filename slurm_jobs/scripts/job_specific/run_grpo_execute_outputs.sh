@@ -64,6 +64,21 @@ main() {
     log_info "GRPO_CONVERTED_JSON=$GRPO_CONVERTED_JSON"
     log_info "OUTPUT_CSV=$OUTPUT_CSV"
 
+    # --- Phase 0: load required HPC modules ---------------------------------
+    # cmake is needed for the root CHEHAB build and the per-iteration HE
+    # binary build. gcc provides the C++ toolchain. If either is unavailable
+    # as a module, fall back silently — the conda env or system PATH may
+    # have them.
+    if command -v module &>/dev/null; then
+        log_info "Loading HPC modules (cmake, gcc)..."
+        module load ${CMAKE_MODULE:-cmake} 2>/dev/null \
+            && log_info "  cmake: $(which cmake) $(cmake --version | head -1)" \
+            || log_warn "  cmake module load failed — relying on PATH"
+        module load ${GCC_MODULE:-gcc/9.2.0} 2>/dev/null \
+            && log_info "  gcc:   $(which gcc) $(gcc --version | head -1)" \
+            || log_warn "  gcc module load failed — relying on PATH"
+    fi
+
     # --- Phase 1: activate Python env (same as run_all_rl_egraph) ----------
     if [[ -n "$RL_CONDA_ENV" ]]; then
         log_info "Activating conda env: $RL_CONDA_ENV"
