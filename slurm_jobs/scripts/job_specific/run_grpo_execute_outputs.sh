@@ -34,6 +34,11 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${GRPO_VARIANT:="grpo_nocod_constrained"}
 : ${GRPO_OPT_LOOP_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs_constrained_nocod_restrective_context_new_reward/opt_loop_multi_1.json"}
 : ${GRPO_CONVERTED_JSON:="$REPO_ROOT/results/grpo/${GRPO_VARIANT}_expressions.json"}
+# Which variants to include in the run. Must contain $GRPO_VARIANT (the
+# converter runs regardless). Add "egraph" / "rl" to benchmark GRPO
+# side-by-side with the CHEHAB baselines in the same CSV.
+#   Example: VARIANTS="egraph $GRPO_VARIANT"
+: ${VARIANTS:="$GRPO_VARIANT"}
 : ${ITERATIONS:=3}
 : ${HE_WARMUP:=3}
 : ${HE_MEASUREMENTS:=7}
@@ -117,13 +122,22 @@ main() {
             ;;
     esac
 
+    # Sanity-check: $GRPO_VARIANT must be in $VARIANTS so the converter's
+    # output JSON has a consumer. If the user put e.g. "egraph rl" without
+    # a GRPO variant, warn rather than silently waste the convert step.
+    if ! grep -qw "$GRPO_VARIANT" <<< "$VARIANTS"; then
+        log_warn "GRPO_VARIANT='$GRPO_VARIANT' is not in VARIANTS='$VARIANTS' — the converted JSON will not be used."
+    fi
+
+    # shellcheck disable=SC2206
+    local variants_arr=($VARIANTS)
     local py_cmd=(python3 "$runner"
         --iterations "$ITERATIONS"
         --he-warmup "$HE_WARMUP"
         --he-measurements "$HE_MEASUREMENTS"
         --compile-timeout-seconds "$COMPILE_TIMEOUT_SECONDS"
         --output-csv "$OUTPUT_CSV"
-        --variants "$GRPO_VARIANT"
+        --variants "${variants_arr[@]}"
         "$json_flag" "$GRPO_CONVERTED_JSON")
 
     if [[ -n "$BENCHMARK_FILTERS" ]]; then
