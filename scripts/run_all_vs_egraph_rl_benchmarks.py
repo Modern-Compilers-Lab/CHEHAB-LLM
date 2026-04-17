@@ -113,6 +113,16 @@ EXPRESSION_VARIANTS: tuple[tuple[str, str], ...] = (
         "fhe_evolve_raw_long_timeout",
         "results/fhe-evolve/fhe_evolve_optimizer_results_long_timeout.json",
     ),
+    # GRPO opt_loop outputs, converted from the GRPO schema to the lite-1.0
+    # schema via scripts/convert_grpo_opt_loop_to_lite.py.
+    (
+        "grpo_nocod_constrained",
+        "results/grpo/grpo_nocod_constrained_expressions.json",
+    ),
+    (
+        "grpo_cod_constrained",
+        "results/grpo/grpo_cod_constrained_expressions.json",
+    ),
 )
 
 EXPRESSION_VARIANT_NAMES: tuple[str, ...] = tuple(name for name, _ in EXPRESSION_VARIANTS)
@@ -182,6 +192,25 @@ def parse_args() -> argparse.Namespace:
         default=repo_root / "results" / "fhe-evolve"
         / "fhe_evolve_optimizer_results_long_timeout.json",
         help="Path to FHE-Evolve (raw_long_timeout) results JSON.",
+    )
+    parser.add_argument(
+        "--grpo-nocod-constrained-json", type=Path,
+        default=repo_root / "results" / "grpo"
+        / "grpo_nocod_constrained_expressions.json",
+        help=(
+            "Path to GRPO nocod-constrained results JSON (lite-1.0 schema). "
+            "Produced by scripts/convert_grpo_opt_loop_to_lite.py from a "
+            "GRPO opt_loop_multi_*.json."
+        ),
+    )
+    parser.add_argument(
+        "--grpo-cod-constrained-json", type=Path,
+        default=repo_root / "results" / "grpo"
+        / "grpo_cod_constrained_expressions.json",
+        help=(
+            "Path to GRPO cod-constrained results JSON (lite-1.0 schema). "
+            "Same converter as the nocod variant."
+        ),
     )
 
     parser.add_argument(
@@ -891,6 +920,8 @@ def main() -> int:
         "agentic_without_execution":  "agentic_without_execution_json",
         "fhe_evolve_raw":             "fhe_evolve_raw_json",
         "fhe_evolve_raw_long_timeout": "fhe_evolve_raw_long_timeout_json",
+        "grpo_nocod_constrained":     "grpo_nocod_constrained_json",
+        "grpo_cod_constrained":       "grpo_cod_constrained_json",
     }
     expression_sources: dict[str, dict[str, str]] = {}
     for variant_name, attr in variant_json_attr.items():

@@ -3,16 +3,15 @@
 # Job-specific script for run_grpo_execute_outputs.
 #
 # Two phases:
-#   1. Convert the GRPO opt_loop_multi_1.json into lite-1.0 schema.
+#   1. Convert the GRPO opt_loop_multi_*.json into lite-1.0 schema.
 #   2. Invoke run_all_vs_egraph_rl_benchmarks.py in single-variant mode
-#      (--variants fhe_evolve_raw) pointing at the converted JSON, with
-#      a dedicated CSV so GRPO results don't collide with the real
-#      fhe-evolve CSV.
+#      against the registered GRPO variant (grpo_nocod_constrained by
+#      default; switch to grpo_cod_constrained via GRPO_VARIANT=... in
+#      the config).
 #
-# The CSV column "source" will read "fhe_evolve_raw" because we reuse
-# that variant slot for the compile/measure pipeline. Downstream plotting
-# should rename it to "grpo_nocod_constrained" using the --output-csv
-# path as the authoritative source label.
+# CSV rows produced by this job will have source=<GRPO_VARIANT>, so they
+# can be concatenated with the shared all_vs_egraph_rl_benchmarks.csv
+# without any post-processing.
 #
 
 set -e
@@ -30,8 +29,11 @@ JOB_NAME="run_grpo_execute_outputs"
 LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 
 # --- Defaults (overridable via configs/run_grpo_execute_outputs.conf) -------
+# Which registered GRPO variant to evaluate. Must match one of the entries in
+# EXPRESSION_VARIANTS in run_all_vs_egraph_rl_benchmarks.py.
+: ${GRPO_VARIANT:="grpo_nocod_constrained"}
 : ${GRPO_OPT_LOOP_JSON:="$REPO_ROOT/chehab-llm/sft-grpo/training/grpo/outputs_constrained_nocod_restrective_context_new_reward/opt_loop_multi_1.json"}
-: ${GRPO_CONVERTED_JSON:="$REPO_ROOT/results/grpo/grpo_nocod_constrained_expressions.json"}
+: ${GRPO_CONVERTED_JSON:="$REPO_ROOT/results/grpo/${GRPO_VARIANT}_expressions.json"}
 : ${ITERATIONS:=3}
 : ${HE_WARMUP:=3}
 : ${HE_MEASUREMENTS:=7}
@@ -102,18 +104,27 @@ main() {
     local runner="$REPO_ROOT/scripts/run_all_vs_egraph_rl_benchmarks.py"
     verify_file "$runner" "run_all_vs_egraph_rl_benchmarks.py" || return 1
 
-    # We use --variants fhe_evolve_raw as a pass-through slot, pointing
-    # the --fhe-evolve-raw-json flag at the converted GRPO JSON. The CSV's
-    # "source" column will read "fhe_evolve_raw" — rename downstream if
-    # you concatenate with other variant CSVs.
+    # Map $GRPO_VARIANT -> the corresponding --*-json CLI flag expected by
+    # run_all_vs_egraph_rl_benchmarks.py. Using the registered variant name
+    # means CSV rows carry source=$GRPO_VARIANT (not a hijacked slot).
+    local json_flag=""
+    case "$GRPO_VARIANT" in
+        grpo_nocod_constrained) json_flag="--grpo-nocod-constrained-json" ;;
+        grpo_cod_constrained)   json_flag="--grpo-cod-constrained-json"   ;;
+        *)
+            log_error "Unknown GRPO_VARIANT='$GRPO_VARIANT' (expected grpo_nocod_constrained or grpo_cod_constrained)"
+            return 1
+            ;;
+    esac
+
     local py_cmd=(python3 "$runner"
         --iterations "$ITERATIONS"
         --he-warmup "$HE_WARMUP"
         --he-measurements "$HE_MEASUREMENTS"
         --compile-timeout-seconds "$COMPILE_TIMEOUT_SECONDS"
         --output-csv "$OUTPUT_CSV"
-        --variants fhe_evolve_raw
-        --fhe-evolve-raw-json "$GRPO_CONVERTED_JSON")
+        --variants "$GRPO_VARIANT"
+        "$json_flag" "$GRPO_CONVERTED_JSON")
 
     if [[ -n "$BENCHMARK_FILTERS" ]]; then
         # shellcheck disable=SC2206
