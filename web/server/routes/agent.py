@@ -39,6 +39,23 @@ def _agent_cli() -> str:
     return found or f"{sys.executable} -m chehab_agent.cli"
 
 
+_LLM_API_KEY_ENV_VARS = (
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GEMINI_API_KEY",
+    "OPENROUTER_API_KEY",
+    # OpenAI-compatible gateway (e.g. local vLLM / proxy). Pairs with
+    # CHEHAB_LLM_BASE_URL and model strings like "openai-compat:gemini-3-flash".
+    "CHEHAB_LLM_API_KEY",
+    "OPENAI_COMPAT_API_KEY",
+)
+
+
+def _has_llm_api_key() -> bool:
+    return any(os.environ.get(k) for k in _LLM_API_KEY_ENV_VARS)
+
+
 def _build_env() -> dict[str, str]:
     env = os.environ.copy()
     # Ensure source-based imports work even if packages are not pip-installed.
@@ -418,19 +435,10 @@ async def run_evolve(req: RunPipelineRequest) -> RunPipelineResponse:
 @router.post("/optimize-llm", response_model=OptimizeLlmResponse)
 async def optimize_llm(req: OptimizeLlmRequest) -> OptimizeLlmResponse:
     # Check for any LLM provider key before attempting.
-    if not any(
-        os.environ.get(k)
-        for k in (
-            "ANTHROPIC_API_KEY",
-            "OPENAI_API_KEY",
-            "GOOGLE_API_KEY",
-            "GEMINI_API_KEY",
-            "OPENROUTER_API_KEY",
-        )
-    ):
+    if not _has_llm_api_key():
         return OptimizeLlmResponse(
             status="error",
-            error="No LLM provider API key configured. Set ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY, or OPENROUTER_API_KEY.",
+            error="No LLM provider API key configured. Set ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY, OPENROUTER_API_KEY, or CHEHAB_LLM_API_KEY.",
         )
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".json", delete=False, dir=str(WORKSPACE_ROOT)
@@ -509,16 +517,7 @@ async def classify(req: ClassifyRequest) -> ClassifyResponse:
     (``dispatch`` / ``clarify`` / ``refuse``) plus a payload the caller
     can forward to the matching specialist endpoint.
     """
-    if not any(
-        os.environ.get(k)
-        for k in (
-            "ANTHROPIC_API_KEY",
-            "OPENAI_API_KEY",
-            "GOOGLE_API_KEY",
-            "GEMINI_API_KEY",
-            "OPENROUTER_API_KEY",
-        )
-    ):
+    if not _has_llm_api_key():
         return ClassifyResponse(
             status="error",
             error="No LLM provider API key configured.",
@@ -562,16 +561,7 @@ async def explain(req: ExplainRequest) -> ExplainResponse:
     the website's chat/onboarding surface for "how does X work" style
     questions.
     """
-    if not any(
-        os.environ.get(k)
-        for k in (
-            "ANTHROPIC_API_KEY",
-            "OPENAI_API_KEY",
-            "GOOGLE_API_KEY",
-            "GEMINI_API_KEY",
-            "OPENROUTER_API_KEY",
-        )
-    ):
+    if not _has_llm_api_key():
         return ExplainResponse(
             status="error",
             error="No LLM provider API key configured.",
@@ -636,13 +626,7 @@ async def stream_explain(req: StreamExplainRequest, request: Request) -> Streami
     Clients abort by closing the fetch (AbortController) or by POSTing to
     ``/api/agent/stream/cancel?request_id=<id>`` out-of-band.
     """
-    if not any(
-        os.environ.get(k)
-        for k in (
-            "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY",
-            "GEMINI_API_KEY", "OPENROUTER_API_KEY",
-        )
-    ):
+    if not _has_llm_api_key():
         async def _error_stream() -> Any:
             async def _produce(_cancel):
                 yield ("error", {"message": "No LLM provider API key configured.", "kind": "config"})
@@ -719,13 +703,7 @@ async def stream_optimize_llm(
     makes multiple LLM calls - per-call token streams would collide. The
     UI renders from workflow events instead.
     """
-    if not any(
-        os.environ.get(k)
-        for k in (
-            "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY",
-            "GEMINI_API_KEY", "OPENROUTER_API_KEY",
-        )
-    ):
+    if not _has_llm_api_key():
         async def _err():
             async def _produce(_cancel):
                 yield ("error", {"message": "No LLM provider API key configured.", "kind": "config"})
@@ -870,9 +848,12 @@ async def stream_run_agentic(
     try:
         adapter = get_adapter(req.provider)
     except UnknownProviderError as exc:
+        # Python clears the `exc` name at the end of an `except` block, so
+        # capture the message before the inner generator references it.
+        err_message = str(exc)
         async def _err():
             async def _produce(_cancel):
-                yield ("error", {"message": str(exc), "kind": "unknown_provider"})
+                yield ("error", {"message": err_message, "kind": "unknown_provider"})
             async for chunk in stream_iter(
                 agent_name=f"agentic:{req.provider}",
                 request_id=req.request_id,

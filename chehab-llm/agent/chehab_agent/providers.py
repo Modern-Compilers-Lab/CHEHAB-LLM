@@ -101,6 +101,30 @@ def _build_openai_compat_model(model_id: str) -> Any:
     return _build_openai_chat_model(model_id, base_url=base_url, api_key=api_key)
 
 
+def requires_gemini_schema_compat(model_string: str) -> bool:
+    """Return True when the target model is served by Gemini.
+
+    Gemini's function-declaration schema rejects ``enum`` on non-STRING
+    properties (among other JSON Schema features), so MCP tool schemas
+    that use e.g. ``Literal[0, 1]`` need post-processing. This catches
+    both native (``google-gla:gemini-*``, ``gemini:...``) and routed
+    (``openai-compat:gemini-*``, ``openrouter:google/gemini-*``)
+    configurations.
+    """
+    if ":" not in model_string:
+        return False
+    provider, _, model_id = model_string.partition(":")
+    provider = _ALIASES.get(provider.strip().lower(), provider.strip().lower())
+    model_id = model_id.strip().lower()
+    if provider == "google-gla":
+        return True
+    if provider == "openrouter" and model_id.startswith("google/"):
+        return True
+    if provider == "openai-compat" and model_id.startswith("gemini"):
+        return True
+    return False
+
+
 def resolve_model(model_string: str) -> Any:
     """Normalize a user-supplied model string and return either the canonical
     PydanticAI model string or a configured model instance.

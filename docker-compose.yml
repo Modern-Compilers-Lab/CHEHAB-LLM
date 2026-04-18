@@ -40,8 +40,12 @@ services:
     environment:
       CHEHAB_WORKSPACE_ROOT: /app
       CHEHAB_MCP_URL: http://mcp:8765/mcp
+    # Lets the agent reach a host-side LLM gateway (e.g. CHEHAB_LLM_BASE_URL
+    # pointing at host.docker.internal:8045) on Linux.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "8000:8000"
+      - "8001:8000"
     volumes:
       # Live-edit results without rebuilding the image.
       - ./results:/app/results
@@ -55,6 +59,6 @@ services:
       - backend
     environment:
       # Browser-side calls hit the host-exposed backend port, not service DNS.
-      NEXT_PUBLIC_API_BASE: http://localhost:8000
+      NEXT_PUBLIC_API_BASE: http://localhost:8001
     ports:
       - "3000:3000"

@@ -46,6 +46,11 @@ from pydantic_ai.messages import (
 
 log = logging.getLogger(__name__)
 
+# Sentinel queued after the worker finishes (clean or failed) so the
+# consumer generator knows to stop. Using an object() avoids clashing
+# with any legitimate event payload.
+_WORKER_DONE = object()
+
 
 async def run_agent_stream(
     agent: Agent,
@@ -56,20 +61,50 @@ async def run_agent_stream(
 ) -> AsyncIterator[tuple[str, Any]]:
     """Drive one ``agent.iter()`` run and yield SSE event tuples.
 
+    A worker task owns the whole lifecycle (MCP toolset enter/exit + the
+    pydantic-ai iteration) so anyio's task-local cancel scopes stay in one
+    task. The public generator just drains a queue, which is safe to pump
+    from the per-``__anext__`` tasks that ``stream_iter`` creates.
+
     ``mcp_toolset`` (if provided) is entered for the duration of the run so
-    tool calls work. The caller owns toolset lifecycle for toolsets that
-    are shared across runs; this helper only opens one if the agent was
-    built with an unstarted toolset.
+    tool calls work.
     """
-    # Enter the MCP toolset context if the caller passed one. We do it here
-    # so the context is scoped to exactly one stream.
-    if mcp_toolset is not None:
-        async with mcp_toolset:
-            async for ev in _iter_agent(agent, user_prompt, cancel_event):
-                yield ev
-        return
-    async for ev in _iter_agent(agent, user_prompt, cancel_event):
-        yield ev
+    queue: asyncio.Queue[Any] = asyncio.Queue()
+
+    async def _worker() -> None:
+        try:
+            if mcp_toolset is not None:
+                async with mcp_toolset:
+                    async for ev in _iter_agent(agent, user_prompt, cancel_event):
+                        await queue.put(ev)
+            else:
+                async for ev in _iter_agent(agent, user_prompt, cancel_event):
+                    await queue.put(ev)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            log.exception("agent worker failed")
+            await queue.put(
+                ("error", {"message": str(exc), "kind": exc.__class__.__name__})
+            )
+        finally:
+            await queue.put(_WORKER_DONE)
+
+    worker = asyncio.create_task(_worker())
+    try:
+        while True:
+            item = await queue.get()
+            if item is _WORKER_DONE:
+                break
+            yield item
+    finally:
+        if not worker.done():
+            cancel_event.set()
+            worker.cancel()
+            try:
+                await worker
+            except (asyncio.CancelledError, Exception):  # noqa: BLE001
+                pass
 
 
 async def _iter_agent(
@@ -88,18 +123,22 @@ async def _iter_agent(
                     break
 
                 if Agent.is_model_request_node(node):
-                    async for event in node.stream(run.ctx):
-                        if cancel_event.is_set():
-                            break
-                        async for sse in _translate_model_event(event, open_tool_calls):
-                            yield sse
+                    # node.stream(ctx) is an @asynccontextmanager yielding an
+                    # AgentStream iterator; it is NOT itself an async iterator.
+                    async with node.stream(run.ctx) as event_stream:
+                        async for event in event_stream:
+                            if cancel_event.is_set():
+                                break
+                            async for sse in _translate_model_event(event, open_tool_calls):
+                                yield sse
 
                 elif Agent.is_call_tools_node(node):
-                    async for event in node.stream(run.ctx):
-                        if cancel_event.is_set():
-                            break
-                        async for sse in _translate_tool_event(event, open_tool_calls):
-                            yield sse
+                    async with node.stream(run.ctx) as event_stream:
+                        async for event in event_stream:
+                            if cancel_event.is_set():
+                                break
+                            async for sse in _translate_tool_event(event, open_tool_calls):
+                                yield sse
 
                 elif Agent.is_end_node(node):
                     # Final node: nothing extra to emit. Token deltas and

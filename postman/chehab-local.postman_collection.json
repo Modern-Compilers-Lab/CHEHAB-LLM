@@ -1,0 +1,502 @@
+{
+  "info": {
+    "name": "chehab-llm-backend-local",
+    "description": "End-to-end collection for the chehab FastAPI backend (docker compose up backend). Covers health/status, benchmarks, results, replay, non-streaming agent endpoints, streaming (SSE) endpoints, and the MCP passthrough. Uses collection variables so you can flip base_url/benchmark/expression/model in one place.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8001",
+      "type": "string",
+      "description": "Backend root. Change to http://backend:8000 if running inside the docker network."
+    },
+    {
+      "key": "benchmark",
+      "value": "dot_product",
+      "type": "string"
+    },
+    {
+      "key": "expression",
+      "value": "(Vec (+ a b) (+ c d) (+ e f) (+ g h))",
+      "type": "string",
+      "description": "Example VecLang S-expression for optimize-llm / run-agentic."
+    },
+    {
+      "key": "model",
+      "value": "",
+      "type": "string",
+      "description": "Leave blank to use the server default (CHEHAB_AGENT_MODEL). Example values: anthropic:claude-opus-4-6, openai:gpt-4o, openrouter:anthropic/claude-3.5-sonnet, openai-compat:gemini-3-flash."
+    },
+    {
+      "key": "provider",
+      "value": "claude",
+      "type": "string",
+      "description": "Agentic provider: claude | codex | opencode | fhe-evolve."
+    },
+    {
+      "key": "request_id",
+      "value": "postman-{{$timestamp}}",
+      "type": "string",
+      "description": "Client-supplied request id for SSE endpoints. Needed by /stream/cancel."
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Health & status",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            }
+          }
+        },
+        {
+          "name": "Agent status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/agent/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "status"]
+            }
+          }
+        },
+        {
+          "name": "Stream providers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/providers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "providers"]
+            }
+          }
+        },
+        {
+          "name": "Stream status (active streams)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Benchmarks & results",
+      "item": [
+        {
+          "name": "List benchmarks (agent)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/agent/list-benchmarks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "list-benchmarks"]
+            }
+          }
+        },
+        {
+          "name": "Benchmarks (catalog)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/benchmarks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "benchmarks"]
+            }
+          }
+        },
+        {
+          "name": "Results — all for solution",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "solution ∈ {3-agentic, 4-evolve, baseline-egraph, baseline-rl} (see web/server/config.py:SOLUTION_SOURCES).",
+            "url": {
+              "raw": "{{base_url}}/api/results/3-agentic",
+              "host": ["{{base_url}}"],
+              "path": ["api", "results", "3-agentic"]
+            }
+          }
+        },
+        {
+          "name": "Results — single benchmark",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/results/3-agentic/{{benchmark}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "results", "3-agentic", "{{benchmark}}"]
+            }
+          }
+        },
+        {
+          "name": "Replay — 3-agentic trace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/replay/3-agentic/{{benchmark}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "replay", "3-agentic", "{{benchmark}}"]
+            }
+          }
+        },
+        {
+          "name": "Replay — 4-evolve trace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/replay/4-evolve/{{benchmark}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "replay", "4-evolve", "{{benchmark}}"]
+            }
+          }
+        },
+        {
+          "name": "Replay — 4-evolve summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/replay/4-evolve/{{benchmark}}/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "replay", "4-evolve", "{{benchmark}}", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Replay — 4-evolve checkpoint",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/replay/4-evolve/{{benchmark}}/checkpoint",
+              "host": ["{{base_url}}"],
+              "path": ["api", "replay", "4-evolve", "{{benchmark}}", "checkpoint"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Agent (non-streaming)",
+      "item": [
+        {
+          "name": "Verify VecLang — success",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expression\": \"{{expression}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/verify-veclang",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "verify-veclang"]
+            }
+          }
+        },
+        {
+          "name": "Verify VecLang — malformed (expect error)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expression\": \"(Vec a b\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/verify-veclang",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "verify-veclang"]
+            }
+          }
+        },
+        {
+          "name": "Generate DSL",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"benchmark\": \"{{benchmark}}\",\n  \"slot_count\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/generate-dsl",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "generate-dsl"]
+            }
+          }
+        },
+        {
+          "name": "Optimize config (Loop 1)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"benchmark\": \"{{benchmark}}\",\n  \"slot_count\": 4,\n  \"strategy\": \"stage_a\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/optimize-config",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "optimize-config"]
+            }
+          }
+        },
+        {
+          "name": "Optimize LLM (Loop 2)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expression\": \"{{expression}}\",\n  \"slot_count\": 4,\n  \"max_iterations\": 2,\n  \"max_candidates\": 5,\n  \"use_smt\": true,\n  \"measure_execution\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/optimize-llm",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "optimize-llm"]
+            }
+          }
+        },
+        {
+          "name": "Run agentic pipeline",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"benchmark\": \"{{benchmark}}\",\n  \"timeout_seconds\": 1800\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/run-agentic",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "run-agentic"]
+            }
+          }
+        },
+        {
+          "name": "Run evolve pipeline",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"benchmark\": \"{{benchmark}}\",\n  \"timeout_seconds\": 1800\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/run-evolve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "run-evolve"]
+            }
+          }
+        },
+        {
+          "name": "Classify (orchestrator)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Optimize {{benchmark}} with slot count 4\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/classify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "classify"]
+            }
+          }
+        },
+        {
+          "name": "Explain",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What benchmarks are available in this project?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/explain",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "explain"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Agent (streaming SSE)",
+      "description": "SSE endpoints return text/event-stream. In Postman, open the response body tab — events appear progressively. Disable 'Automatic keep-alive pings' truncation if needed.\n\nThe collection variable {{request_id}} is re-evaluated per send (uses $timestamp). Capture it before sending if you want to cancel with /stream/cancel.",
+      "item": [
+        {
+          "name": "Stream explain (SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Accept", "value": "text/event-stream"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Explain the optimization flow briefly\",\n  \"request_id\": \"{{request_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/explain",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "explain"]
+            }
+          }
+        },
+        {
+          "name": "Stream optimize-llm (SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Accept", "value": "text/event-stream"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expression\": \"{{expression}}\",\n  \"slot_count\": 4,\n  \"max_iterations\": 2,\n  \"max_candidates\": 5,\n  \"use_smt\": true,\n  \"measure_execution\": true,\n  \"request_id\": \"{{request_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/optimize-llm",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "optimize-llm"]
+            }
+          }
+        },
+        {
+          "name": "Stream run-agentic (SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Accept", "value": "text/event-stream"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"{{provider}}\",\n  \"benchmark\": \"{{benchmark}}\",\n  \"expression\": \"{{expression}}\",\n  \"full_auto\": true,\n  \"extra_args\": [],\n  \"timeout_seconds\": 1800,\n  \"request_id\": \"{{request_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/run-agentic",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "run-agentic"]
+            }
+          }
+        },
+        {
+          "name": "Stream run-agentic — unknown provider (expect first-frame error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Accept", "value": "text/event-stream"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"does-not-exist\",\n  \"benchmark\": \"{{benchmark}}\",\n  \"expression\": \"{{expression}}\",\n  \"request_id\": \"{{request_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/run-agentic",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "run-agentic"]
+            }
+          }
+        },
+        {
+          "name": "Stream cancel",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Cancels an in-flight SSE request by id. The request_id must match the one supplied when starting the stream.",
+            "url": {
+              "raw": "{{base_url}}/api/agent/stream/cancel?request_id={{request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "agent", "stream", "cancel"],
+              "query": [
+                {"key": "request_id", "value": "{{request_id}}"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 MCP passthrough",
+      "item": [
+        {
+          "name": "MCP — initialize",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "description": "Proxies to CHEHAB_MCP_URL (docker: http://mcp:8765/mcp). Passes a raw JSON-RPC MCP message through.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2024-11-05\",\n    \"capabilities\": {},\n    \"clientInfo\": {\"name\": \"postman\", \"version\": \"0.1\"}\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mcp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mcp"]
+            }
+          }
+        },
+        {
+          "name": "MCP — tools/list",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mcp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mcp"]
+            }
+          }
+        },
+        {
+          "name": "MCP — tools/call list_benchmarks",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.list_benchmarks\",\n    \"arguments\": {}\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mcp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mcp"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

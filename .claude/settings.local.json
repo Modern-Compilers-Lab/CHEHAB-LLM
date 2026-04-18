@@ -78,7 +78,22 @@
       "Bash(python -c ' *)",
       "Bash(.venv/bin/python -m pytest tests/test_prompts.py -q)",
       "Bash(grep -oE ':[a-zA-Z0-9_]+$' /home/khaled/dev/chehab/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt)",
-      "Read(//tmp/**)"
+      "Read(//tmp/**)",
+      "Bash(docker exec *)",
+      "Bash(curl -s --max-time 180 --location 'http://localhost:8001/api/agent/generate-dsl' --header 'Content-Type: application/json' --data '{\"benchmark\": \"dot_product\", \"slot_count\": 4}')",
+      "Bash(docker cp *)",
+      "Bash(curl -s --max-time 300 --location 'http://localhost:8001/api/agent/generate-dsl' --header 'Content-Type: application/json' --data '{\"benchmark\": \"dot_product\", \"slot_count\": 4}')",
+      "Bash(python3 -c 'import sys,json; d=json.load\\(sys.stdin\\); print\\(\"status:\", d[\"status\"]\\); print\\(\"compile_ok:\", d[\"compile_ok\"]\\); print\\(\"stdout_tail:\", d[\"stdout_tail\"][:500]\\); print\\(\"stderr_tail:\", d[\"stderr_tail\"][:500]\\)')",
+      "Bash(awk -F',' 'NF!=19 {print NR\": \"NF\" cols\"}' /home/khaled/dev/chehab/results/codex_v3_vs_egraph_rl_benchmarks.csv)",
+      "Bash(/home/khaled/dev/chehab/.venv/bin/python -c \"import matplotlib, numpy; print\\(matplotlib.__version__, numpy.__version__\\)\")",
+      "Bash(/home/khaled/anaconda3/envs/mla/bin/python -c \"import matplotlib, numpy; print\\('ok'\\)\")",
+      "Bash(/home/khaled/anaconda3/envs/mla/bin/python scripts/plot_all_vs_egraph_rl_with_opencode_kimi2_and_codex.py)",
+      "Bash(/home/khaled/anaconda3/envs/mla/bin/python -c ' *)",
+      "Bash(curl -s --location 'http://localhost:8001/api/agent/classify' --header 'Content-Type: application/json' --data '{\"message\": \"Optimize dot_product with slot count 4\"}')",
+      "Bash(docker compose *)",
+      "Bash(curl -sN --location 'http://localhost:8001/api/agent/stream/explain' --header 'Content-Type: application/json' --data '{\"question\":\"Explain optimization flow briefly\",\"request_id\":\"test-456\"}')",
+      "Bash(curl -sN -m 120 --location 'http://localhost:8001/api/agent/stream/explain' --header 'Content-Type: application/json' --data '{\"question\":\"Explain optimization flow briefly\",\"request_id\":\"test-789\"}')",
+      "Bash(curl -sN -m 30 --location 'http://localhost:8001/api/agent/stream/run-agentic' --header 'Content-Type: application/json' --data '{\"provider\":\"nonexistent\",\"benchmark\":\"dot_product\",\"expression\":\"\\(Vec a b c d\\)\",\"request_id\":\"test-bad\"}')"
     ]
   }
 }
