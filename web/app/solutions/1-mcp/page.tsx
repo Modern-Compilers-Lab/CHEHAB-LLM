@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SolutionHeader } from "@/components/shared/solution-header";
 import { ChatPanel } from "@/components/shared/chat-panel";
@@ -23,11 +23,12 @@ import {
   VeclangVerifyResultCard,
   OptimizeConfigResultCard,
   OptimizeLlmResultCard,
-  ExplainResultCard,
   ClassifyResultCard,
 } from "@/components/solutions/1-mcp/functionality-result";
 import { McpToolCall } from "@/components/solutions/1-mcp/mcp-tool-call";
+import { StreamingAnswer } from "@/components/solutions/1-mcp/streaming-answer";
 import { agentApi } from "@/lib/api";
+import { useAgentStream } from "@/lib/hooks/use-agent-stream";
 import type { ChatMessage, ReplayMode } from "@/lib/types";
 
 function newMsg(
@@ -50,6 +51,62 @@ export default function Solution1Page() {
   const [activeFunctionality, setActiveFunctionality] = useState<Functionality | null>(null);
   const [running, setRunning] = useState(false);
   const [freeInput, setFreeInput] = useState("");
+
+  // Live SSE stream for the explainer path (token-by-token).
+  const stream = useAgentStream();
+  const [streamingTargetMsgId, setStreamingTargetMsgId] = useState<string | null>(null);
+
+  // Whenever the stream updates, patch the target message's render block
+  // so the chat bubble reflects the latest answer / thinking / tool calls.
+  useEffect(() => {
+    if (!streamingTargetMsgId) return;
+    const isActive =
+      stream.status === "connecting" ||
+      stream.status === "thinking" ||
+      stream.status === "streaming";
+    const terminal =
+      stream.status === "completed" ||
+      stream.status === "cancelled" ||
+      stream.status === "error";
+    updateMsg(streamingTargetMsgId, {
+      pending: isActive,
+      content: terminal
+        ? stream.status === "cancelled"
+          ? "Stopped by user."
+          : stream.status === "error"
+            ? `Error: ${stream.errorMessage ?? "unknown"}`
+            : "Answer ready."
+        : stream.status === "streaming"
+          ? "Streaming answer…"
+          : stream.status === "thinking"
+            ? "Thinking…"
+            : "Connecting to explainer…",
+      render: (
+        <StreamingAnswer
+          status={stream.status}
+          answer={stream.answer}
+          thinking={stream.thinking}
+          toolCalls={stream.toolCalls}
+          errorMessage={stream.errorMessage}
+          onStop={stream.stop}
+        />
+      ),
+    });
+    if (terminal) {
+      setRunning(false);
+      setActiveFunctionality(null);
+      // Keep streamingTargetMsgId set so the final render stays visible;
+      // a new start() will reset and rebind.
+    }
+  }, [
+    streamingTargetMsgId,
+    stream.status,
+    stream.answer,
+    stream.thinking,
+    stream.toolCalls,
+    stream.errorMessage,
+    stream.stop,
+  ]);
 
   const pickFromTile = (f: Functionality) => setActiveFunctionality(f);
   const cancelForm = () => setActiveFunctionality(null);
@@ -162,25 +219,19 @@ export default function Solution1Page() {
           break;
         }
         case "explain-chehab": {
-          const resp = await agentApi.explain(values.question!, values.model);
-          updateMsg(thinkingId, {
-            pending: false,
-            content:
-              resp.status === "ok"
-                ? "Answer ready."
-                : `Error: ${resp.error}`,
-            render: (
-              <div className="flex flex-col gap-2">
-                <McpToolCall
-                  tool="agent.explainer"
-                  args={{ question: values.question, model: values.model }}
-                  status={resp.status === "ok" ? "success" : "error"}
-                />
-                <ExplainResultCard result={resp} />
-              </div>
-            ),
+          // Streaming path: drive the answer via SSE so the user sees
+          // tokens and tool calls live. The placeholder message is bound
+          // to the stream via `streamingTargetMsgId`; `renderStream`
+          // below updates it every rAF tick.
+          setStreamingTargetMsgId(thinkingId);
+          updateMsg(thinkingId, { pending: true, content: "Connecting to explainer…" });
+          stream.start("/api/agent/stream/explain", {
+            question: values.question,
+            model: values.model,
           });
-          break;
+          // Return early - stream status transitions drive UI updates via
+          // the useEffect below. Running flag clears on done/error/cancel.
+          return;
         }
       }
     } catch (e) {
@@ -234,19 +285,20 @@ export default function Solution1Page() {
       }
 
       // Auto-follow-through for `explainer`: a common, fast specialist.
+      // Use the streaming endpoint so the user sees tokens live.
       if (decision.decision === "dispatch" && decision.target === "explainer") {
         const payload = decision.payload as { question?: string } | null;
-        const explainResp = await agentApi.explain(payload?.question ?? text);
+        setStreamingTargetMsgId(thinkingId);
         updateMsg(thinkingId, {
-          pending: false,
-          content: explainResp.status === "ok" ? "Answer ready." : `Error: ${explainResp.error}`,
-          render: (
-            <div className="flex flex-col gap-2">
-              <ClassifyResultCard result={classifyResp} />
-              <ExplainResultCard result={explainResp} />
-            </div>
-          ),
+          pending: true,
+          content: "Connecting to explainer…",
+          render: <ClassifyResultCard result={classifyResp} />,
         });
+        stream.start("/api/agent/stream/explain", {
+          question: payload?.question ?? text,
+        });
+        // The useEffect bound to `stream` above will replace the render
+        // with StreamingAnswer on every update.
         return;
       }
 

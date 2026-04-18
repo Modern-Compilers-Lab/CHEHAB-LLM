@@ -654,7 +654,169 @@ as a fallback) and returns the JSON.
 
 ---
 
-## 14. Known limits
+## 14. Real-time streaming (SSE)
+
+The website streams agent output **token-by-token** rather than waiting
+for full completion. Three independent data streams are surfaced to the
+UI so the user can see reasoning, tool calls, and the final answer as
+separate concerns:
+
+| UI panel | SSE event | Source inside PydanticAI |
+| --- | --- | --- |
+| Answer (user-visible) | `token` | `PartDeltaEvent(TextPartDelta)` |
+| Reasoning (collapsible) | `thinking` | `PartDeltaEvent(ThinkingPartDelta)` |
+| Tool trace | `tool_call` / `tool_result` | `FunctionToolCallEvent` / `FunctionToolResultEvent` |
+
+Lifecycle: every stream begins with a `start` event (carrying the
+`request_id`) and ends with exactly one `done` event whose `reason` is
+`completed`, `cancelled`, or `error`. Keepalive comment frames (`: ping`)
+flow every 15 seconds so intermediate proxies don't close idle streams.
+
+### Wire protocol
+
+Server-Sent Events over `POST` (native `EventSource` can't send bodies,
+so the client parses SSE framing from a `fetch()` response manually).
+Choice rationale: SSE is purpose-built for server-push streams with
+named event types, auto-reconnect, works through proxies, and cancels
+cleanly via `AbortController`. WebSocket would be overkill (we don't
+need client→server messages mid-stream); raw HTTP chunked lacks the
+event-type multiplexing we need.
+
+Example stream:
+
+```
+event: start
+data: {"request_id":"abc-123","agent":"explainer"}
+
+event: thinking
+data: {"delta":"Let me check the benchmarks list..."}
+
+event: tool_call
+data: {"id":"t1","tool":"chehab.list_benchmarks","args":{},"partial":false}
+
+event: tool_result
+data: {"id":"t1","result":{"benchmarks":["box_blur","..."]},"error":null}
+
+event: token
+data: {"delta":"The available benchmarks are: "}
+
+event: token
+data: {"delta":"box_blur, "}
+
+event: done
+data: {"reason":"completed"}
+```
+
+### Cancellation
+
+Two channels, used together:
+
+1. **Client `AbortController`** (primary) closes the `fetch()`. The
+   server-side generator sees `request.is_disconnected()` on its next
+   poll and exits the `agent.iter()` context, which propagates
+   cancellation into the provider connection.
+2. **`POST /api/agent/stream/cancel?request_id=<id>`** (backup) sets a
+   flag in the in-process `StreamRegistry` that the generator checks
+   between events. Used when a buffered proxy delays the client
+   disconnect.
+
+The UI fires both when the user clicks Stop: belt-and-suspenders at
+zero cost.
+
+### Backend endpoints
+
+| Endpoint | Purpose | Timeout |
+| --- | --- | --- |
+| `POST /api/agent/stream/explain` | Streaming explainer Q&A | long-running, keepalive-guarded |
+| `POST /api/agent/stream/cancel?request_id=...` | Explicit cancel backup | 5 s |
+| `GET  /api/agent/stream/status` | Debug: list active streams | — |
+
+Non-streaming endpoints (`/api/agent/explain`, `/classify`,
+`/optimize-*`) remain available and keep their subprocess-based
+implementation. Streaming requires direct imports of `chehab_agent` in
+the web process (stdio subprocess can't carry token-level events
+cheaply); `_ensure_agent_on_path()` handles the sys.path wiring.
+
+### Client integration
+
+The `useAgentStream()` hook in
+[web/lib/hooks/use-agent-stream.ts](../../../web/lib/hooks/use-agent-stream.ts)
+exposes buffered, throttled state:
+
+```ts
+const stream = useAgentStream();
+
+// Start
+stream.start("/api/agent/stream/explain", { question: "..." });
+
+// Observe
+stream.status        // "idle" | "connecting" | "thinking" | "streaming" | "completed" | "cancelled" | "error"
+stream.answer        // token-appended text
+stream.thinking      // reasoning text (may be empty for non-Claude providers)
+stream.toolCalls     // list of {id, tool, args, result, status}
+stream.errorMessage  // non-null on "error"
+
+// Cancel
+stream.stop();
+```
+
+**Throttling.** Tokens accumulate into refs; a `requestAnimationFrame`
+tick flushes them into React state. React renders are therefore capped
+at screen refresh rate (~60 Hz) regardless of token arrival rate, so
+fast bursts don't cause dropped frames or jank. No tokens are lost -
+refs carry the authoritative buffer.
+
+**Three panels.** The
+[StreamingAnswer](../../../web/components/solutions/1-mcp/streaming-answer.tsx)
+component renders (from top to bottom):
+
+- a status strip with a live pill (`connecting` / `thinking` /
+  `streaming` / `completed` / `cancelled` / `error`) and a Stop button
+  visible only while active;
+- a Tool calls card listing each call with its status, args, and
+  result (or error);
+- a collapsible Reasoning block (shown only when any thinking deltas
+  arrived);
+- an Answer card with the user-visible text and a blinking cursor
+  during active streaming.
+
+The free-form chat input also uses streaming: natural-language
+questions go `POST /classify → dispatch → POST /stream/explain` for the
+explainer branch, so the user sees the orchestrator decision and then
+tokens arrive live.
+
+### Robustness properties
+
+- **No token loss on slow consumers.** Tokens accumulate into refs; a
+  slow component re-render just means one rAF flush carries more
+  content - no event dropped.
+- **No stream leaks on crash.** The registry has a GC pass on every
+  register that drops handles older than 30 minutes; `finally` blocks
+  in `stream_iter` always release the registry entry and close the
+  producer.
+- **No socket resets on provider error.** Producer exceptions become
+  an `error` SSE event followed by `done{reason:"error"}`, not a raw
+  disconnect.
+- **Keepalive through idle proxies.** `: ping\n\n` every 15 s so
+  cloud load balancers with 30-60 s idle timeouts don't close the
+  stream mid-generation.
+- **Back-compat.** Non-streaming endpoints untouched. Callers that
+  don't care about tokens (CLI, tests, batch jobs) keep their JSON
+  contract.
+
+### Not yet streamed (follow-ups)
+
+- `optimize-llm` (Loop 2) — wraps a workflow (proposer → verify →
+  measure → select), not a single LLM call. Needs a richer event
+  schema with iteration boundaries (`iteration_start`,
+  `candidate_verified`, etc.). Current batch endpoint still works;
+  streaming is additive.
+- `classify` — short structured output; streaming adds little UX
+  value over the existing ~1-2 s batch call.
+
+---
+
+## 15. Known limits
 
 - **No compiler-flag sweeps inside Loop 2.** The VecLang runtime
   hardcodes `vectorize_code=1, window=0, call_quantifier=1, cse=1,
@@ -678,7 +840,7 @@ as a fallback) and returns the JSON.
 
 ---
 
-## 15. Glossary
+## 16. Glossary
 
 - **VecLang** — Chehab's S-expression IR for FHE computation. Canonical
   grammar in [egraphs/src/veclang.rs](../../../egraphs/src/veclang.rs),
@@ -697,7 +859,7 @@ as a fallback) and returns the JSON.
 
 ---
 
-## 16. File inventory (authoritative)
+## 17. File inventory (authoritative)
 
 - Prompts: [../chehab_agent/prompts/](../chehab_agent/prompts/)
 - LLM agents: [../chehab_agent/llm/](../chehab_agent/llm/)
@@ -705,5 +867,10 @@ as a fallback) and returns the JSON.
 - MCP server: [../../../mcp/](../../../mcp/)
 - Web backend: [../../../web/server/routes/agent.py](../../../web/server/routes/agent.py)
 - Web client: [../../../web/lib/api.ts](../../../web/lib/api.ts)
+- SSE primitive: [../../../web/server/stream.py](../../../web/server/stream.py)
+- PydanticAI → SSE bridge: [../../../web/server/agent_producer.py](../../../web/server/agent_producer.py)
+- Client SSE parser: [../../../web/lib/stream.ts](../../../web/lib/stream.ts)
+- Streaming hook: [../../../web/lib/hooks/use-agent-stream.ts](../../../web/lib/hooks/use-agent-stream.ts)
+- Streaming UI: [../../../web/components/solutions/1-mcp/streaming-answer.tsx](../../../web/components/solutions/1-mcp/streaming-answer.tsx)
 - This doc: [AGENT.md](AGENT.md)
 - Per-module details: [../DESIGN.md](../DESIGN.md)

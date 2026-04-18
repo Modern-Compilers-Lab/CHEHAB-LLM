@@ -17,10 +17,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from ..config import WORKSPACE_ROOT
+from ..stream import registry as stream_registry
+from ..stream import stream_iter
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
 
@@ -600,3 +603,115 @@ async def explain(req: ExplainRequest) -> ExplainResponse:
             out_path.unlink(missing_ok=True)
         except Exception:
             pass
+
+
+# ------------------------------------------------------------------------
+# Streaming (SSE): token-by-token + thinking + tool calls, with cancel.
+# ------------------------------------------------------------------------
+
+_SSE_HEADERS = {
+    # Disable any intermediate buffering so proxies flush immediately.
+    "Cache-Control": "no-cache, no-transform",
+    "Connection": "keep-alive",
+    "X-Accel-Buffering": "no",  # nginx
+}
+
+
+class StreamExplainRequest(BaseModel):
+    question: str
+    model: str | None = None
+    request_id: str | None = None  # optional client-supplied id for cancel
+
+
+@router.post("/stream/explain")
+async def stream_explain(req: StreamExplainRequest, request: Request) -> StreamingResponse:
+    """Stream an explainer answer as Server-Sent Events.
+
+    Event types (see ``server.stream`` docstring): ``start``, ``thinking``,
+    ``token``, ``tool_call``, ``tool_result``, ``error``, ``done``. Payloads
+    are JSON objects on each event's ``data:`` line.
+
+    Clients abort by closing the fetch (AbortController) or by POSTing to
+    ``/api/agent/stream/cancel?request_id=<id>`` out-of-band.
+    """
+    if not any(
+        os.environ.get(k)
+        for k in (
+            "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY",
+            "GEMINI_API_KEY", "OPENROUTER_API_KEY",
+        )
+    ):
+        async def _error_stream() -> Any:
+            async def _produce(_cancel):
+                yield ("error", {"message": "No LLM provider API key configured.", "kind": "config"})
+            async for chunk in stream_iter(
+                agent_name="explainer",
+                request_id=req.request_id,
+                produce=_produce,
+            ):
+                yield chunk
+        return StreamingResponse(_error_stream(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+    # Ensure the agent package is importable in this process. The web
+    # backend normally has chehab-llm/agent on PYTHONPATH; the main entry
+    # sets this via _build_env for subprocess use. For in-process streaming
+    # we set it here idempotently.
+    _ensure_agent_on_path()
+    from chehab_agent.llm.explainer import build_explainer_agent  # noqa: WPS433
+    from chehab_agent.mcp_client import build_chehab_mcp_server  # noqa: WPS433
+    from chehab_agent.settings import Settings  # noqa: WPS433
+    from server.agent_producer import run_agent_stream  # noqa: WPS433
+
+    settings = Settings(model=req.model or Settings().model)
+    agent = build_explainer_agent(settings=settings, model=req.model)
+    mcp_toolset = build_chehab_mcp_server(settings)
+
+    async def _produce(cancel):
+        async for ev in run_agent_stream(
+            agent,
+            req.question,
+            cancel_event=cancel,
+            mcp_toolset=mcp_toolset,
+        ):
+            yield ev
+
+    async def _is_disconnected() -> bool:
+        return await request.is_disconnected()
+
+    async def _gen() -> Any:
+        async for chunk in stream_iter(
+            agent_name="explainer",
+            request_id=req.request_id,
+            produce=_produce,
+            is_client_disconnected=_is_disconnected,
+        ):
+            yield chunk
+
+    return StreamingResponse(_gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+
+@router.post("/stream/cancel")
+async def stream_cancel(request_id: str) -> dict[str, Any]:
+    """Cancel an in-flight streaming request by its request_id.
+
+    Returns ``{"cancelled": true}`` when a matching request was found and
+    flagged, ``{"cancelled": false}`` otherwise (already finished,
+    unknown id, or released).
+    """
+    ok = await stream_registry.cancel(request_id)
+    return {"cancelled": ok, "request_id": request_id}
+
+
+@router.get("/stream/status")
+async def stream_status() -> dict[str, Any]:
+    """Debug: list active in-flight streams."""
+    return {"active": await stream_registry.snapshot()}
+
+
+def _ensure_agent_on_path() -> None:
+    """Add chehab-llm/agent and mcp/src to sys.path if not already present."""
+    agent_dir = str(AGENT_DIR)
+    mcp_src = str(MCP_DIR / "src")
+    for entry in (agent_dir, mcp_src):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
