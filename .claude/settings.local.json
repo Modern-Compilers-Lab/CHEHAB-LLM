@@ -69,7 +69,16 @@
       "Bash(uv pip *)",
       "Bash(awk -F. '{print $1}')",
       "Bash(grep -E ':\\(roberts_cross_3|roberts_cross_8|matrix_mul_32\\)$' /home/khaled/dev/chehab/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt)",
-      "Bash(awk -F: '{name=$NF; $NF=\"\"; sub\\(/:[[:space:]]*$/,\"\"\\); print name\"|LEN=\"length\\($0\\)}')"
+      "Bash(awk -F: '{name=$NF; $NF=\"\"; sub\\(/:[[:space:]]*$/,\"\"\\); print name\"|LEN=\"length\\($0\\)}')",
+      "Bash(python3 -c \"from pydantic_ai.providers.openai import OpenAIProvider; import inspect; print\\(inspect.getsourcefile\\(OpenAIProvider\\)\\)\")",
+      "Bash(/home/khaled/dev/chehab/chehab-llm/agent/.venv/bin/python -c \"import dotenv; print\\(dotenv.__version__\\)\")",
+      "Bash(./.venv/bin/python -m pytest tests/test_settings.py tests/test_providers.py tests/test_llm_proposer.py tests/test_llm_selector.py -v)",
+      "Bash(./.venv/bin/python -m pytest tests/test_settings.py tests/test_providers.py -v)",
+      "Bash(./.venv/bin/python -m pytest -q --ignore=tests/test_mcp_client_smoke.py --ignore=tests/test_optimize_e2e.py --ignore=tests/test_optimize_config_workflow.py --ignore=tests/test_optimize_llm_workflow.py)",
+      "Bash(python -c ' *)",
+      "Bash(.venv/bin/python -m pytest tests/test_prompts.py -q)",
+      "Bash(grep -oE ':[a-zA-Z0-9_]+$' /home/khaled/dev/chehab/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt)",
+      "Read(//tmp/**)"
     ]
   }
 }
