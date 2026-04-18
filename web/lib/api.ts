@@ -118,6 +118,35 @@ export interface OptimizeLlmResponse {
   stderr_tail?: string | null;
 }
 
+export type SpecialistName =
+  | "explainer"
+  | "dsl_proposer"
+  | "veclang_proposer"
+  | "config_proposer"
+  | "veclang_optimizer";
+
+export interface OrchestratorDecision {
+  decision: "dispatch" | "clarify" | "refuse";
+  target: SpecialistName | null;
+  payload: Record<string, unknown> | null;
+  question: string | null;
+  rationale: string;
+}
+
+export interface ClassifyResponse {
+  status: "ok" | "error";
+  decision?: OrchestratorDecision;
+  error?: string | null;
+  stderr_tail?: string | null;
+}
+
+export interface ExplainResponse {
+  status: "ok" | "error";
+  answer?: string;
+  error?: string | null;
+  stderr_tail?: string | null;
+}
+
 async function postJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
@@ -172,4 +201,59 @@ export const agentApi = {
     opts: { slot_count?: number; model?: string; max_iterations?: number; max_candidates?: number; use_smt?: boolean; measure_execution?: boolean } = {},
   ) =>
     postJson<OptimizeLlmResponse>(`/api/agent/optimize-llm`, { expression, ...opts }),
+  classify: (message: string, model?: string) =>
+    postJson<ClassifyResponse>(`/api/agent/classify`, { message, model }),
+  explain: (question: string, model?: string) =>
+    postJson<ExplainResponse>(`/api/agent/explain`, { question, model }),
 };
+
+/**
+ * Dispatch an orchestrator decision to the matching specialist endpoint.
+ *
+ * Usage:
+ *   const cls = await agentApi.classify(userMessage);
+ *   if (cls.decision?.decision === "dispatch") {
+ *     const result = await dispatchDecision(cls.decision);
+ *     // result is typed as OptimizeLlmResponse | OptimizeConfigResponse | ...
+ *   }
+ *
+ * For `clarify` / `refuse` branches, the caller shows the rationale / question
+ * to the user directly - no dispatch happens.
+ */
+export async function dispatchDecision(decision: OrchestratorDecision): Promise<unknown> {
+  if (decision.decision !== "dispatch" || !decision.target || !decision.payload) {
+    throw new Error(`Cannot dispatch decision of kind ${decision.decision}`);
+  }
+  const p = decision.payload as Record<string, unknown>;
+  switch (decision.target) {
+    case "explainer": {
+      const q = (p.question as string | undefined) ?? "";
+      return agentApi.explain(q);
+    }
+    case "dsl_proposer": {
+      const benchmark = (p.benchmark_name as string | undefined) ?? "";
+      const slot_count = (p.slot_count as number | undefined) ?? 4;
+      return agentApi.generateDsl(benchmark, slot_count);
+    }
+    case "veclang_proposer":
+    case "veclang_optimizer": {
+      const expression = (p.baseline_expression as string | undefined) ?? "";
+      const slot_count = (p.slot_count as number | undefined) ?? 4;
+      const max_iterations = (p.max_iterations as number | undefined) ?? 2;
+      const max_candidates = (p.max_candidates_per_iteration as number | undefined) ?? 5;
+      const measure_execution = (p.measure_execution as boolean | undefined) ?? true;
+      return agentApi.optimizeLlm(expression, {
+        slot_count,
+        max_iterations,
+        max_candidates,
+        measure_execution,
+      });
+    }
+    case "config_proposer": {
+      const benchmark = (p.benchmark_name as string | undefined) ?? "";
+      const slot_count = (p.slot_count as number | undefined) ?? 4;
+      const strategy = (p.strategy_hint as "stage_a" | "ofat" | "full" | undefined) ?? "stage_a";
+      return agentApi.optimizeConfig(benchmark, slot_count, strategy);
+    }
+  }
+}

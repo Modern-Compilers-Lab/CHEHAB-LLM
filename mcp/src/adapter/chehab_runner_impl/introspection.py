@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import re
 from pathlib import Path
 from typing import Any
@@ -375,6 +376,166 @@ class RunnerIntrospectionMixin:
 
         files.sort(key=lambda item: str(item))
         return files
+
+    def read_repo_file(self, relative_path: str, max_bytes: int) -> dict[str, Any]:
+        """Read a file under ``workspace_root``, with size cap and traversal guard.
+
+        The caller-side schema validator rejects absolute paths and ``..`` segments,
+        so by the time we get here the path is known-relative. We additionally
+        verify the resolved target stays inside ``workspace_root`` (defense in
+        depth against symlink escapes).
+        """
+        workspace_root = self.config.workspace_root.resolve()
+        target = (workspace_root / relative_path).resolve()
+        try:
+            target.relative_to(workspace_root)
+        except ValueError as exc:
+            raise ValidationError(
+                f"relative_path {relative_path!r} escapes workspace_root"
+            ) from exc
+        if not target.exists():
+            raise ValidationError(f"File not found: {relative_path}")
+        if not target.is_file():
+            raise ValidationError(f"Not a regular file: {relative_path}")
+
+        try:
+            size_bytes = target.stat().st_size
+        except OSError as exc:
+            raise ValidationError(f"Cannot stat {relative_path}: {exc}") from exc
+
+        cap = int(max_bytes)
+        try:
+            with target.open("rb") as fh:
+                raw = fh.read(cap + 1)
+        except OSError as exc:
+            raise ValidationError(f"Cannot read {relative_path}: {exc}") from exc
+        truncated = len(raw) > cap
+        if truncated:
+            raw = raw[:cap]
+        try:
+            content = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            content = raw.decode("utf-8", errors="replace")
+        return {
+            "relative_path": str(Path(relative_path).as_posix()),
+            "content": content,
+            "size_bytes": size_bytes,
+            "truncated": truncated,
+            "absolute_path": str(target),
+        }
+
+    def grep(
+        self,
+        pattern: str,
+        path: str | None,
+        case_sensitive: bool,
+        limit: int,
+        context_lines: int,
+        include_glob: str | None,
+    ) -> dict[str, Any]:
+        """Regex search across repo source files, bounded by `limit`.
+
+        Without a ``path``, searches the same roots as :meth:`_collect_source_files`.
+        With a ``path``, scopes to that subdirectory (relative to workspace_root).
+        ``include_glob`` filters matched filenames.
+        """
+        workspace_root = self.config.workspace_root.resolve()
+        flags = 0 if case_sensitive else re.IGNORECASE
+        try:
+            regex = re.compile(pattern, flags)
+        except re.error as exc:
+            raise ValidationError(f"Invalid regex {pattern!r}: {exc}") from exc
+
+        if path:
+            scope_root = (workspace_root / path).resolve()
+            try:
+                scope_root.relative_to(workspace_root)
+            except ValueError as exc:
+                raise ValidationError(
+                    f"path {path!r} escapes workspace_root"
+                ) from exc
+            if not scope_root.exists():
+                raise ValidationError(f"path not found: {path}")
+            candidates = self._iter_search_files(scope_root)
+        else:
+            candidates = iter(self._collect_source_files())
+
+        matches: list[dict[str, Any]] = []
+        has_more = False
+        total = 0
+        # Hard ceiling on scanned lines so a pathological regex on a huge file
+        # cannot pin the server. Each file also truncates at _MAX_SCAN_BYTES.
+        for path_obj in candidates:
+            if include_glob and not fnmatch.fnmatch(path_obj.name, include_glob):
+                continue
+            try:
+                text = path_obj.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            lines = text.splitlines()
+            for idx, line in enumerate(lines):
+                if regex.search(line) is None:
+                    continue
+                total += 1
+                if len(matches) >= limit:
+                    has_more = True
+                    break
+                try:
+                    display_path = str(path_obj.relative_to(workspace_root))
+                except ValueError:
+                    display_path = str(path_obj)
+                before = lines[max(0, idx - context_lines) : idx] if context_lines else []
+                after = (
+                    lines[idx + 1 : idx + 1 + context_lines] if context_lines else []
+                )
+                matches.append(
+                    {
+                        "path": display_path.replace("\\", "/"),
+                        "line_number": idx + 1,
+                        "line": _truncate_line(line),
+                        "before": [_truncate_line(b) for b in before],
+                        "after": [_truncate_line(a) for a in after],
+                    }
+                )
+            if has_more:
+                break
+        return {
+            "pattern": pattern,
+            "path": path,
+            "case_sensitive": case_sensitive,
+            "limit": limit,
+            "context_lines": context_lines,
+            "include_glob": include_glob,
+            "has_more": has_more,
+            "matches": matches,
+        }
+
+    def _iter_search_files(self, scope_root: Path):
+        """Yield regular files under ``scope_root``, filtered by source suffixes."""
+        suffixes = {
+            ".c", ".cc", ".cpp", ".cxx",
+            ".h", ".hh", ".hpp", ".hxx",
+            ".py", ".rs", ".txt", ".md",
+            ".cmake", ".json", ".toml", ".yaml", ".yml",
+        }
+        if scope_root.is_file():
+            yield scope_root
+            return
+        for path in scope_root.rglob("*"):
+            if not path.is_file():
+                continue
+            if path.name == "CMakeLists.txt" or path.suffix.lower() in suffixes:
+                yield path
+
+
+_MAX_LINE_CHARS = 512
+
+
+def _truncate_line(line: str) -> str:
+    """Cap one line in grep output so a minified file can't blow up the response."""
+    if len(line) <= _MAX_LINE_CHARS:
+        return line
+    return line[:_MAX_LINE_CHARS] + f"... [truncated {len(line) - _MAX_LINE_CHARS} chars]"
 
 
 __all__ = ["RunnerIntrospectionMixin"]

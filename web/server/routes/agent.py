@@ -466,3 +466,137 @@ async def optimize_llm(req: OptimizeLlmRequest) -> OptimizeLlmResponse:
             out_path.unlink(missing_ok=True)
         except Exception:
             pass
+
+
+# ------------------------------------------------------------------------
+# Orchestrator + explainer (single entry point surface for the website)
+# ------------------------------------------------------------------------
+
+class ClassifyRequest(BaseModel):
+    message: str
+    model: str | None = None
+
+
+class ClassifyResponse(BaseModel):
+    status: str
+    decision: dict[str, Any] | None = None
+    error: str | None = None
+    stderr_tail: str | None = None
+
+
+class ExplainRequest(BaseModel):
+    question: str
+    model: str | None = None
+
+
+class ExplainResponse(BaseModel):
+    status: str
+    answer: str | None = None
+    error: str | None = None
+    stderr_tail: str | None = None
+
+
+@router.post("/classify", response_model=ClassifyResponse)
+async def classify(req: ClassifyRequest) -> ClassifyResponse:
+    """Run one orchestrator turn.
+
+    Takes the user's raw message and returns the typed dispatch decision
+    (``dispatch`` / ``clarify`` / ``refuse``) plus a payload the caller
+    can forward to the matching specialist endpoint.
+    """
+    if not any(
+        os.environ.get(k)
+        for k in (
+            "ANTHROPIC_API_KEY",
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "GEMINI_API_KEY",
+            "OPENROUTER_API_KEY",
+        )
+    ):
+        return ClassifyResponse(
+            status="error",
+            error="No LLM provider API key configured.",
+        )
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", delete=False, dir=str(WORKSPACE_ROOT)
+    ) as fp:
+        out_path = Path(fp.name)
+    try:
+        args = [
+            *_agent_cli_args(),
+            "classify",
+            "--message",
+            req.message,
+            "--out",
+            str(out_path),
+        ]
+        if req.model:
+            args.extend(["--model", req.model])
+        rc, _out, err = await _run_subprocess(args, timeout=120.0)
+        if rc != 0 or not out_path.exists():
+            return ClassifyResponse(
+                status="error",
+                error=f"Agent exited with code {rc}",
+                stderr_tail=err[-4000:],
+            )
+        payload = json.loads(out_path.read_text(encoding="utf-8"))
+        return ClassifyResponse(status="ok", decision=payload)
+    finally:
+        try:
+            out_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+@router.post("/explain", response_model=ExplainResponse)
+async def explain(req: ExplainRequest) -> ExplainResponse:
+    """Run the explainer on a user question.
+
+    The explainer has read-only MCP access and returns markdown. Used by
+    the website's chat/onboarding surface for "how does X work" style
+    questions.
+    """
+    if not any(
+        os.environ.get(k)
+        for k in (
+            "ANTHROPIC_API_KEY",
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "GEMINI_API_KEY",
+            "OPENROUTER_API_KEY",
+        )
+    ):
+        return ExplainResponse(
+            status="error",
+            error="No LLM provider API key configured.",
+        )
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", delete=False, dir=str(WORKSPACE_ROOT)
+    ) as fp:
+        out_path = Path(fp.name)
+    try:
+        args = [
+            *_agent_cli_args(),
+            "explain",
+            "--question",
+            req.question,
+            "--out",
+            str(out_path),
+        ]
+        if req.model:
+            args.extend(["--model", req.model])
+        rc, _out, err = await _run_subprocess(args, timeout=300.0)
+        if rc != 0 or not out_path.exists():
+            return ExplainResponse(
+                status="error",
+                error=f"Agent exited with code {rc}",
+                stderr_tail=err[-4000:],
+            )
+        payload = json.loads(out_path.read_text(encoding="utf-8"))
+        return ExplainResponse(status="ok", answer=payload.get("answer", ""))
+    finally:
+        try:
+            out_path.unlink(missing_ok=True)
+        except Exception:
+            pass

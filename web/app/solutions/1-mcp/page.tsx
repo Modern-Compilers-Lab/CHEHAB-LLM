@@ -10,6 +10,7 @@ import { ModelPill } from "@/components/shared/model-pill";
 import {
   CapabilityTiles,
   type Functionality,
+  type FunctionalityId,
   FUNCTIONALITIES,
 } from "@/components/solutions/1-mcp/capability-tiles";
 import { ConfigBanner } from "@/components/solutions/1-mcp/config-banner";
@@ -22,6 +23,8 @@ import {
   VeclangVerifyResultCard,
   OptimizeConfigResultCard,
   OptimizeLlmResultCard,
+  ExplainResultCard,
+  ClassifyResultCard,
 } from "@/components/solutions/1-mcp/functionality-result";
 import { McpToolCall } from "@/components/solutions/1-mcp/mcp-tool-call";
 import { agentApi } from "@/lib/api";
@@ -158,6 +161,27 @@ export default function Solution1Page() {
           });
           break;
         }
+        case "explain-chehab": {
+          const resp = await agentApi.explain(values.question!, values.model);
+          updateMsg(thinkingId, {
+            pending: false,
+            content:
+              resp.status === "ok"
+                ? "Answer ready."
+                : `Error: ${resp.error}`,
+            render: (
+              <div className="flex flex-col gap-2">
+                <McpToolCall
+                  tool="agent.explainer"
+                  args={{ question: values.question, model: values.model }}
+                  status={resp.status === "ok" ? "success" : "error"}
+                />
+                <ExplainResultCard result={resp} />
+              </div>
+            ),
+          });
+          break;
+        }
       }
     } catch (e) {
       const err = e instanceof Error ? e.message : String(e);
@@ -169,28 +193,100 @@ export default function Solution1Page() {
     }
   };
 
-  const submitFree = () => {
+  const submitFree = async () => {
     const text = freeInput.trim();
     if (!text) return;
     setFreeInput("");
+
+    // VecLang expression paste: keep the fast-path shortcut.
     if (text.startsWith("(")) {
-      // Verify VecLang immediately from a free-form expression paste.
       const vf = FUNCTIONALITIES.find((f) => f.id === "verify-veclang") ?? null;
       if (vf) {
         setActiveFunctionality(vf);
-        // Pre-fill isn't wired through the form yet, so just nudge the user.
         toast.info("Pre-filling an expression: paste it into the form that opened.");
       }
       return;
     }
+
+    // Natural-language request: route through the orchestrator (single entry
+    // point). The orchestrator returns a typed OrchestratorDecision that the
+    // UI renders; when it dispatches to `explainer`, we follow through with
+    // the explain call automatically so the user gets an answer in-flow.
+    setMessages((prev) => [...prev, newMsg("user", text)]);
+    const thinkingId = crypto.randomUUID();
     setMessages((prev) => [
       ...prev,
-      newMsg("user", text),
-      newMsg(
-        "assistant",
-        "Pick one of the four capabilities above, or paste a VecLang expression starting with '('.",
-      ),
+      { id: thinkingId, role: "assistant", content: "Classifying request via the orchestrator…", timestamp: Date.now(), pending: true },
     ]);
+
+    setRunning(true);
+    try {
+      const classifyResp = await agentApi.classify(text);
+      const decision = classifyResp.decision;
+
+      if (classifyResp.status !== "ok" || !decision) {
+        updateMsg(thinkingId, {
+          pending: false,
+          content: `Orchestrator error: ${classifyResp.error ?? "no decision"}`,
+          render: <ClassifyResultCard result={classifyResp} />,
+        });
+        return;
+      }
+
+      // Auto-follow-through for `explainer`: a common, fast specialist.
+      if (decision.decision === "dispatch" && decision.target === "explainer") {
+        const payload = decision.payload as { question?: string } | null;
+        const explainResp = await agentApi.explain(payload?.question ?? text);
+        updateMsg(thinkingId, {
+          pending: false,
+          content: explainResp.status === "ok" ? "Answer ready." : `Error: ${explainResp.error}`,
+          render: (
+            <div className="flex flex-col gap-2">
+              <ClassifyResultCard result={classifyResp} />
+              <ExplainResultCard result={explainResp} />
+            </div>
+          ),
+        });
+        return;
+      }
+
+      // For other dispatch targets, surface the routing decision and offer
+      // the matching form so the user can confirm inputs before paying the
+      // full specialist cost.
+      if (decision.decision === "dispatch" && decision.target) {
+        const idMap: Record<string, FunctionalityId | undefined> = {
+          dsl_proposer: "generate-dsl",
+          veclang_proposer: "verify-veclang",
+          veclang_optimizer: "optimize-llm",
+          config_proposer: "optimize-config",
+        };
+        const fid = idMap[decision.target];
+        const f = fid ? FUNCTIONALITIES.find((x) => x.id === fid) ?? null : null;
+        updateMsg(thinkingId, {
+          pending: false,
+          content: `Dispatching to ${decision.target}. Review the payload and confirm to run.`,
+          render: <ClassifyResultCard result={classifyResp} />,
+        });
+        if (f) setActiveFunctionality(f);
+        return;
+      }
+
+      // clarify / refuse: show the question or rationale.
+      updateMsg(thinkingId, {
+        pending: false,
+        content:
+          decision.decision === "clarify"
+            ? (decision.question ?? "Please clarify.")
+            : `Refused: ${decision.rationale}`,
+        render: <ClassifyResultCard result={classifyResp} />,
+      });
+    } catch (e) {
+      const err = e instanceof Error ? e.message : String(e);
+      toast.error(`Classify failed: ${err}`);
+      updateMsg(thinkingId, { pending: false, content: `Error: ${err}` });
+    } finally {
+      setRunning(false);
+    }
   };
 
   return (
@@ -263,6 +359,8 @@ function summarizeCall(f: Functionality, v: FormValues): string {
       return `Find best compiler config for "${v.benchmark}" (slot_count=${v.slot_count}, strategy=${v.strategy}).`;
     case "optimize-llm":
       return `LLM-optimize VecLang (model=${v.model ?? "default"}, iters=${v.max_iterations}).`;
+    case "explain-chehab":
+      return `Explain Chehab: ${(v.question ?? "").slice(0, 80)}${(v.question ?? "").length > 80 ? "…" : ""}`;
   }
 }
 
@@ -276,5 +374,7 @@ function thinkingCopy(f: Functionality): string {
       return "Sweeping compiler parameters to find the best configuration…";
     case "optimize-llm":
       return "Proposing rewrites and verifying each candidate…";
+    case "explain-chehab":
+      return "Reading the pipeline, checking benchmarks and flags…";
   }
 }

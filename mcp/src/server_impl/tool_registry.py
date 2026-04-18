@@ -25,6 +25,8 @@ from schema_models import (
     GetArtifactOutput,
     GetBenchmarkSourceArgs,
     GetBenchmarkSourceOutput,
+    GrepArgs,
+    GrepOutput,
     JobRecordOutput,
     JobStatusArgs,
     ListBenchmarksArgs,
@@ -33,6 +35,8 @@ from schema_models import (
     OptimizationOptionsOutput,
     ProjectDetailsArgs,
     ProjectDetailsOutput,
+    ReadRepoFileArgs,
+    ReadRepoFileOutput,
     RlOptimizeArgs,
     RlOptimizeOutput,
     RunHEArgs,
@@ -272,6 +276,46 @@ def build_tool_registry(server: Any) -> dict[str, ToolSpec]:
                 include_generator=args.include_generator,
             ),
             output_model=GetBenchmarkSourceOutput,
+            read_only=True,
+            destructive=False,
+            open_world=False,
+        ),
+        "chehab.read_repo_file": ToolSpec(
+            name="chehab.read_repo_file",
+            description=(
+                "Read an arbitrary file under workspace_root, bounded by "
+                "max_bytes (default 64 KiB, hard cap 512 KiB). Path is "
+                "validated against traversal (no '..', no absolute, no drive "
+                "letters) and resolved-path must remain inside workspace_root."
+            ),
+            args_model=ReadRepoFileArgs,
+            handler=lambda args, _cancel: server.runner.read_repo_file(
+                relative_path=args.relative_path,
+                max_bytes=args.max_bytes,
+            ),
+            output_model=ReadRepoFileOutput,
+            read_only=True,
+            destructive=False,
+            open_world=False,
+        ),
+        "chehab.grep": ToolSpec(
+            name="chehab.grep",
+            description=(
+                "Repo-wide regex search over source / docs / config files. "
+                "Default roots: src, benchmarks, egraphs, mcp/src. Caller "
+                "may scope via `path`, filter by filename glob, and request "
+                "context lines. Bounded by `limit` (<=200)."
+            ),
+            args_model=GrepArgs,
+            handler=lambda args, _cancel: server.runner.grep(
+                pattern=args.pattern,
+                path=args.path,
+                case_sensitive=args.case_sensitive,
+                limit=args.limit,
+                context_lines=args.context_lines,
+                include_glob=args.include_glob,
+            ),
+            output_model=GrepOutput,
             read_only=True,
             destructive=False,
             open_world=False,

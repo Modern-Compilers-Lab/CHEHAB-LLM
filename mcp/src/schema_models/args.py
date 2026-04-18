@@ -149,6 +149,89 @@ class CollectDiagnosticsArgs(StrictModel):
     benchmark: str | None = None
 
 
+class ReadRepoFileArgs(StrictModel):
+    """Read an arbitrary file under ``workspace_root`` (bounded size)."""
+
+    relative_path: str = Field(
+        min_length=1,
+        max_length=1024,
+        description=(
+            "Path relative to workspace_root. Absolute paths, `..` segments, "
+            "and Windows drive letters are rejected."
+        ),
+    )
+    max_bytes: int = Field(
+        default=64 * 1024,
+        ge=1,
+        le=512 * 1024,
+        description="Hard cap on returned content size (default 64 KiB, max 512 KiB).",
+    )
+
+    @field_validator("relative_path")
+    @classmethod
+    def validate_relative_path(cls, v: str) -> str:
+        norm = v.replace("\\", "/")
+        if norm.startswith("/"):
+            raise ValueError("relative_path must not be absolute")
+        if len(norm) >= 2 and norm[1] == ":":
+            raise ValueError("relative_path must not include a drive letter")
+        parts = [p for p in norm.split("/") if p and p != "."]
+        if any(p == ".." for p in parts):
+            raise ValueError("relative_path must not contain '..' segments")
+        if not parts:
+            raise ValueError("relative_path must not be empty")
+        return "/".join(parts)
+
+
+class GrepArgs(StrictModel):
+    """Repo-wide regex search, scoped to source extensions under workspace_root."""
+
+    pattern: str = Field(
+        min_length=1,
+        max_length=512,
+        description="Regex pattern (Python syntax) to search for in file contents.",
+    )
+    path: str | None = Field(
+        default=None,
+        max_length=1024,
+        description=(
+            "Optional subpath under workspace_root to restrict the search. "
+            "When null, the default source roots (`src`, `benchmarks`, `egraphs`, `mcp/src`) are searched."
+        ),
+    )
+    case_sensitive: bool = Field(default=True)
+    limit: int = Field(default=50, ge=1, le=200, description="Max matches to return.")
+    context_lines: int = Field(
+        default=0,
+        ge=0,
+        le=5,
+        description="Lines of context to include around each match (both before and after).",
+    )
+    include_glob: str | None = Field(
+        default=None,
+        max_length=128,
+        description=(
+            "Optional filename glob (fnmatch syntax) to restrict matches, "
+            "e.g. '*.cpp' or '*.{rs,hpp}'."
+        ),
+    )
+
+    @field_validator("path")
+    @classmethod
+    def validate_path(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        norm = v.replace("\\", "/")
+        if norm.startswith("/"):
+            raise ValueError("path must not be absolute")
+        if len(norm) >= 2 and norm[1] == ":":
+            raise ValueError("path must not include a drive letter")
+        parts = [p for p in norm.split("/") if p and p != "."]
+        if any(p == ".." for p in parts):
+            raise ValueError("path must not contain '..' segments")
+        return "/".join(parts) if parts else None
+
+
 class SymbolLookupArgs(StrictModel):
     symbol: str = Field(min_length=1)
     limit: int = Field(default=20, ge=1, le=200)
@@ -193,6 +276,8 @@ __all__ = [
     "VecLangParseCheckArgs",
     "ListOptimizationOptionsArgs",
     "GetBenchmarkSourceArgs",
+    "ReadRepoFileArgs",
+    "GrepArgs",
     "JobStatusArgs",
     "CancelJobArgs",
     "GetArtifactArgs",

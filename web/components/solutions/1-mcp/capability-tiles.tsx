@@ -1,10 +1,15 @@
 "use client";
 
-import { DnaIcon, WrenchIcon, SparklesIcon, CogIcon } from "lucide-react";
+import { DnaIcon, WrenchIcon, SparklesIcon, CogIcon, BookOpenIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-export type FunctionalityId = "generate-dsl" | "verify-veclang" | "optimize-config" | "optimize-llm";
+export type FunctionalityId =
+  | "generate-dsl"
+  | "verify-veclang"
+  | "optimize-config"
+  | "optimize-llm"
+  | "explain-chehab";
 
 export interface Functionality {
   id: FunctionalityId;
@@ -38,6 +43,13 @@ export const FUNCTIONALITIES: Functionality[] = [
     description: "Agent Loop 2: LLM proposes equivalent rewrites, verified by parse / random testing / SMT, then agentic selection.",
     Icon: SparklesIcon,
   },
+  {
+    id: "explain-chehab",
+    title: "Explain Chehab",
+    description:
+      "Ask how the pipeline works: benchmarks, compiler flags, VecLang grammar, verification, how to run things. Read-only MCP access; answers only, no code generation.",
+    Icon: BookOpenIcon,
+  },
 ];
 
 interface CapabilityTilesProps {
@@ -53,7 +65,7 @@ export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
           Pick a capability. The MCP server and Chehab optimization agent handle the rest.
         </p>
       </div>
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {FUNCTIONALITIES.map((f) => (
           <Card
             key={f.id}

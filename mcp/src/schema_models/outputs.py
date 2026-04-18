@@ -159,6 +159,33 @@ class GetBenchmarkSourceOutput(StrictModel):
     files: list[BenchmarkSourceFileOutput]
 
 
+class ReadRepoFileOutput(StrictModel):
+    relative_path: str
+    content: str
+    size_bytes: int
+    truncated: bool
+    absolute_path: str
+
+
+class GrepMatchOutput(StrictModel):
+    path: str
+    line_number: int
+    line: str
+    before: list[str] = []
+    after: list[str] = []
+
+
+class GrepOutput(StrictModel):
+    pattern: str
+    path: str | None
+    case_sensitive: bool
+    limit: int
+    context_lines: int
+    include_glob: str | None
+    has_more: bool
+    matches: list[GrepMatchOutput]
+
+
 class JobRecordOutput(StrictModel):
     job_id: str
     tool_name: str
@@ -268,6 +295,9 @@ __all__ = [
     "OptimizationOptionsOutput",
     "BenchmarkSourceFileOutput",
     "GetBenchmarkSourceOutput",
+    "ReadRepoFileOutput",
+    "GrepMatchOutput",
+    "GrepOutput",
     "JobRecordOutput",
     "CancelJobOutput",
     "GetArtifactOutput",

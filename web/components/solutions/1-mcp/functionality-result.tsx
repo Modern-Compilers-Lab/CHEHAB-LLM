@@ -1,10 +1,12 @@
 "use client";
 
-import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
+import { BookOpenIcon, CheckCircle2Icon, XCircleIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ExpressionDisplay } from "@/components/shared/expression-display";
 import { McpToolCall } from "./mcp-tool-call";
 import type {
+  ClassifyResponse,
+  ExplainResponse,
   GenerateDslResponse,
   VerifyVeclangResponse,
   OptimizeConfigResponse,
@@ -262,6 +264,84 @@ function ConfigCard({
         </div>
       )}
     </div>
+  );
+}
+
+export function ExplainResultCard({ result }: { result: ExplainResponse }) {
+  const ok = result.status === "ok" && typeof result.answer === "string";
+  return (
+    <Card className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <BookOpenIcon className="size-4 text-primary" />
+        <span className="font-medium">Explainer</span>
+        <span className={cn(
+          "ml-auto rounded border px-1.5 py-0 font-mono text-[10px]",
+          ok ? "border-emerald-500/40 text-emerald-500" : "border-rose-500/40 text-rose-500",
+        )}>
+          {ok ? "ok" : "error"}
+        </span>
+      </div>
+      {ok ? (
+        <div className="whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-xs leading-relaxed">
+          {result.answer}
+        </div>
+      ) : (
+        <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-3 text-xs text-rose-500">
+          {result.error ?? "No answer returned."}
+          {result.stderr_tail && (
+            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-[10px]">
+              {result.stderr_tail}
+            </pre>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function ClassifyResultCard({ result }: { result: ClassifyResponse }) {
+  const d = result.decision;
+  if (!d) {
+    return (
+      <Card className="p-3">
+        <div className="mb-2 flex items-center gap-2">
+          <XCircleIcon className="size-4 text-rose-500" />
+          <span className="font-medium">Orchestrator error</span>
+        </div>
+        <div className="text-xs text-muted-foreground">{result.error ?? "No decision returned."}</div>
+      </Card>
+    );
+  }
+  const color =
+    d.decision === "dispatch"
+      ? "border-emerald-500/40 text-emerald-500"
+      : d.decision === "clarify"
+        ? "border-amber-500/40 text-amber-500"
+        : "border-rose-500/40 text-rose-500";
+  return (
+    <Card className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <span className={cn("rounded border px-1.5 py-0 font-mono text-[10px]", color)}>
+          {d.decision}
+        </span>
+        {d.target && (
+          <span className="rounded border border-primary/40 px-1.5 py-0 font-mono text-[10px] text-primary">
+            → {d.target}
+          </span>
+        )}
+      </div>
+      <div className="mb-2 text-xs text-muted-foreground">{d.rationale}</div>
+      {d.question && (
+        <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-2 text-xs">
+          <span className="font-medium">Clarifying question:</span> {d.question}
+        </div>
+      )}
+      {d.payload && (
+        <pre className="mt-2 max-h-60 overflow-auto rounded-md bg-muted/40 p-2 font-mono text-[10px]">
+          {JSON.stringify(d.payload, null, 2)}
+        </pre>
+      )}
+    </Card>
   );
 }
 

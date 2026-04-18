@@ -179,3 +179,139 @@ def test_get_benchmark_source_rejects_bad_name(fake_workspace: Path) -> None:
     runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
     with pytest.raises(ValidationError):
         runner.get_benchmark_source("../escape")
+
+
+# ---------- read_repo_file ---------- #
+
+
+def test_read_repo_file_reads_bounded(fake_workspace: Path) -> None:
+    (fake_workspace / "README.md").write_text("hello world\n", encoding="utf-8")
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    result = runner.read_repo_file("README.md", max_bytes=4096)
+    assert result["relative_path"] == "README.md"
+    assert result["content"].startswith("hello world")
+    assert result["size_bytes"] >= len("hello world\n")  # Windows newline may add a byte
+    assert result["truncated"] is False
+
+
+def test_read_repo_file_truncates_when_over_cap(fake_workspace: Path) -> None:
+    payload = "a" * 200
+    (fake_workspace / "big.txt").write_text(payload, encoding="utf-8")
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    result = runner.read_repo_file("big.txt", max_bytes=64)
+    assert result["truncated"] is True
+    assert len(result["content"]) <= 64
+
+
+def test_read_repo_file_rejects_traversal(fake_workspace: Path) -> None:
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    with pytest.raises(ValidationError):
+        runner.read_repo_file("../etc/passwd", max_bytes=1024)
+
+
+def test_read_repo_file_rejects_missing(fake_workspace: Path) -> None:
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    with pytest.raises(ValidationError):
+        runner.read_repo_file("not-a-real-file.txt", max_bytes=1024)
+
+
+# ---------- grep ---------- #
+
+
+def test_grep_finds_matches_under_scope(fake_workspace: Path) -> None:
+    (fake_workspace / "src").mkdir(exist_ok=True)
+    (fake_workspace / "src" / "a.cpp").write_text(
+        "int foo_bar = 1;\nint baz = 2;\n", encoding="utf-8"
+    )
+    (fake_workspace / "src" / "b.cpp").write_text("int foo_bar = 3;\n", encoding="utf-8")
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    result = runner.grep(
+        pattern=r"foo_bar",
+        path="src",
+        case_sensitive=True,
+        limit=10,
+        context_lines=0,
+        include_glob=None,
+    )
+    assert len(result["matches"]) == 2
+    assert all(m["line"].strip().startswith("int foo_bar") for m in result["matches"])
+
+
+def test_grep_respects_include_glob(fake_workspace: Path) -> None:
+    (fake_workspace / "src").mkdir(exist_ok=True)
+    (fake_workspace / "src" / "a.cpp").write_text("foo\n", encoding="utf-8")
+    (fake_workspace / "src" / "b.py").write_text("foo\n", encoding="utf-8")
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    result = runner.grep(
+        pattern=r"foo",
+        path="src",
+        case_sensitive=True,
+        limit=10,
+        context_lines=0,
+        include_glob="*.py",
+    )
+    names = {m["path"] for m in result["matches"]}
+    assert any(p.endswith("b.py") for p in names)
+    assert not any(p.endswith("a.cpp") for p in names)
+
+
+def test_grep_honors_limit_and_has_more(fake_workspace: Path) -> None:
+    (fake_workspace / "src").mkdir(exist_ok=True)
+    (fake_workspace / "src" / "big.cpp").write_text("foo\n" * 100, encoding="utf-8")
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    result = runner.grep(
+        pattern=r"foo",
+        path="src",
+        case_sensitive=True,
+        limit=3,
+        context_lines=0,
+        include_glob=None,
+    )
+    assert len(result["matches"]) == 3
+    assert result["has_more"] is True
+
+
+def test_grep_includes_context_lines(fake_workspace: Path) -> None:
+    (fake_workspace / "src").mkdir(exist_ok=True)
+    (fake_workspace / "src" / "x.cpp").write_text(
+        "line1\nline2\nMATCH\nline4\nline5\n", encoding="utf-8"
+    )
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    result = runner.grep(
+        pattern=r"MATCH",
+        path="src",
+        case_sensitive=True,
+        limit=10,
+        context_lines=1,
+        include_glob=None,
+    )
+    assert len(result["matches"]) == 1
+    m = result["matches"][0]
+    assert m["before"] == ["line2"]
+    assert m["after"] == ["line4"]
+
+
+def test_grep_rejects_path_traversal(fake_workspace: Path) -> None:
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    with pytest.raises(ValidationError):
+        runner.grep(
+            pattern="foo",
+            path="../escape",
+            case_sensitive=True,
+            limit=10,
+            context_lines=0,
+            include_glob=None,
+        )
+
+
+def test_grep_rejects_bad_regex(fake_workspace: Path) -> None:
+    runner = ChehabRunner(ServerConfig.create(workspace_root=fake_workspace))
+    with pytest.raises(ValidationError):
+        runner.grep(
+            pattern="(",  # unclosed group
+            path=None,
+            case_sensitive=True,
+            limit=10,
+            context_lines=0,
+            include_glob=None,
+        )

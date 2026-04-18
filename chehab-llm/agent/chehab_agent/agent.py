@@ -1,45 +1,35 @@
-"""Top-level Chehab optimization agent (PydanticAI).
+"""Top-level entry point: the Chehab orchestrator.
 
-The agent is provider-agnostic — pass any model string accepted by
-``providers.resolve_model`` (default: ``anthropic:claude-opus-4-6``). The
-MCP stdio server is attached as a toolset so every Chehab tool
-(``chehab.egraph_optimize``, ``chehab.run_veclang_expression_repeated`` …) is
-available to the LLM alongside the local tools registered in
-``chehab_agent.tools``.
+This is the single user-facing agent. It reads the user's turn and
+returns a typed :class:`OrchestratorDecision` naming which specialist
+should handle it next (or asking for clarification, or refusing).
 
-The ``Agent`` object is intentionally stateless; conversation state lives on
-the caller (``run``/``run_sync`` return the full ``AgentRunResult``).
+The orchestrator itself has no MCP tools - routing is purely
+classification. Specialists (``explainer``, ``dsl_proposer``,
+``veclang_proposer``, ``config_proposer``, ``veclang_optimizer``) are
+constructed by the host harness on dispatch, each with its own
+system prompt and toolset.
+
+The orchestrator is provider-agnostic: pass any model string accepted
+by :func:`chehab_agent.providers.resolve_model` (default:
+``anthropic:claude-opus-4-6``).
 """
 
 from __future__ import annotations
 
 from pydantic_ai import Agent
 
-from chehab_agent.mcp_client import build_chehab_mcp_server
-from chehab_agent.prompts import load_prompt
-from chehab_agent.providers import resolve_model
-from chehab_agent.settings import Settings
-
-SYSTEM_PROMPT = load_prompt("agent_system")
+from chehab_agent.llm.orchestrator import build_orchestrator_agent
 
 
 def build_agent(
-    settings: Settings | None = None,
+    settings=None,
     *,
     model: str | None = None,
-    system_prompt: str = SYSTEM_PROMPT,
 ) -> Agent:
-    """Construct the Chehab agent with MCP tools attached.
+    """Return the top-level Chehab agent (the orchestrator).
 
-    The returned ``Agent`` is not started yet; use
-    ``async with agent.run_mcp_servers(): ...`` or ``agent.run_sync(...)`` per
-    PydanticAI conventions.
+    Kept as a thin alias over :func:`build_orchestrator_agent` so
+    existing callers that import ``build_agent`` continue to work.
     """
-    settings = settings or Settings()
-    model_string = resolve_model(model or settings.model)
-    mcp_server = build_chehab_mcp_server(settings)
-    return Agent(
-        model=model_string,
-        system_prompt=system_prompt,
-        toolsets=[mcp_server],
-    )
+    return build_orchestrator_agent(settings=settings, model=model)

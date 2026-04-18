@@ -1,55 +1,87 @@
 """Packaged LLM prompts for the Chehab agent.
 
 Prompts live as ``.md`` / ``.txt`` files next to this module so they can be
-edited (and diffed) without touching Python source. Access them via
-``load_prompt(name)``; pass ``**kwargs`` to fill ``{placeholder}`` slots with
-``str.format`` semantics (raw text when no kwargs are given, so literal braces
-are safe for prompts that don't template).
+edited (and diffed) without touching Python source.
+
+Access them via :func:`load_prompt`. Two composition features are supported:
+
+1. ``{{include: <path>}}`` directives are resolved recursively *before*
+   placeholder substitution. This lets every prompt pull canonical reference
+   blocks from ``prompts/shared/`` (grammar, cost model, objectives, etc.) so
+   there is exactly one source of truth per concept.
+2. ``str.format_map`` substitution via ``**kwargs``. Includes are resolved
+   first, so an included fragment can itself carry placeholders.
+
+Subdirectory paths use forward slashes (``shared/veclang_grammar``). Either a
+bare name (``agent_system``) or a name with extension (``agent_system.md``)
+are accepted at the top level.
 """
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from importlib import resources
 
 __all__ = ["load_prompt", "prompt_path"]
 
 _DEFAULT_EXTENSIONS = (".md", ".txt")
+_INCLUDE_RE = re.compile(r"\{\{\s*include:\s*([A-Za-z0-9_./-]+)\s*\}\}")
+_MAX_INCLUDE_DEPTH = 8
 
 
 def _resolve(name: str) -> resources.abc.Traversable:
     root = resources.files(__name__)
-    if "." in name:
-        candidate = root.joinpath(name)
-        if candidate.is_file():
-            return candidate
-        raise FileNotFoundError(f"Prompt file not found: {name!r}")
-    for ext in _DEFAULT_EXTENSIONS:
-        candidate = root.joinpath(f"{name}{ext}")
-        if candidate.is_file():
-            return candidate
-    raise FileNotFoundError(
-        f"Prompt {name!r} not found (looked for {', '.join(name + e for e in _DEFAULT_EXTENSIONS)})"
-    )
+    candidate = root.joinpath(name)
+    if candidate.is_file():
+        return candidate
+    if "." not in name.rsplit("/", 1)[-1]:
+        for ext in _DEFAULT_EXTENSIONS:
+            candidate = root.joinpath(f"{name}{ext}")
+            if candidate.is_file():
+                return candidate
+    raise FileNotFoundError(f"Prompt file not found: {name!r}")
 
 
 @lru_cache(maxsize=None)
-def _read(name: str) -> str:
+def _read_raw(name: str) -> str:
     return _resolve(name).read_text(encoding="utf-8").strip()
 
 
+def _expand_includes(text: str, *, depth: int = 0, seen: frozenset[str] = frozenset()) -> str:
+    if depth > _MAX_INCLUDE_DEPTH:
+        raise RuntimeError(
+            f"Prompt include depth exceeded {_MAX_INCLUDE_DEPTH} (cycle?). Chain: {sorted(seen)}"
+        )
+
+    def _sub(match: re.Match[str]) -> str:
+        target = match.group(1)
+        if target in seen:
+            raise RuntimeError(f"Prompt include cycle at {target!r}. Chain: {sorted(seen)}")
+        raw = _read_raw(target)
+        return _expand_includes(raw, depth=depth + 1, seen=seen | {target})
+
+    return _INCLUDE_RE.sub(_sub, text)
+
+
+@lru_cache(maxsize=None)
+def _read_expanded(name: str) -> str:
+    return _expand_includes(_read_raw(name))
+
+
 def load_prompt(name: str, /, **substitutions: object) -> str:
-    """Return the prompt text, optionally filling ``{placeholder}`` slots.
+    """Return a prompt with includes expanded and optional ``{placeholder}`` substitution.
 
-    The ``name`` may include an extension (``agent_system.md``) or omit it
-    (``agent_system``), in which case ``.md`` then ``.txt`` are tried.
+    Resolution order:
+      1. Locate ``name`` under this package (subpaths with ``/`` are accepted).
+      2. Read the file and recursively expand ``{{include: path}}`` directives.
+      3. If ``substitutions`` were provided, apply ``str.format_map`` so
+         ``{placeholder}`` slots are filled; missing keys raise ``KeyError``.
 
-    When ``substitutions`` is empty the raw file contents are returned (no
-    ``str.format`` pass), so prompts without placeholders are safe even if
-    they contain literal braces. When provided, ``str.format_map`` is used so
-    missing keys raise ``KeyError`` with a useful message.
+    When ``substitutions`` is empty the expanded text is returned verbatim
+    (no ``format`` pass), so literal braces in prompts are safe.
     """
-    text = _read(name)
+    text = _read_expanded(name)
     if not substitutions:
         return text
     return text.format_map(substitutions)

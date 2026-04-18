@@ -4,6 +4,8 @@ Subcommands:
   optimize          — original expression-level Pareto/egraph/RL workflow (kept).
   optimize-config   — Loop 1: sweep compiler params for a named benchmark.
   optimize-llm      — Loop 2: LLM-proposed rewrites + verify + agentic selection.
+  classify          — single orchestrator turn (intent classification only).
+  explain           — explainer Q&A over the Chehab pipeline (read-only MCP).
 """
 
 from __future__ import annotations
@@ -14,6 +16,8 @@ import json
 import sys
 from pathlib import Path
 
+from chehab_agent.llm.explainer import answer as explainer_answer
+from chehab_agent.llm.orchestrator import classify_intent
 from chehab_agent.mcp_client import build_chehab_mcp_server
 from chehab_agent.models import CompilerConfig
 from chehab_agent.settings import Settings
@@ -77,6 +81,32 @@ def _build_parser() -> argparse.ArgumentParser:
     ol.add_argument("--vector-width", type=int, default=4)
     ol.add_argument("--workspace-root", type=Path, default=None)
     ol.add_argument("--out", type=Path, default=None)
+
+    # classify — orchestrator single turn
+    cl = sub.add_parser(
+        "classify",
+        help="Orchestrator single turn: classify user intent and return the dispatch decision.",
+    )
+    cl_src = cl.add_mutually_exclusive_group(required=True)
+    cl_src.add_argument("--message", help="User message to classify")
+    cl_src.add_argument(
+        "--message-file", type=Path, help="Path to a file containing the user message"
+    )
+    cl.add_argument("--model", default=None)
+    cl.add_argument("--workspace-root", type=Path, default=None)
+    cl.add_argument("--out", type=Path, default=None)
+
+    # explain — explainer Q&A
+    ex = sub.add_parser(
+        "explain",
+        help="Explainer Q&A over the Chehab pipeline (read-only MCP access).",
+    )
+    ex_src = ex.add_mutually_exclusive_group(required=True)
+    ex_src.add_argument("--question", help="User question")
+    ex_src.add_argument("--question-file", type=Path, help="Path to a file with the question")
+    ex.add_argument("--model", default=None)
+    ex.add_argument("--workspace-root", type=Path, default=None)
+    ex.add_argument("--out", type=Path, default=None)
 
     return parser
 
@@ -163,6 +193,29 @@ async def _run_optimize_llm(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _run_classify(args: argparse.Namespace) -> int:
+    if args.message is not None:
+        message = args.message
+    else:
+        message = args.message_file.read_text(encoding="utf-8").strip()
+    settings = _settings_from(args)
+    decision = await classify_intent(message, settings=settings, model=args.model)
+    _write_result(decision.model_dump(), args.out)
+    return 0
+
+
+async def _run_explain(args: argparse.Namespace) -> int:
+    if args.question is not None:
+        question = args.question
+    else:
+        question = args.question_file.read_text(encoding="utf-8").strip()
+    settings = _settings_from(args)
+    text = await explainer_answer(question, settings=settings, model=args.model)
+    payload = {"answer": text}
+    _write_result(payload, args.out)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     if args.command == "optimize":
@@ -171,6 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_run_optimize_config(args))
     if args.command == "optimize-llm":
         return asyncio.run(_run_optimize_llm(args))
+    if args.command == "classify":
+        return asyncio.run(_run_classify(args))
+    if args.command == "explain":
+        return asyncio.run(_run_explain(args))
     return 2
 
 

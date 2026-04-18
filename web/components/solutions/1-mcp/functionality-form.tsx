@@ -28,6 +28,7 @@ export interface FormValues {
   slot_count?: number;
   strategy?: "stage_a" | "ofat" | "full";
   expression?: string;
+  question?: string;
   model?: string;
   max_iterations?: number;
   max_candidates?: number;
@@ -53,6 +54,7 @@ export function FunctionalityForm({
   const [slotCount, setSlotCount] = useState(4);
   const [strategy, setStrategy] = useState<"stage_a" | "ofat" | "full">("stage_a");
   const [expression, setExpression] = useState("");
+  const [question, setQuestion] = useState("");
   const [model, setModel] = useState("anthropic:claude-opus-4-6");
   const [maxIterations, setMaxIterations] = useState(2);
   const [maxCandidates, setMaxCandidates] = useState(5);
@@ -69,7 +71,8 @@ export function FunctionalityForm({
     (functionality.id === "generate-dsl" && benchmark) ||
     (functionality.id === "verify-veclang" && expression.trim().length > 0) ||
     (functionality.id === "optimize-config" && benchmark) ||
-    (functionality.id === "optimize-llm" && expression.trim().length > 0);
+    (functionality.id === "optimize-llm" && expression.trim().length > 0) ||
+    (functionality.id === "explain-chehab" && question.trim().length > 0);
 
   const submit = () => {
     if (!canSubmit) return;
@@ -93,6 +96,9 @@ export function FunctionalityForm({
           use_smt: useSmt,
           measure_execution: measureExecution,
         });
+        break;
+      case "explain-chehab":
+        onSubmit({ question: question.trim(), model: model || undefined });
         break;
     }
   };
@@ -189,6 +195,33 @@ export function FunctionalityForm({
               className="font-mono text-xs"
               placeholder="(Vec (+ (* o1 c1) (* o2 c2)))"
             />
+          </div>
+        )}
+
+        {functionality.id === "explain-chehab" && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Your question about Chehab</Label>
+              <Textarea
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                rows={4}
+                className="text-xs"
+                placeholder="e.g. What does optimization_method=1 do? What benchmarks exist? How does the SMT verifier work?"
+              />
+              <p className="text-[10px] text-muted-foreground">
+                The explainer has read-only access to the MCP server (benchmarks, flags, parse check, repo reads) and returns markdown.
+              </p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Model (optional)</Label>
+              <Input
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                placeholder="anthropic:claude-opus-4-6"
+                className="h-9 font-mono text-xs"
+              />
+            </div>
           </div>
         )}
 

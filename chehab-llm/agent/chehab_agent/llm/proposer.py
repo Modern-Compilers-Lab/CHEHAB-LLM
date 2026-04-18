@@ -28,13 +28,11 @@ from chehab_agent.models import Candidate, EvalMetrics, ObjectiveMetrics
 from chehab_agent.prompts import load_prompt
 from chehab_agent.providers import resolve_model
 from chehab_agent.settings import Settings
-from chehab_agent.veclang.grammar import VECLANG_HEADS
 
-_GRAMMAR_BLOCK = "\n".join(
-    f"  {head}  arity {lo}..{'inf' if hi is None else hi}" for head, (lo, hi) in VECLANG_HEADS.items()
-)
-
-SYSTEM_PROMPT = load_prompt("proposer_system", grammar_block=_GRAMMAR_BLOCK)
+# Grammar, cost model and verification references are composed into the
+# system prompt at load time via ``{{include: shared/...}}`` directives, so
+# there is one authoritative source for each concept in ``prompts/shared/``.
+SYSTEM_PROMPT = load_prompt("veclang_proposer_system")
 
 
 class ProposeRequest(BaseModel):
