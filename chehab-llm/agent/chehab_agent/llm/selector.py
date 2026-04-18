@@ -18,29 +18,11 @@ from __future__ import annotations
 from pydantic_ai import Agent
 
 from chehab_agent.models import LLMSelection, VerifiedCandidate
+from chehab_agent.prompts import load_prompt
 from chehab_agent.providers import resolve_model
 from chehab_agent.settings import Settings
 
-SYSTEM_PROMPT = """You are the final-decision selector for a VecLang optimization
-loop. You receive:
-  - the baseline expression and its measured metrics, and
-  - a numbered list of verified candidate rewrites with their static
-    (multiplicative_depth, op counts, tree depth) and measured
-    (execution_time_ms, remaining_noise_budget) metrics.
-
-Your job: pick the ONE best candidate to return to the user. Use your judgement.
-Hard constraints:
-  - Prefer a candidate whose ``remaining_noise_budget`` is not meaningfully
-    lower than the baseline, unless the execution_time_ms win is large enough
-    (>=30% faster) to justify the noise cost.
-  - If no candidate strictly improves on the baseline on any dimension, return
-    the baseline (choice_index = 0 refers to the baseline).
-  - Never invent a new expression; only pick from the provided list.
-
-Output contract: return a ``LLMSelection`` with ``choice_index`` (0 = baseline,
-1..N = candidates in order), ``chosen_expression`` (the raw VecLang string you
-chose), and ``rationale`` (one short paragraph explaining the decision).
-""".strip()
+SYSTEM_PROMPT = load_prompt("selector_system")
 
 
 def build_selector_agent(settings: Settings | None = None, *, model: str | None = None) -> Agent:

@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import Agent
 
 from chehab_agent.models import Candidate, EvalMetrics, ObjectiveMetrics
+from chehab_agent.prompts import load_prompt
 from chehab_agent.providers import resolve_model
 from chehab_agent.settings import Settings
 from chehab_agent.veclang.grammar import VECLANG_HEADS
@@ -33,56 +34,7 @@ _GRAMMAR_BLOCK = "\n".join(
     f"  {head}  arity {lo}..{'inf' if hi is None else hi}" for head, (lo, hi) in VECLANG_HEADS.items()
 )
 
-SYSTEM_PROMPT = f"""You are a VecLang rewriter. You take one VecLang S-expression
-and produce *equivalent* rewrites that should be cheaper to execute under BFV
-(Microsoft SEAL) — i.e. reduce multiplicative depth, fuse rotations, eliminate
-multiplications by 0/1, apply distributivity where it shortens the tree.
-
-STRICT OUTPUT CONTRACT:
-- Produce a JSON list of strings. Each string is exactly one VecLang
-  S-expression. No prose, no markdown, no code fences, no comments.
-- Keep all input symbols identical to the baseline. Never invent new symbols.
-- Every expression MUST use only these heads (and integer literals or symbols):
-{_GRAMMAR_BLOCK}
-- Every expression MUST be semantically equivalent to the baseline on all inputs.
-  A downstream verifier (random testing + SMT over Z) will reject non-equivalent
-  rewrites — do NOT return them.
-
-WORKED EXAMPLES (copy the *style*, not the expressions):
-
-Baseline: (+ x 0)
-Rewrite:  x
-Why:      additive identity — same value on every input, fewer ops.
-
-Baseline: (* (+ a b) c)
-Rewrite:  (+ (* a c) (* b c))
-Why:      distributivity; same value but exposes muls that may CSE with
-          other muls; picks only when it helps the surrounding context.
-Counter:  The reverse direction (factoring) is usually preferred because
-          it reduces the mul count from 2 to 1.
-
-Baseline: (+ a (<< a 1))
-Rewrite:  (VecAddRot a a)
-Why:      (<< x 1) fused with `+` is exactly what VecAddRot encodes, so
-          we save a step with identical semantics.
-
-NON-EXAMPLES (never do these):
-  - (+ a b) -> (+ a b c)        // wrong arity, introduces new operand
-  - (+ a b) -> (+ a b + c)      // not a valid S-expression
-  - (+ a b) -> (* a b)          // not equivalent
-
-Optimization hints:
-- `(+ x 0) -> x`, `(* x 1) -> x`, `(* x 0) -> 0`.
-- `(+ (* a c) (* b c)) -> (* (+ a b) c)` reduces mul count from 2 to 1.
-- `VecAddRot`/`VecMulRot`/`VecMinusRot` fuse a by-1 rotation with an
-  add/mul/sub — useful when followed by `(<< x 1)`.
-- Do not invent rotations not already present in the baseline.
-- Commutativity rarely helps on its own — skip trivial `(+ a b) -> (+ b a)`
-  unless it enables a downstream fusion.
-
-Return AT MOST 5 candidates; fewer is fine. If you cannot propose any
-equivalent rewrite, return an empty list rather than guessing.
-""".strip()
+SYSTEM_PROMPT = load_prompt("proposer_system", grammar_block=_GRAMMAR_BLOCK)
 
 
 class ProposeRequest(BaseModel):

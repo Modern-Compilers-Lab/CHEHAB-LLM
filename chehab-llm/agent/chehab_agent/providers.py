@@ -1,20 +1,26 @@
 """Provider-agnostic model resolution for PydanticAI.
 
-Accepted forms (PydanticAI's native string format):
+Accepted forms (PydanticAI's native string format plus our extensions):
 - ``anthropic:<model-id>``  (default: ``anthropic:claude-opus-4-6``)
 - ``openai:<model-id>``
 - ``google-gla:<model-id>`` or ``gemini:<model-id>`` (alias)
 - ``openrouter:<provider>/<model-id>`` (routed through OpenRouter's OpenAI-compatible API)
+- ``openai-compat:<model-id>`` or ``local:<model-id>`` (alias) — any
+  OpenAI-compatible endpoint (local gateway, proxy, vLLM, etc.) configured via
+  ``CHEHAB_LLM_BASE_URL`` + ``CHEHAB_LLM_API_KEY``.
 
 The resolver returns either the raw string (PydanticAI will instantiate the
-model lazily) or a configured ``OpenAIModel`` instance for OpenRouter. The
-caller can pass either directly to ``Agent(model=...)``.
+model lazily) or a configured ``OpenAIChatModel`` instance for routed/compatible
+providers. The caller can pass either directly to ``Agent(model=...)``.
 
 Env vars:
 - ``ANTHROPIC_API_KEY`` / ``OPENAI_API_KEY`` / ``GOOGLE_API_KEY`` for native
   providers (read by PydanticAI / underlying SDKs).
 - ``OPENROUTER_API_KEY`` for OpenRouter (required when using ``openrouter:...``).
 - ``OPENROUTER_BASE_URL`` optional override (defaults to OpenRouter's public URL).
+- ``CHEHAB_LLM_BASE_URL`` + ``CHEHAB_LLM_API_KEY`` for ``openai-compat:...``
+  (required). ``OPENAI_COMPAT_BASE_URL`` / ``OPENAI_COMPAT_API_KEY`` are
+  accepted as fallbacks.
 """
 
 from __future__ import annotations
@@ -25,9 +31,16 @@ from typing import Any
 _ALIASES = {
     "gemini": "google-gla",
     "google": "google-gla",
+    "local": "openai-compat",
 }
 
-_SUPPORTED_PREFIXES = {"anthropic", "openai", "google-gla", "openrouter"}
+_SUPPORTED_PREFIXES = {
+    "anthropic",
+    "openai",
+    "google-gla",
+    "openrouter",
+    "openai-compat",
+}
 
 _OPENROUTER_DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 
@@ -40,24 +53,52 @@ class MissingApiKeyError(RuntimeError):
     pass
 
 
+def _build_openai_chat_model(model_id: str, *, base_url: str, api_key: str) -> Any:
+    """Construct a PydanticAI ``OpenAIChatModel`` pointed at an OpenAI-compatible endpoint.
+
+    Imports are deferred so providers.py stays importable even if pydantic-ai
+    isn't installed in the current interpreter (e.g. static analysis).
+    """
+    try:
+        from pydantic_ai.models.openai import OpenAIChatModel
+    except ImportError:  # pragma: no cover - older pydantic-ai fallback
+        from pydantic_ai.models.openai import OpenAIModel as OpenAIChatModel
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    return OpenAIChatModel(
+        model_name=model_id,
+        provider=OpenAIProvider(base_url=base_url, api_key=api_key),
+    )
+
+
 def _build_openrouter_model(model_id: str) -> Any:
-    """Return a PydanticAI ``OpenAIModel`` pointed at OpenRouter."""
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         raise MissingApiKeyError(
             "OPENROUTER_API_KEY is not set. Add it to your environment or .env file."
         )
     base_url = os.environ.get("OPENROUTER_BASE_URL", _OPENROUTER_DEFAULT_BASE_URL)
+    return _build_openai_chat_model(model_id, base_url=base_url, api_key=api_key)
 
-    # Imports are deferred so providers.py stays importable even if pydantic-ai
-    # isn't installed in the current interpreter (e.g. static analysis).
-    from pydantic_ai.models.openai import OpenAIModel
-    from pydantic_ai.providers.openai import OpenAIProvider
 
-    return OpenAIModel(
-        model_name=model_id,
-        provider=OpenAIProvider(base_url=base_url, api_key=api_key),
+def _build_openai_compat_model(model_id: str) -> Any:
+    base_url = os.environ.get("CHEHAB_LLM_BASE_URL") or os.environ.get(
+        "OPENAI_COMPAT_BASE_URL"
     )
+    api_key = os.environ.get("CHEHAB_LLM_API_KEY") or os.environ.get(
+        "OPENAI_COMPAT_API_KEY"
+    )
+    if not base_url:
+        raise MissingApiKeyError(
+            "CHEHAB_LLM_BASE_URL is not set. Point it at your OpenAI-compatible endpoint "
+            "(e.g. http://127.0.0.1:8045/v1) via the environment or .env file."
+        )
+    if not api_key:
+        raise MissingApiKeyError(
+            "CHEHAB_LLM_API_KEY is not set. Provide the gateway's API key via the "
+            "environment or .env file."
+        )
+    return _build_openai_chat_model(model_id, base_url=base_url, api_key=api_key)
 
 
 def resolve_model(model_string: str) -> Any:
@@ -70,7 +111,9 @@ def resolve_model(model_string: str) -> Any:
         >>> resolve_model("gemini:gemini-1.5-pro")
         'google-gla:gemini-1.5-pro'
         >>> resolve_model("openrouter:anthropic/claude-3.5-sonnet")  # doctest: +SKIP
-        OpenAIModel(model_name='anthropic/claude-3.5-sonnet', ...)
+        OpenAIChatModel(model_name='anthropic/claude-3.5-sonnet', ...)
+        >>> resolve_model("openai-compat:gemini-3-flash")  # doctest: +SKIP
+        OpenAIChatModel(model_name='gemini-3-flash', ...)
     """
     if ":" not in model_string:
         raise UnsupportedProviderError(
@@ -89,4 +132,6 @@ def resolve_model(model_string: str) -> Any:
         )
     if provider == "openrouter":
         return _build_openrouter_model(model_id)
+    if provider == "openai-compat":
+        return _build_openai_compat_model(model_id)
     return f"{provider}:{model_id}"

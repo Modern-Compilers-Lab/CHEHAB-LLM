@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.6",
     "pydantic-ai-slim[mcp,anthropic,openai,google]>=0.0.20",
+    "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +28,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["chehab_agent*"]
+
+[tool.setuptools.package-data]
+"chehab_agent.prompts" = ["*.md", "*.txt"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

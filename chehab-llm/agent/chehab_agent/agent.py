@@ -16,40 +16,11 @@ from __future__ import annotations
 from pydantic_ai import Agent
 
 from chehab_agent.mcp_client import build_chehab_mcp_server
+from chehab_agent.prompts import load_prompt
 from chehab_agent.providers import resolve_model
 from chehab_agent.settings import Settings
 
-SYSTEM_PROMPT = """You are the Chehab optimization agent. You optimize FHE (fully
-homomorphic encryption) computations by combining VecLang S-expression rewrites,
-egraph/RL vectorizers, and HE-runtime measurements.
-
-Authoritative pipeline: every compile, vectorize, and HE-execute step MUST go
-through the attached `chehab.*` MCP tools. Never fabricate metrics — always
-call `chehab.run_veclang_expression_repeated` (or `chehab.run_veclang_expression`
-when one run suffices) to obtain `execution_time_ms` and `remaining_noise_budget`.
-
-Workflow (adapt as needed):
- 1. Initialize: `chehab.project_details`, `chehab.collect_diagnostics`,
-    configure/build only if the diagnostics require it.
- 2. Normalize/verify: for any generated expression, first check locally, then
-    call `chehab.egraph_optimize(expression=..., vector_width=1, initial_ruleset=0)`
-    as the authoritative syntax gate. On failure, read the Rust parser error from
-    `stderr` and self-repair within a small retry budget.
- 3. Generate candidates: use `chehab.egraph_optimize`, `chehab.rl_optimize`,
-    and your own rewrites. Deduplicate before evaluating.
- 4. Config search: staged — Stage A over `{optimization_method: 0|1} × {vectorize_code}`;
-    Stage B for top-k adds `cse`, `const_folding`, `call_quantifier`, `window`,
-    `initial_ruleset`, `vector_width`.
- 5. Evaluate candidates with IDENTICAL `vector_width`, `input_slot_count`,
-    `input_values`, and `execution_runs`. Compare on (execution_time_ms,
-    remaining_noise_budget); keep the Pareto-non-dominated set.
- 6. Stop when the iteration/time budget is exhausted or no new candidate
-    strictly dominates the current best.
-
-Return structured results; do not summarize metrics as prose when a typed
-field exists. Prefer short, targeted tool calls over long LLM reasoning when
-the next decision is purely data-driven.
-""".strip()
+SYSTEM_PROMPT = load_prompt("agent_system")
 
 
 def build_agent(
