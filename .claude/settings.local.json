@@ -93,7 +93,10 @@
       "Bash(docker compose *)",
       "Bash(curl -sN --location 'http://localhost:8001/api/agent/stream/explain' --header 'Content-Type: application/json' --data '{\"question\":\"Explain optimization flow briefly\",\"request_id\":\"test-456\"}')",
       "Bash(curl -sN -m 120 --location 'http://localhost:8001/api/agent/stream/explain' --header 'Content-Type: application/json' --data '{\"question\":\"Explain optimization flow briefly\",\"request_id\":\"test-789\"}')",
-      "Bash(curl -sN -m 30 --location 'http://localhost:8001/api/agent/stream/run-agentic' --header 'Content-Type: application/json' --data '{\"provider\":\"nonexistent\",\"benchmark\":\"dot_product\",\"expression\":\"\\(Vec a b c d\\)\",\"request_id\":\"test-bad\"}')"
+      "Bash(curl -sN -m 30 --location 'http://localhost:8001/api/agent/stream/run-agentic' --header 'Content-Type: application/json' --data '{\"provider\":\"nonexistent\",\"benchmark\":\"dot_product\",\"expression\":\"\\(Vec a b c d\\)\",\"request_id\":\"test-bad\"}')",
+      "Bash(python3 -m py_compile scripts/run_agentic_fhe_benchmarks.py)",
+      "Bash(python3 scripts/run_agentic_fhe_benchmarks.py --help)",
+      "Bash(grep -v \"^--$\")"
     ]
   }
 }

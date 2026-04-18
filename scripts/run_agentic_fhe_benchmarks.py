@@ -18,7 +18,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -452,7 +454,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--sleep-seconds", type=float, default=0.0,
-        help="Delay between benchmarks (default: 0)",
+        help="Delay between benchmarks (default: 0). In parallel mode, used to stagger submissions.",
+    )
+    parser.add_argument(
+        "--parallelism", type=int, default=1,
+        help="Max concurrent claude invocations (default: 1, sequential).",
     )
     parser.add_argument("--skip-existing", action="store_true", help="Skip already-present benchmarks")
     parser.add_argument("--stop-on-error", action="store_true", help="Stop at first error")
@@ -556,29 +562,35 @@ def main() -> int:
         return 0
 
     template = args.prompt_template.read_text(encoding="utf-8")
+    total = len(selected)
+    state_lock = threading.Lock()
 
-    for run_idx, case in enumerate(selected, start=1):
+    def run_case(run_idx: int, case: BenchmarkCase) -> tuple[dict[str, Any], str]:
         safe_name = sanitize_filename(case.name)
         base_prefix = args.raw_dir / f"{run_idx:03d}_{case.line_no:04d}_{safe_name}"
-        prefix = reserve_unique_prefix(base_prefix)
-        prompt_path = prefix.with_suffix(".prompt.txt")
-        stdout_path = prefix.with_suffix(".stdout.log")
-        stderr_path = prefix.with_suffix(".stderr.log")
-        message_path = prefix.with_suffix(".message.txt")
-        json_path = prefix.with_suffix(".json")
 
         prompt = template.format(
             benchmark_name=case.name,
             expression=case.expression,
             think_char_cap=args.think_char_cap,
         )
-        prompt_path.write_text(prompt, encoding="utf-8")
+
+        # Reserve filesystem slots under the lock so concurrent workers cannot
+        # collide on the same prefix or trace directory.
+        with state_lock:
+            prefix = reserve_unique_prefix(base_prefix)
+            prompt_path = prefix.with_suffix(".prompt.txt")
+            prompt_path.write_text(prompt, encoding="utf-8")
+            trace_dir = str(prefix.parent / f"{prefix.name}_traces")
+
+        stdout_path = prefix.with_suffix(".stdout.log")
+        stderr_path = prefix.with_suffix(".stderr.log")
+        message_path = prefix.with_suffix(".message.txt")
+        json_path = prefix.with_suffix(".json")
 
         cmd = build_claude_command(args=args, message_file=message_path)
-        print(f"[{run_idx:03d}/{len(selected):03d}] {case.name} (line {case.line_no})")
+        print(f"[{run_idx:03d}/{total:03d}] {case.name} (line {case.line_no})")
 
-        # Set up environment for tool tracing
-        trace_dir = str(args.raw_dir / f"{run_idx:03d}_{case.line_no:04d}_{safe_name}_traces")
         run_env = os.environ.copy()
         run_env["AGENTIC_BENCHMARK_NAME"] = case.name
         run_env["AGENTIC_TRACE_DIR"] = trace_dir
@@ -620,7 +632,7 @@ def main() -> int:
                 break
             if attempt < max_attempts:
                 delay = args.retry_backoff_seconds * attempt
-                print(f"    transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
+                print(f"    [{case.name}] transient failure, retrying in {delay:.1f}s (attempt {attempt}/{max_attempts})")
                 time.sleep(delay)
 
         stdout_path.write_text(last_stdout, encoding="utf-8")
@@ -687,28 +699,83 @@ def main() -> int:
         if error_text:
             lite["error"] = error_text
 
-        # Collect tool traces for agentic graph generation (#45-52)
         tool_trace_summary = _collect_tool_traces(Path(trace_dir))
         if tool_trace_summary:
             lite["tool_trace"] = tool_trace_summary
 
-        if args.allow_duplicate_benchmarks:
-            results.append(lite)
-        else:
-            upsert_record(results, lite)
-        write_results(args.output_json, results)
-
         short = status
         if error_text:
             short += f" ({error_text})"
-        print(f"    -> {short}")
+        print(f"    -> [{case.name}] {short}")
 
-        if args.stop_on_error and error_text:
+        return lite, error_text
+
+    def commit_record(lite_record: dict[str, Any]) -> None:
+        with state_lock:
+            if args.allow_duplicate_benchmarks:
+                results.append(lite_record)
+            else:
+                upsert_record(results, lite_record)
+            write_results(args.output_json, results)
+
+    parallelism = max(1, args.parallelism)
+    stop = False
+
+    if parallelism == 1:
+        for run_idx, case in enumerate(selected, start=1):
+            lite_record, error_text = run_case(run_idx, case)
+            commit_record(lite_record)
+            if args.stop_on_error and error_text:
+                print("Stopping on error as requested.")
+                return 1
+            if args.sleep_seconds > 0:
+                time.sleep(args.sleep_seconds)
+    else:
+        print(f"Running with parallelism={parallelism}")
+        case_iter = iter(enumerate(selected, start=1))
+        future_to_case: dict[Any, tuple[int, BenchmarkCase]] = {}
+        with ThreadPoolExecutor(max_workers=parallelism) as pool:
+            def submit_next() -> Any:
+                try:
+                    run_idx, case = next(case_iter)
+                except StopIteration:
+                    return None
+                if args.sleep_seconds > 0:
+                    time.sleep(args.sleep_seconds)
+                fut = pool.submit(run_case, run_idx, case)
+                future_to_case[fut] = (run_idx, case)
+                return fut
+
+            pending: set[Any] = set()
+            for _ in range(parallelism):
+                fut = submit_next()
+                if fut is None:
+                    break
+                pending.add(fut)
+
+            while pending:
+                done, pending = wait(pending, return_when=FIRST_COMPLETED)
+                for fut in done:
+                    run_idx, case = future_to_case.pop(fut)
+                    try:
+                        lite_record, error_text = fut.result()
+                    except Exception as exc:
+                        print(f"ERROR running {case.name}: {exc}", file=sys.stderr)
+                        if args.stop_on_error:
+                            stop = True
+                        continue
+                    commit_record(lite_record)
+                    if args.stop_on_error and error_text:
+                        stop = True
+                if not stop:
+                    while len(pending) < parallelism:
+                        fut = submit_next()
+                        if fut is None:
+                            break
+                        pending.add(fut)
+        if stop:
             print("Stopping on error as requested.")
             return 1
-
-        if args.sleep_seconds > 0:
-            time.sleep(args.sleep_seconds)
 
     print(f"Finished. JSON written to: {args.output_json}")
     return 0

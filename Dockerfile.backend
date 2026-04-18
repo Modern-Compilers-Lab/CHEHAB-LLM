@@ -148,10 +148,12 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # 2. chehab-agent CLI (pydantic-ai + provider SDKs). No uv.lock, so we resolve
 #    against pyproject.toml via `uv pip compile` — same pyproject produces the
 #    same pins, so the deps layer stays cached until pyproject changes.
+#    The `smt` extra pulls in z3-solver, which the verifier uses to prove
+#    VecLang rewrite equivalence (without it, smt_ok always reports null).
 COPY chehab-llm/agent/pyproject.toml /app/chehab-llm/agent/
 RUN --mount=type=cache,target=/root/.cache/uv \
     cd /app/chehab-llm/agent \
- && uv pip compile pyproject.toml -o /tmp/agent.txt \
+ && uv pip compile --extra smt pyproject.toml -o /tmp/agent.txt \
  && uv pip install --system -r /tmp/agent.txt \
  && rm /tmp/agent.txt
 COPY chehab-llm/agent/ /app/chehab-llm/agent/

@@ -1,18 +1,18 @@
 #!/bin/bash
-#SBATCH --job-name=run_codex_fhe_benchmarks_v3
+#SBATCH --job-name=run_codex_fhe_benchmarks_v3_sort_4
 #SBATCH --partition=compute
 #SBATCH --qos=c2
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=128GB
-#SBATCH --time=4-00:00:00
+#SBATCH --time=12:00:00
 #SBATCH --export=ALL
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=ylm5958@nyu.edu,kb5253@nyu.edu
 
 #
-# SLURM job: run_codex_fhe_benchmarks_v3
+# SLURM job: run_codex_fhe_benchmarks_v3_sort_4
 #
 # Runs scripts/run_all_vs_egraph_rl_benchmarks.py against the codex
 # (raw v3) results JSON so the CHEHAB veclang_runtime + he_template
@@ -42,7 +42,7 @@ fi
 export LOG_BASE_DIR="$PROJECT_ROOT/logs"
 export REPO_ROOT
 
-mkdir -p "$PROJECT_ROOT/logs/jobs/run_codex_fhe_benchmarks_v3"
+mkdir -p "$PROJECT_ROOT/logs/jobs/run_codex_fhe_benchmarks_v3_sort_4"
 
 if [[ ! -d "$PROJECT_ROOT" ]]; then
     echo "ERROR: Project root not found: $PROJECT_ROOT"
