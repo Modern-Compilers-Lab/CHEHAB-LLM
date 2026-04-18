@@ -23,6 +23,8 @@ import {
   openAgentStream,
   cancelAgentStream,
   type AgentStreamEvent,
+  type WorkflowVerified,
+  type WorkflowExecution,
 } from "@/lib/stream";
 
 export type StreamStatus =
@@ -44,17 +46,49 @@ export interface ToolCallRecord {
   status: "running" | "completed" | "error";
 }
 
+/**
+ * Per-iteration bucket for Loop-2 workflow events. Built as the stream
+ * arrives so the UI can show each iteration's proposer output, verification
+ * verdicts, and measurements live.
+ */
+export interface IterationRecord {
+  iteration: number;
+  ofTotal: number;
+  proposerStarted: boolean;
+  proposedCount: number | null;
+  verified: Array<{ index: number; verified: WorkflowVerified; measured?: WorkflowExecution | null; measureError?: string | null }>;
+  rejected: Array<{ index: number; verified: WorkflowVerified }>;
+  closed: boolean;
+  closeReason?: string;
+  error?: string;
+}
+
+export interface WorkflowState {
+  baseline: { expression: string; objective: unknown; execution: unknown } | null;
+  iterations: IterationRecord[];
+  selection: { choiceIndex: number; chosenExpression: string; rationale: string; error?: string } | null;
+  result: { chosenExpression: string; verifiedCount: number; rejectedCount: number; iterations: number } | null;
+}
+
 export interface UseAgentStreamResult {
   status: StreamStatus;
   requestId: string | null;
   answer: string;
   thinking: string;
   toolCalls: ToolCallRecord[];
+  workflow: WorkflowState;
   errorMessage: string | null;
   start: (path: string, body: unknown) => void;
   stop: () => void;
   reset: () => void;
 }
+
+const emptyWorkflow: WorkflowState = {
+  baseline: null,
+  iterations: [],
+  selection: null,
+  result: null,
+};
 
 export function useAgentStream(): UseAgentStreamResult {
   const [status, setStatus] = useState<StreamStatus>("idle");
@@ -62,6 +96,7 @@ export function useAgentStream(): UseAgentStreamResult {
   const [answer, setAnswer] = useState("");
   const [thinking, setThinking] = useState("");
   const [toolCalls, setToolCalls] = useState<ToolCallRecord[]>([]);
+  const [workflow, setWorkflow] = useState<WorkflowState>(emptyWorkflow);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Per-stream mutable state. Keeping these in refs means token bursts do
@@ -70,6 +105,7 @@ export function useAgentStream(): UseAgentStreamResult {
   const thinkingBuf = useRef("");
   const toolCallsMap = useRef<Map<string, ToolCallRecord>>(new Map());
   const toolCallsOrder = useRef<string[]>([]);
+  const workflowRef = useRef<WorkflowState>(emptyWorkflow);
   const abortRef = useRef<AbortController | null>(null);
   const rafScheduled = useRef<boolean>(false);
   const requestIdRef = useRef<string | null>(null);
@@ -92,7 +128,33 @@ export function useAgentStream(): UseAgentStreamResult {
         .map((id) => toolCallsMap.current.get(id))
         .filter((r): r is ToolCallRecord => r !== undefined);
       setToolCalls(ordered);
+      // Workflow snapshot: shallow-copy the ref so React sees a new value.
+      setWorkflow({
+        baseline: workflowRef.current.baseline,
+        iterations: workflowRef.current.iterations.map((it) => ({ ...it, verified: [...it.verified], rejected: [...it.rejected] })),
+        selection: workflowRef.current.selection,
+        result: workflowRef.current.result,
+      });
     });
+  }, []);
+
+  const ensureIteration = useCallback((iteration: number, ofTotal: number): IterationRecord => {
+    const existing = workflowRef.current.iterations.find((it) => it.iteration === iteration);
+    if (existing) {
+      if (existing.ofTotal === 0 && ofTotal > 0) existing.ofTotal = ofTotal;
+      return existing;
+    }
+    const rec: IterationRecord = {
+      iteration,
+      ofTotal,
+      proposerStarted: false,
+      proposedCount: null,
+      verified: [],
+      rejected: [],
+      closed: false,
+    };
+    workflowRef.current.iterations.push(rec);
+    return rec;
   }, []);
 
   const reset = useCallback(() => {
@@ -102,10 +164,17 @@ export function useAgentStream(): UseAgentStreamResult {
     thinkingBuf.current = "";
     toolCallsMap.current = new Map();
     toolCallsOrder.current = [];
+    workflowRef.current = {
+      baseline: null,
+      iterations: [],
+      selection: null,
+      result: null,
+    };
     requestIdRef.current = null;
     setAnswer("");
     setThinking("");
     setToolCalls([]);
+    setWorkflow(emptyWorkflow);
     setErrorMessage(null);
     setRequestId(null);
     setStatus("idle");
@@ -183,6 +252,91 @@ export function useAgentStream(): UseAgentStreamResult {
             }
             break;
           }
+          case "baseline": {
+            workflowRef.current.baseline = {
+              expression: ev.expression,
+              objective: ev.objective,
+              execution: ev.execution,
+            };
+            scheduleFlush();
+            break;
+          }
+          case "iteration_start": {
+            ensureIteration(ev.iteration, ev.of_total);
+            scheduleFlush();
+            break;
+          }
+          case "proposer_start": {
+            const it = ensureIteration(ev.iteration, 0);
+            it.proposerStarted = true;
+            scheduleFlush();
+            break;
+          }
+          case "proposer_candidates": {
+            const it = ensureIteration(ev.iteration, 0);
+            it.proposedCount = ev.count;
+            scheduleFlush();
+            break;
+          }
+          case "candidate_proposed": {
+            // nothing to record yet; verified/rejected carries the useful payload.
+            break;
+          }
+          case "candidate_verified": {
+            const it = ensureIteration(ev.iteration, 0);
+            it.verified.push({ index: ev.index, verified: ev.verified });
+            scheduleFlush();
+            break;
+          }
+          case "candidate_rejected": {
+            const it = ensureIteration(ev.iteration, 0);
+            it.rejected.push({ index: ev.index, verified: ev.verified });
+            scheduleFlush();
+            break;
+          }
+          case "candidate_measured": {
+            const it = ensureIteration(ev.iteration, 0);
+            const row = it.verified.find((r) => r.index === ev.index);
+            if (row) {
+              row.measured = ev.execution;
+              row.measureError = ev.execution_error;
+            }
+            scheduleFlush();
+            break;
+          }
+          case "iteration_end": {
+            const it = ensureIteration(ev.iteration, 0);
+            it.closed = true;
+            it.closeReason = ev.reason;
+            it.error = ev.error;
+            scheduleFlush();
+            break;
+          }
+          case "selection_start": {
+            // No-op; rendered as "Selecting best candidate…" when selection is null
+            // but status is still streaming.
+            break;
+          }
+          case "selection": {
+            workflowRef.current.selection = {
+              choiceIndex: ev.choice_index,
+              chosenExpression: ev.chosen_expression,
+              rationale: ev.rationale,
+              error: ev.error,
+            };
+            scheduleFlush();
+            break;
+          }
+          case "result": {
+            workflowRef.current.result = {
+              chosenExpression: ev.chosen_expression,
+              verifiedCount: ev.verified_count,
+              rejectedCount: ev.rejected_count,
+              iterations: ev.iterations,
+            };
+            scheduleFlush();
+            break;
+          }
           case "error": {
             setErrorMessage(ev.message);
             setStatus("error");
@@ -228,6 +382,7 @@ export function useAgentStream(): UseAgentStreamResult {
     answer,
     thinking,
     toolCalls,
+    workflow,
     errorMessage,
     start,
     stop,

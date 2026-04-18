@@ -17,6 +17,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -681,6 +683,251 @@ async def stream_explain(req: StreamExplainRequest, request: Request) -> Streami
     async def _gen() -> Any:
         async for chunk in stream_iter(
             agent_name="explainer",
+            request_id=req.request_id,
+            produce=_produce,
+            is_client_disconnected=_is_disconnected,
+        ):
+            yield chunk
+
+    return StreamingResponse(_gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+
+class StreamOptimizeLlmRequest(BaseModel):
+    expression: str
+    slot_count: int = 4
+    model: str | None = None
+    max_iterations: int = 2
+    max_candidates: int = 5
+    use_smt: bool = True
+    measure_execution: bool = True
+    request_id: str | None = None
+
+
+@router.post("/stream/optimize-llm")
+async def stream_optimize_llm(
+    req: StreamOptimizeLlmRequest, request: Request
+) -> StreamingResponse:
+    """Stream the Loop 2 optimize-llm workflow.
+
+    Emits the full SSE set plus workflow-specific events (see
+    ``chehab_agent.workflows.optimize_llm`` docstring):
+    ``baseline``, ``iteration_start``, ``proposer_start``,
+    ``proposer_candidates``, ``candidate_proposed``, ``candidate_verified``,
+    ``candidate_rejected``, ``candidate_measured``, ``iteration_end``,
+    ``selection_start``, ``selection``, ``result``. The ``token`` /
+    ``thinking`` / ``tool_call`` family is omitted here because Loop 2
+    makes multiple LLM calls - per-call token streams would collide. The
+    UI renders from workflow events instead.
+    """
+    if not any(
+        os.environ.get(k)
+        for k in (
+            "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY",
+            "GEMINI_API_KEY", "OPENROUTER_API_KEY",
+        )
+    ):
+        async def _err():
+            async def _produce(_cancel):
+                yield ("error", {"message": "No LLM provider API key configured.", "kind": "config"})
+            async for chunk in stream_iter(
+                agent_name="optimize_llm",
+                request_id=req.request_id,
+                produce=_produce,
+            ):
+                yield chunk
+        return StreamingResponse(_err(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+    _ensure_agent_on_path()
+    from chehab_agent.mcp_client import build_chehab_mcp_server  # noqa: WPS433
+    from chehab_agent.settings import Settings  # noqa: WPS433
+    from chehab_agent.workflows.optimize_llm import (  # noqa: WPS433
+        LLMOptimizeParams,
+        optimize_expression_llm,
+    )
+
+    settings = Settings(model=req.model or Settings().model)
+    mcp = build_chehab_mcp_server(settings)
+    params = LLMOptimizeParams(
+        slot_count=req.slot_count,
+        max_iterations=req.max_iterations,
+        max_candidates_per_iteration=req.max_candidates,
+        use_smt=req.use_smt,
+        measure_execution=req.measure_execution,
+    )
+
+    async def _produce(cancel_event):
+        # Producer pattern: run the workflow in a task that emits via an
+        # asyncio.Queue the producer iterates. Queue-based bridge so the
+        # hook is sync-appending while the SSE generator drains at its
+        # own pace. Size-bounded so a runaway workflow can't blow memory.
+        queue: asyncio.Queue[tuple[str, dict] | None] = asyncio.Queue(maxsize=256)
+
+        async def event_hook(kind: str, payload: dict) -> None:
+            if cancel_event.is_set():
+                return
+            await queue.put((kind, payload))
+
+        async def run_workflow() -> None:
+            try:
+                async with mcp:
+                    # Race against cancel_event: if the caller cancels we
+                    # abandon the workflow without waiting for completion.
+                    work = asyncio.create_task(
+                        optimize_expression_llm(
+                            mcp,
+                            req.expression,
+                            params=params,
+                            settings=settings,
+                            model=req.model,
+                            event_hook=event_hook,
+                        )
+                    )
+                    cancel_wait = asyncio.create_task(cancel_event.wait())
+                    done, pending = await asyncio.wait(
+                        {work, cancel_wait},
+                        return_when=asyncio.FIRST_COMPLETED,
+                    )
+                    if cancel_wait in done and work in pending:
+                        work.cancel()
+                        try:
+                            await work
+                        except (asyncio.CancelledError, Exception):  # noqa: BLE001
+                            pass
+                    else:
+                        cancel_wait.cancel()
+            except Exception as exc:  # noqa: BLE001
+                await queue.put(("error", {"message": str(exc), "kind": exc.__class__.__name__}))
+            finally:
+                await queue.put(None)  # sentinel: workflow done
+
+        worker = asyncio.create_task(run_workflow())
+        try:
+            while True:
+                item = await queue.get()
+                if item is None:
+                    break
+                yield item
+        finally:
+            if not worker.done():
+                worker.cancel()
+                try:
+                    await worker
+                except (asyncio.CancelledError, Exception):  # noqa: BLE001
+                    pass
+
+    async def _is_disconnected() -> bool:
+        return await request.is_disconnected()
+
+    async def _gen():
+        async for chunk in stream_iter(
+            agent_name="optimize_llm",
+            request_id=req.request_id,
+            produce=_produce,
+            is_client_disconnected=_is_disconnected,
+        ):
+            yield chunk
+
+    return StreamingResponse(_gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+
+class StreamRunAgenticRequest(BaseModel):
+    provider: str = "claude"
+    benchmark: str
+    expression: str
+    model: str | None = None
+    prompt_template: str | None = None     # caller may override the default prompt
+    timeout_seconds: int = 1800
+    full_auto: bool = True
+    extra_args: list[str] = []
+    request_id: str | None = None
+
+
+@router.get("/stream/providers")
+async def stream_providers() -> dict[str, Any]:
+    """List available provider adapters for the UI picker."""
+    from ..providers import list_adapters  # local import to avoid circulars
+    return {"providers": list_adapters()}
+
+
+@router.post("/stream/run-agentic")
+async def stream_run_agentic(
+    req: StreamRunAgenticRequest, request: Request
+) -> StreamingResponse:
+    """Stream a CLI-based provider run (claude / codex / opencode / fhe-evolve).
+
+    The adapter's ``parse_stdout_line`` / ``parse_stderr_line`` produce the
+    same SSE event vocabulary as the in-process agent stream, so the UI
+    renders every provider with one component.
+
+    Cancellation uses the shared ``AbortController`` + ``/stream/cancel``
+    primitives. On cancel the runner SIGTERMs the child subprocess and
+    SIGKILLs after a 3 s grace period.
+    """
+    from ..providers import UnknownProviderError, get_adapter  # local import
+    from ..providers.runner import make_default_context, run_provider_stream
+
+    # Resolve provider or fail with a first-frame error event (not a 500).
+    try:
+        adapter = get_adapter(req.provider)
+    except UnknownProviderError as exc:
+        async def _err():
+            async def _produce(_cancel):
+                yield ("error", {"message": str(exc), "kind": "unknown_provider"})
+            async for chunk in stream_iter(
+                agent_name=f"agentic:{req.provider}",
+                request_id=req.request_id,
+                produce=_produce,
+            ):
+                yield chunk
+        return StreamingResponse(_err(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+    # Load the default prompt template when none was supplied. We reuse
+    # the claude optimizer prompt that scripts/run_agentic_fhe_benchmarks.py
+    # uses so behaviour matches the batch runner.
+    prompt_template = req.prompt_template
+    if prompt_template is None:
+        tpl_path = WORKSPACE_ROOT / "scripts" / "claude_fhe_optimizer_prompt.txt"
+        if tpl_path.exists():
+            tpl = tpl_path.read_text(encoding="utf-8")
+            prompt_template = tpl.format(
+                benchmark_name=req.benchmark,
+                expression=req.expression,
+                think_char_cap=4000,
+            )
+        else:
+            prompt_template = (
+                f"Benchmark: {req.benchmark}\nExpression: {req.expression}\n"
+                "Please optimize this VecLang expression."
+            )
+
+    # The workdir agrees with scripts/run_agentic_fhe_benchmarks.py default.
+    workdir = WORKSPACE_ROOT / "chehab-llm" / "agentic-approach"
+    if not workdir.exists():
+        workdir = WORKSPACE_ROOT
+
+    ctx = make_default_context(
+        benchmark_name=req.benchmark,
+        expression=req.expression,
+        workdir=workdir,
+        prompt_template=prompt_template,
+        model=req.model,
+        extra_args=tuple(req.extra_args),
+        full_auto=req.full_auto,
+        timeout_seconds=req.timeout_seconds,
+    )
+
+    async def _produce(cancel):
+        async for ev in run_provider_stream(adapter, ctx, cancel_event=cancel):
+            if cancel.is_set():
+                break
+            yield ev
+
+    async def _is_disconnected() -> bool:
+        return await request.is_disconnected()
+
+    async def _gen():
+        async for chunk in stream_iter(
+            agent_name=f"agentic:{req.provider}",
             request_id=req.request_id,
             produce=_produce,
             is_client_disconnected=_is_disconnected,

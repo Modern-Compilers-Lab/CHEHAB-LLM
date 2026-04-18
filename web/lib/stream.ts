@@ -22,7 +22,74 @@ export type AgentStreamEvent =
     }
   | { type: "tool_result"; id: string; result: unknown; error: string | null }
   | { type: "error"; message: string; kind: string }
-  | { type: "done"; reason: "completed" | "cancelled" | "error" };
+  | { type: "done"; reason: "completed" | "cancelled" | "error" }
+  // --- Loop-2 workflow events (optimize-llm) ---
+  | { type: "baseline"; expression: string; objective: unknown; execution: unknown }
+  | { type: "iteration_start"; iteration: number; of_total: number }
+  | { type: "proposer_start"; iteration: number }
+  | { type: "proposer_candidates"; iteration: number; count: number }
+  | { type: "candidate_proposed"; iteration: number; index: number; expression: string }
+  | { type: "candidate_verified"; iteration: number; index: number; verified: WorkflowVerified }
+  | { type: "candidate_rejected"; iteration: number; index: number; verified: WorkflowVerified }
+  | {
+      type: "candidate_measured";
+      iteration: number;
+      index: number;
+      expression: string;
+      execution: WorkflowExecution | null;
+      execution_error: string | null;
+    }
+  | {
+      type: "iteration_end";
+      iteration: number;
+      verified_count: number;
+      rejected_count: number;
+      error?: string;
+      reason?: string;
+    }
+  | { type: "selection_start"; total_verified: number }
+  | {
+      type: "selection";
+      choice_index: number;
+      chosen_expression: string;
+      rationale: string;
+      error?: string;
+    }
+  | {
+      type: "result";
+      chosen_expression: string;
+      verified_count: number;
+      rejected_count: number;
+      iterations: number;
+    };
+
+export interface WorkflowObjective {
+  multiplicative_depth: number;
+  total_ops: number;
+  num_muls: number;
+  num_adds: number;
+  num_rotates: number;
+  tree_depth: number;
+  num_symbols: number;
+}
+
+export interface WorkflowExecution {
+  execution_time_ms: number | null;
+  remaining_noise_budget: number | null;
+  multiplicative_depth: number | null;
+}
+
+export interface WorkflowVerified {
+  expression: string;
+  source: string;
+  parse_ok: boolean;
+  random_testing_ok: boolean;
+  smt_ok: boolean | null;
+  notes: string | null;
+  execution_error: string | null;
+  objective: WorkflowObjective | null;
+  execution: WorkflowExecution | null;
+}
 
 export interface OpenStreamOptions {
   path: string;                         // absolute path like /api/agent/stream/explain
@@ -181,6 +248,78 @@ function toAgentEvent(frame: ParsedFrame): AgentStreamEvent | null {
             : "completed",
       };
     }
+    case "baseline":
+      return {
+        type: "baseline",
+        expression: String(d.expression ?? ""),
+        objective: d.objective,
+        execution: d.execution,
+      };
+    case "iteration_start":
+      return {
+        type: "iteration_start",
+        iteration: Number(d.iteration ?? 0),
+        of_total: Number(d.of_total ?? 0),
+      };
+    case "proposer_start":
+      return { type: "proposer_start", iteration: Number(d.iteration ?? 0) };
+    case "proposer_candidates":
+      return {
+        type: "proposer_candidates",
+        iteration: Number(d.iteration ?? 0),
+        count: Number(d.count ?? 0),
+      };
+    case "candidate_proposed":
+      return {
+        type: "candidate_proposed",
+        iteration: Number(d.iteration ?? 0),
+        index: Number(d.index ?? 0),
+        expression: String(d.expression ?? ""),
+      };
+    case "candidate_verified":
+    case "candidate_rejected":
+      return {
+        type: frame.event === "candidate_verified" ? "candidate_verified" : "candidate_rejected",
+        iteration: Number(d.iteration ?? 0),
+        index: Number(d.index ?? 0),
+        verified: d.verified as WorkflowVerified,
+      };
+    case "candidate_measured":
+      return {
+        type: "candidate_measured",
+        iteration: Number(d.iteration ?? 0),
+        index: Number(d.index ?? 0),
+        expression: String(d.expression ?? ""),
+        execution: (d.execution ?? null) as WorkflowExecution | null,
+        execution_error: d.execution_error == null ? null : String(d.execution_error),
+      };
+    case "iteration_end":
+      return {
+        type: "iteration_end",
+        iteration: Number(d.iteration ?? 0),
+        verified_count: Number(d.verified_count ?? 0),
+        rejected_count: Number(d.rejected_count ?? 0),
+        error: d.error == null ? undefined : String(d.error),
+        reason: d.reason == null ? undefined : String(d.reason),
+      };
+    case "selection_start":
+      return { type: "selection_start", total_verified: Number(d.total_verified ?? 0) };
+    case "selection":
+      return {
+        type: "selection",
+        choice_index: Number(d.choice_index ?? 0),
+        chosen_expression: String(d.chosen_expression ?? ""),
+        rationale: String(d.rationale ?? ""),
+        error: d.error == null ? undefined : String(d.error),
+      };
+    case "result":
+      return {
+        type: "result",
+        chosen_expression: String(d.chosen_expression ?? ""),
+        verified_count: Number(d.verified_count ?? 0),
+        rejected_count: Number(d.rejected_count ?? 0),
+        iterations: Number(d.iterations ?? 0),
+      };
     default:
       return null;
   }

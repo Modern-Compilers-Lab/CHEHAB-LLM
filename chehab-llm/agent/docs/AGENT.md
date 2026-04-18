@@ -804,19 +804,173 @@ tokens arrive live.
   don't care about tokens (CLI, tests, batch jobs) keep their JSON
   contract.
 
-### Not yet streamed (follow-ups)
+### Loop 2 (`optimize-llm`) streaming — workflow events
 
-- `optimize-llm` (Loop 2) — wraps a workflow (proposer → verify →
-  measure → select), not a single LLM call. Needs a richer event
-  schema with iteration boundaries (`iteration_start`,
-  `candidate_verified`, etc.). Current batch endpoint still works;
-  streaming is additive.
-- `classify` — short structured output; streaming adds little UX
-  value over the existing ~1-2 s batch call.
+`POST /api/agent/stream/optimize-llm` streams the Loop-2 workflow with
+a **richer event schema** because the workflow makes multiple LLM
+calls — per-call token streams would collide, so we emit workflow
+*milestones* instead:
+
+| Event | Payload |
+| --- | --- |
+| `baseline` | `{expression, objective, execution}` |
+| `iteration_start` | `{iteration, of_total}` |
+| `proposer_start` | `{iteration}` |
+| `proposer_candidates` | `{iteration, count}` |
+| `candidate_proposed` | `{iteration, index, expression}` |
+| `candidate_verified` | `{iteration, index, verified: {parse_ok, random_testing_ok, smt_ok, objective, execution, …}}` |
+| `candidate_rejected` | `{iteration, index, verified}` |
+| `candidate_measured` | `{iteration, index, expression, execution, execution_error}` |
+| `iteration_end` | `{iteration, verified_count, rejected_count, error?, reason?}` |
+| `selection_start` | `{total_verified}` |
+| `selection` | `{choice_index, chosen_expression, rationale, error?}` |
+| `result` | `{chosen_expression, verified_count, rejected_count, iterations}` |
+
+The workflow in
+[chehab-llm/agent/chehab_agent/workflows/optimize_llm.py](../chehab_agent/workflows/optimize_llm.py)
+takes an `event_hook: Callable[[str, dict], Awaitable[None]]`
+parameter; the streaming endpoint wraps this hook around an
+`asyncio.Queue` that drains into the SSE producer. The hook is
+error-isolated — a buggy observer never corrupts an optimization run.
+
+UI: the client hook `useAgentStream` exposes a parallel `workflow`
+state (baseline, iterations with verified + rejected arrays,
+selection, result). The
+[StreamingWorkflow](../../../web/components/solutions/1-mcp/streaming-workflow.tsx)
+component renders:
+
+- Baseline card with objective + execution metrics.
+- Per-iteration accordion with proposer progress + verified candidates
+  (expanded) + rejected candidates (collapsed) + verification badges
+  (parse/random/SMT) + live execution metrics as they arrive.
+- Selection banner with the LLM's rationale.
+- Final result card with chosen expression + counts.
 
 ---
 
-## 15. Known limits
+## 15. Multi-provider streaming (fhe-agentic)
+
+Beyond the in-process PydanticAI agent, the website also streams
+**CLI-based** providers (Claude Code, Codex, OpenCode) and the
+Python-based **fhe-evolve** runner behind a unified provider-adapter
+registry at
+[web/server/providers/](../../../web/server/providers/).
+
+### Provider adapter protocol
+
+Each adapter in `web/server/providers/` implements
+:class:`ProviderAdapter`:
+
+- `name` / `label` / `default_model` / `supports_mcp` — metadata for
+  the UI picker.
+- `check_available()` — raises `AdapterUnavailable` when the CLI is
+  missing (caught by the endpoint and surfaced as a first-frame
+  `error` event, not a 500).
+- `build_command(ctx) -> SpawnedProcess` — composes the subprocess
+  invocation for this run. `ctx` carries the benchmark name,
+  expression, workdir, prompt template, model override, etc.
+- `parse_stdout_line(line, scratch)` and
+  `parse_stderr_line(line, scratch)` — convert native output lines
+  into SSE event tuples. `scratch` is a per-run dict the adapter owns
+  (e.g. for cross-line tool-call correlation).
+- `retry_markers` / `fatal_markers` — stderr substring lists for
+  transient-vs-fatal classification.
+
+### Registered adapters
+
+| Name | CLI | Stream format | Notes |
+| --- | --- | --- | --- |
+| `claude` | `claude -p --output-format stream-json` | NDJSON per event (system / assistant / user / result) | Rich: text, thinking, tool_use, tool_result mapped 1:1 to our SSE events. Mirrors `scripts/run_agentic_fhe_benchmarks.py`. |
+| `codex` | `codex exec --cd … --full-auto` | Plain text + occasional JSON fragments | Parser extracts `tool_call:` markers and JSON `{result}` fragments; everything else goes out as `token` deltas. Mirrors `scripts/run_codex_fhe_benchmarks.py`. |
+| `opencode` | `opencode run` | Same as codex | Reuses the Codex line parser; the OpenCode CLI's format is close enough. |
+| `fhe-evolve` | `python -m fhe_evolve.cli` | Python progress lines | Each `[gen N/M]` line surfaces as a `thinking` delta; `best=…` lines as `tool_result`. |
+
+### Streaming endpoint
+
+`POST /api/agent/stream/run-agentic` body:
+
+```
+{
+  "provider": "claude" | "codex" | "opencode" | "fhe-evolve",
+  "benchmark": string,
+  "expression": string,
+  "model": string | null,
+  "prompt_template": string | null,
+  "timeout_seconds": int (default 1800),
+  "full_auto": bool (default true),
+  "extra_args": string[],
+  "request_id": string | null
+}
+```
+
+`GET /api/agent/stream/providers` returns
+`{providers: [{name, label, default_model, supports_mcp}]}` for the UI
+picker.
+
+### Subprocess lifecycle
+
+The runner ([web/server/providers/runner.py](../../../web/server/providers/runner.py))
+uses `asyncio.create_subprocess_exec` so stdout + stderr are
+non-blocking pipes. Two pump coroutines feed a bounded asyncio queue;
+the main generator drains the queue, dispatching each line through
+the adapter. On cancel it:
+
+1. emits a `__EOF__` sentinel so the generator exits its read loop,
+2. SIGTERMs the child,
+3. `wait`s up to 3 s,
+4. SIGKILLs if still alive.
+
+The full stderr is accumulated; on non-zero exit a single `error`
+SSE event is emitted with a `kind` of `provider_exit_transient` or
+`provider_exit_provider` depending on whether any of the adapter's
+`retry_markers` matched — the UI uses this to decide whether to offer
+a retry button.
+
+### Custom backend logic per provider
+
+Adding a new provider: drop a new module under
+`web/server/providers/` with an adapter class, then
+`register_adapter(MyAdapter())` at module scope. The `__init__.py`
+imports all modules so registration happens automatically. An adapter
+can override:
+
+- **command shape** (CLI args, stdin vs file prompt),
+- **line parsing** (NDJSON vs plain text vs regex),
+- **error classification** (retry markers, fatal markers),
+- **session initialization** (via a `check_available` side effect,
+  e.g. setting `base_url` for an OpenRouter-backed SDK).
+
+The four built-in adapters are each ~100 lines; the scripts under
+[scripts/](../../../scripts/) remain the reference for end-to-end
+batch runs and provide the exact command shapes the adapters mirror.
+
+### Frontend integration
+
+The `3-agentic` solution page exposes a **Provider** dropdown
+(populated from `listProviders()`) and uses the streaming endpoint
+when the user clicks a benchmark in `live` mode. The live output is
+rendered with the shared `StreamingAnswer` component (tokens,
+thinking, tool calls, Stop button) — the same component used for the
+explainer — because the provider adapters normalise to one event
+vocabulary.
+
+### Robustness
+
+- **Spawn errors** become a first-frame `error` event; the client
+  renders a clear message and offers a retry.
+- **Missing CLI** raises `AdapterUnavailable` → same path.
+- **Unknown provider** → first-frame `error` with
+  `kind: "unknown_provider"`.
+- **Idle stderr / no output** still flushes `: ping` keepalives every
+  15 s from the outer `stream_iter`, so proxies don't close idle
+  streams during compile steps that produce no chatter.
+- **Bounded backpressure** — the stdout / stderr pump queue caps at
+  1024 items; a runaway provider can't exhaust memory before the
+  consumer catches up.
+
+---
+
+## 16. Known limits
 
 - **No compiler-flag sweeps inside Loop 2.** The VecLang runtime
   hardcodes `vectorize_code=1, window=0, call_quantifier=1, cse=1,
@@ -840,7 +994,7 @@ tokens arrive live.
 
 ---
 
-## 16. Glossary
+## 17. Glossary
 
 - **VecLang** — Chehab's S-expression IR for FHE computation. Canonical
   grammar in [egraphs/src/veclang.rs](../../../egraphs/src/veclang.rs),
@@ -859,7 +1013,7 @@ tokens arrive live.
 
 ---
 
-## 17. File inventory (authoritative)
+## 18. File inventory (authoritative)
 
 - Prompts: [../chehab_agent/prompts/](../chehab_agent/prompts/)
 - LLM agents: [../chehab_agent/llm/](../chehab_agent/llm/)
@@ -869,8 +1023,10 @@ tokens arrive live.
 - Web client: [../../../web/lib/api.ts](../../../web/lib/api.ts)
 - SSE primitive: [../../../web/server/stream.py](../../../web/server/stream.py)
 - PydanticAI → SSE bridge: [../../../web/server/agent_producer.py](../../../web/server/agent_producer.py)
+- Provider adapter registry: [../../../web/server/providers/](../../../web/server/providers/)
+- Provider subprocess runner: [../../../web/server/providers/runner.py](../../../web/server/providers/runner.py)
 - Client SSE parser: [../../../web/lib/stream.ts](../../../web/lib/stream.ts)
 - Streaming hook: [../../../web/lib/hooks/use-agent-stream.ts](../../../web/lib/hooks/use-agent-stream.ts)
-- Streaming UI: [../../../web/components/solutions/1-mcp/streaming-answer.tsx](../../../web/components/solutions/1-mcp/streaming-answer.tsx)
+- Streaming UI (answer + workflow): [../../../web/components/solutions/1-mcp/](../../../web/components/solutions/1-mcp/)
 - This doc: [AGENT.md](AGENT.md)
 - Per-module details: [../DESIGN.md](../DESIGN.md)

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from typing import Any, Awaitable, Callable
 
 from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPServerStdio
@@ -40,6 +41,20 @@ from chehab_agent.models import ConfigSpec
 from chehab_agent.veclang.objective import compute_objective_metrics
 
 log = logging.getLogger(__name__)
+
+
+# Callback signature for streaming observers. Callers pass an async hook
+# that receives a ``(kind, payload)`` pair for each workflow milestone:
+#
+#   baseline | iteration_start | proposer_start | proposer_candidates |
+#   candidate_proposed | candidate_verified | candidate_rejected |
+#   candidate_measured | iteration_end | selection_start | selection |
+#   result
+#
+# Payloads are JSON-serialisable dicts. The workflow continues regardless
+# of whether the hook crashes (we log + swallow) so observation failures
+# never corrupt an optimization run.
+WorkflowEventHook = Callable[[str, dict[str, Any]], Awaitable[None]]
 
 
 @dataclass(frozen=True)
@@ -106,6 +121,58 @@ async def _measure_execution(
     return cand.metrics, cand.error
 
 
+async def _safe_emit(hook: WorkflowEventHook | None, kind: str, payload: dict[str, Any]) -> None:
+    """Invoke a streaming observer without letting its crashes derail the run."""
+    if hook is None:
+        return
+    try:
+        await hook(kind, payload)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("loop2 event hook crashed on %r: %s", kind, exc)
+
+
+def _verified_payload(v: VerifiedCandidate) -> dict[str, Any]:
+    """Minimal JSON-serialisable view of a VerifiedCandidate for the stream.
+
+    Keeps payloads bounded; the full object is available in the final
+    ``result`` event. We preserve enough fields for the UI to render a row
+    with verification + metrics without a second round-trip.
+    """
+    o = v.objective
+    e = v.execution
+    return {
+        "expression": v.expression,
+        "source": v.source,
+        "parse_ok": v.parse_ok,
+        "random_testing_ok": v.random_testing_ok,
+        "smt_ok": v.smt_ok,
+        "notes": v.verification_notes,
+        "execution_error": getattr(v, "execution_error", None),
+        "objective": (
+            {
+                "multiplicative_depth": o.multiplicative_depth,
+                "total_ops": o.total_ops,
+                "num_muls": o.num_muls,
+                "num_adds": o.num_adds,
+                "num_rotates": o.num_rotates,
+                "tree_depth": o.tree_depth,
+                "num_symbols": o.num_symbols,
+            }
+            if o
+            else None
+        ),
+        "execution": (
+            {
+                "execution_time_ms": e.execution_time_ms,
+                "remaining_noise_budget": e.remaining_noise_budget,
+                "multiplicative_depth": e.multiplicative_depth,
+            }
+            if e
+            else None
+        ),
+    }
+
+
 async def optimize_expression_llm(
     mcp: MCPServerStdio,
     expression: str,
@@ -115,12 +182,21 @@ async def optimize_expression_llm(
     selector_agent: Agent | None = None,
     settings: Settings | None = None,
     model: str | None = None,
+    event_hook: WorkflowEventHook | None = None,
 ) -> LLMOptimizationResult:
     """Run Loop 2 end-to-end, returning an ``LLMOptimizationResult``.
 
     Both agents are optional — if omitted we build them here using ``settings``
     / ``model``. This lets callers share one ``Agent`` across many expressions
     (saves warm-up latency) or test with mock agents.
+
+    ``event_hook`` (optional) receives workflow milestones for streaming UIs.
+    Event ``kind`` values: ``baseline``, ``iteration_start``,
+    ``proposer_start``, ``proposer_candidates``, ``candidate_proposed``,
+    ``candidate_verified``, ``candidate_rejected``, ``candidate_measured``,
+    ``iteration_end``, ``selection_start``, ``selection``, ``result``.
+    The workflow swallows hook exceptions so observation failures never
+    corrupt the run.
     """
     params = params or LLMOptimizeParams()
     settings = settings or Settings()
@@ -141,13 +217,31 @@ async def optimize_expression_llm(
         expression, objective=baseline_objective, execution=baseline_execution
     )
 
+    await _safe_emit(
+        event_hook,
+        "baseline",
+        {
+            "expression": expression,
+            "objective": _verified_payload(baseline_verified)["objective"],
+            "execution": _verified_payload(baseline_verified)["execution"],
+        },
+    )
+
     # --- 2. Iterative propose + verify + measure.
     all_verified: list[VerifiedCandidate] = []
     all_rejected: list[VerifiedCandidate] = []
     seen_expressions: set[str] = {expression}
 
     for iteration in range(params.max_iterations):
+        await _safe_emit(
+            event_hook,
+            "iteration_start",
+            {"iteration": iteration, "of_total": params.max_iterations},
+        )
+        iter_verified = 0
+        iter_rejected = 0
         notes = _build_iteration_notes(iteration, all_verified, baseline_verified)
+        await _safe_emit(event_hook, "proposer_start", {"iteration": iteration})
         try:
             raw_candidates = await propose_candidates(
                 expression,
@@ -158,17 +252,47 @@ async def optimize_expression_llm(
             )
         except Exception as exc:  # noqa: BLE001
             log.warning("loop2 iter %d: proposer raised: %s", iteration, exc)
+            await _safe_emit(
+                event_hook,
+                "iteration_end",
+                {
+                    "iteration": iteration,
+                    "verified_count": iter_verified,
+                    "rejected_count": iter_rejected,
+                    "error": str(exc),
+                },
+            )
             break
 
         raw_candidates = raw_candidates[: params.max_candidates_per_iteration]
+        await _safe_emit(
+            event_hook,
+            "proposer_candidates",
+            {"iteration": iteration, "count": len(raw_candidates)},
+        )
         if not raw_candidates:
             log.info("loop2 iter %d: proposer returned 0 candidates", iteration)
+            await _safe_emit(
+                event_hook,
+                "iteration_end",
+                {
+                    "iteration": iteration,
+                    "verified_count": 0,
+                    "rejected_count": 0,
+                    "reason": "empty_proposal",
+                },
+            )
             break
 
-        for raw in raw_candidates:
+        for idx, raw in enumerate(raw_candidates):
             if raw in seen_expressions:
                 continue
             seen_expressions.add(raw)
+            await _safe_emit(
+                event_hook,
+                "candidate_proposed",
+                {"iteration": iteration, "index": idx, "expression": raw},
+            )
 
             verified = await verify_candidate(
                 mcp,
@@ -183,7 +307,19 @@ async def optimize_expression_llm(
             )
             if not (verified.parse_ok and verified.random_testing_ok and verified.smt_ok is not False):
                 all_rejected.append(verified)
+                iter_rejected += 1
+                await _safe_emit(
+                    event_hook,
+                    "candidate_rejected",
+                    {"iteration": iteration, "index": idx, "verified": _verified_payload(verified)},
+                )
                 continue
+
+            await _safe_emit(
+                event_hook,
+                "candidate_verified",
+                {"iteration": iteration, "index": idx, "verified": _verified_payload(verified)},
+            )
 
             if params.measure_execution:
                 exec_metrics, exec_err = await _measure_execution(
@@ -192,12 +328,39 @@ async def optimize_expression_llm(
                 verified = verified.model_copy(
                     update={"execution": exec_metrics, "execution_error": exec_err}
                 )
+                await _safe_emit(
+                    event_hook,
+                    "candidate_measured",
+                    {
+                        "iteration": iteration,
+                        "index": idx,
+                        "expression": raw,
+                        "execution": _verified_payload(verified)["execution"],
+                        "execution_error": exec_err,
+                    },
+                )
             all_verified.append(verified)
+            iter_verified += 1
+
+        await _safe_emit(
+            event_hook,
+            "iteration_end",
+            {
+                "iteration": iteration,
+                "verified_count": iter_verified,
+                "rejected_count": iter_rejected,
+            },
+        )
 
     # --- 3. Agentic final-candidate selection.
     selection: LLMSelection | None = None
     chosen_expression = expression
     if all_verified:
+        await _safe_emit(
+            event_hook,
+            "selection_start",
+            {"total_verified": len(all_verified)},
+        )
         try:
             selection = await select_candidate(
                 baseline_verified,
@@ -207,10 +370,29 @@ async def optimize_expression_llm(
             chosen_expression = _coerce_selection_to_known_expression(
                 selection, baseline_expression=expression, verified=all_verified
             )
+            await _safe_emit(
+                event_hook,
+                "selection",
+                {
+                    "choice_index": selection.choice_index,
+                    "chosen_expression": chosen_expression,
+                    "rationale": selection.rationale,
+                },
+            )
         except Exception as exc:  # noqa: BLE001
             log.warning("loop2: selector raised: %s — returning baseline", exc)
+            await _safe_emit(
+                event_hook,
+                "selection",
+                {
+                    "choice_index": 0,
+                    "chosen_expression": expression,
+                    "rationale": f"Selector crashed: {exc}. Falling back to baseline.",
+                    "error": str(exc),
+                },
+            )
 
-    return LLMOptimizationResult(
+    result = LLMOptimizationResult(
         baseline_expression=expression,
         baseline_objective=baseline_objective,
         baseline_execution=baseline_execution,
@@ -220,6 +402,17 @@ async def optimize_expression_llm(
         chosen_expression=chosen_expression,
         iterations=params.max_iterations,
     )
+    await _safe_emit(
+        event_hook,
+        "result",
+        {
+            "chosen_expression": chosen_expression,
+            "verified_count": len(all_verified),
+            "rejected_count": len(all_rejected),
+            "iterations": params.max_iterations,
+        },
+    )
+    return result
 
 
 def _coerce_selection_to_known_expression(

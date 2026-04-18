@@ -15,11 +15,20 @@ import { ToolCallStep } from "@/components/solutions/3-agentic/tool-call-step";
 import { VerificationPanel, type VerificationResult } from "@/components/solutions/3-agentic/verification-panel";
 import { CompilerFeedbackPanel } from "@/components/solutions/3-agentic/compiler-feedback-panel";
 import { CostBreakdownPanel } from "@/components/solutions/3-agentic/cost-breakdown-panel";
+import { StreamingAnswer } from "@/components/solutions/1-mcp/streaming-answer";
+import { useAgentStream } from "@/lib/hooks/use-agent-stream";
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { useReplay } from "@/lib/hooks/use-replay";
-import { getResult, agentApi } from "@/lib/api";
+import { getResult, agentApi, type ProviderInfo } from "@/lib/api";
 import type { AgenticToolTraceEntry, BenchmarkResult, ChatMessage, ReplayMode } from "@/lib/types";
 import { Card } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 function newMessage(role: ChatMessage["role"], content: string, extras: Partial<ChatMessage> = {}): ChatMessage {
   return {
@@ -39,6 +48,17 @@ export default function Solution3Page() {
   const [input, setInput] = useState("");
   const { data: benchmarks } = useBenchmarks("3-agentic");
 
+  // Provider picker for the streaming live path.
+  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [providerName, setProviderName] = useState<string>("claude");
+  const stream = useAgentStream();
+  useEffect(() => {
+    agentApi
+      .listProviders()
+      .then((r) => setProviders(r.providers))
+      .catch(() => setProviders([]));
+  }, []);
+
   const replay = useReplay<AgenticToolTraceEntry>({
     solution: "3-agentic",
     benchmark: selected,
@@ -51,34 +71,82 @@ export default function Solution3Page() {
     getResult("3-agentic", selected).then(setResult).catch(() => setResult(null));
   }, [selected]);
 
-  const [liveRunning, setLiveRunning] = useState(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
 
-  const runLive = async (name: string) => {
-    setLiveRunning(true);
-    setMessages((prev) => [
-      ...prev,
-      newMessage("assistant", `Running the agentic pipeline on "${name}". This can take several minutes.`),
-    ]);
-    try {
-      const resp = await agentApi.runAgentic(name);
-      setMessages((prev) => [
-        ...prev,
-        newMessage(
-          "assistant",
-          resp.status === "ok"
-            ? `Live run complete (${resp.elapsed_seconds?.toFixed(1)}s).`
-            : `Live run failed: ${resp.error}`,
-        ),
-      ]);
-      if (resp.status === "ok" && resp.result) {
-        setResult(resp.result as unknown as BenchmarkResult);
-      }
-    } catch (e) {
-      const err = e instanceof Error ? e.message : String(e);
-      setMessages((prev) => [...prev, newMessage("assistant", `Error: ${err}`)]);
-    } finally {
-      setLiveRunning(false);
-    }
+  // Push live stream output into the chat as it arrives.
+  useEffect(() => {
+    if (!streamingMsgId) return;
+    const active =
+      stream.status === "connecting" ||
+      stream.status === "thinking" ||
+      stream.status === "streaming";
+    const terminal =
+      stream.status === "completed" ||
+      stream.status === "cancelled" ||
+      stream.status === "error";
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === streamingMsgId
+          ? {
+              ...m,
+              pending: active,
+              content: terminal
+                ? stream.status === "cancelled"
+                  ? "Stopped by user."
+                  : stream.status === "error"
+                    ? `Error: ${stream.errorMessage ?? "unknown"}`
+                    : "Live run complete."
+                : active
+                  ? stream.status === "streaming"
+                    ? "Streaming…"
+                    : "Connecting…"
+                  : m.content,
+              render: (
+                <StreamingAnswer
+                  status={stream.status}
+                  answer={stream.answer}
+                  thinking={stream.thinking}
+                  toolCalls={stream.toolCalls}
+                  errorMessage={stream.errorMessage}
+                  onStop={stream.stop}
+                />
+              ),
+            }
+          : m,
+      ),
+    );
+  }, [
+    streamingMsgId,
+    stream.status,
+    stream.answer,
+    stream.thinking,
+    stream.toolCalls,
+    stream.errorMessage,
+    stream.stop,
+  ]);
+
+  const runLive = (name: string) => {
+    const placeholder = newMessage(
+      "assistant",
+      `Running the ${providerName} provider on "${name}" live…`,
+      { pending: true },
+    );
+    setStreamingMsgId(placeholder.id);
+    setMessages((prev) => [...prev, placeholder]);
+    // Ask the backend to stream the provider run over SSE. The expression
+    // is carried on the BenchmarkSummary payload when available (field
+    // name varies across solutions); fall back to the empty string and
+    // let the provider's prompt template source the expression itself.
+    const bench = benchmarks.find((b) => b.name === name) as
+      | { name: string; expression?: string }
+      | undefined;
+    const expression = bench?.expression ?? "";
+    stream.start("/api/agent/stream/run-agentic", {
+      provider: providerName,
+      benchmark: name,
+      expression,
+      full_auto: true,
+    });
   };
 
   const loadBenchmark = (name: string) => {
@@ -201,6 +269,30 @@ export default function Solution3Page() {
         tagline="Claude Code with tools, compiler feedback, and SMT verification"
         right={
           <>
+            {mode === "live" && (
+              <div className="flex items-center gap-1.5 text-[11px]">
+                <span className="text-muted-foreground">Provider:</span>
+                <Select
+                  value={providerName}
+                  onValueChange={(v) => v && setProviderName(v)}
+                >
+                  <SelectTrigger className="h-7 w-44">
+                    <SelectValue placeholder="Pick provider…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {providers.length === 0 ? (
+                      <SelectItem value="claude">claude</SelectItem>
+                    ) : (
+                      providers.map((p) => (
+                        <SelectItem key={p.name} value={p.name}>
+                          {p.label}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <ModelPill />
             <ModeToggle mode={mode} onChange={setMode} />
           </>

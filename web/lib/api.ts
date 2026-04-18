@@ -205,7 +205,16 @@ export const agentApi = {
     postJson<ClassifyResponse>(`/api/agent/classify`, { message, model }),
   explain: (question: string, model?: string) =>
     postJson<ExplainResponse>(`/api/agent/explain`, { question, model }),
+  listProviders: () =>
+    jsonFetch<{ providers: ProviderInfo[] }>(`/api/agent/stream/providers`),
 };
+
+export interface ProviderInfo {
+  name: string;
+  label: string;
+  default_model: string | null;
+  supports_mcp: boolean;
+}
 
 /**
  * Dispatch an orchestrator decision to the matching specialist endpoint.

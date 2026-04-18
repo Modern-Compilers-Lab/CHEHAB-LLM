@@ -27,9 +27,12 @@ import {
 } from "@/components/solutions/1-mcp/functionality-result";
 import { McpToolCall } from "@/components/solutions/1-mcp/mcp-tool-call";
 import { StreamingAnswer } from "@/components/solutions/1-mcp/streaming-answer";
+import { StreamingWorkflow } from "@/components/solutions/1-mcp/streaming-workflow";
 import { agentApi } from "@/lib/api";
 import { useAgentStream } from "@/lib/hooks/use-agent-stream";
 import type { ChatMessage, ReplayMode } from "@/lib/types";
+
+type StreamMode = "answer" | "workflow";
 
 function newMsg(
   role: ChatMessage["role"],
@@ -52,9 +55,13 @@ export default function Solution1Page() {
   const [running, setRunning] = useState(false);
   const [freeInput, setFreeInput] = useState("");
 
-  // Live SSE stream for the explainer path (token-by-token).
+  // Live SSE stream for the explainer + optimize-llm paths.
   const stream = useAgentStream();
   const [streamingTargetMsgId, setStreamingTargetMsgId] = useState<string | null>(null);
+  // Controls which streaming component to render: the answer variant (for
+  // explainer, token-by-token prose) or the workflow variant (for optimize-llm,
+  // which emits iteration / candidate / selection events, not tokens).
+  const [streamMode, setStreamMode] = useState<StreamMode>("answer");
 
   // Whenever the stream updates, patch the target message's render block
   // so the chat bubble reflects the latest answer / thinking / tool calls.
@@ -81,16 +88,24 @@ export default function Solution1Page() {
           : stream.status === "thinking"
             ? "Thinking…"
             : "Connecting to explainer…",
-      render: (
-        <StreamingAnswer
-          status={stream.status}
-          answer={stream.answer}
-          thinking={stream.thinking}
-          toolCalls={stream.toolCalls}
-          errorMessage={stream.errorMessage}
-          onStop={stream.stop}
-        />
-      ),
+      render:
+        streamMode === "workflow" ? (
+          <StreamingWorkflow
+            status={stream.status}
+            workflow={stream.workflow}
+            errorMessage={stream.errorMessage}
+            onStop={stream.stop}
+          />
+        ) : (
+          <StreamingAnswer
+            status={stream.status}
+            answer={stream.answer}
+            thinking={stream.thinking}
+            toolCalls={stream.toolCalls}
+            errorMessage={stream.errorMessage}
+            onStop={stream.stop}
+          />
+        ),
     });
     if (terminal) {
       setRunning(false);
@@ -100,10 +115,12 @@ export default function Solution1Page() {
     }
   }, [
     streamingTargetMsgId,
+    streamMode,
     stream.status,
     stream.answer,
     stream.thinking,
     stream.toolCalls,
+    stream.workflow,
     stream.errorMessage,
     stream.stop,
   ]);
@@ -188,7 +205,15 @@ export default function Solution1Page() {
           break;
         }
         case "optimize-llm": {
-          const resp = await agentApi.optimizeLlm(values.expression!, {
+          // Streaming path: richer workflow-event render.
+          setStreamMode("workflow");
+          setStreamingTargetMsgId(thinkingId);
+          updateMsg(thinkingId, {
+            pending: true,
+            content: "Connecting to optimize-llm workflow…",
+          });
+          stream.start("/api/agent/stream/optimize-llm", {
+            expression: values.expression,
             slot_count: values.slot_count,
             model: values.model,
             max_iterations: values.max_iterations,
@@ -196,41 +221,20 @@ export default function Solution1Page() {
             use_smt: values.use_smt,
             measure_execution: values.measure_execution,
           });
-          updateMsg(thinkingId, {
-            pending: false,
-            content: resp.status === "ok" ? "LLM optimization complete." : `Error: ${resp.error}`,
-            render: (
-              <div className="flex flex-col gap-2">
-                <McpToolCall
-                  tool="agent.optimize_expression_llm"
-                  args={{
-                    model: values.model,
-                    max_iterations: values.max_iterations,
-                    max_candidates: values.max_candidates,
-                    use_smt: values.use_smt,
-                    measure_execution: values.measure_execution,
-                  }}
-                  status={resp.status === "ok" ? "success" : "error"}
-                />
-                <OptimizeLlmResultCard result={resp} />
-              </div>
-            ),
-          });
-          break;
+          return;
         }
         case "explain-chehab": {
           // Streaming path: drive the answer via SSE so the user sees
           // tokens and tool calls live. The placeholder message is bound
-          // to the stream via `streamingTargetMsgId`; `renderStream`
-          // below updates it every rAF tick.
+          // to the stream via `streamingTargetMsgId`; the useEffect
+          // patches it every rAF tick.
+          setStreamMode("answer");
           setStreamingTargetMsgId(thinkingId);
           updateMsg(thinkingId, { pending: true, content: "Connecting to explainer…" });
           stream.start("/api/agent/stream/explain", {
             question: values.question,
             model: values.model,
           });
-          // Return early - stream status transitions drive UI updates via
-          // the useEffect below. Running flag clears on done/error/cancel.
           return;
         }
       }
@@ -288,6 +292,7 @@ export default function Solution1Page() {
       // Use the streaming endpoint so the user sees tokens live.
       if (decision.decision === "dispatch" && decision.target === "explainer") {
         const payload = decision.payload as { question?: string } | null;
+        setStreamMode("answer");
         setStreamingTargetMsgId(thinkingId);
         updateMsg(thinkingId, {
           pending: true,

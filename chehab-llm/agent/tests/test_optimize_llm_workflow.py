@@ -136,3 +136,112 @@ async def test_loop2_returns_baseline_when_no_candidate_verifies():
     assert result.verified_candidates == []
     assert result.selection is None
     assert result.chosen_expression == baseline
+
+
+async def test_loop2_event_hook_emits_workflow_milestones():
+    """Confirm the streaming event_hook fires the documented milestone set.
+
+    Guards against regressions where a refactor drops (or reorders) events
+    and silently breaks the SSE contract consumed by the website.
+    """
+    from pydantic_ai.models.test import TestModel
+
+    baseline = "(+ a b)"
+    candidate_ok = "(+ b a)"
+    candidate_bad = "(* a b)"
+
+    proposer = build_proposer_agent()
+    selector = build_selector_agent()
+    proposer_model = TestModel(custom_output_args=[candidate_ok, candidate_bad])
+    selector_model = TestModel(
+        custom_output_args=LLMSelection(
+            choice_index=1,
+            chosen_expression=candidate_ok,
+            rationale="faster",
+        )
+    )
+    server = _FakeServer(
+        run_metrics={
+            baseline: {"execution_time_ms": 100.0, "remaining_noise_budget": 30},
+            candidate_ok: {"execution_time_ms": 90.0, "remaining_noise_budget": 30},
+        }
+    )
+
+    events: list[tuple[str, dict]] = []
+
+    async def hook(kind: str, payload: dict) -> None:
+        events.append((kind, payload))
+
+    with proposer.override(model=proposer_model), selector.override(model=selector_model):
+        await optimize_expression_llm(
+            server,  # type: ignore[arg-type]
+            baseline,
+            params=LLMOptimizeParams(
+                measure_execution=True,
+                execution_runs=2,
+                max_iterations=1,
+                max_candidates_per_iteration=5,
+            ),
+            proposer_agent=proposer,
+            selector_agent=selector,
+            event_hook=hook,
+        )
+
+    kinds = [k for k, _ in events]
+    # The 12 canonical event kinds must all appear at least once.
+    expected = {
+        "baseline", "iteration_start", "proposer_start",
+        "proposer_candidates", "candidate_proposed",
+        "candidate_verified", "candidate_rejected",
+        "candidate_measured", "iteration_end",
+        "selection_start", "selection", "result",
+    }
+    missing = expected - set(kinds)
+    assert not missing, f"missing event kinds: {sorted(missing)}; got {kinds}"
+
+    # Ordering invariants the UI depends on.
+    assert kinds.index("baseline") < kinds.index("iteration_start")
+    assert kinds.index("proposer_start") < kinds.index("proposer_candidates")
+    assert kinds.index("iteration_end") < kinds.index("selection_start")
+    assert kinds.index("selection") < kinds.index("result")
+
+    # Payload spot-check: the selection event should carry the chosen idx.
+    sel_payload = next(p for k, p in events if k == "selection")
+    assert sel_payload["choice_index"] == 1
+    assert sel_payload["chosen_expression"] == candidate_ok
+
+
+async def test_loop2_event_hook_errors_do_not_break_run():
+    """A buggy hook must not corrupt the optimization run."""
+    from pydantic_ai.models.test import TestModel
+
+    baseline = "(+ a b)"
+    proposer = build_proposer_agent()
+    selector = build_selector_agent()
+    proposer_model = TestModel(custom_output_args=["(+ b a)"])
+    selector_model = TestModel(
+        custom_output_args=LLMSelection(
+            choice_index=1, chosen_expression="(+ b a)", rationale="ok"
+        )
+    )
+    server = _FakeServer(
+        run_metrics={baseline: {"execution_time_ms": 100.0, "remaining_noise_budget": 30}}
+    )
+
+    async def buggy_hook(_kind: str, _payload: dict) -> None:
+        raise RuntimeError("observer crashed")
+
+    with proposer.override(model=proposer_model), selector.override(model=selector_model):
+        result = await optimize_expression_llm(
+            server,  # type: ignore[arg-type]
+            baseline,
+            params=LLMOptimizeParams(measure_execution=True, max_iterations=1),
+            proposer_agent=proposer,
+            selector_agent=selector,
+            event_hook=buggy_hook,
+        )
+
+    # The run must still complete successfully despite the hook crashing
+    # on every event.
+    assert result.baseline_expression == baseline
+    assert result.chosen_expression == "(+ b a)"
