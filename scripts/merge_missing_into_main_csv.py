@@ -55,8 +55,12 @@ def _clean(s: str | None) -> str:
 
 
 def _row_has_data(row: dict[str, str]) -> bool:
-    if _clean(row.get(ERROR_COL)):
-        return False
+    # "Has data" means the primary metric column is a real value (not N/A,
+    # not blank). The `error` column is metadata, not a validity check —
+    # the runner records partial-success rows that have *both* real metrics
+    # AND an error string when some iterations failed but others succeeded
+    # (e.g. egraph compile_failed on iteration_1 but iterations 2/3 ran).
+    # Such rows are still worth merging in.
     add = _clean(row.get(PRIMARY_METRIC))
     if not add or add.upper() == "N/A":
         return False
