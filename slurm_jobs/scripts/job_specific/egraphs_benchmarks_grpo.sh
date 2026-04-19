@@ -527,6 +527,19 @@ PY
             TRAIN_CMD="$TRAIN_CMD --lambda_r $LAMBDA_R --lambda_validity $LAMBDA_VALIDITY --lambda_format $LAMBDA_FORMAT"
             TRAIN_CMD="$TRAIN_CMD --lagrangian_lr $LAGRANGIAN_LR"
             TRAIN_CMD="$TRAIN_CMD --lagrangian_validity_threshold $LAGRANGIAN_VALIDITY_THRESHOLD --lagrangian_format_threshold $LAGRANGIAN_FORMAT_THRESHOLD"
+            # v2 structural reward selector (default v1 = cost only).
+            # Only passes the flag when REWARD_VERSION is explicitly set,
+            # so existing v1 configs that don't set it behave unchanged.
+            if [[ -n "${REWARD_VERSION:-}" ]]; then
+                TRAIN_CMD="$TRAIN_CMD --reward_version $REWARD_VERSION"
+            fi
+            if [[ "${REWARD_VERSION:-v1}" == "v2_structural" ]]; then
+                TRAIN_CMD="$TRAIN_CMD --structural_w_cost ${STRUCTURAL_W_COST:-0.3}"
+                TRAIN_CMD="$TRAIN_CMD --structural_w_mul_depth ${STRUCTURAL_W_MUL_DEPTH:-0.4}"
+                TRAIN_CMD="$TRAIN_CMD --structural_w_rotations ${STRUCTURAL_W_ROTATIONS:-0.2}"
+                TRAIN_CMD="$TRAIN_CMD --structural_w_vec_ratio ${STRUCTURAL_W_VEC_RATIO:-0.1}"
+                TRAIN_CMD="$TRAIN_CMD --structural_noop_penalty ${STRUCTURAL_NOOP_PENALTY:--0.05}"
+            fi
         fi
 
         # LoRA settings (now unconditionally included for Unsloth fast GRPO)

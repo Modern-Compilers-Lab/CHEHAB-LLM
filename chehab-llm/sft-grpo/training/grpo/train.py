@@ -501,6 +501,27 @@ def train():
     parser.add_argument("--lagrangian_lr", type=float, default=0.01)
     parser.add_argument("--lagrangian_validity_threshold", type=float, default=0.05)
     parser.add_argument("--lagrangian_format_threshold", type=float, default=0.01)
+    # Reward version selector. v1 (default) uses the cost-only signal
+    # implemented in pipeline/constrained_advantage.py. v2_structural
+    # uses the fhe-evolve-inspired combined structural signal
+    # (mul_depth + rotations + weighted_cost + vec_ratio) implemented
+    # in pipeline/constrained_advantage_v2.py. Only active when
+    # --use_lagrangian_constraints is also set.
+    parser.add_argument(
+        "--reward_version",
+        choices=("v1", "v2_structural"),
+        default="v1",
+        help="Which constrained reward to use (default v1 = cost only).",
+    )
+    # v2_structural-only weights. Ignored when --reward_version=v1.
+    # Defaults sum to 1.0 so the resulting improvement stays in
+    # [-1, +1] like v1, keeping z-scores / Lagrangian dynamics
+    # comparable across versions.
+    parser.add_argument("--structural_w_cost",      type=float, default=0.3)
+    parser.add_argument("--structural_w_mul_depth", type=float, default=0.4)
+    parser.add_argument("--structural_w_rotations", type=float, default=0.2)
+    parser.add_argument("--structural_w_vec_ratio", type=float, default=0.1)
+    parser.add_argument("--structural_noop_penalty", type=float, default=-0.05)
     # vLLM settings (always enabled)
     parser.add_argument(
         "--vllm_gpu_memory_utilization",
@@ -661,21 +682,14 @@ def train():
     )
     lagrangian_callback = None
     if args.use_lagrangian_constraints:
+        # Shared Lagrangian imports (identical schema in v1 and v2).
         try:
-            from .pipeline.constrained_advantage import (
-                ConstrainedAdvantageConfig,
-                build_constrained_reward_fn_and_callback,
-            )
             from .pipeline.lagrangian import (
                 LagrangianConfig,
                 LagrangianState,
                 normalize_lambdas,
             )
         except ImportError:
-            from pipeline.constrained_advantage import (
-                ConstrainedAdvantageConfig,
-                build_constrained_reward_fn_and_callback,
-            )
             from pipeline.lagrangian import (
                 LagrangianConfig,
                 LagrangianState,
@@ -694,13 +708,56 @@ def train():
             validity_threshold=float(args.lagrangian_validity_threshold),
             format_threshold=float(args.lagrangian_format_threshold),
         )
-        reward_fn, lagrangian_callback = build_constrained_reward_fn_and_callback(
-            ConstrainedAdvantageConfig(
-                group_size=int(args.num_generations),
-                lagrangian=lag_cfg,
-                lagrangian_state=lag_state,
+
+        if args.reward_version == "v2_structural":
+            # Option 5a: fhe-evolve-inspired structural reward combining
+            # cost, multiplicative depth, rotation count, and vec_ratio.
+            try:
+                from .pipeline.constrained_advantage_v2 import (
+                    ConstrainedAdvantageConfigV2,
+                    StructuralRewardWeights,
+                    build_constrained_reward_fn_and_callback_v2,
+                )
+            except ImportError:
+                from pipeline.constrained_advantage_v2 import (
+                    ConstrainedAdvantageConfigV2,
+                    StructuralRewardWeights,
+                    build_constrained_reward_fn_and_callback_v2,
+                )
+            structural_weights = StructuralRewardWeights(
+                w_cost=float(args.structural_w_cost),
+                w_mul_depth=float(args.structural_w_mul_depth),
+                w_rotations=float(args.structural_w_rotations),
+                w_vec_ratio=float(args.structural_w_vec_ratio),
+                noop_penalty=float(args.structural_noop_penalty),
             )
-        )
+            reward_fn, lagrangian_callback = build_constrained_reward_fn_and_callback_v2(
+                ConstrainedAdvantageConfigV2(
+                    group_size=int(args.num_generations),
+                    lagrangian=lag_cfg,
+                    lagrangian_state=lag_state,
+                    structural_weights=structural_weights,
+                )
+            )
+        else:
+            # Default: v1 cost-only reward. Identical wiring as before.
+            try:
+                from .pipeline.constrained_advantage import (
+                    ConstrainedAdvantageConfig,
+                    build_constrained_reward_fn_and_callback,
+                )
+            except ImportError:
+                from pipeline.constrained_advantage import (
+                    ConstrainedAdvantageConfig,
+                    build_constrained_reward_fn_and_callback,
+                )
+            reward_fn, lagrangian_callback = build_constrained_reward_fn_and_callback(
+                ConstrainedAdvantageConfig(
+                    group_size=int(args.num_generations),
+                    lagrangian=lag_cfg,
+                    lagrangian_state=lag_state,
+                )
+            )
     else:
         reward_fn = build_reward_fn(reward_weights)
 
