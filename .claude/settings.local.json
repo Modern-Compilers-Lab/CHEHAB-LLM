@@ -96,7 +96,8 @@
       "Bash(curl -sN -m 30 --location 'http://localhost:8001/api/agent/stream/run-agentic' --header 'Content-Type: application/json' --data '{\"provider\":\"nonexistent\",\"benchmark\":\"dot_product\",\"expression\":\"\\(Vec a b c d\\)\",\"request_id\":\"test-bad\"}')",
       "Bash(python3 -m py_compile scripts/run_agentic_fhe_benchmarks.py)",
       "Bash(python3 scripts/run_agentic_fhe_benchmarks.py --help)",
-      "Bash(grep -v \"^--$\")"
+      "Bash(grep -v \"^--$\")",
+      "Bash(jq -c '[.[]]' --slurp /home/khaled/dev/chehab/results/agentic_fhe_optimizer_raw_haiku/010_0010_box_blur_16_traces/tool_trace.jsonl)"
     ]
   }
 }
