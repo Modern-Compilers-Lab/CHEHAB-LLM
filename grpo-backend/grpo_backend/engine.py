@@ -22,16 +22,35 @@ Design rules:
 
 from __future__ import annotations
 
-import hashlib
-import logging
-import threading
-import time
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Optional
+# CRITICAL IMPORT ORDER — DO NOT CHANGE.
+#
+# Unsloth patches transformers/peft at import time to:
+#   - translate the deprecated ``load_in_4bit=True`` kwarg on
+#     ``from_pretrained`` into a ``BitsAndBytesConfig(...)`` (required by
+#     transformers >= 5.x; otherwise the kwarg is forwarded to the model
+#     ``__init__`` and raises ``TypeError: got an unexpected keyword
+#     argument 'load_in_4bit'``).
+#   - enable its fast attention / quant kernels.
+# The patches only take effect if unsloth is imported BEFORE transformers
+# and peft. ``training.grpo.test_grpo_opt_loop`` does this correctly but
+# only as a ``try/except``; we must make sure it's imported here first.
+try:
+    import unsloth as _unsloth  # noqa: F401
+except Exception as _unsloth_exc:  # pragma: no cover - dev-machine fallback
+    _unsloth = None
 
-# _sys_path must run before any training.* import below.
-from . import _sys_path  # noqa: F401
+import hashlib  # noqa: E402
+import logging  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+from dataclasses import dataclass  # noqa: E402
+from pathlib import Path  # noqa: E402
+from typing import Any, Optional  # noqa: E402
+
+# _sys_path puts ``chehab-llm/sft-grpo`` on sys.path so ``training.grpo``
+# resolves. Must run before any ``from training.grpo ...`` below. It does
+# NOT import transformers, so import order relative to unsloth is fine.
+from . import _sys_path  # noqa: F401, E402
 
 import torch  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402, F401
@@ -41,6 +60,9 @@ try:
 except ImportError:
     PeftModel = None  # type: ignore[assignment]
 
+# Safe to re-import: if the top-level ``import unsloth`` succeeded, this is
+# just an attribute lookup on the cached module; if it failed, we fall
+# through to None and the engine runs without unsloth-specific helpers.
 try:
     from unsloth import FastLanguageModel as _FastLanguageModel
 except Exception:

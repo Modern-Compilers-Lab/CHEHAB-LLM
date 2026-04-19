@@ -17,6 +17,15 @@ process exits.
 
 from __future__ import annotations
 
+# Import unsloth before *anything* that might pull in transformers/peft. See
+# the long comment at the top of engine.py for the rationale (translates
+# ``load_in_4bit=True`` on from_pretrained → BitsAndBytesConfig). Safe to
+# fail on dev machines without a GPU.
+try:
+    import unsloth as _unsloth  # noqa: F401
+except Exception:
+    pass
+
 import logging
 import os
 from contextlib import asynccontextmanager
