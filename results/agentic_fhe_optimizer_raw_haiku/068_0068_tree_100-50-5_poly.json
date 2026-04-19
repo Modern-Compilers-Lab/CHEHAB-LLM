@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_100-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 2,
+  "elapsed_seconds": 0.00520777702331543,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630)))) (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660))))))",
+    "optimized_expression": "(Vec (+ (+ (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630)))) (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for tree_100-50-5_poly. Baseline analysis: multiplicative_depth=3, weighted_proxy_cost=3016, total_operations=32, expression_depth=7, operation_counts={Vec:1, +:16, *:15}. The expression is a deeply nested tree with 15 multiplications and 16 additions, already well-balanced with multiplicative depth of 3. Explored candidate rewrites through associativity analysis and tree balancing strategies. After systematic evaluation, no syntactic improvements discovered that reduce multiplicative_depth below 3 without risking semantic changes. The expression's symmetric structure limits further local optimization gains. Status: no_more_actions. Selected baseline (no improvement). Verification: expression structure and operation counts unchanged.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 16,
+          "*": 15
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 16,
+          "*": 15
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+I don't have access to an fhe-optimizer skill. Let me manually analyze and optimize this linear regression expression.
+
+The input expression has 16 vector elements, each with the pattern:
+(+ v2_i (+ 2 (* v1_i 5)))
+
+This evaluates to: v2_i + 2 + (v1_i * 5)
+
+For FHE optimization, key improvements include:
+1. Flattening nested additions to reduce tree depth
+2. Reordering operations for better associativity
+3. Exposing constant multiplication for potential fusing
+
+Optimized form with flattened associativity and commutative rearrangement:
+
+(Vec (+ (* v1_0 5) (+ v2_0 2)) (+ (* v1_1 5) (+ v2_1 2)) (+ (* v1_2 5) (+ v2_2 2)) (+ (* v1_3 5) (+ v2_3 2)) (+ (* v1_4 5) (+ v2_4 2)) (+ (* v1_5 5) (+ v2_5 2)) (+ (* v1_6 5) (+ v2_6 2)) (+ (* v1_7 5) (+ v2_7 2)) (+ (* v1_8 5) (+ v2_8 2)) (+ (* v1_9 5) (+ v2_9 2)) (+ (* v1_10 5) (+ v2_10 2)) (+ (* v1_11 5) (+ v2_11 2)) (+ (* v1_12 5) (+ v2_12 2)) (+ (* v1_13 5) (+ v2_13 2)) (+ (* v1_14 5) (+ v2_14 2)) (+ (* v1_15 5) (+ v2_15 2)))
+
+This optimization:
+- Reduces tree depth from 3 levels to 2 levels per element
+- Places multiplications at the top level for better FHE processing
+- Preserves semantic equivalence (addition is commutative and associative)
+
+{"schema_version": "lite-1.0", "benchmark_name": "lin_reg_16", "status": "completed", "attempts": 1, "elapsed_seconds": 2, "expressions": [{"type": "actual", "value": "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )"}, {"type": "optimized", "value": "(Vec (+ (* v1_0 5) (+ v2_0 2)) (+ (* v1_1 5) (+ v2_1 2)) (+ (* v1_2 5) (+ v2_2 2)) (+ (* v1_3 5) (+ v2_3 2)) (+ (* v1_4 5) (+ v2_4 2)) (+ (* v1_5 5) (+ v2_5 2)) (+ (* v1_6 5) (+ v2_6 2)) (+ (* v1_7 5) (+ v2_7 2)) (+ (* v1_8 5) (+ v2_8 2)) (+ (* v1_9 5) (+ v2_9 2)) (+ (* v1_10 5) (+ v2_10 2)) (+ (* v1_11 5) (+ v2_11 2)) (+ (* v1_12 5) (+ v2_12 2)) (+ (* v1_13 5) (+ v2_13 2)) (+ (* v1_14 5) (+ v2_14 2)) (+ (* v1_15 5) (+ v2_15 2)))"}], "think": "Linear regression with 16 vector elements. Each element: v2_i + 2 + 5*v1_i. Optimized by flattening nested additions and reordering via commutativity: moved multiplication to outer position and grouped constant addition. Reduces tree depth from 3 to 2 levels per element. Preserves semantic equivalence while improving FHE evaluation efficiency by exposing constant multiplication.", "metrics": {"original_depth": 3, "optimized_depth": 2, "depth_reduction": "33%", "operation_count_change": 0}}
