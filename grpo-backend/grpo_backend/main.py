@@ -66,29 +66,38 @@ async def lifespan(app: FastAPI):
     log.info("grpo-backend v%s starting on %s:%d", __version__, settings.host, settings.port)
     log.info("=" * 72)
     log.info("repo_root=%s", settings.repo_root)
-    log.info("model_dir_cot=%s", settings.model_dir_cot)
-    log.info("model_dir_no_cot=%s", settings.model_dir_no_cot)
+    log.info("enable_cot=%s enable_no_cot=%s", settings.enable_cot, settings.enable_no_cot)
+    log.info("model_dir_cot=%s", settings.model_dir_cot if settings.enable_cot else "(disabled)")
+    log.info("model_dir_no_cot=%s", settings.model_dir_no_cot if settings.enable_no_cot else "(disabled)")
     log.info("default_variant=%s preload=%s", settings.default_variant, settings.preload_on_startup)
 
     engine = GRPOEngine(settings)
     set_engine(engine)
 
-    configured = settings.configured_variants()
-    if not configured:
-        log.warning(
-            "No model paths configured (both GRPO_MODEL_DIR_COT and "
-            "GRPO_MODEL_DIR_NO_COT are unset/placeholder). Server will run "
-            "but /v1/predict and /v1/optimize will return 503 until "
-            "POST /v1/models/load succeeds."
+    enabled = settings.enabled_variants()
+    if not enabled:
+        log.error(
+            "Both variants are disabled (GRPO_ENABLE_COT=false AND "
+            "GRPO_ENABLE_NO_COT=false). Nothing to serve. Enable at least "
+            "one and restart."
         )
-    elif settings.preload_on_startup:
-        for variant in configured:
-            try:
-                info = engine.load(variant)  # type: ignore[arg-type]
-                log.info("[%s] preloaded: %s (adapter=%s, %.2fs)",
-                         variant, info.model_dir, info.is_adapter, info.load_seconds or 0.0)
-            except Exception as exc:
-                log.error("[%s] preload failed: %s. POST /v1/models/load to retry.", variant, exc)
+    else:
+        configured = settings.configured_variants()
+        if not configured:
+            log.warning(
+                "Variants %s are enabled but none have a model_dir set. "
+                "Server will run but /v1/predict and /v1/optimize will "
+                "return 503 until POST /v1/models/load succeeds.",
+                enabled,
+            )
+        elif settings.preload_on_startup:
+            for variant in configured:
+                try:
+                    info = engine.load(variant)  # type: ignore[arg-type]
+                    log.info("[%s] preloaded: %s (adapter=%s, %.2fs)",
+                             variant, info.model_dir, info.is_adapter, info.load_seconds or 0.0)
+                except Exception as exc:
+                    log.error("[%s] preload failed: %s. POST /v1/models/load to retry.", variant, exc)
 
     ka_state = start_keepalive(engine, settings)
     set_keepalive_state(ka_state)

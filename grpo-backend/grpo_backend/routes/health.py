@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 from .. import __version__
 from ..config import Settings, get_settings
 from ..deps import get_engine, get_keepalive_state
-from ..engine import GRPOEngine, VARIANTS
+from ..engine import GRPOEngine
 from ..keepalive import KeepaliveState
 from ..schemas import HealthResponse, ReadinessResponse, VariantReadiness
 
@@ -37,8 +37,10 @@ def readiness(
     engine: GRPOEngine = Depends(get_engine),
     state: KeepaliveState | None = Depends(get_keepalive_state),
 ) -> ReadinessResponse:
+    # Only report enabled variants. A disabled one should be invisible to
+    # the UI so the picker doesn't offer something the backend will refuse.
     variants_out: list[VariantReadiness] = []
-    for v in VARIANTS:
+    for v in engine.enabled_variants():
         info = engine.info(v)
         variants_out.append(
             VariantReadiness(

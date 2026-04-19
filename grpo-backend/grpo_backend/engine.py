@@ -232,16 +232,33 @@ class GRPOEngine:
         return m.info if m else None
 
     def all_infos(self) -> list[ModelInfo]:
-        return [self._loaded[v].info for v in VARIANTS if v in self._loaded]
+        # Only loaded + enabled variants. A variant disabled after load is
+        # still in self._loaded; we filter here so the public surface is
+        # consistent with the operator's intent.
+        return [
+            self._loaded[v].info
+            for v in VARIANTS
+            if v in self._loaded and self.settings.is_enabled(v)
+        ]
+
+    def enabled_variants(self) -> list[Variant]:
+        """Subset of ``VARIANTS`` the operator has turned on via config."""
+        return [v for v in VARIANTS if self.settings.is_enabled(v)]
 
     def default_variant(self) -> Variant:
-        """Pick a sensible default when the caller omits ``variant``."""
+        """Pick a sensible default when the caller omits ``variant``.
+
+        Order: configured default (if enabled) → first enabled and loaded →
+        any enabled variant → configured default (the request will 503).
+        """
+        enabled = self.enabled_variants()
         prefer = self.settings.default_variant
-        if prefer in self._loaded:
+        if prefer in enabled and prefer in self._loaded:
             return prefer
-        if self._loaded:
-            return next(iter(self._loaded.keys()))
-        return prefer  # nothing loaded; resolve later will 503
+        for v in enabled:
+            if v in self._loaded:
+                return v
+        return enabled[0] if enabled else prefer  # type: ignore[return-value]
 
     def resolve_variant(self, req_variant: Optional[Variant]) -> Variant:
         """Resolve the variant for a request.
@@ -273,6 +290,11 @@ class GRPOEngine:
             raise ValueError(f"Unknown variant {variant!r}; expected one of {VARIANTS}.")
 
         s = self.settings
+        if not s.is_enabled(variant):
+            raise ValueError(
+                f"Variant {variant!r} is disabled. Set GRPO_ENABLE_{variant.upper()}=true "
+                f"in the SLURM config and restart before loading."
+            )
         default_dir = s.model_dir_cot if variant == "cot" else s.model_dir_no_cot
         target_model_dir = _resolve_model_dir(_pick(model_dir, default_dir), s)
 
@@ -377,6 +399,11 @@ class GRPOEngine:
     def _require_loaded(self, variant: Variant) -> _LoadedModel:
         if variant not in VARIANTS:
             raise ValueError(f"Unknown variant {variant!r}; expected one of {VARIANTS}.")
+        if not self.settings.is_enabled(variant):
+            raise RuntimeError(
+                f"Variant {variant!r} is disabled by GRPO_ENABLE_{variant.upper()}=false. "
+                f"Enable it in the SLURM config and restart."
+            )
         m = self._loaded.get(variant)
         if m is None:
             loaded = list(self._loaded.keys()) or "none"

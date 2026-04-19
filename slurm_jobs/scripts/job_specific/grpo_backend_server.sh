@@ -44,6 +44,8 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : "${CUDA_MODULE:=cuda/12.2.0}"
 : "${MINICONDA_MODULE:=}"
 
+: "${GRPO_ENABLE_COT:=true}"
+: "${GRPO_ENABLE_NO_COT:=true}"
 : "${GRPO_MODEL_DIR_COT:=xx}"
 : "${GRPO_MODEL_DIR_NO_COT:=xx}"
 : "${GRPO_DEFAULT_VARIANT:=cot}"
@@ -103,6 +105,7 @@ main() {
     export CHEHAB_ROOT="$REPO_ROOT"
 
     # Export every GRPO_* var so the FastAPI process inherits the config.
+    export GRPO_ENABLE_COT GRPO_ENABLE_NO_COT
     export GRPO_MODEL_DIR_COT GRPO_MODEL_DIR_NO_COT GRPO_DEFAULT_VARIANT
     export GRPO_HOST GRPO_PORT GRPO_API_PREFIX GRPO_LOG_LEVEL
     export GRPO_LOAD_IN_4BIT GRPO_DEVICE_MAP GRPO_PRELOAD_ON_STARTUP
@@ -116,21 +119,44 @@ main() {
     # -------- sanity -------- #
     verify_directory "$REPO_ROOT/grpo-backend" "grpo-backend directory" || return 1
     verify_directory "$REPO_ROOT/chehab-llm/sft-grpo/training/grpo" "training.grpo package" || return 1
-    # At least one of the two variant paths must be a real directory (not
-    # the 'xx' placeholder). If both are 'xx', we boot but refuse to serve.
+
+    # Per-variant validation: only check the model_dir of ENABLED variants.
+    # A variant that is disabled is skipped entirely regardless of path.
     local any_model=0
-    for p in "$GRPO_MODEL_DIR_COT" "$GRPO_MODEL_DIR_NO_COT"; do
-        if [[ -n "$p" && "$p" != "xx" && "$p" != "auto" ]]; then
-            verify_directory "$p" "model dir" || return 1
+    local enabled_cot_lc="${GRPO_ENABLE_COT,,}"
+    local enabled_no_cot_lc="${GRPO_ENABLE_NO_COT,,}"
+
+    if [[ "$enabled_cot_lc" == "true" || "$enabled_cot_lc" == "1" || "$enabled_cot_lc" == "yes" ]]; then
+        log_info "variant cot: ENABLED"
+        if [[ -n "$GRPO_MODEL_DIR_COT" && "$GRPO_MODEL_DIR_COT" != "xx" && "$GRPO_MODEL_DIR_COT" != "auto" ]]; then
+            verify_directory "$GRPO_MODEL_DIR_COT" "GRPO_MODEL_DIR_COT" || return 1
             any_model=1
-        elif [[ "$p" == "auto" ]]; then
-            any_model=1  # auto-discovery handled inside the FastAPI app
+        elif [[ "$GRPO_MODEL_DIR_COT" == "auto" ]]; then
+            any_model=1
+        else
+            log_warn "variant cot enabled but GRPO_MODEL_DIR_COT='xx'. Requests will 503 until POST /v1/models/load."
         fi
-    done
+    else
+        log_info "variant cot: DISABLED (GRPO_ENABLE_COT=$GRPO_ENABLE_COT)"
+    fi
+
+    if [[ "$enabled_no_cot_lc" == "true" || "$enabled_no_cot_lc" == "1" || "$enabled_no_cot_lc" == "yes" ]]; then
+        log_info "variant no_cot: ENABLED"
+        if [[ -n "$GRPO_MODEL_DIR_NO_COT" && "$GRPO_MODEL_DIR_NO_COT" != "xx" && "$GRPO_MODEL_DIR_NO_COT" != "auto" ]]; then
+            verify_directory "$GRPO_MODEL_DIR_NO_COT" "GRPO_MODEL_DIR_NO_COT" || return 1
+            any_model=1
+        elif [[ "$GRPO_MODEL_DIR_NO_COT" == "auto" ]]; then
+            any_model=1
+        else
+            log_warn "variant no_cot enabled but GRPO_MODEL_DIR_NO_COT='xx'. Requests will 503 until POST /v1/models/load."
+        fi
+    else
+        log_info "variant no_cot: DISABLED (GRPO_ENABLE_NO_COT=$GRPO_ENABLE_NO_COT)"
+    fi
+
     if [[ "$any_model" -eq 0 ]]; then
-        log_warn "Both GRPO_MODEL_DIR_COT and GRPO_MODEL_DIR_NO_COT are 'xx'."
+        log_warn "No enabled variant has a model_dir set."
         log_warn "Server will start but /v1/{predict,optimize} will return 503."
-        log_warn "Edit slurm_jobs/configs/grpo_backend_server.conf to set at least one."
     fi
     verify_command python || return 1
     command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi || log_warn "nvidia-smi unavailable"
@@ -166,6 +192,7 @@ EOF
 
     log_info "Launching GRPO backend server"
     log_info "  node=${node} host=${GRPO_HOST} port=${GRPO_PORT}"
+    log_info "  enable_cot=${GRPO_ENABLE_COT} enable_no_cot=${GRPO_ENABLE_NO_COT}"
     log_info "  model_dir_cot=${GRPO_MODEL_DIR_COT}"
     log_info "  model_dir_no_cot=${GRPO_MODEL_DIR_NO_COT}"
     log_info "  default_variant=${GRPO_DEFAULT_VARIANT} prompt_mode=${GRPO_PROMPT_ACTION_MODE}"

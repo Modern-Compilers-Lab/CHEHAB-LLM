@@ -43,12 +43,21 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     api_token: Optional[str] = None
 
-    # ---- model paths (both variants exposed at once) ---- #
+    # ---- variant gating ---- #
+    # Explicit on/off switches. A disabled variant is completely hidden —
+    # not listed in /readiness.variants, not in /v1/models, and any
+    # /v1/predict or /v1/optimize request that targets it returns 503.
+    # Default: both enabled (override with GRPO_ENABLE_COT=false etc).
+    enable_cot: bool = True
+    enable_no_cot: bool = True
+
+    # ---- model paths (both variants exposed at once when enabled) ---- #
     model_dir_cot: Optional[str] = None
     model_dir_no_cot: Optional[str] = None
     # Legacy: if set and model_dir_cot is empty, used as the CoT path.
     model_dir: Optional[str] = None
-    # Which variant is returned when a request omits `variant`.
+    # Which variant is returned when a request omits `variant`. If this
+    # variant is disabled, the engine falls back to the first enabled one.
     default_variant: Literal["cot", "no_cot"] = "cot"
 
     base_model: Optional[str] = None
@@ -103,12 +112,31 @@ class Settings(BaseSettings):
             self.model_dir_no_cot = None
         return self
 
-    def configured_variants(self) -> list[str]:
-        """Variants with a non-placeholder model_dir set."""
-        out = []
-        if self.model_dir_cot:
+    def enabled_variants(self) -> list[str]:
+        """Variants the operator has turned on.
+
+        A disabled variant is never loaded, never appears in /readiness or
+        /v1/models, and returns 503 on targeted predict/optimize requests.
+        """
+        out: list[str] = []
+        if self.enable_cot:
             out.append("cot")
-        if self.model_dir_no_cot:
+        if self.enable_no_cot:
+            out.append("no_cot")
+        return out
+
+    def is_enabled(self, variant: str) -> bool:
+        return variant in self.enabled_variants()
+
+    def configured_variants(self) -> list[str]:
+        """Enabled variants that ALSO have a non-placeholder model_dir.
+
+        These are the ones auto-loaded by the startup preloader.
+        """
+        out: list[str] = []
+        if self.enable_cot and self.model_dir_cot:
+            out.append("cot")
+        if self.enable_no_cot and self.model_dir_no_cot:
             out.append("no_cot")
         return out
 

@@ -52,11 +52,37 @@ The "canonical" SLURM files that follow the `slurm_jobs/` architecture are:
 - [slurm_jobs/configs/grpo_backend_server.conf](../slurm_jobs/configs/grpo_backend_server.conf) ← **set `GRPO_MODEL_DIR_COT` / `GRPO_MODEL_DIR_NO_COT` here**
 - [slurm_jobs/scripts/job_specific/grpo_backend_server.sh](../slurm_jobs/scripts/job_specific/grpo_backend_server.sh)
 
+## Enabling / disabling variants
+
+Two independent toggles in the SLURM config:
+
+```bash
+GRPO_ENABLE_COT=true      # or false
+GRPO_ENABLE_NO_COT=true   # or false
+```
+
+A disabled variant is **completely hidden**: absent from
+`/readiness.variants`, absent from `/v1/models`, and any `predict` /
+`optimize` request targeting it returns `503` with a clear message. The
+Next.js picker only renders the variants the server reports, so turning
+one off makes the UI show just the other option. Defaults: both enabled.
+
+Typical configurations:
+
+| Scenario               | `GRPO_ENABLE_COT` | `GRPO_ENABLE_NO_COT` | `GRPO_MODEL_DIR_*`                              |
+| ---------------------- | ----------------- | -------------------- | ----------------------------------------------- |
+| Serve both variants    | `true`            | `true`               | both set to real paths                          |
+| Only no-CoT trained    | `false`           | `true`               | no-CoT path set; CoT ignored                    |
+| Only CoT trained       | `true`            | `false`              | CoT path set; no-CoT ignored                    |
+| Enabled but load later | `true`            | `true`               | `"xx"` for deferred; use `POST /v1/models/load` |
+
 ## Quick start on Jubail
 
 ```bash
 # 1. Edit the config with your two checkpoint paths
 vi slurm_jobs/configs/grpo_backend_server.conf
+#   GRPO_ENABLE_COT="true"
+#   GRPO_ENABLE_NO_COT="true"
 #   GRPO_MODEL_DIR_COT="/scratch/$USER/chehab/chehab-llm/sft-grpo/training/grpo/artifacts_.../final_model"
 #   GRPO_MODEL_DIR_NO_COT="/scratch/$USER/chehab/chehab-llm/sft-grpo/training/grpo/artifacts_nocod_.../final_model"
 
