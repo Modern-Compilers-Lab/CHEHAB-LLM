@@ -1,0 +1,10 @@
+# Serving-layer deps only. Inference deps (torch/transformers/peft/bitsandbytes/
+# unsloth/accelerate) are pre-installed in the HPC `unsloth_env` — do not
+# re-install them here or you will pull incompatible CUDA wheels.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+pydantic-settings>=2.4
+python-dotenv>=1.0
+httpx>=0.27
+prometheus-fastapi-instrumentator>=7.0

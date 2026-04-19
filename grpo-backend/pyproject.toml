@@ -1,0 +1,40 @@
+[project]
+name = "grpo-backend"
+version = "0.1.0"
+description = "FastAPI serving layer for the GRPO FHE-optimization model. Reuses the training-time inference stack (test_grpo_opt_loop) so prompts, tokenizer config, and 4-bit loading match training exactly."
+requires-python = ">=3.10"
+readme = "README.md"
+
+# These are already satisfied by the `unsloth_env` on Jubail — do NOT re-pin
+# them here to avoid accidental upgrades. This list is informational and used
+# only if someone installs the backend in a fresh environment.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "python-dotenv>=1.0",
+    "httpx>=0.27",
+    "prometheus-fastapi-instrumentator>=7.0",
+    # GPU inference stack (provided by unsloth_env on HPC):
+    #   torch, transformers, peft, bitsandbytes, unsloth, accelerate
+    # NOT listed here to prevent `uv sync` from reinstalling incompatible wheels.
+]
+
+[project.optional-dependencies]
+# Installed only in dev environments without unsloth_env. On HPC use the
+# pre-built unsloth_env instead.
+gpu = [
+    "torch>=2.6",
+    "transformers>=5.3",
+    "peft>=0.18",
+    "bitsandbytes>=0.49",
+    "accelerate>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["grpo_backend"]

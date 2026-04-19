@@ -216,6 +216,167 @@ export interface ProviderInfo {
   supports_mcp: boolean;
 }
 
+// ---- GRPO inference backend (grpo-backend via web/server proxy) ----
+
+export type GrpoVariant = "cot" | "no_cot";
+
+export interface GrpoVariantReadiness {
+  variant: GrpoVariant;
+  loaded: boolean;
+  model_dir?: string | null;
+}
+
+export interface GrpoStatus {
+  backend_url: string;
+  reachable: boolean;
+  ready: boolean;
+  default_variant?: GrpoVariant;
+  variants: GrpoVariantReadiness[];
+  health?: Record<string, unknown>;
+  readiness?: Record<string, unknown>;
+}
+
+export interface GrpoParsedAction {
+  rule: string;
+  target_id: number;
+  direction: "forward" | "backward";
+}
+
+export interface GrpoOptimizeStep {
+  step: number;
+  rule: string;
+  target_id: number;
+  direction: string;
+  expr_before: string;
+  expr_after: string;
+  cost_before: number | null;
+  cost_after: number | null;
+  prompt?: string | null;
+  raw_output?: string | null;
+  parsed_action_index?: number | null;
+  generate_seconds?: number | null;
+}
+
+export interface GrpoOptimizeResult {
+  variant: GrpoVariant;
+  prompt_include_cot: boolean;
+  initial_expression: string;
+  final_expression: string;
+  initial_cost: number | null;
+  final_cost: number | null;
+  cost_delta: number | null;
+  steps_taken: number;
+  stopped_reason: string;
+  steps: GrpoOptimizeStep[];
+  total_seconds: number;
+}
+
+export interface GrpoOptimizeRequest {
+  expression: string;
+  variant?: GrpoVariant;
+  max_iters?: number;
+  generation?: {
+    max_new_tokens?: number;
+    temperature?: number;
+    top_p?: number;
+  };
+  prompt?: {
+    prompt_action_mode?: "indexed" | "json" | "auto";
+    max_actions?: number;
+    include_target_preview?: boolean;
+  };
+  include_prompts?: boolean;
+  include_raw_output?: boolean;
+}
+
+export const grpoApi = {
+  status: () => jsonFetch<GrpoStatus>(`/api/grpo/status`),
+  variants: () => jsonFetch<{ loaded: GrpoVariantReadiness[]; error?: unknown }>(`/api/grpo/variants`),
+  optimize: (body: GrpoOptimizeRequest) =>
+    postJson<GrpoOptimizeResult>(`/api/grpo/optimize`, body),
+  optimizeStreamUrl: () => `${API_BASE}/api/grpo/optimize/stream`,
+  predictStreamUrl: () => `${API_BASE}/api/grpo/predict/stream`,
+};
+
+/**
+ * Open an SSE stream for /api/grpo/optimize/stream.
+ *
+ * Returns an AbortController to cancel mid-flight and a promise that
+ * resolves when the stream emits `done`. Events delivered via callbacks.
+ */
+export function openGrpoOptimizeStream(
+  body: GrpoOptimizeRequest,
+  handlers: {
+    onStart?: (data: { expression: string; variant: GrpoVariant; max_iters?: number }) => void;
+    onStep?: (step: GrpoOptimizeStep) => void;
+    onResult?: (result: GrpoOptimizeResult) => void;
+    onError?: (err: { error: string; detail?: unknown }) => void;
+  },
+): { abort: () => void; done: Promise<void> } {
+  const controller = new AbortController();
+  const done = (async () => {
+    const res = await fetch(grpoApi.optimizeStreamUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", accept: "text/event-stream" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (!res.ok || !res.body) {
+      const text = await res.text().catch(() => "");
+      handlers.onError?.({ error: `http_${res.status}`, detail: text });
+      return;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let currentEvent = "message";
+    try {
+      while (true) {
+        const { value, done: streamDone } = await reader.read();
+        if (streamDone) break;
+        buffer += decoder.decode(value, { stream: true });
+        // SSE frames are separated by double-newlines.
+        let idx: number;
+        while ((idx = buffer.indexOf("\n\n")) !== -1) {
+          const frame = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          let data = "";
+          currentEvent = "message";
+          for (const line of frame.split("\n")) {
+            if (line.startsWith("event:")) currentEvent = line.slice(6).trim();
+            else if (line.startsWith("data:")) data += line.slice(5).trim();
+          }
+          if (!data) continue;
+          let payload: unknown;
+          try { payload = JSON.parse(data); } catch { continue; }
+          switch (currentEvent) {
+            case "start":
+              handlers.onStart?.(payload as Parameters<NonNullable<typeof handlers.onStart>>[0]);
+              break;
+            case "step":
+              handlers.onStep?.(payload as GrpoOptimizeStep);
+              break;
+            case "result":
+              handlers.onResult?.(payload as GrpoOptimizeResult);
+              break;
+            case "error":
+              handlers.onError?.(payload as { error: string; detail?: unknown });
+              break;
+            case "done":
+              return;
+          }
+        }
+      }
+    } catch (exc) {
+      if ((exc as { name?: string }).name !== "AbortError") {
+        handlers.onError?.({ error: "stream_error", detail: String(exc) });
+      }
+    }
+  })();
+  return { abort: () => controller.abort(), done };
+}
+
 /**
  * Dispatch an orchestrator decision to the matching specialist endpoint.
  *
