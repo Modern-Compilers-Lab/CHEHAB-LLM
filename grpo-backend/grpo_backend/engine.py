@@ -52,8 +52,14 @@ from typing import Any, Optional  # noqa: E402
 # NOT import transformers, so import order relative to unsloth is fine.
 from . import _sys_path  # noqa: F401, E402
 
+import json  # noqa: E402
 import torch  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402, F401
+
+try:
+    from transformers import BitsAndBytesConfig  # noqa: E402
+except ImportError:
+    BitsAndBytesConfig = None  # type: ignore[assignment]
 
 try:
     from peft import PeftModel  # noqa: F401
@@ -148,6 +154,111 @@ def _normalize_action_mode(value) -> Optional[str]:
     if s in {"json", "indexed"}:
         return s
     return None
+
+
+# The Qwen ChatML fallback template — copied verbatim from
+# test_grpo_opt_loop._load_model_and_tokenizer so tokenizer behaviour matches
+# training exactly when the saved tokenizer lacks a chat_template (Unsloth
+# strips it on some save pipelines).
+_QWEN_CHATML_FALLBACK = (
+    "{% for message in messages %}"
+    "{% if message['role'] == 'system' %}"
+    "{{'<|im_start|>system\n' + message['content'] + '<|im_end|>\n'}}"
+    "{% elif message['role'] == 'user' %}"
+    "{{'<|im_start|>user\n' + message['content'] + '<|im_end|>\n'}}"
+    "{% elif message['role'] == 'assistant' %}"
+    "{{'<|im_start|>assistant\n' + message['content'] + '<|im_end|>\n'}}"
+    "{% endif %}"
+    "{% endfor %}"
+    "{% if add_generation_prompt %}"
+    "{{'<|im_start|>assistant\n'}}"
+    "{% endif %}"
+)
+
+
+def _load_model_and_tokenizer_compat(
+    model_dir: Path,
+    base_model: Optional[str],
+    tokenizer_path: Optional[str],
+    load_in_4bit: bool,
+    torch_dtype: Optional[str],
+    device_map: Optional[str],
+):
+    """Exact equivalent of ``test_grpo_opt_loop._load_model_and_tokenizer``
+    with one surgical change for transformers >= 5.x compatibility.
+
+    The training helper passes ``load_in_4bit=True`` as a top-level kwarg to
+    ``from_pretrained``. Older transformers auto-translated this into a
+    ``BitsAndBytesConfig`` internally, but transformers 5.3 removed that
+    shim, so the kwarg now surfaces as
+        TypeError: Qwen3ForCausalLM.__init__() got an unexpected keyword
+                   argument 'load_in_4bit'
+    The ``unsloth`` package can also patch this, but only when imported
+    before transformers — a fragile contract in a FastAPI process with
+    many indirect imports.
+
+    Every other line here — adapter discovery, base-model resolution,
+    tokenizer padding/truncation/pad_token, Qwen chat-template fallback,
+    PEFT wrapping, ``eval()`` — is a byte-for-byte copy of the training
+    helper to guarantee inference parity.
+    """
+    adapter_mode = _loop._is_adapter_dir(model_dir)
+    if adapter_mode and not base_model:
+        try:
+            adapter_cfg = json.loads((model_dir / "adapter_config.json").read_text())
+        except Exception:
+            adapter_cfg = {}
+        base_model = adapter_cfg.get("base_model_name_or_path")
+        if not base_model:
+            raise ValueError(
+                "Detected a PEFT adapter but no base model was provided. "
+                "Pass base_model or make sure adapter_config.json has "
+                "base_model_name_or_path."
+            )
+
+    dtype = getattr(torch, torch_dtype) if torch_dtype else None
+    load_kwargs: dict[str, Any] = {"device_map": device_map or "auto"}
+    if load_in_4bit:
+        if BitsAndBytesConfig is None:
+            raise ImportError(
+                "load_in_4bit=True requires bitsandbytes + a transformers "
+                "build with BitsAndBytesConfig support."
+            )
+        # Mirror the old kwarg's default behaviour: nf4 + double-quant + fp16
+        # compute dtype, which is what unsloth / bitsandbytes apply when the
+        # bare ``load_in_4bit=True`` shim was still around. Matches the
+        # quantisation training used.
+        load_kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.float16,
+        )
+    if dtype is not None:
+        load_kwargs["torch_dtype"] = dtype
+
+    tokenizer_id = tokenizer_path or base_model or str(model_dir)
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_id, trust_remote_code=True)
+    tokenizer.padding_side = "left"
+    tokenizer.truncation_side = "left"
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    if getattr(tokenizer, "chat_template", None) is None:
+        tokenizer.chat_template = _QWEN_CHATML_FALLBACK
+
+    if adapter_mode:
+        if PeftModel is None:
+            raise ImportError(
+                "peft is required to load adapter-based models. "
+                "Install it or provide a full merged model path."
+            )
+        base = AutoModelForCausalLM.from_pretrained(base_model, **load_kwargs)
+        model = PeftModel.from_pretrained(base, str(model_dir))
+    else:
+        model = AutoModelForCausalLM.from_pretrained(str(model_dir), **load_kwargs)
+
+    model.eval()
+    return model, tokenizer
 
 
 def _resolve_model_dir(model_dir: str, settings: Settings) -> Path:
@@ -333,7 +444,7 @@ class GRPOEngine:
                     if torch.cuda.is_available():
                         torch.cuda.empty_cache()
 
-                model, tokenizer = _loop._load_model_and_tokenizer(
+                model, tokenizer = _load_model_and_tokenizer_compat(
                     model_dir=target_model_dir,
                     base_model=effective_base,
                     tokenizer_path=effective_tok,
