@@ -125,6 +125,36 @@ RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --pr
  && rustc --version \
  && cargo --version
 
+# ---- Node.js 22 + external coding-agent CLIs --------------------------------
+# Installed because scripts/run_{agentic,codex,opencode,copilot}_fhe_benchmarks.py
+# shell out to these CLIs, and the backend service launches those scripts at
+# request time. Node 22 is the floor required by @openai/codex; the other three
+# CLIs tolerate it. Skippable via --build-arg INSTALL_AGENT_CLIS=0.
+ARG INSTALL_AGENT_CLIS=1
+COPY --from=node:22-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+# node:22-slim ships /usr/local/bin/{npm,npx} as relative symlinks into
+# node_modules/npm/bin/*. COPY --from dereferences symlinks (turning them into
+# regular files with broken `require('../lib/cli.js')` paths), so recreate the
+# symlinks here.
+RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+ && node --version \
+ && npm  --version
+RUN if [ "$INSTALL_AGENT_CLIS" = "1" ]; then \
+        npm install -g --omit=dev \
+            @anthropic-ai/claude-code \
+            @openai/codex \
+            opencode-ai \
+            @github/copilot \
+     && claude --version \
+     && codex --version \
+     && opencode --version \
+     && copilot --version ; \
+    else \
+        echo "INSTALL_AGENT_CLIS=0 — skipping agent CLI install" ; \
+    fi
+
 # ---- Python: install each project with uv (CPU torch for RL) ----------------
 # Pattern for projects with uv.lock: COPY lockfile-only → install deps → COPY
 # source → install project `--no-deps`. A source edit then invalidates only
