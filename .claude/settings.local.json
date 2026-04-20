@@ -97,7 +97,11 @@
       "Bash(python3 -m py_compile scripts/run_agentic_fhe_benchmarks.py)",
       "Bash(python3 scripts/run_agentic_fhe_benchmarks.py --help)",
       "Bash(grep -v \"^--$\")",
-      "Bash(jq -c '[.[]]' --slurp /home/khaled/dev/chehab/results/agentic_fhe_optimizer_raw_haiku/010_0010_box_blur_16_traces/tool_trace.jsonl)"
+      "Bash(jq -c '[.[]]' --slurp /home/khaled/dev/chehab/results/agentic_fhe_optimizer_raw_haiku/010_0010_box_blur_16_traces/tool_trace.jsonl)",
+      "Bash(grep -E \"\\\\\\\\.py$\")",
+      "WebSearch",
+      "Read(//opt/claude-code/bin/**)",
+      "Read(//opt/claude-code/**)"
     ]
   }
 }

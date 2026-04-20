@@ -49,6 +49,13 @@ services:
     volumes:
       # Live-edit results without rebuilding the image.
       - ./results:/app/results
+      # Auth/config dirs — container runs as root so $HOME is /root/.
+      # Mounts are read-write so token refreshes and session files persist back.
+      - ${HOME}/.claude:/root/.claude
+      - ${HOME}/.codex:/root/.codex
+      - ${HOME}/.local/share/opencode:/root/.local/share/opencode
+      - ${HOME}/.config/opencode:/root/.config/opencode
+      - ${HOME}/.config/github-copilot:/root/.config/github-copilot
 
   frontend:
     build:
