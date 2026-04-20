@@ -1,0 +1,78 @@
+You are running a single-benchmark VecLang / FHE expression optimization task.
+
+Use the `fhe-optimizer-tools-only` skill (loaded via the local copilot plugin
+at `.copilot-plugin/`). Follow its SKILL.md workflow end-to-end — parse,
+validate, measure baseline, propose bounded candidates, verify equivalence,
+and emit the final lite-1.0 JSON.
+
+Benchmark ID: {benchmark_name}
+Input expression:
+{expression}
+
+SHELL-QUOTING RULE (avoid wasted retries):
+
+   Never embed a VecLang S-expression directly inside a `python3 -c "..."`
+   argument. Bash mangles nested parentheses, producing
+   ParseError("Unclosed '(' at position 0") loops that burn turn budget.
+
+   Instead, write the expression to a temp file, then read it from Python:
+
+       cat > /tmp/expr.sexpr <<'SEXPR_EOF'
+       (Vec ( + x y ) ... )
+       SEXPR_EOF
+
+   Quoted heredoc delimiters mean bash does NO interpolation inside — the
+   S-expression survives verbatim. Use a distinct file per candidate.
+
+HARD WORKFLOW CAPS (do not exceed):
+  - At most 3 optimized candidates total.
+  - If all candidates fail to parse / verify, return the baseline as the
+    optimized expression with status="no_more_actions".
+  - If the baseline runner itself fails, STILL emit the final JSON with the
+    symbolic metrics you can compute and nulls/zeros in execution.*. Never
+    end a run with prose-only output.
+
+FINAL MESSAGE FORMAT — this is not optional:
+
+Your final assistant message must be a single valid JSON object and
+NOTHING else. No prose. No markdown fences. No commentary before or after.
+Inside every JSON string, replace real newlines with the two-character
+escape sequence \n. Do not emit <think> tags outside the JSON's "think"
+string field.
+
+Use exactly this schema (lite-1.0), filling every field with your real
+measurements — do not leave nulls where a value is available:
+
+{{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "{benchmark_name}",
+  "status": "ok" or "no_more_actions",
+  "attempts": <integer, candidates tried including the chosen one>,
+  "elapsed_seconds": <float, your own timing if available, else 0>,
+  "expressions": {{
+    "actual_expression": "<the input expression verbatim>",
+    "optimized_expression": "<the best candidate you found, or actual_expression if none beat baseline>"
+  }},
+  "think": "<brief reasoning (<= {think_char_cap} chars) explaining the transformation you picked>",
+  "metrics": {{
+    "symbolic": {{
+      "before": {{"multiplicative_depth": <int>, "expression_depth": <int>, "total_operations": <int>, "weighted_proxy_cost": <int>}},
+      "after":  {{"multiplicative_depth": <int>, "expression_depth": <int>, "total_operations": <int>, "weighted_proxy_cost": <int>}},
+      "delta":  {{"multiplicative_depth": <int>, "expression_depth": <int>, "total_operations": <int>}}
+    }},
+    "execution": {{
+      "before": {{"execution_time_ms": <float>, "remaining_noise_budget": <int>}},
+      "after":  {{"execution_time_ms": <float>, "remaining_noise_budget": <int>}},
+      "delta":  {{"execution_time_ms": <float>, "remaining_noise_budget": <int>}}
+    }}
+  }}
+}}
+
+If you did not find an improvement over baseline, set:
+  - status = "no_more_actions"
+  - optimized_expression = actual_expression
+  - metrics.*.after = metrics.*.before
+  - metrics.*.delta = all zeros
+
+When you are ready to emit the final JSON, STOP using tools and output only
+the JSON object. That single JSON object is the whole assistant message.
