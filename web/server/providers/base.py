@@ -25,6 +25,21 @@ AgentStreamEventTuple = tuple[str, dict[str, Any]]
 """``(event_name, payload)`` as consumed by ``stream.stream_iter``."""
 
 
+@dataclass(frozen=True)
+class ModelInfo:
+    """One entry in a provider's curated model menu.
+
+    ``id`` is the string passed to the CLI via ``--model`` / ``-m``.
+    ``label`` is what the UI renders. ``notes`` is an optional hint shown
+    next to the label (e.g. "fastest", "MoE 1T parameters"). Adding a new
+    model for an agent is a one-line append in the adapter class.
+    """
+
+    id: str
+    label: str
+    notes: str | None = None
+
+
 class UnknownProviderError(ValueError):
     """Raised when ``get_adapter`` receives an unregistered provider name."""
 
@@ -91,6 +106,17 @@ class ProviderAdapter(Protocol):
     label: str
     default_model: str | None
     supports_mcp: bool  # whether the adapter exercises the Chehab MCP server
+
+    # Curated model menu surfaced to the UI. Users may still submit a
+    # custom model id that is not in this list (the request model accepts
+    # any string); this just powers the dropdown.
+    models: tuple[ModelInfo, ...]
+
+    # Prompt template filename under scripts/ that the endpoint should
+    # load when the caller doesn't pass ``prompt_template``. None means
+    # fall back to the endpoint's default (claude's). Keeping this per-
+    # adapter is what lets us add a new agent without touching the route.
+    prompt_template_name: str | None
 
     def check_available(self) -> None:
         """Raise :class:`AdapterUnavailable` if the adapter can't run now."""

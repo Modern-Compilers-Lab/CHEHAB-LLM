@@ -40,6 +40,9 @@ function newMessage(role: ChatMessage["role"], content: string, extras: Partial<
   };
 }
 
+const CUSTOM_MODEL_VALUE = "__custom__";
+const DEFAULT_MODEL_VALUE = "";
+
 export default function Solution3Page() {
   const [mode, setMode] = useState<ReplayMode>("theater");
   const [selected, setSelected] = useState<string | null>(null);
@@ -48,9 +51,13 @@ export default function Solution3Page() {
   const [input, setInput] = useState("");
   const { data: benchmarks } = useBenchmarks("3-agentic");
 
-  // Provider picker for the streaming live path.
+  // Provider + model pickers for the streaming live path. The model list
+  // comes from the backend per provider; "" means "use the CLI default",
+  // and CUSTOM_MODEL_VALUE shows a text input so users can try any model id.
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
   const [providerName, setProviderName] = useState<string>("claude");
+  const [modelChoice, setModelChoice] = useState<string>("");
+  const [customModel, setCustomModel] = useState<string>("");
   const stream = useAgentStream();
   useEffect(() => {
     agentApi
@@ -58,6 +65,19 @@ export default function Solution3Page() {
       .then((r) => setProviders(r.providers))
       .catch(() => setProviders([]));
   }, []);
+
+  // When provider changes, seed the model picker with its first curated
+  // model (or default to "CLI default" when the adapter ships no menu).
+  useEffect(() => {
+    const p = providers.find((x) => x.name === providerName);
+    if (!p) return;
+    setModelChoice(p.models[0]?.id ?? "");
+    setCustomModel("");
+  }, [providerName, providers]);
+
+  const currentProvider = providers.find((p) => p.name === providerName);
+  const resolvedModel =
+    modelChoice === CUSTOM_MODEL_VALUE ? customModel.trim() : modelChoice;
 
   const replay = useReplay<AgenticToolTraceEntry>({
     solution: "3-agentic",
@@ -126,9 +146,10 @@ export default function Solution3Page() {
   ]);
 
   const runLive = (name: string) => {
+    const modelLabel = resolvedModel || "default model";
     const placeholder = newMessage(
       "assistant",
-      `Running the ${providerName} provider on "${name}" live…`,
+      `Running ${providerName} · ${modelLabel} on "${name}" live…`,
       { pending: true },
     );
     setStreamingMsgId(placeholder.id);
@@ -146,6 +167,9 @@ export default function Solution3Page() {
       benchmark: name,
       expression,
       full_auto: true,
+      // Only send `model` when non-empty; empty string means "let the CLI
+      // pick its default", and the backend omits the --model flag.
+      ...(resolvedModel ? { model: resolvedModel } : {}),
     });
   };
 
@@ -276,7 +300,7 @@ export default function Solution3Page() {
                   value={providerName}
                   onValueChange={(v) => v && setProviderName(v)}
                 >
-                  <SelectTrigger className="h-7 w-44">
+                  <SelectTrigger className="h-7 w-36">
                     <SelectValue placeholder="Pick provider…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -291,6 +315,38 @@ export default function Solution3Page() {
                     )}
                   </SelectContent>
                 </Select>
+                <span className="text-muted-foreground">Model:</span>
+                <Select
+                  value={modelChoice}
+                  onValueChange={(v) => setModelChoice(v ?? "")}
+                >
+                  <SelectTrigger className="h-7 w-52">
+                    <SelectValue placeholder="Pick model…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={DEFAULT_MODEL_VALUE}>
+                      <span className="font-mono">(CLI default)</span>
+                    </SelectItem>
+                    {(currentProvider?.models ?? []).map((m) => (
+                      <SelectItem key={m.id} value={m.id}>
+                        <span className="font-mono">{m.label}</span>
+                        {m.notes && (
+                          <span className="ml-1 text-muted-foreground">· {m.notes}</span>
+                        )}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={CUSTOM_MODEL_VALUE}>custom…</SelectItem>
+                  </SelectContent>
+                </Select>
+                {modelChoice === CUSTOM_MODEL_VALUE && (
+                  <input
+                    type="text"
+                    value={customModel}
+                    onChange={(e) => setCustomModel(e.target.value)}
+                    placeholder="model id (e.g. gpt-5.3)"
+                    className="h-7 w-44 rounded-md border bg-background px-2 font-mono text-[11px]"
+                  />
+                )}
               </div>
             )}
             <ModelPill />

@@ -8,6 +8,9 @@
  * optional `: comment` keepalive frames which we skip).
  */
 
+import type { CheckpointNode } from "@/lib/api";
+import type { EvolutionTraceEntry } from "@/lib/types";
+
 export type AgentStreamEvent =
   | { type: "start"; request_id: string; agent: string }
   | { type: "thinking"; delta: string }
@@ -61,6 +64,32 @@ export type AgentStreamEvent =
       verified_count: number;
       rejected_count: number;
       iterations: number;
+    }
+  // --- fhe-evolve live streaming events (/api/evolve/stream) ---
+  | {
+      type: "evolve_baseline";
+      benchmark: string;
+      expression: string;
+      iterations: number;
+      output_dir: string;
+      request_id: string;
+    }
+  | { type: "iteration"; entry: EvolutionTraceEntry }
+  | {
+      type: "checkpoint";
+      iteration: number;
+      archive: string[];
+      nodes: CheckpointNode[];
+      edges: Array<{ source: string; target: string }>;
+    }
+  | {
+      type: "evolve_result";
+      best_id?: string | null;
+      best_code: string | null;
+      best_metrics: Record<string, number | string | boolean | null>;
+      total_iterations: number;
+      elapsed_seconds: number;
+      cancelled: boolean;
     };
 
 export interface WorkflowObjective {
@@ -319,6 +348,40 @@ function toAgentEvent(frame: ParsedFrame): AgentStreamEvent | null {
         verified_count: Number(d.verified_count ?? 0),
         rejected_count: Number(d.rejected_count ?? 0),
         iterations: Number(d.iterations ?? 0),
+      };
+    case "evolve_baseline":
+      return {
+        type: "evolve_baseline",
+        benchmark: String(d.benchmark ?? ""),
+        expression: String(d.expression ?? ""),
+        iterations: Number(d.iterations ?? 0),
+        output_dir: String(d.output_dir ?? ""),
+        request_id: String(d.request_id ?? ""),
+      };
+    case "iteration":
+      return { type: "iteration", entry: d as unknown as EvolutionTraceEntry };
+    case "checkpoint":
+      return {
+        type: "checkpoint",
+        iteration: Number(d.iteration ?? -1),
+        archive: Array.isArray(d.archive) ? (d.archive as string[]) : [],
+        nodes: Array.isArray(d.nodes) ? (d.nodes as CheckpointNode[]) : [],
+        edges: Array.isArray(d.edges)
+          ? (d.edges as Array<{ source: string; target: string }>)
+          : [],
+      };
+    case "evolve_result":
+      return {
+        type: "evolve_result",
+        best_id: d.best_id == null ? null : String(d.best_id),
+        best_code: d.best_code == null ? null : String(d.best_code),
+        best_metrics:
+          d.best_metrics && typeof d.best_metrics === "object"
+            ? (d.best_metrics as Record<string, number | string | boolean | null>)
+            : {},
+        total_iterations: Number(d.total_iterations ?? 0),
+        elapsed_seconds: Number(d.elapsed_seconds ?? 0),
+        cancelled: Boolean(d.cancelled),
       };
     default:
       return null;

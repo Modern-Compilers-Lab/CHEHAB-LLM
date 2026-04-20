@@ -397,39 +397,11 @@ async def run_agentic(req: RunPipelineRequest) -> RunPipelineResponse:
     return RunPipelineResponse(status="ok", result=entry, elapsed_seconds=elapsed)
 
 
-@router.post("/run-evolve", response_model=RunPipelineResponse)
-async def run_evolve(req: RunPipelineRequest) -> RunPipelineResponse:
-    """Live run of the FHE-Evolve pipeline for a single benchmark."""
-    import time as _time
-
-    results_path = WORKSPACE_ROOT / "results" / "fhe_evolve_optimizer_results.json"
-    script = WORKSPACE_ROOT / "scripts" / "run_fhe_evolve_benchmarks.py"
-    if not script.exists():
-        return RunPipelineResponse(
-            status="error", error=f"Script not found: {script}"
-        )
-
-    args = [
-        sys.executable,
-        str(script),
-        "--only-benchmark",
-        req.benchmark,
-        "--timeout-seconds",
-        str(req.timeout_seconds),
-    ]
-    start = _time.time()
-    rc, _out, err = await _run_subprocess(args, cwd=WORKSPACE_ROOT, timeout=float(req.timeout_seconds) + 120.0)
-    elapsed = _time.time() - start
-    entry = _find_benchmark_entry(results_path, req.benchmark)
-    if rc != 0 or entry is None:
-        return RunPipelineResponse(
-            status="error",
-            error=f"FHE-Evolve pipeline exited with code {rc}"
-            + ("" if entry is not None else " (no matching benchmark entry in results JSON)"),
-            stderr_tail=err[-4000:],
-            elapsed_seconds=elapsed,
-        )
-    return RunPipelineResponse(status="ok", result=entry, elapsed_seconds=elapsed)
+# The old sync ``POST /api/agent/run-evolve`` endpoint was removed — it
+# blocked for 10+ minutes with no progress feedback. Its replacement is the
+# streaming endpoint ``POST /api/evolve/stream`` which emits per-iteration
+# SSE events from an in-process fhe-evolve run. See
+# ``web/server/routes/evolve_stream.py``.
 
 
 @router.post("/optimize-llm", response_model=OptimizeLlmResponse)
@@ -862,15 +834,27 @@ async def stream_run_agentic(
                 yield chunk
         return StreamingResponse(_err(), media_type="text/event-stream", headers=_SSE_HEADERS)
 
-    # Load the default prompt template when none was supplied. We reuse
-    # the claude optimizer prompt that scripts/run_agentic_fhe_benchmarks.py
-    # uses so behaviour matches the batch runner.
+    # Load the default prompt template when none was supplied. Each adapter
+    # declares its own ``prompt_template_name`` so adding a new agent
+    # doesn't require editing this endpoint. Fall back to claude's prompt
+    # when the adapter didn't set one, then to a generic minimal prompt.
     prompt_template = req.prompt_template
     if prompt_template is None:
-        tpl_path = WORKSPACE_ROOT / "scripts" / "claude_fhe_optimizer_prompt.txt"
-        if tpl_path.exists():
-            tpl = tpl_path.read_text(encoding="utf-8")
-            prompt_template = tpl.format(
+        scripts_dir = WORKSPACE_ROOT / "scripts"
+        candidate_names = [
+            getattr(adapter, "prompt_template_name", None),
+            "claude_fhe_optimizer_prompt.txt",
+        ]
+        loaded: str | None = None
+        for name in candidate_names:
+            if not name:
+                continue
+            tpl_path = scripts_dir / name
+            if tpl_path.exists():
+                loaded = tpl_path.read_text(encoding="utf-8")
+                break
+        if loaded is not None:
+            prompt_template = loaded.format(
                 benchmark_name=req.benchmark,
                 expression=req.expression,
                 think_char_cap=4000,

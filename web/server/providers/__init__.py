@@ -14,9 +14,24 @@ Adapters currently implemented:
                     stream-json`` (NDJSON messages per event).
 - ``codex``      - OpenAI Codex CLI (``codex exec``). Emits plain text +
                     a final JSON message file via ``-o``.
-- ``opencode``   - OpenCode CLI (similar to Codex).
-- ``fhe-evolve`` - Python evolutionary runner; streams via a Python entry
-                    point rather than a CLI subprocess.
+- ``opencode``   - OpenCode CLI (similar to Codex, prompt as positional arg).
+- ``copilot``    - GitHub Copilot CLI (``copilot -p``). Plain-text stdout,
+                    auto-discovers ``.copilot-plugin`` dirs under workdir.
+
+Adding a new agent is one file: drop a ``*_adapter.py`` in this folder
+that sets ``name`` / ``label`` / ``models`` / ``prompt_template_name`` and
+implements ``build_command`` + ``parse_stdout_line``, then add its import
+below. The rest of the pipeline (registry, list_adapters, the streaming
+endpoint, the frontend picker) auto-adapts.
+
+Adding a new model to an existing agent is one line: append a
+:class:`~.base.ModelInfo` to the adapter's ``models`` tuple. Users can
+also pass any model id via the "custom..." UI option at runtime.
+
+Note: ``fhe-evolve`` is NOT registered here. Its streaming integration
+lives at ``POST /api/evolve/stream`` (see ``routes/evolve_stream.py``) and
+runs the evolutionary optimizer in-process rather than shelling out to a
+CLI that does not exist.
 
 The selection is by name; callers pass ``provider`` in the request body and
 :func:`get_adapter` resolves it, returning :class:`UnknownProviderError`
@@ -27,6 +42,7 @@ from __future__ import annotations
 
 from .base import (
     AdapterUnavailable,
+    ModelInfo,
     ProviderAdapter,
     ProviderContext,
     SpawnedProcess,
@@ -38,10 +54,11 @@ from .registry import get_adapter, list_adapters, register_adapter
 from . import claude_adapter  # noqa: F401
 from . import codex_adapter  # noqa: F401
 from . import opencode_adapter  # noqa: F401
-from . import fhe_evolve_adapter  # noqa: F401
+from . import copilot_adapter  # noqa: F401
 
 __all__ = [
     "AdapterUnavailable",
+    "ModelInfo",
     "ProviderAdapter",
     "ProviderContext",
     "SpawnedProcess",

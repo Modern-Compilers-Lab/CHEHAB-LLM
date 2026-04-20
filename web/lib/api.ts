@@ -71,6 +71,33 @@ export function getEvolveCheckpoint(benchmark: string) {
   );
 }
 
+// ---- Live fhe-evolve streaming (POST /api/evolve/stream) ----
+
+export interface EvolveStreamRequest {
+  benchmark?: string;
+  expression?: string;
+  iterations?: number;
+  target_score?: number;
+  config_path?: string;
+  model?: string;
+  request_id?: string;
+  keep_output?: boolean;
+}
+
+/**
+ * Build the ``{path, body}`` pair consumed by ``openAgentStream`` for a
+ * live fhe-evolve run. The caller wires the stream's events through
+ * ``useEvolveStream`` which normalises them into React state for the
+ * D3 components on ``/solutions/4-evolve``.
+ */
+export function evolveStreamRequest(req: EvolveStreamRequest) {
+  return { path: "/api/evolve/stream", body: req };
+}
+
+export function getEvolveActive() {
+  return jsonFetch<{ active: boolean; request_id: string | null }>(`/api/evolve/active`);
+}
+
 export function replayUrl(
   solution: "3-agentic" | "4-evolve",
   benchmark: string,
@@ -188,8 +215,6 @@ export const agentApi = {
   listBenchmarks: () => jsonFetch<AgentListBenchmarksResponse>(`/api/agent/list-benchmarks`),
   runAgentic: (benchmark: string, timeout_seconds = 1800) =>
     postJson<RunPipelineResponse>(`/api/agent/run-agentic`, { benchmark, timeout_seconds }),
-  runEvolve: (benchmark: string, timeout_seconds = 7200) =>
-    postJson<RunPipelineResponse>(`/api/agent/run-evolve`, { benchmark, timeout_seconds }),
   generateDsl: (benchmark: string, slot_count = 4) =>
     postJson<GenerateDslResponse>(`/api/agent/generate-dsl`, { benchmark, slot_count }),
   verifyVeclang: (expression: string) =>
@@ -209,11 +234,18 @@ export const agentApi = {
     jsonFetch<{ providers: ProviderInfo[] }>(`/api/agent/stream/providers`),
 };
 
+export interface ProviderModelInfo {
+  id: string;
+  label: string;
+  notes: string | null;
+}
+
 export interface ProviderInfo {
   name: string;
   label: string;
   default_model: string | null;
   supports_mcp: boolean;
+  models: ProviderModelInfo[];
 }
 
 // ---- GRPO inference backend (grpo-backend via web/server proxy) ----

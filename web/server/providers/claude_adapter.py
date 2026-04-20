@@ -31,6 +31,7 @@ from typing import Any, Iterable
 from .base import (
     AdapterUnavailable,
     AgentStreamEventTuple,
+    ModelInfo,
     ProviderContext,
     SpawnedProcess,
 )
@@ -62,6 +63,15 @@ class ClaudeAdapter:
     supports_mcp = True
     retry_markers = _RETRY
     fatal_markers = _FATAL
+    prompt_template_name = "claude_fhe_optimizer_prompt.txt"
+
+    # Curated model menu. Add a line to extend; users can also submit any
+    # model id via the "custom..." UI option, which the backend accepts.
+    models = (
+        ModelInfo("claude-opus-4-7", "Opus 4.7", "strongest reasoning"),
+        ModelInfo("claude-sonnet-4-6", "Sonnet 4.6", "balanced"),
+        ModelInfo("claude-haiku-4-5-20251001", "Haiku 4.5", "fastest"),
+    )
 
     def check_available(self) -> None:
         if shutil.which("claude") is None:

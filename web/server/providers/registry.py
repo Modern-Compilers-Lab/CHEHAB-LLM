@@ -23,13 +23,21 @@ def get_adapter(name: str) -> ProviderAdapter:
 
 
 def list_adapters() -> list[dict[str, Any]]:
-    """Return a summary suitable for a provider picker in the UI."""
+    """Return a summary suitable for a provider picker in the UI.
+
+    Includes each adapter's curated model menu so the frontend can
+    populate a dependent model dropdown without a second round-trip.
+    """
     return [
         {
             "name": a.name,
             "label": a.label,
             "default_model": a.default_model,
             "supports_mcp": a.supports_mcp,
+            "models": [
+                {"id": m.id, "label": m.label, "notes": m.notes}
+                for m in getattr(a, "models", ()) or ()
+            ],
         }
         for a in sorted(_REGISTRY.values(), key=lambda x: x.name)
     ]

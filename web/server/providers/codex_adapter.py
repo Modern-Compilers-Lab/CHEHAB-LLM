@@ -17,6 +17,7 @@ from typing import Any, Iterable
 from .base import (
     AdapterUnavailable,
     AgentStreamEventTuple,
+    ModelInfo,
     ProviderContext,
     SpawnedProcess,
 )
@@ -49,6 +50,13 @@ class CodexAdapter:
     supports_mcp = True
     retry_markers = _RETRY
     fatal_markers = _FATAL
+    prompt_template_name = "codex_fhe_optimizer_prompt.txt"
+
+    models = (
+        ModelInfo("gpt-5.3", "GPT-5.3", "latest"),
+        ModelInfo("gpt-5", "GPT-5"),
+        ModelInfo("o4-mini", "o4-mini", "fast reasoning"),
+    )
 
     def check_available(self) -> None:
         if shutil.which("codex") is None:
