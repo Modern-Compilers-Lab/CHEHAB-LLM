@@ -39,6 +39,8 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${AGENTIC_WITHOUT_EXECUTION_JSON:=""}
 : ${FHE_EVOLVE_RAW_JSON:=""}
 : ${FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON:=""}
+: ${GRPO_NOCOD_CONSTRAINED_JSON:=""}
+: ${GRPO_COD_CONSTRAINED_JSON:=""}
 
 # SEAL discovery: the per-iteration HE binary is built by an inner
 #   cmake -S . -B build
@@ -187,6 +189,8 @@ main() {
     [[ -n "$AGENTIC_WITHOUT_EXECUTION_JSON"  ]] && py_cmd+=(--agentic-without-execution-json "$AGENTIC_WITHOUT_EXECUTION_JSON")
     [[ -n "$FHE_EVOLVE_RAW_JSON"             ]] && py_cmd+=(--fhe-evolve-raw-json "$FHE_EVOLVE_RAW_JSON")
     [[ -n "$FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON" ]] && py_cmd+=(--fhe-evolve-raw-long-timeout-json "$FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON")
+    [[ -n "$GRPO_NOCOD_CONSTRAINED_JSON"     ]] && py_cmd+=(--grpo-nocod-constrained-json "$GRPO_NOCOD_CONSTRAINED_JSON")
+    [[ -n "$GRPO_COD_CONSTRAINED_JSON"       ]] && py_cmd+=(--grpo-cod-constrained-json "$GRPO_COD_CONSTRAINED_JSON")
 
     # Optional benchmark filters (space-separated, each passed as its own --benchmark).
     if [[ -n "$BENCHMARK_FILTERS" ]]; then
