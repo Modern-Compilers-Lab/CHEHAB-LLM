@@ -60,7 +60,9 @@ class OpenCodeAdapter(CodexAdapter):
     def build_command(self, ctx: ProviderContext) -> SpawnedProcess:
         cmd: list[str] = ["opencode", "run", "--dir", str(ctx.workdir)]
         if ctx.full_auto:
-            cmd.append("--skip-permissions")
+            # opencode renamed this flag in v1.x — --skip-permissions was the old name
+            # and is now rejected by the CLI. The current correct flag is:
+            cmd.append("--dangerously-skip-permissions")
         if ctx.model:
             cmd.extend(["--model", ctx.model])
         cmd.extend(ctx.extra_args)

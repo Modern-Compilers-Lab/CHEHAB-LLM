@@ -144,17 +144,20 @@ yarn-error.log*
 /chehab-llm/sft-grpo/training/grpo/outputs_constrained_cod_v2_structural/
 /chehab-llm/sft-grpo/training/grpo/artifacts_constrained_cod_v2_structural/
 
-# GRPO Checkpoint 171
-/results/grpo/checkpoint_171_nocod_restrictive/artifacts_constrained_nocod_ckpt171_GOOD/
-
 #summaries of benchmarks
 results/summaries/
 
-# Local results / checkpoints
-/results/grpo/grpo_cod_constrained_checkpoint399/
-/results/grpo/grpo_nocod_constrained_checkpoint171/
-/results/grpo/grpo_nocod_constrained_final_model/
-/results/grpo/outputs_constrained_nocod_v2_structural/
-/results/grpo/outputs_constrained_nocod_v2_stable/
-/results/grpo/outputs_constrained_cod_v1_stable/
-/results/grpo/outputs_constrained_cod_v2_structural/
+# Local GRPO results layout (post-reorganization Apr 2026).
+# Per-variant dirs under results/grpo/<variant>/ track opt_loop_multi.{json,log},
+# he_exec/*.csv and PNGs, and the README/REPORT. The LoRA adapter weights
+# (artifacts/adapter_model.safetensors, checkpoints/*) are large and are kept
+# out of the repo — reproducible from SLURM configs.
+/results/grpo/*/artifacts/
+/results/grpo/_archive/
+
+# Stub aggregated-benchmark JSONs — created locally so the web UI dropdowns
+# populate before any real pipeline has run. Overwritten with real data on
+# the first scripts/run_*_fhe_benchmarks.py execution.
+/results/agentic_fhe_optimizer_tools_only_results.json
+/results/fhe_evolve_optimizer_results.json
+/results/fhe_evolve_live/

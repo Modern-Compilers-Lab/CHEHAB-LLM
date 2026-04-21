@@ -1,0 +1,248 @@
+benchmark,variant,bench_name,slot_count,add,sub,multiply_plain,rotate_rows,negate,multiply,Depth,Multplicative Depth,compile_time (s),execution_time (s),Remaining_noise_budget,compile_samples,execution_samples,noise_samples,timed_out,error
+max_3,egraph,max,3,9,2,0,1,4,10,7,2,0.377,1.403,295,3,7,7,0,
+max_3,grpo_cod_constrained,max,3,6,0,0,0,3,6,N/A,N/A,0.009,0.845,295,3,7,7,0,
+max_4,egraph,max,4,27,2,0,1,12,26,10,3,0.324,3.499,262,3,7,7,0,
+max_4,grpo_cod_constrained,max,4,14,0,0,0,7,14,N/A,N/A,0.010,1.891,262,3,7,7,0,
+max_5,egraph,max,5,57,2,0,1,28,58,11,4,1.216,7.555,229,3,7,7,0,
+max_5,grpo_cod_constrained,max,5,30,0,0,0,15,30,N/A,N/A,0.013,3.932,229,3,7,7,0,
+sort_3,egraph,sort,3,17,2,0,1,8,18,9,3,0.347,2.455,262,3,7,7,0,
+sort_3,grpo_cod_constrained,sort,3,10,0,0,0,5,10,N/A,N/A,0.010,1.387,263,3,7,7,0,
+sort_4,egraph,sort,4,113,2,0,1,56,114,15,6,31.891,14.666,163,3,7,7,0,
+sort_4,grpo_cod_constrained,sort,4,58,0,0,0,29,58,N/A,N/A,0.019,7.597,164,3,7,7,0,
+box_blur_3,egraph,box_blur,3,13,0,0,0,0,0,6,0,0.256,0.265,359,3,7,7,0,
+box_blur_3,grpo_cod_constrained,box_blur,3,13,0,0,0,0,0,N/A,N/A,0.010,0.264,359,3,7,7,0,
+box_blur_4,egraph,box_blur,4,10,0,0,0,0,0,5,0,0.282,0.246,359,3,7,7,0,
+box_blur_4,grpo_cod_constrained,box_blur,4,13,0,0,0,0,0,N/A,N/A,0.010,0.264,359,3,7,7,0,
+box_blur_5,egraph,box_blur,5,13,0,0,0,0,0,6,0,0.408,N/A,N/A,2,0,0,0,"compile_failed:egraph:iteration_3:Finished `release` profile [optimized] target(s) in 0.13s
+     Running `/scratch/ylm5958/chehab/egraphs/target/release/egraphs-vectorization ../expression.txt 25 0`
+****************************************************
+****************************************************
+Running egg with timeout 300s, width: 25 
+
+*********************Iterations******************************* 
+
+===> Initial e-graph size: 120
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    18 |     10000 | 180000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     121 | 5
+   2 |     128 | 3
+   3 |     131 | 2
+   4 |     133 | 4
+   5 |     137 | 1
+   6 |     138 | 2
+   7 |     140 | 1
+   8 |     141 | 0
+================================================================================
+
+Best cost at iteration 1: 1442000 
+===> Initial e-graph size: 120
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    21 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     121 | 5
+   2 |     127 | 2
+   3 |     129 | 4
+   4 |     133 | 3
+   5 |     136 | 2
+   6 |     138 | 2
+   7 |     140 | 1
+   8 |     141 | 2
+   9 |     143 | 0
+================================================================================
+
+Best cost at iteration 2: 1442000 
+===> Initial e-graph size: 120
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 15
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    93 |     10000 | 930000
+mul-a-a*1                                          |    25 |     10000 | 250000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     121 | 25
+   2 |     148 | 21
+   3 |     169 | 19
+   4 |     188 | 7
+   5 |     195 | 8
+   6 |     203 | 9
+   7 |     212 | 9
+   8 |     221 | 2
+   9 |     224 | 3
+  10 |     227 | 4
+  11 |     231 | 4
+  12 |     235 | 5
+  13 |     240 | 1
+  14 |     241 | 1
+  15 |     242 | 0
+================================================================================
+
+Best cost at iteration 3: 1442000 
+****************************************************************
+****************************************************************
+===> Final_Cost: 1442000 
+
+===> Vectorized Expression : (Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) (+ in_0_2 in_0_1)) (+ (+ (+ in_1_4 in_1_3) (+ in_1_2 in_0_4)) (+ in_0_3 in_0_2)) (+ (+ in_1_4 in_1_3) (+ in_0_4 in_0_3)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_1_3 in_1_2)) (+ (+ in_1_1 in_0_3) (+ in_0_2 in_0_1))) (+ (+ (+ in_2_4 (+ in_2_3 in_2_2)) (+ in_1_4 in_1_3)) (+ (+ in_1_2 in_0_4) (+ in_0_3 in_0_2))) (+ (+ (+ in_2_4 in_2_3) (+ in_1_4 in_1_3)) (+ in_0_4 in_0_3)) (+ (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0)) (+ in_1_1 in_1_0)) (+ (+ (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_2_2 in_2_1)) (+ (+ in_2_0 in_1_2) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_2_3 in_2_2)) (+ (+ in_2_1 in_1_3) (+ in_1_2 in_1_1))) (+ (+ (+ in_3_4 (+ in_3_3 in_3_2)) (+ in_2_4 in_2_3)) (+ (+ in_2_2 in_1_4) (+ in_1_3 in_1_2))) (+ (+ (+ in_3_4 in_3_3) (+ in_2_4 in_2_3)) (+ in_1_4 in_1_3)) (+ (+ in_4_1 in_4_0) (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0))) (+ (+ (+ in_4_2 (+ in_4_1 in_4_0)) (+ in_3_2 in_3_1)) (+ (+ in_3_0 in_2_2) (+ in_2_1 in_2_0))) (+ (+ (+ in_4_3 (+ in_4_2 in_4_1)) (+ in_3_3 in_3_2)) (+ (+ in_3_1 in_2_3) (+ in_2_2 in_2_1))) (+ (+ (+ in_4_4 (+ in_4_3 in_4_2)) (+ in_3_4 in_3_3)) (+ (+ in_3_2 in_2_4) (+ in_2_3 in_2_2))) (+ (+ (+ in_4_4 in_4_3) (+ in_3_4 in_3_3)) (+ in_2_4 in_2_3)) (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ (+ (+ in_4_2 in_4_1) (+ in_4_0 in_3_2)) (+ in_3_1 in_3_0)) (+ (+ (+ in_4_3 in_4_2) (+ in_4_1 in_3_3)) (+ in_3_2 in_3_1)) (+ (+ (+ in_4_4 in_4_3) (+ in_4_2 in_3_4)) (+ in_3_3 in_3_2)) (+ (+ in_4_4 in_4_3) (+ in_3_4 in_3_3))) 
+
+****************************************************************
+****************************************************************
+
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  key : in_1_4 Not found in ciphertexts and plaintexts map"
+box_blur_5,grpo_cod_constrained,box_blur,5,13,0,0,0,0,0,N/A,N/A,0.011,0.265,359,3,7,7,0,
+box_blur_8,egraph,box_blur,8,15,0,0,1,0,0,7,0,1.196,0.190,357,3,7,7,0,
+box_blur_8,grpo_cod_constrained,box_blur,8,13,0,0,0,0,0,N/A,N/A,0.017,0.265,359,3,7,7,0,
+box_blur_16,egraph,box_blur,16,15,0,0,1,0,0,7,0,5.090,0.191,357,3,7,7,0,
+box_blur_16,grpo_cod_constrained,box_blur,16,13,0,0,0,0,0,N/A,N/A,0.045,0.266,359,3,7,7,0,
+box_blur_32,egraph,box_blur,32,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,1,compile_timeout:egraph:iteration_1
+box_blur_32,grpo_cod_constrained,box_blur,32,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,missing_reference_vector_width:grpo_cod_constrained
+lin_reg_3,egraph,lin_reg,3,2,0,1,0,0,1,3,1,0.215,0.041,359,3,7,7,0,
+lin_reg_3,grpo_cod_constrained,lin_reg,3,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_4,egraph,lin_reg,4,2,0,1,0,0,1,3,1,0.217,0.041,359,3,7,7,0,
+lin_reg_4,grpo_cod_constrained,lin_reg,4,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_5,egraph,lin_reg,5,2,0,1,0,0,1,3,1,0.219,0.041,359,3,7,7,0,
+lin_reg_5,grpo_cod_constrained,lin_reg,5,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_8,egraph,lin_reg,8,2,0,1,0,0,1,3,1,0.230,0.041,359,3,7,7,0,
+lin_reg_8,grpo_cod_constrained,lin_reg,8,2,0,1,0,0,1,N/A,N/A,0.009,0.041,359,3,7,7,0,
+lin_reg_16,egraph,lin_reg,16,2,0,1,0,0,1,3,1,0.236,0.041,359,3,7,7,0,
+lin_reg_16,grpo_cod_constrained,lin_reg,16,2,0,1,0,0,1,N/A,N/A,0.009,0.041,359,3,7,7,0,
+lin_reg_32,egraph,lin_reg,32,2,0,1,0,0,1,3,1,0.268,0.041,359,3,7,7,0,
+lin_reg_32,grpo_cod_constrained,lin_reg,32,2,0,1,0,0,1,N/A,N/A,0.010,0.041,359,3,7,7,0,
+hamming_dist_3,egraph,hamming_dist,3,9,4,6,3,0,12,8,2,0.245,1.013,308,3,7,7,0,
+hamming_dist_3,grpo_cod_constrained,hamming_dist,3,5,3,3,0,0,6,N/A,N/A,0.009,0.485,327,3,7,7,0,
+hamming_dist_4,egraph,hamming_dist,4,11,4,0,7,0,24,9,2,0.281,3.245,294,3,7,7,0,
+hamming_dist_4,grpo_cod_constrained,hamming_dist,4,7,4,4,0,0,8,N/A,N/A,0.009,0.645,326,3,7,7,0,
+hamming_dist_5,egraph,hamming_dist,5,19,8,4,7,0,32,10,2,0.519,3.825,294,3,7,7,0,
+hamming_dist_5,grpo_cod_constrained,hamming_dist,5,9,5,5,0,0,10,N/A,N/A,0.009,0.804,326,3,7,7,0,
+hamming_dist_8,egraph,hamming_dist,8,23,8,0,15,0,48,11,2,0.852,6.438,294,3,7,7,0,
+hamming_dist_8,grpo_cod_constrained,hamming_dist,8,15,8,8,0,0,16,N/A,N/A,0.011,1.286,326,3,7,7,0,
+hamming_dist_16,egraph,hamming_dist,16,79,16,0,31,0,96,14,2,4.253,12.830,293,3,7,7,0,
+hamming_dist_16,grpo_cod_constrained,hamming_dist,16,31,16,16,0,0,32,N/A,N/A,0.016,2.566,325,3,7,7,0,
+hamming_dist_32,egraph,hamming_dist,32,159,32,0,63,0,192,16,2,10.225,25.512,293,3,7,7,0,
+hamming_dist_32,grpo_cod_constrained,hamming_dist,32,63,32,32,0,0,64,N/A,N/A,0.031,5.146,325,3,7,7,0,
+poly_reg_3,egraph,poly_reg,3,3,0,0,0,0,2,5,2,0.230,0.341,296,3,7,7,0,
+poly_reg_3,grpo_cod_constrained,poly_reg,3,3,0,0,0,0,2,N/A,N/A,0.008,0.341,296,3,7,7,0,
+poly_reg_4,egraph,poly_reg,4,3,0,0,0,0,2,5,2,0.239,0.340,296,3,7,7,0,
+poly_reg_4,grpo_cod_constrained,poly_reg,4,3,0,0,0,0,2,N/A,N/A,0.008,0.340,296,3,7,7,0,
+poly_reg_5,egraph,poly_reg,5,3,0,0,0,0,2,5,2,0.232,0.341,296,3,7,7,0,
+poly_reg_5,grpo_cod_constrained,poly_reg,5,3,0,0,0,0,2,N/A,N/A,0.009,0.341,296,3,7,7,0,
+poly_reg_8,egraph,poly_reg,8,3,0,0,0,0,2,5,2,0.270,0.341,296,3,7,7,0,
+poly_reg_8,grpo_cod_constrained,poly_reg,8,3,0,0,0,0,2,N/A,N/A,0.009,0.340,296,3,7,7,0,
+poly_reg_16,egraph,poly_reg,16,3,0,0,0,0,2,5,2,0.371,0.341,296,3,7,7,0,
+poly_reg_16,grpo_cod_constrained,poly_reg,16,3,0,0,0,0,2,N/A,N/A,0.010,0.340,296,3,7,7,0,
+poly_reg_32,egraph,poly_reg,32,3,0,0,0,0,2,5,2,0.682,0.341,296,3,7,7,0,
+poly_reg_32,grpo_cod_constrained,poly_reg,32,3,0,0,0,0,2,N/A,N/A,0.011,0.341,296,3,7,7,0,
+l2_distance_3,egraph,l2_distance,3,2,6,0,1,0,3,5,1,0.228,0.479,327,3,7,7,0,
+l2_distance_3,grpo_cod_constrained,l2_distance,3,2,6,0,0,0,3,N/A,N/A,0.008,0.482,327,3,7,7,0,
+l2_distance_4,egraph,l2_distance,4,3,8,0,3,0,4,6,1,0.229,0.637,326,3,7,7,0,
+l2_distance_4,grpo_cod_constrained,l2_distance,4,3,8,0,0,0,4,N/A,N/A,0.009,0.642,326,3,7,7,0,
+l2_distance_5,egraph,l2_distance,5,7,16,0,3,0,8,7,1,0.236,1.160,326,3,7,7,0,
+l2_distance_5,grpo_cod_constrained,l2_distance,5,4,10,0,0,0,5,N/A,N/A,0.010,0.799,326,3,7,7,0,
+l2_distance_8,egraph,l2_distance,8,7,16,0,7,0,8,8,1,0.270,1.261,326,3,7,7,0,
+l2_distance_8,grpo_cod_constrained,l2_distance,8,7,16,0,0,0,8,N/A,N/A,0.010,1.278,326,3,7,7,0,
+l2_distance_16,egraph,l2_distance,16,15,32,0,15,0,16,10,1,0.556,2.510,325,3,7,7,0,
+l2_distance_16,grpo_cod_constrained,l2_distance,16,15,32,0,0,0,16,N/A,N/A,0.013,2.553,325,3,7,7,0,
+l2_distance_32,egraph,l2_distance,32,31,64,0,31,0,32,12,1,5.273,5.020,325,3,7,7,0,
+l2_distance_32,grpo_cod_constrained,l2_distance,32,31,64,0,0,0,32,N/A,N/A,0.024,5.110,325,3,7,7,0,
+dot_product_3,egraph,dot_product,3,2,0,0,1,0,3,4,1,0.264,0.479,328,3,7,7,0,
+dot_product_3,grpo_cod_constrained,dot_product,3,2,0,0,0,0,3,N/A,N/A,0.008,0.482,328,3,7,7,0,
+dot_product_4,egraph,dot_product,4,3,0,0,3,0,4,5,1,0.293,0.630,327,3,7,7,0,
+dot_product_4,grpo_cod_constrained,dot_product,4,3,0,0,0,0,4,N/A,N/A,0.008,0.640,328,3,7,7,0,
+dot_product_5,egraph,dot_product,5,7,0,0,3,0,8,6,1,0.231,1.155,327,3,7,7,0,
+dot_product_5,grpo_cod_constrained,dot_product,5,4,0,0,0,0,5,N/A,N/A,0.009,0.796,327,3,7,7,0,
+dot_product_8,egraph,dot_product,8,7,0,0,7,0,8,7,1,0.233,1.252,327,3,7,7,0,
+dot_product_8,grpo_cod_constrained,dot_product,8,7,0,0,0,0,8,N/A,N/A,0.009,1.271,327,3,7,7,0,
+dot_product_16,egraph,dot_product,16,15,0,0,15,0,16,9,1,0.303,2.501,327,3,7,7,0,
+dot_product_16,grpo_cod_constrained,dot_product,16,15,0,0,0,0,16,N/A,N/A,0.011,2.544,327,3,7,7,0,
+dot_product_32,egraph,dot_product,32,31,0,0,31,0,32,11,1,1.078,4.975,326,3,7,7,0,
+dot_product_32,grpo_cod_constrained,dot_product,32,31,0,0,0,0,32,N/A,N/A,0.017,5.076,326,3,7,7,0,
+gx_kernel_3,egraph,gx_kernel,3,10,0,5,0,2,5,7,1,0.234,0.286,335,3,7,7,0,
+gx_kernel_3,grpo_cod_constrained,gx_kernel,3,10,0,5,0,2,5,N/A,N/A,0.010,0.286,335,3,7,7,0,
+gx_kernel_4,egraph,gx_kernel,4,6,0,2,0,2,3,6,1,0.367,0.286,328,3,7,7,0,
+gx_kernel_4,grpo_cod_constrained,gx_kernel,4,10,0,5,0,2,5,N/A,N/A,0.011,0.277,340,3,7,7,0,
+gx_kernel_5,egraph,gx_kernel,5,10,0,5,0,2,5,7,1,0.266,0.286,335,3,7,7,0,
+gx_kernel_5,grpo_cod_constrained,gx_kernel,5,10,0,5,0,2,5,N/A,N/A,0.012,0.285,335,3,7,7,0,
+gx_kernel_8,egraph,gx_kernel,8,8,0,3,0,2,3,6,1,0.565,0.213,339,3,7,7,0,
+gx_kernel_8,grpo_cod_constrained,gx_kernel,8,10,0,5,0,2,5,N/A,N/A,0.017,0.278,338,3,7,7,0,
+gx_kernel_16,egraph,gx_kernel,16,9,0,4,0,2,4,6,1,3.146,0.246,338,3,7,7,0,
+gx_kernel_16,grpo_cod_constrained,gx_kernel,16,10,0,5,0,2,5,N/A,N/A,0.044,0.279,338,3,7,7,0,
+gx_kernel_32,egraph,gx_kernel,32,9,0,4,0,2,4,6,1,8.022,0.249,337,3,7,7,0,
+gx_kernel_32,grpo_cod_constrained,gx_kernel,32,10,0,5,0,2,5,N/A,N/A,0.242,0.282,337,3,7,7,0,
+gy_kernel_3,egraph,gy_kernel,3,11,0,6,0,2,6,7,1,0.233,0.319,335,3,7,7,0,
+gy_kernel_3,grpo_cod_constrained,gy_kernel,3,11,0,6,0,2,6,N/A,N/A,0.010,0.319,335,3,7,7,0,
+gy_kernel_4,egraph,gy_kernel,4,10,0,1,0,5,5,6,1,0.519,0.717,327,3,7,7,0,
+gy_kernel_4,grpo_cod_constrained,gy_kernel,4,13,0,8,0,1,8,N/A,N/A,0.011,0.375,339,3,7,7,0,
+gy_kernel_5,egraph,gy_kernel,5,13,0,8,0,1,8,8,1,0.269,0.387,335,3,7,7,0,
+gy_kernel_5,grpo_cod_constrained,gy_kernel,5,13,0,8,0,1,8,N/A,N/A,0.013,0.388,335,3,7,7,0,
+gy_kernel_8,egraph,gy_kernel,8,13,0,8,0,1,8,8,1,0.471,0.375,338,3,7,7,0,
+gy_kernel_8,grpo_cod_constrained,gy_kernel,8,13,0,8,0,1,8,N/A,N/A,0.018,0.375,338,3,7,7,0,
+gy_kernel_16,egraph,gy_kernel,16,12,0,7,0,1,7,7,1,3.209,0.344,337,3,7,7,0,
+gy_kernel_16,grpo_cod_constrained,gy_kernel,16,13,0,8,0,1,8,N/A,N/A,0.047,0.376,337,3,7,7,0,
+gy_kernel_32,egraph,gy_kernel,32,12,0,7,0,1,7,7,1,8.139,0.381,336,3,7,7,0,
+gy_kernel_32,grpo_cod_constrained,gy_kernel,32,13,0,8,0,1,8,N/A,N/A,0.226,0.381,336,3,7,7,0,
+roberts_cross_3,egraph,roberts_cross,3,10,0,0,0,4,3,6,1,0.240,0.505,327,3,7,7,0,
+roberts_cross_3,grpo_cod_constrained,roberts_cross,3,10,0,0,0,4,3,N/A,N/A,0.010,0.505,327,3,7,7,0,
+roberts_cross_4,egraph,roberts_cross,4,11,0,0,0,6,2,5,1,0.309,0.384,327,3,7,7,0,
+roberts_cross_4,grpo_cod_constrained,roberts_cross,4,10,0,0,0,4,3,N/A,N/A,0.011,0.504,327,3,7,7,0,
+roberts_cross_5,egraph,roberts_cross,5,10,0,0,0,4,3,6,1,0.296,0.505,327,3,7,7,0,
+roberts_cross_5,grpo_cod_constrained,roberts_cross,5,10,0,0,0,4,3,N/A,N/A,0.012,0.504,327,3,7,7,0,
+roberts_cross_8,egraph,roberts_cross,8,9,0,0,0,4,2,5,1,0.661,0.364,327,3,7,7,0,
+roberts_cross_8,grpo_cod_constrained,roberts_cross,8,10,0,0,0,4,3,N/A,N/A,0.018,0.505,327,3,7,7,0,
+roberts_cross_16,egraph,roberts_cross,16,9,0,0,0,4,2,5,1,5.271,0.364,327,3,7,7,0,
+roberts_cross_16,grpo_cod_constrained,roberts_cross,16,10,0,0,0,4,3,N/A,N/A,0.052,0.505,327,3,7,7,0,
+roberts_cross_32,egraph,roberts_cross,32,9,0,0,0,4,2,5,1,13.600,0.365,327,3,7,7,0,
+roberts_cross_32,grpo_cod_constrained,roberts_cross,32,10,0,0,0,4,3,N/A,N/A,0.283,0.506,327,3,7,7,0,
+matrix_mul_3,egraph,matrix_mul,3,2,0,0,0,0,3,3,1,0.230,0.481,328,3,7,7,0,
+matrix_mul_3,grpo_cod_constrained,matrix_mul,3,2,0,0,0,0,3,N/A,N/A,0.009,0.481,328,3,7,7,0,
+matrix_mul_4,egraph,matrix_mul,4,3,0,0,3,0,4,5,1,0.317,0.630,327,3,7,7,0,
+matrix_mul_4,grpo_cod_constrained,matrix_mul,4,3,0,0,0,0,4,N/A,N/A,0.010,0.639,327,3,7,7,0,
+matrix_mul_5,egraph,matrix_mul,5,4,0,0,0,0,5,4,1,0.298,0.800,327,3,7,7,0,
+matrix_mul_5,grpo_cod_constrained,matrix_mul,5,4,0,0,0,0,5,N/A,N/A,0.012,0.800,327,3,7,7,0,
+matrix_mul_8,egraph,matrix_mul,8,7,0,0,7,0,8,7,1,6.428,1.253,326,3,7,7,0,
+matrix_mul_8,grpo_cod_constrained,matrix_mul,8,7,0,0,0,0,8,N/A,N/A,0.032,1.272,327,3,7,7,0,
+matrix_mul_16,egraph,matrix_mul,16,15,0,0,15,0,16,9,1,47.385,2.503,325,3,7,7,0,
+matrix_mul_16,grpo_cod_constrained,matrix_mul,16,15,0,0,0,0,16,N/A,N/A,0.319,2.572,326,3,7,7,0,
+matrix_mul_32,egraph,matrix_mul,32,31,0,0,19,0,32,9,1,370.767,4.705,325,3,7,7,0,
+matrix_mul_32,grpo_cod_constrained,matrix_mul,32,31,0,0,0,0,32,N/A,N/A,4.477,5.175,326,3,7,7,0,
+tree_50-50-5_poly,egraph,polynomials_coyote,1,6,0,0,1,0,3,5,2,0.227,0.516,296,3,7,7,0,
+tree_50-50-5_poly,grpo_cod_constrained,polynomials_coyote,1,4,0,0,0,0,2,N/A,N/A,0.008,0.380,296,3,7,7,0,
+tree_50-50-10_poly,egraph,polynomials_coyote,1,31,0,0,1,0,32,10,6,0.884,4.540,165,3,7,7,0,
+tree_50-50-10_poly,grpo_cod_constrained,polynomials_coyote,1,16,0,0,0,0,16,N/A,N/A,0.011,2.559,198,3,7,7,0,
+tree_100-50-5_poly,egraph,polynomials_coyote,1,22,0,0,7,0,15,7,3,0.264,2.419,263,3,7,7,0,
+tree_100-50-5_poly,grpo_cod_constrained,polynomials_coyote,1,16,0,0,0,0,15,N/A,N/A,0.011,2.415,263,3,7,7,0,
+tree_100-50-10_poly,egraph,polynomials_coyote,1,1957,0,0,81,0,1658,25,12,55.802,237.691,0,3,7,7,0,
+tree_100-50-10_poly,grpo_cod_constrained,polynomials_coyote,1,504,0,0,0,0,519,N/A,N/A,0.867,81.725,100,3,7,7,0,
+tree_100-100-5_poly,egraph,polynomials_coyote,1,1,0,0,15,0,30,9,4,0.260,4.193,230,3,7,7,0,
+tree_100-100-5_poly,grpo_cod_constrained,polynomials_coyote,1,2,0,0,0,0,29,N/A,N/A,0.011,4.110,229,3,7,7,0,
+tree_100-100-10_poly,egraph,polynomials_coyote,1,1,0,0,511,0,1022,19,9,49.543,141.288,67,3,7,7,0,
+tree_100-100-10_poly,grpo_cod_constrained,polynomials_coyote,1,1,0,0,0,0,1022,N/A,N/A,1.443,142.287,63,3,7,7,0,

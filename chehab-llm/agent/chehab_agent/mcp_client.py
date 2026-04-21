@@ -10,12 +10,24 @@ from __future__ import annotations
 
 import copy
 import os
+import re
 from typing import Any
 
 from pydantic_ai.mcp import MCPServerStdio
 
 from chehab_agent.providers import requires_gemini_schema_compat
 from chehab_agent.settings import Settings
+
+
+# OpenAI/Anthropic both enforce `^[a-zA-Z0-9_-]+$` on tool names they expose to
+# the LLM. Chehab MCP tools use dotted names like `chehab.build`, which trip
+# that pattern. We rewrite `.` → `_` in both directions: sanitized names go to
+# the LLM, original names are restored before calling the MCP server.
+_INVALID_TOOL_NAME_CHAR = re.compile(r"[^a-zA-Z0-9_-]")
+
+
+def _sanitize_tool_name(name: str) -> str:
+    return _INVALID_TOOL_NAME_CHAR.sub("_", name)
 
 
 def _sanitize_schema_for_gemini(schema: Any) -> Any:
@@ -39,14 +51,51 @@ def _sanitize_schema_for_gemini(schema: Any) -> Any:
     return schema
 
 
-class _GeminiCompatMCPServer(MCPServerStdio):
-    """MCPServerStdio variant that post-processes tool schemas for Gemini."""
+class _ChehabMCPServer(MCPServerStdio):
+    """MCPServerStdio variant with:
+
+    1. Universal tool-name sanitization (``chehab.build`` → ``chehab_build``)
+       because OpenAI/Anthropic reject dots. Reverse-mapped on every dispatch
+       path (``call_tool`` / ``direct_call_tool``) so the MCP server still
+       sees its original names.
+
+    2. Optional Gemini-specific JSON-Schema sanitization (strip ``enum`` from
+       non-STRING properties) when ``gemini_compat=True``.
+    """
+
+    _gemini_compat: bool = False
+    _name_map: dict[str, str] = {}
+
+    def __init__(self, *args: Any, gemini_compat: bool = False, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Bypass pydantic's __setattr__ — these are internal, not model fields.
+        object.__setattr__(self, "_gemini_compat", gemini_compat)
+        object.__setattr__(self, "_name_map", {})
+
+    def _original(self, name: str) -> str:
+        return self._name_map.get(name, name)
 
     async def list_tools(self):  # type: ignore[override]
         tools = await super().list_tools()
         for tool in tools:
-            tool.inputSchema = _sanitize_schema_for_gemini(copy.deepcopy(tool.inputSchema))
+            original = tool.name
+            sanitized = _sanitize_tool_name(original)
+            if sanitized != original:
+                self._name_map[sanitized] = original
+                tool.name = sanitized
+            if self._gemini_compat:
+                tool.inputSchema = _sanitize_schema_for_gemini(copy.deepcopy(tool.inputSchema))
         return tools
+
+    async def call_tool(self, name, tool_args, ctx, tool):  # type: ignore[override]
+        return await super().call_tool(self._original(name), tool_args, ctx, tool)
+
+    async def direct_call_tool(self, name, args, metadata=None):  # type: ignore[override]
+        return await super().direct_call_tool(self._original(name), args, metadata)
+
+
+# Legacy alias for any external imports. Always safe to remove once callers update.
+_GeminiCompatMCPServer = _ChehabMCPServer
 
 
 def _build_mcp_subprocess_env(settings: Settings) -> dict[str, str]:
@@ -86,9 +135,9 @@ def build_chehab_mcp_server(settings: Settings | None = None) -> MCPServerStdio:
         str(settings.default_timeout_seconds),
     ]
     args.extend(settings.mcp_server_extra_args)
-    cls = _GeminiCompatMCPServer if requires_gemini_schema_compat(settings.model) else MCPServerStdio
-    return cls(
+    return _ChehabMCPServer(
         command=settings.mcp_server_cmd,
         args=args,
         env=_build_mcp_subprocess_env(settings),
+        gemini_compat=requires_gemini_schema_compat(settings.model),
     )

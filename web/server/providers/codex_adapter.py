@@ -66,6 +66,9 @@ class CodexAdapter:
 
     def build_command(self, ctx: ProviderContext) -> SpawnedProcess:
         cmd: list[str] = ["codex", "exec", "--cd", str(ctx.workdir)]
+        # Workdirs under /app/chehab-llm/agentic-approach are not git repos in
+        # the container image; codex refuses to run outside a trusted dir without this.
+        cmd.append("--skip-git-repo-check")
         if ctx.full_auto:
             cmd.append("--full-auto")
         if ctx.model:

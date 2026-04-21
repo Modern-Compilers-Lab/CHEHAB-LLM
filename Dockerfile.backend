@@ -227,7 +227,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # 6. Supporting project files the web backend / agent read at runtime.
 COPY chehab-llm/agentic-approach/ /app/chehab-llm/agentic-approach/
 COPY scripts/ /app/scripts/
-COPY results/ /app/results/
+# results/ is mounted from host at runtime (see docker-compose.yml) — not baked into image.
 
 # ---- Egraphs: copy source + pre-built target so `cargo run` is instant ------
 COPY --from=egraphs-builder /build/egraphs /app/egraphs

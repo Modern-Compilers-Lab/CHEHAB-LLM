@@ -30,7 +30,9 @@ build-backend = "setuptools.build_meta"
 include = ["chehab_agent*"]
 
 [tool.setuptools.package-data]
-"chehab_agent.prompts" = ["*.md", "*.txt"]
+# Prompts live in chehab_agent/prompts/ and its subdirs (shared/, fragments/).
+# Setuptools doesn't recurse unless we list subdir globs explicitly.
+"chehab_agent.prompts" = ["*.md", "*.txt", "shared/*.md", "shared/*.txt", "fragments/*.md", "fragments/*.txt"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

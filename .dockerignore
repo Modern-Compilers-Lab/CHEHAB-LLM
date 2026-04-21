@@ -36,9 +36,20 @@ web/.next
 # NOTE: src/, benchmarks/, CMakeLists.txt are REQUIRED — they are the fheco
 # compiler sources that the runtime stage builds against SEAL.
 build
+build-linux
+build-wsl
 CMakeFiles
 ufhe
 generate_statistics_graphs/__pycache__
+
+# Benchmark run outputs — 15GB+ of logs/checkpoints, not needed in image.
+# Mounted as a volume (./results:/app/results) at runtime.
+results
+chehab-llm/agentic-approach/results
+chehab-llm/sft-grpo/training/grpo/artifacts_*
+**/*.sqlite
+**/*.sqlite-shm
+**/*.sqlite-wal
 
 # HPC job scripts are not used by the web image
 slurm_jobs

@@ -45,13 +45,17 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "8001:8000"
+      # Backend API. We publish on host port 8000 (not 8001) so the frontend's
+      # build-time-baked NEXT_PUBLIC_API_BASE default (http://localhost:8000)
+      # resolves correctly from the browser on Windows.
+      - "8000:8000"
     volumes:
       # Live-edit results without rebuilding the image.
       - ./results:/app/results
       # Auth/config dirs — container runs as root so $HOME is /root/.
       # Mounts are read-write so token refreshes and session files persist back.
       - ${HOME}/.claude:/root/.claude
+      - ${HOME}/.claude.json:/root/.claude.json
       - ${HOME}/.codex:/root/.codex
       - ${HOME}/.local/share/opencode:/root/.local/share/opencode
       - ${HOME}/.config/opencode:/root/.config/opencode
@@ -66,6 +70,9 @@ services:
       - backend
     environment:
       # Browser-side calls hit the host-exposed backend port, not service DNS.
-      NEXT_PUBLIC_API_BASE: http://localhost:8001
+      # Note: NEXT_PUBLIC_* vars are baked into the client bundle at build time;
+      # the built image already has the default http://localhost:8000 compiled in,
+      # so this runtime value is only read by SSR code paths.
+      NEXT_PUBLIC_API_BASE: http://localhost:8000
     ports:
       - "3000:3000"
