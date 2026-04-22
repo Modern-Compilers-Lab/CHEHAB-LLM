@@ -771,10 +771,13 @@ def run_variant_with_shared_runtime(
                 errors.append(f"missing_expression:{variant}")
                 break
             expression_lines = [expr]
-            runtime_vector_width = forced_vector_width
-            if runtime_vector_width is None or runtime_vector_width <= 0:
-                errors.append(f"missing_reference_vector_width:{variant}")
-                break
+            # Fall back to slot_count when egraph/rl failed to provide a reference width.
+            # prepare_runtime_io_and_inputs already does this fallback internally, but
+            # we set it explicitly here so the codegen step receives a valid width.
+            runtime_vector_width = (
+                forced_vector_width if forced_vector_width and forced_vector_width > 0
+                else case.slot_count
+            )
 
         run_root = run_base / f"iter_{iteration + 1:02d}"
         if run_root.exists():
