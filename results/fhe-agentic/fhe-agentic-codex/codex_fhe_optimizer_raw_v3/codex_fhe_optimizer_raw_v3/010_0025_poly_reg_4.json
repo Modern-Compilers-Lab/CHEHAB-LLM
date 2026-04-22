@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.01,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec c2_0 c2_1 c2_2 c2_3)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (Vec c4_0 c4_1 c4_2 c4_3)))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for benchmark poly_reg_4 while preserving exact 4-lane output semantics. Constraints: valid prefix VecLang only, no let/CSE, explicit same-shape verification via strict_contract(). Baseline analysis: the input is already scalar Horner form per lane, so scalar algebra offers no multiplicative-depth reduction; tool metrics on the canonical baseline are multiplicative_depth=2, expression_depth=7, total_operations=21, operation_counts={Vec:1, +:12, *:8}, weighted_proxy_cost=1612. Candidate exploration kept four non-baseline candidates alive. Candidate 1 scalar_reassoc changed only addition association to (c1_i+c2_i)+x_i*(c3_i+x_i*c4_i); it proved equivalent and reduced expression_depth to 6, but multiplicative_depth and weighted_proxy_cost stayed at 2 and 1612, so it was dominated by vectorized options. Candidate 2 vectorized_left_assoc packed each coefficient family into 4-lane vectors and replaced lane-wise scalar arithmetic with VecAdd/VecMul; it proved equivalent and cut weighted_proxy_cost to 403 with total_operations=11, but expression_depth remained 7 because of left-associated outer adds. Candidate 3 vectorized_balanced used the same packing but balanced the outer VecAdd structure; it proved equivalent and matched the best primary objectives with multiplicative_depth=2 and weighted_proxy_cost=403, while improving tie-break metrics to expression_depth=6 and total_operations=11. Candidate 4 vectorized_preadd_lanes packed scalar lane sums inside a Vec; it proved equivalent but incurred four scalar adds inside the pack, raising weighted_proxy_cost to 406 and total_operations to 13. Strongest rejected alternative: vectorized_left_assoc, rejected only because it tied on multiplicative_depth, weighted_proxy_cost, and total_operations but lost on expression_depth (7 vs 6). Verification evidence: validate_chehab succeeded for baseline and finalist; verify_equivalence(actual, optimized, contract=strict_contract(), trials=100, seed=0, smt_timeout_ms=5000) returned status=proved with message \"Symbolic normalization proved contract equivalence\". Execution metrics were not available in this workspace because the direct runner prerequisites were absent: benchmarks/veclang_runtime/he_template/ and build/benchmarks/veclang_runtime/veclang_runtime were missing, so metrics.execution fields are null. Final decision: select the balanced vectorized expression because the scalar tree was already Horner-optimal, and cross-lane vectorization is the only move that materially reduces FHE cost without changing observable semantics.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 12,
+          "*": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+Evaluate this VecLang expression as a single mutation candidate.
+
+Objectives (lower is better for both):
+1. **multiplicative_depth** (integer): longest `*`/`VecMul`/`VecMulRot` chain — determines FHE parameter sizes.
+2. **weighted_cost** (integer): FHE-calibrated execution cost (ct×ct mul=200, rotation=150, mul-by-constant=15, add=1).
+
+Assessment criteria (0.0–1.0 each):
+1. **correctness**: semantic equivalence and valid VecLang syntax/types.
+2. **depth_quality**: how well the expression minimises multiplicative depth.
+3. **cost_quality**: how well the expression minimises weighted execution cost,
+   considering the FHE cost hierarchy (multiplications ≫ rotations ≫ additions).
+4. **execution_safety**: low risk of compile/runtime failure or noise-budget
+   exhaustion (`remaining_noise_budget <= 0`).
+
+```veclang
+{current_program}
+```
+
+Return JSON only:
+{{
+    "correctness": 0.0,
+    "depth_quality": 0.0,
+    "cost_quality": 0.0,
+    "execution_safety": 0.0,
+    "reasoning": "[one sentence]"
+}}

@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8001",
+      "value": "http://localhost:8000",
       "type": "string",
       "description": "Web API root. Use http://backend:8000 when running inside the docker network."
     },
@@ -68,6 +68,163 @@
   ],
   "item": [
     {
+      "name": "00 Smoke (must pass before demo)",
+      "description": "6 must-pass requests. If any fail, do not demo. Total runtime <5 s.",
+      "item": [
+        {
+          "name": "Smoke 1 — Web health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status=ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Smoke 2 — Agent status (all deps + keys)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/agent/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('agent+mcp+pydantic installed', () => {",
+                  "  pm.expect(b.agent_installed).to.be.true;",
+                  "  pm.expect(b.mcp_server_installed).to.be.true;",
+                  "  pm.expect(b.pydantic_ai_available).to.be.true;",
+                  "});",
+                  "pm.test('>= 1 LLM key', () => pm.expect(b.anthropic_key_set||b.openai_key_set||b.google_key_set||b.openrouter_key_set).to.be.true);",
+                  "pm.test('>= 18 benchmarks', () => pm.expect(b.benchmark_count).to.be.at.least(18));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Smoke 3 — Providers (claude/codex/opencode/copilot)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/agent/stream/providers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const names = pm.response.json().providers.map(p => p.name);",
+                  "['claude','codex','opencode','copilot'].forEach(n => pm.test(`${n} present`, () => pm.expect(names).to.include(n)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Smoke 4 — GRPO proxy status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/grpo/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('has backend_url', () => pm.expect(b.backend_url).to.be.a('string'));",
+                  "pm.test('reachable boolean', () => pm.expect(b.reachable).to.be.a('boolean'));",
+                  "if (!b.reachable) console.warn('GRPO tunnel is DOWN — Solution 2 will not work');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Smoke 5 — Benchmarks catalog populated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/benchmarks"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('3-agentic has >= 1 benchmark', () => pm.expect((b['3-agentic']||[]).length).to.be.above(0));",
+                  "pm.test('4-evolve has >= 1 benchmark',  () => pm.expect((b['4-evolve']||[]).length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Smoke 6 — MCP passthrough tools/list via backend proxy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/mcp",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const txt = pm.response.text();",
+                  "const m = txt.match(/\\{.*\\}/s);",
+                  "pm.expect(m, 'JSON in response').to.not.be.null;",
+                  "const b = JSON.parse(m[0]);",
+                  "pm.test('tools list non-empty', () => pm.expect(b.result.tools).to.be.an('array').with.length.above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "00 Health & status",
       "description": "Liveness + readiness probes across every service. Hit these first after `docker compose up` to confirm the stack is reachable and the LLM keys / GRPO weights are loaded.",
       "item": [
@@ -78,10 +235,28 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/health",
-              "host": ["{{base_url}}"],
-              "path": ["api", "health"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('status=ok', () => pm.expect(b.status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Agent — status (deps, keys, default model)",
@@ -91,10 +266,39 @@
             "description": "Reports whether pydantic_ai / z3 / chehab-agent / chehab-mcp-server are importable, which LLM API keys are set, and the default model string. The UI calls this on mount to warn about missing config.",
             "url": {
               "raw": "{{base_url}}/api/agent/status",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "status"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "status"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('core deps installed', () => {",
+                  "  pm.expect(b.agent_installed).to.be.true;",
+                  "  pm.expect(b.mcp_server_installed).to.be.true;",
+                  "  pm.expect(b.pydantic_ai_available).to.be.true;",
+                  "});",
+                  "pm.test('at least one LLM key', () => {",
+                  "  const any = b.anthropic_key_set || b.openai_key_set || b.google_key_set || b.openrouter_key_set;",
+                  "  pm.expect(any).to.be.true;",
+                  "});",
+                  "pm.test('benchmark_count > 0', () => pm.expect(b.benchmark_count).to.be.above(0));",
+                  "pm.test('default_model has provider:model shape', () => pm.expect(b.default_model).to.match(/^[a-z-]+:/));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Agent streams — providers",
@@ -104,10 +308,34 @@
             "description": "Lists the available provider adapters for the agentic CLI picker (used by POST /api/agent/stream/run-agentic).",
             "url": {
               "raw": "{{base_url}}/api/agent/stream/providers",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "providers"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "providers"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('providers array non-empty', () => pm.expect(b.providers).to.be.an('array').with.length.above(0));",
+                  "pm.test('all 4 coding-agent CLIs present', () => {",
+                  "  const names = b.providers.map(p => p.name);",
+                  "  ['claude','codex','opencode','copilot'].forEach(n => pm.expect(names).to.include(n));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Agent streams — active streams",
@@ -117,8 +345,15 @@
             "description": "Debug snapshot of in-flight SSE streams tracked by server/stream.py's registry.",
             "url": {
               "raw": "{{base_url}}/api/agent/stream/status",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "status"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "status"
+              ]
             }
           }
         },
@@ -130,8 +365,14 @@
             "description": "Whether an fhe-evolve stream is currently running. Only one run can hold the semaphore at a time.",
             "url": {
               "raw": "{{base_url}}/api/evolve/active",
-              "host": ["{{base_url}}"],
-              "path": ["api", "evolve", "active"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "evolve",
+                "active"
+              ]
             }
           }
         },
@@ -143,10 +384,31 @@
             "description": "Web proxy → GRPO /health + /readiness + /v1/models rolled into one UI-friendly response.",
             "url": {
               "raw": "{{base_url}}/api/grpo/status",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "status"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "status"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('has backend_url', () => pm.expect(b.backend_url).to.be.a('string'));",
+                  "pm.test('reachable is boolean', () => pm.expect(b.reachable).to.be.a('boolean'));",
+                  "if (b.reachable) pm.test('variants is array', () => pm.expect(b.variants).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "GRPO direct — health",
@@ -156,8 +418,12 @@
             "description": "Liveness probe on the GRPO backend. Unprefixed by design so SLURM / k8s liveness checks don't break if the /v1 prefix changes.",
             "url": {
               "raw": "{{grpo_url}}/health",
-              "host": ["{{grpo_url}}"],
-              "path": ["health"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "health"
+              ]
             }
           }
         },
@@ -169,8 +435,12 @@
             "description": "Readiness probe: reports which variants are loaded, keepalive status, GPU utilization, last heartbeat.",
             "url": {
               "raw": "{{grpo_url}}/readiness",
-              "host": ["{{grpo_url}}"],
-              "path": ["readiness"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "readiness"
+              ]
             }
           }
         },
@@ -182,8 +452,12 @@
             "description": "Prometheus scrape endpoint. Only present when prometheus-fastapi-instrumentator is installed.",
             "url": {
               "raw": "{{grpo_url}}/metrics",
-              "host": ["{{grpo_url}}"],
-              "path": ["metrics"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "metrics"
+              ]
             }
           }
         }
@@ -201,10 +475,31 @@
             "description": "Returns benchmarks grouped by solution_id, with summary metrics (symbolic/execution before & after). Backed by web/server/config.py:SOLUTION_SOURCES.",
             "url": {
               "raw": "{{base_url}}/api/benchmarks",
-              "host": ["{{base_url}}"],
-              "path": ["api", "benchmarks"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('is object', () => pm.expect(b).to.be.an('object'));",
+                  "pm.test('keys look like solution ids', () => {",
+                  "  Object.keys(b).forEach(k => pm.expect(k).to.match(/^[\\w-]+$/));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "List benchmarks (agent — raw names only)",
@@ -214,10 +509,32 @@
             "description": "Agent-facing flat list of benchmark directory names (subset of benchmarks/ that have a CMakeLists.txt).",
             "url": {
               "raw": "{{base_url}}/api/agent/list-benchmarks",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "list-benchmarks"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "list-benchmarks"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('benchmarks is array of strings', () => {",
+                  "  pm.expect(b.benchmarks).to.be.an('array');",
+                  "  b.benchmarks.forEach(n => pm.expect(n).to.be.a('string'));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Results — all for a solution",
@@ -227,8 +544,14 @@
             "description": "All benchmark entries for the solution. solution ∈ {3-agentic, 4-evolve, baseline-egraph, baseline-rl}.",
             "url": {
               "raw": "{{base_url}}/api/results/{{solution}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "results", "{{solution}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "results",
+                "{{solution}}"
+              ]
             }
           }
         },
@@ -239,8 +562,15 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/results/{{solution}}/{{benchmark}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "results", "{{solution}}", "{{benchmark}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "results",
+                "{{solution}}",
+                "{{benchmark}}"
+              ]
             }
           }
         }
@@ -255,15 +585,28 @@
           "request": {
             "method": "GET",
             "header": [
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Streams the tool-call JSONL trace for an agentic run. `speed` is a real-time multiplier (10.0 = 10x faster than wall clock; max 10000).",
             "url": {
               "raw": "{{base_url}}/api/replay/3-agentic/{{benchmark}}?speed=10",
-              "host": ["{{base_url}}"],
-              "path": ["api", "replay", "3-agentic", "{{benchmark}}"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "replay",
+                "3-agentic",
+                "{{benchmark}}"
+              ],
               "query": [
-                {"key": "speed", "value": "10"}
+                {
+                  "key": "speed",
+                  "value": "10"
+                }
               ]
             }
           }
@@ -273,15 +616,28 @@
           "request": {
             "method": "GET",
             "header": [
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Streams evolution_trace.jsonl per-iteration entries.",
             "url": {
               "raw": "{{base_url}}/api/replay/4-evolve/{{benchmark}}?speed=50",
-              "host": ["{{base_url}}"],
-              "path": ["api", "replay", "4-evolve", "{{benchmark}}"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "replay",
+                "4-evolve",
+                "{{benchmark}}"
+              ],
               "query": [
-                {"key": "speed", "value": "50"}
+                {
+                  "key": "speed",
+                  "value": "50"
+                }
               ]
             }
           }
@@ -294,8 +650,16 @@
             "description": "Final-state summary JSON from evolution_summary.json.",
             "url": {
               "raw": "{{base_url}}/api/replay/4-evolve/{{benchmark}}/summary",
-              "host": ["{{base_url}}"],
-              "path": ["api", "replay", "4-evolve", "{{benchmark}}", "summary"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "replay",
+                "4-evolve",
+                "{{benchmark}}",
+                "summary"
+              ]
             }
           }
         },
@@ -307,8 +671,16 @@
             "description": "Returns the latest checkpoint as {archive, nodes, edges} for the visualizer. Empty lists when no checkpoints exist.",
             "url": {
               "raw": "{{base_url}}/api/replay/4-evolve/{{benchmark}}/checkpoint",
-              "host": ["{{base_url}}"],
-              "path": ["api", "replay", "4-evolve", "{{benchmark}}", "checkpoint"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "replay",
+                "4-evolve",
+                "{{benchmark}}",
+                "checkpoint"
+              ]
             }
           }
         }
@@ -322,31 +694,73 @@
           "name": "Classify (one orchestrator turn)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"message\": \"Optimize {{benchmark}} with slot count 4\",\n  \"model\": \"{{model}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/agent/classify",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "classify"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "classify"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('status is ok or error', () => pm.expect(b.status).to.be.oneOf(['ok','error']));",
+                  "if (b.status === 'ok') {",
+                  "  pm.test('has decision with rationale', () => {",
+                  "    pm.expect(b.decision).to.be.an('object');",
+                  "    pm.expect(b.decision.decision).to.be.a('string');",
+                  "    pm.expect(b.decision.rationale).to.be.a('string');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Explain (markdown answer, blocking)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"question\": \"What benchmarks are available in this project?\",\n  \"model\": \"{{model}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/agent/explain",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "explain"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "explain"
+              ]
             }
           }
         }
@@ -360,31 +774,66 @@
           "name": "Verify VecLang — success",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"expression\": \"{{expression}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/agent/verify-veclang",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "verify-veclang"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "verify-veclang"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('ok=true', () => pm.expect(b.ok).to.be.true);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Verify VecLang — malformed (expect error)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"expression\": \"(Vec a b\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/agent/verify-veclang",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "verify-veclang"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "verify-veclang"
+              ]
             }
           }
         },
@@ -392,7 +841,12 @@
           "name": "Generate DSL (compile check)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Proxies to the MCP chehab.compile_benchmark tool. Returns compile_ok + stdout/stderr tails.",
             "body": {
               "mode": "raw",
@@ -400,8 +854,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/generate-dsl",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "generate-dsl"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "generate-dsl"
+              ]
             }
           }
         },
@@ -409,7 +869,12 @@
           "name": "Optimize config (Loop 1)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Agent Loop 1: sweeps compiler parameters (strategy = stage_a | stage_b | stage_c).",
             "body": {
               "mode": "raw",
@@ -417,8 +882,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/optimize-config",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "optimize-config"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "optimize-config"
+              ]
             }
           }
         },
@@ -426,7 +897,12 @@
           "name": "Optimize LLM (Loop 2)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Agent Loop 2: LLM-driven rewrites of the VecLang expression.",
             "body": {
               "mode": "raw",
@@ -434,8 +910,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/optimize-llm",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "optimize-llm"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "optimize-llm"
+              ]
             }
           }
         },
@@ -443,7 +925,12 @@
           "name": "Run agentic pipeline (single benchmark)",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Shells out to scripts/run_agentic_fhe_benchmarks.py with --only-benchmark. Can take many minutes; prefer /api/agent/stream/run-agentic for user-facing work.",
             "body": {
               "mode": "raw",
@@ -451,8 +938,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/run-agentic",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "run-agentic"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "run-agentic"
+              ]
             }
           }
         }
@@ -467,8 +960,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -476,8 +975,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/stream/explain",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "explain"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "explain"
+              ]
             }
           }
         },
@@ -486,8 +992,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Streams the Loop 2 optimize-llm workflow. Workflow events: baseline, iteration_start, proposer_start, proposer_candidates, candidate_proposed, candidate_verified, candidate_rejected, candidate_measured, iteration_end, selection_start, selection, result.",
             "body": {
@@ -496,8 +1008,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/stream/optimize-llm",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "optimize-llm"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "optimize-llm"
+              ]
             }
           }
         },
@@ -506,8 +1025,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Runs a CLI-based provider (claude / codex / opencode / fhe-evolve) and streams parsed stdout/stderr as SSE events.",
             "body": {
@@ -516,8 +1041,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/stream/run-agentic",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "run-agentic"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "run-agentic"
+              ]
             }
           }
         },
@@ -526,8 +1058,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Regression check: unknown provider must return an SSE `error` event, not HTTP 500.",
             "body": {
@@ -536,8 +1074,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/agent/stream/run-agentic",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "run-agentic"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "run-agentic"
+              ]
             }
           }
         },
@@ -549,10 +1094,20 @@
             "description": "Cancels an in-flight SSE stream. The request_id must match the one the stream was started with.",
             "url": {
               "raw": "{{base_url}}/api/agent/stream/cancel?request_id={{request_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "agent", "stream", "cancel"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "agent",
+                "stream",
+                "cancel"
+              ],
               "query": [
-                {"key": "request_id", "value": "{{request_id}}"}
+                {
+                  "key": "request_id",
+                  "value": "{{request_id}}"
+                }
               ]
             }
           }
@@ -568,8 +1123,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Run fhe-evolve on a named benchmark. Events: evolve_baseline, iteration, checkpoint, thinking, evolve_result, error. `keep_output: true` promotes the run to results/fhe_evolve_live/ so theater mode can replay it.",
             "body": {
@@ -578,8 +1139,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/evolve/stream",
-              "host": ["{{base_url}}"],
-              "path": ["api", "evolve", "stream"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "evolve",
+                "stream"
+              ]
             }
           }
         },
@@ -588,8 +1155,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "Same stream but seeded with a VecLang expression directly. Provide exactly one of `benchmark` or `expression` (422 otherwise).",
             "body": {
@@ -598,8 +1171,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/evolve/stream",
-              "host": ["{{base_url}}"],
-              "path": ["api", "evolve", "stream"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "evolve",
+                "stream"
+              ]
             }
           }
         }
@@ -617,10 +1196,29 @@
             "description": "Cheap variant-loaded-ness probe, skipping the readiness + health round-trip that /api/grpo/status does.",
             "url": {
               "raw": "{{base_url}}/api/grpo/variants",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "variants"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "variants"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('loaded is array', () => pm.expect(b.loaded).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "GRPO proxy — list models",
@@ -629,8 +1227,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/grpo/models",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "models"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "models"
+              ]
             }
           }
         },
@@ -638,7 +1242,12 @@
           "name": "GRPO proxy — load model",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Load (or swap) the cot / no_cot slot. Omit `model_dir` to use the configured default (GRPO_MODEL_DIR_COT / GRPO_MODEL_DIR_NO_COT).",
             "body": {
               "mode": "raw",
@@ -646,8 +1255,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/grpo/models/load",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "models", "load"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "models",
+                "load"
+              ]
             }
           }
         },
@@ -655,7 +1271,12 @@
           "name": "GRPO proxy — predict",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Single-step inference. Set `apply_action: true` to apply the parsed action and return the resulting expression + cost delta.",
             "body": {
               "mode": "raw",
@@ -663,8 +1284,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/grpo/predict",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "predict"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "predict"
+              ]
             }
           }
         },
@@ -673,8 +1300,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "SSE wrapper around predict. Events: start, result, error, done.",
             "body": {
@@ -683,8 +1316,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/grpo/predict/stream",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "predict", "stream"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "predict",
+                "stream"
+              ]
             }
           }
         },
@@ -692,7 +1332,12 @@
           "name": "GRPO proxy — optimize",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "description": "Multi-iteration optimize loop. Same inference code as test_grpo_opt_loop.py.",
             "body": {
               "mode": "raw",
@@ -700,8 +1345,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/grpo/optimize",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "optimize"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "optimize"
+              ]
             }
           }
         },
@@ -710,8 +1361,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "description": "SSE wrapper. Events: start, step (per iteration), result, error, done.",
             "body": {
@@ -720,8 +1377,15 @@
             },
             "url": {
               "raw": "{{base_url}}/api/grpo/optimize/stream",
-              "host": ["{{base_url}}"],
-              "path": ["api", "grpo", "optimize", "stream"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "grpo",
+                "optimize",
+                "stream"
+              ]
             }
           }
         }
@@ -738,8 +1402,13 @@
             "header": [],
             "url": {
               "raw": "{{grpo_url}}/v1/models",
-              "host": ["{{grpo_url}}"],
-              "path": ["v1", "models"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "v1",
+                "models"
+              ]
             }
           }
         },
@@ -747,15 +1416,26 @@
           "name": "GRPO — load model",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"variant\": \"{{variant}}\",\n  \"model_dir\": null,\n  \"force\": false\n}"
             },
             "url": {
               "raw": "{{grpo_url}}/v1/models/load",
-              "host": ["{{grpo_url}}"],
-              "path": ["v1", "models", "load"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "v1",
+                "models",
+                "load"
+              ]
             }
           }
         },
@@ -763,15 +1443,25 @@
           "name": "GRPO — predict",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"expression\": \"{{expression}}\",\n  \"variant\": \"{{variant}}\",\n  \"apply_action\": true\n}"
             },
             "url": {
               "raw": "{{grpo_url}}/v1/predict",
-              "host": ["{{grpo_url}}"],
-              "path": ["v1", "predict"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "v1",
+                "predict"
+              ]
             }
           }
         },
@@ -780,8 +1470,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -789,8 +1485,14 @@
             },
             "url": {
               "raw": "{{grpo_url}}/v1/predict/stream",
-              "host": ["{{grpo_url}}"],
-              "path": ["v1", "predict", "stream"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "v1",
+                "predict",
+                "stream"
+              ]
             }
           }
         },
@@ -798,15 +1500,25 @@
           "name": "GRPO — optimize",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"expression\": \"{{expression}}\",\n  \"variant\": \"{{variant}}\",\n  \"max_iters\": 20\n}"
             },
             "url": {
               "raw": "{{grpo_url}}/v1/optimize",
-              "host": ["{{grpo_url}}"],
-              "path": ["v1", "optimize"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "v1",
+                "optimize"
+              ]
             }
           }
         },
@@ -815,8 +1527,14 @@
           "request": {
             "method": "POST",
             "header": [
-              {"key": "Content-Type", "value": "application/json"},
-              {"key": "Accept", "value": "text/event-stream"}
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -824,8 +1542,14 @@
             },
             "url": {
               "raw": "{{grpo_url}}/v1/optimize/stream",
-              "host": ["{{grpo_url}}"],
-              "path": ["v1", "optimize", "stream"]
+              "host": [
+                "{{grpo_url}}"
+              ],
+              "path": [
+                "v1",
+                "optimize",
+                "stream"
+              ]
             }
           }
         }
@@ -839,44 +1563,104 @@
           "name": "MCP — initialize",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2024-11-05\",\n    \"capabilities\": {},\n    \"clientInfo\": {\"name\": \"postman\", \"version\": \"0.1\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const text = pm.response.text();",
+                  "const m = text.match(/\\{.*\\}/s);",
+                  "pm.expect(m, 'JSON body present').to.not.be.null;",
+                  "const b = JSON.parse(m[0]);",
+                  "pm.test('JSON-RPC 2.0', () => pm.expect(b.jsonrpc).to.eql('2.0'));",
+                  "pm.test('has result.serverInfo.name', () => pm.expect(b.result.serverInfo.name).to.be.a('string'));",
+                  "pm.test('protocolVersion=2025-11-25', () => pm.expect(b.result.protocolVersion).to.eql('2025-11-25'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "MCP — tools/list",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const text = pm.response.text();",
+                  "const m = text.match(/\\{.*\\}/s);",
+                  "const b = JSON.parse(m[0]);",
+                  "pm.test('tools is non-empty array', () => pm.expect(b.result.tools).to.be.an('array').with.length.above(0));",
+                  "pm.test('each tool has name+inputSchema', () => {",
+                  "  b.result.tools.forEach(t => {",
+                  "    pm.expect(t.name).to.be.a('string');",
+                  "    pm.expect(t.inputSchema).to.be.an('object');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "MCP — prompts/list",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"prompts/list\",\n  \"params\": {}\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -884,14 +1668,21 @@
           "name": "MCP — resources/list",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"resources/list\",\n  \"params\": {}\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -899,14 +1690,21 @@
           "name": "MCP tools/call — chehab.list_benchmarks",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 10,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.list_benchmarks\",\n    \"arguments\": {}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -914,14 +1712,21 @@
           "name": "MCP tools/call — chehab.project_details",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 11,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.project_details\",\n    \"arguments\": {}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -929,14 +1734,21 @@
           "name": "MCP tools/call — chehab.list_optimization_options",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 12,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.list_optimization_options\",\n    \"arguments\": {}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -944,14 +1756,21 @@
           "name": "MCP tools/call — chehab.get_benchmark_source",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 13,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.get_benchmark_source\",\n    \"arguments\": {\"benchmark\": \"{{benchmark}}\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -959,14 +1778,21 @@
           "name": "MCP tools/call — chehab.configure_build",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 20,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.configure_build\",\n    \"arguments\": {}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -974,14 +1800,21 @@
           "name": "MCP tools/call — chehab.build",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 21,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.build\",\n    \"arguments\": {\"benchmark\": \"{{benchmark}}\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -989,14 +1822,21 @@
           "name": "MCP tools/call — chehab.compile_benchmark",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 22,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.compile_benchmark\",\n    \"arguments\": {\"benchmark\": \"{{benchmark}}\", \"slot_count\": 4}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1004,14 +1844,21 @@
           "name": "MCP tools/call — chehab.generate_io",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 23,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.generate_io\",\n    \"arguments\": {\"benchmark\": \"{{benchmark}}\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1019,14 +1866,21 @@
           "name": "MCP tools/call — chehab.build_he",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 24,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.build_he\",\n    \"arguments\": {\"benchmark\": \"{{benchmark}}\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1034,14 +1888,21 @@
           "name": "MCP tools/call — chehab.run_he",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 25,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.run_he\",\n    \"arguments\": {\"benchmark\": \"{{benchmark}}\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1049,14 +1910,21 @@
           "name": "MCP tools/call — chehab.egraph_optimize",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 26,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.egraph_optimize\",\n    \"arguments\": {\"expression\": \"{{expression}}\", \"slot_count\": 4}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1064,14 +1932,21 @@
           "name": "MCP tools/call — chehab.rl_optimize",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 27,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.rl_optimize\",\n    \"arguments\": {\"expression\": \"{{expression}}\", \"slot_count\": 4}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1079,14 +1954,21 @@
           "name": "MCP tools/call — chehab.veclang_parse_check",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 30,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.veclang_parse_check\",\n    \"arguments\": {\"expression\": \"{{expression}}\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1094,14 +1976,21 @@
           "name": "MCP tools/call — chehab.run_veclang_expression",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 31,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.run_veclang_expression\",\n    \"arguments\": {\"expression\": \"{{expression}}\", \"slot_count\": 4}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1109,14 +1998,21 @@
           "name": "MCP tools/call — chehab.run_veclang_expression_repeated",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 32,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.run_veclang_expression_repeated\",\n    \"arguments\": {\"expression\": \"{{expression}}\", \"slot_count\": 4, \"repeats\": 3}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1124,14 +2020,21 @@
           "name": "MCP tools/call — chehab.read_repo_file",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 40,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.read_repo_file\",\n    \"arguments\": {\"path\": \"README.md\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1139,14 +2042,21 @@
           "name": "MCP tools/call — chehab.grep",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 41,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.grep\",\n    \"arguments\": {\"pattern\": \"dot_product\", \"path\": \"benchmarks\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1154,14 +2064,21 @@
           "name": "MCP tools/call — chehab.symbol_lookup",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 42,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.symbol_lookup\",\n    \"arguments\": {\"symbol\": \"FHEEvolve\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1169,14 +2086,21 @@
           "name": "MCP tools/call — chehab.collect_diagnostics",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 43,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.collect_diagnostics\",\n    \"arguments\": {}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1184,14 +2108,21 @@
           "name": "MCP tools/call — chehab.job_status",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 50,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.job_status\",\n    \"arguments\": {\"job_id\": \"REPLACE_ME\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1199,14 +2130,21 @@
           "name": "MCP tools/call — chehab.cancel_job",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 51,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.cancel_job\",\n    \"arguments\": {\"job_id\": \"REPLACE_ME\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         },
@@ -1214,14 +2152,21 @@
           "name": "MCP tools/call — chehab.get_artifact",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 52,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"chehab.get_artifact\",\n    \"arguments\": {\"artifact_id\": \"REPLACE_ME\"}\n  }\n}"
             },
             "url": {
               "raw": "{{mcp_url}}",
-              "host": ["{{mcp_url}}"]
+              "host": [
+                "{{mcp_url}}"
+              ]
             }
           }
         }

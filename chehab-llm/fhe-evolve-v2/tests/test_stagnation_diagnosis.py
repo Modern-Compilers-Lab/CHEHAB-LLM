@@ -1,0 +1,349 @@
+"""
+Tests for Phase 2 stagnation diagnosis + break-basin mutation mode.
+
+Covers:
+- AdaptiveController stagnation-counter / cool-down / break_basin lifecycle.
+- StagnationDiagnosis response parser (well-formed + malformed + partial).
+- StagnationDiagnosisEngine rate-limiting and disabled-gate behaviour.
+- PromptSampler.build_break_basin_prompt output shape.
+"""
+
+import unittest
+from pathlib import Path
+from typing import Any, Dict, List
+
+from fhe_evolve.adaptive import AdaptiveConfig, AdaptiveController
+from fhe_evolve.config import PromptConfig
+from fhe_evolve.prompt.sampler import PromptSampler
+
+# The break_basin_user template lives under the veclang prompt overlay.
+_VECLANG_TEMPLATE_DIR = str(
+    Path(__file__).resolve().parent.parent / "fhe_evolve" / "prompts" / "veclang"
+)
+from fhe_evolve.reflection_stagnation import (
+    StagnationDiagnosis,
+    StagnationDiagnosisConfig,
+    StagnationDiagnosisEngine,
+    _build_diagnosis_user_prompt,
+    _parse_csv_list,
+    _parse_diagnosis_response,
+    _parse_target_op_shift,
+)
+
+
+def _adaptive(threshold: int = 5, window: int = 3, cooldown: int = 4) -> AdaptiveController:
+    cfg = AdaptiveConfig(
+        stagnation_diagnosis_enabled=True,
+        stagnation_threshold=threshold,
+        break_basin_window=window,
+        stagnation_diagnosis_cooldown=cooldown,
+    )
+    return AdaptiveController(cfg, num_islands=2)
+
+
+class TestStagnationLifecycle(unittest.TestCase):
+    """End-to-end lifecycle of the per-island stagnation / break-basin state."""
+
+    def test_disabled_never_triggers(self):
+        cfg = AdaptiveConfig(
+            stagnation_diagnosis_enabled=False, stagnation_threshold=1
+        )
+        ac = AdaptiveController(cfg, num_islands=1)
+        # Feed many non-improving iterations
+        for _ in range(10):
+            ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+
+    def test_counter_increments_on_non_improvement(self):
+        ac = _adaptive(threshold=5)
+        for _ in range(4):
+            ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
+
+    def test_improvement_resets_counter(self):
+        ac = _adaptive(threshold=3)
+        for _ in range(3):
+            ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
+        # A strict improvement should reset the counter AND cool-down
+        ac.update_state(island_idx=0, child_fitness=1.0)
+        self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+        self.assertEqual(ac.islands[0].iterations_since_improvement, 0)
+
+    def test_break_basin_window_suppresses_trigger(self):
+        ac = _adaptive(threshold=2, window=3)
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
+        ac.begin_break_basin(0, diagnosis={"diagnosis": "stuck"})
+        # While break_basin is open, trigger must stay False even as counter grows.
+        self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+
+    def test_break_basin_window_decrements_and_enters_cooldown(self):
+        ac = _adaptive(threshold=1, window=2, cooldown=3)
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
+        ac.begin_break_basin(0, diagnosis={"diagnosis": "stuck"})
+        self.assertTrue(ac.in_break_basin(0))
+        # Consume two slots (window=2) -> transitions to cool-down
+        ac.consume_break_basin_slot(0)
+        self.assertTrue(ac.in_break_basin(0))
+        ac.consume_break_basin_slot(0)
+        self.assertFalse(ac.in_break_basin(0))
+        self.assertEqual(ac.islands[0].diagnosis_cooldown, 3)
+        self.assertIsNone(ac.islands[0].active_diagnosis)
+
+    def test_cooldown_blocks_retrigger(self):
+        ac = _adaptive(threshold=1, window=1, cooldown=3)
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        ac.begin_break_basin(0)
+        ac.consume_break_basin_slot(0)  # closes window, opens cool-down=3
+        # Even with stagnation continuing, trigger must be blocked.
+        for _ in range(2):
+            ac.update_state(island_idx=0, child_fitness=0.0)
+            ac.tick_diagnosis_cooldown(0)
+            self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+        # After enough ticks, cool-down expires and a fresh trigger is allowed.
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        ac.tick_diagnosis_cooldown(0)
+        self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
+
+    def test_per_island_isolation(self):
+        ac = _adaptive(threshold=3)
+        # Only island 1 stagnates
+        for _ in range(3):
+            ac.update_state(island_idx=1, child_fitness=0.0)
+        self.assertTrue(ac.should_trigger_stagnation_diagnosis(1))
+        self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
+
+    def test_active_diagnosis_exposed(self):
+        ac = _adaptive()
+        ac.begin_break_basin(0, diagnosis={"diagnosis": "deep basin", "target_op_shift": {"+": -10}})
+        active = ac.get_active_diagnosis(0)
+        self.assertIsNotNone(active)
+        self.assertEqual(active["diagnosis"], "deep basin")
+
+    def test_serialization_roundtrips_phase2_state(self):
+        ac = _adaptive(threshold=2, window=3, cooldown=4)
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        ac.update_state(island_idx=0, child_fitness=0.0)
+        ac.begin_break_basin(0, diagnosis={"diagnosis": "x"})
+        ac.consume_break_basin_slot(0)
+
+        snapshot = ac.to_dict()
+        # Re-hydrate into a fresh controller with the same shape.
+        ac2 = _adaptive(threshold=2, window=3, cooldown=4)
+        ac2.load_dict(snapshot)
+
+        self.assertEqual(ac2.islands[0].iterations_since_improvement, 2)
+        self.assertEqual(ac2.islands[0].break_basin_remaining, 2)
+        self.assertEqual(ac2.islands[0].active_diagnosis, {"diagnosis": "x"})
+
+
+class TestDiagnosisParser(unittest.TestCase):
+    """Parsing of the four-line LLM diagnosis response."""
+
+    def test_parse_canonical_response(self):
+        resp = (
+            "DIAGNOSIS: archive stuck on partial-vectorization with long + chains\n"
+            "TARGET_OP_SHIFT: +: -200, VecAdd: +5, <<: -10\n"
+            "FORBIDDEN_PATTERNS: long + chains, repeated (<< x 1) chains\n"
+            "SUGGESTED_STRUCTURE: a single VecAddRot reduction over the input\n"
+        )
+        d = _parse_diagnosis_response(resp)
+        self.assertIn("stuck on partial-vectorization", d.diagnosis)
+        self.assertEqual(d.target_op_shift, {"+": -200, "VecAdd": 5, "<<": -10})
+        self.assertEqual(
+            d.forbidden_patterns,
+            ["long + chains", "repeated (<< x 1) chains"],
+        )
+        self.assertIn("VecAddRot", d.suggested_structure)
+
+    def test_parse_with_extra_prose_and_reordered_labels(self):
+        resp = (
+            "Here is my analysis.\n\n"
+            "SUGGESTED_STRUCTURE: reduce via VecAddRot\n"
+            "FORBIDDEN_PATTERNS: scalar +\n"
+            "DIAGNOSIS: stuck\n"
+            "TARGET_OP_SHIFT: +: -50\n"
+        )
+        d = _parse_diagnosis_response(resp)
+        self.assertEqual(d.diagnosis, "stuck")
+        self.assertEqual(d.target_op_shift, {"+": -50})
+        self.assertEqual(d.forbidden_patterns, ["scalar +"])
+        self.assertEqual(d.suggested_structure, "reduce via VecAddRot")
+
+    def test_parse_malformed_returns_empty_diagnosis_object(self):
+        d = _parse_diagnosis_response("Unrelated prose with no labels.")
+        self.assertTrue(d.is_empty())
+
+    def test_target_op_shift_tolerates_equals_and_missing_sign(self):
+        # Accept "op=1", positive integers without leading "+".
+        shift = _parse_target_op_shift("VecAdd=3, +: 2, rubbish, <<: -7")
+        self.assertEqual(shift, {"VecAdd": 3, "+": 2, "<<": -7})
+
+    def test_target_op_shift_empty_input(self):
+        self.assertEqual(_parse_target_op_shift(""), {})
+        self.assertEqual(_parse_target_op_shift("   "), {})
+
+    def test_csv_list_strips_quotes_and_empties(self):
+        self.assertEqual(
+            _parse_csv_list('"long + chains", "", scalar adds'),
+            ["long + chains", "scalar adds"],
+        )
+
+
+class TestDiagnosisPromptBuilder(unittest.TestCase):
+    """The metrics-only diagnosis prompt must not leak full code."""
+
+    def test_prompt_includes_best_metrics_and_archive_distribution(self):
+        cfg = StagnationDiagnosisConfig()
+        best = {
+            "combined_score": 57.94,
+            "raw_mul_depth": 3,
+            "raw_weighted_cost": 420,
+            "raw_rotation_count": 5,
+            "raw_total_ops": 12,
+            "operation_counts": {"+": 356, "VecAdd": 1, "Vec": 2},
+        }
+        archive: List[Dict[str, Any]] = [
+            {"operation_counts": {"+": 360, "VecAdd": 1, "Vec": 2}},
+            {"operation_counts": {"+": 350, "VecAdd": 1, "Vec": 2}},
+            {"operation_counts": {"+": 340, "VecAdd": 2, "Vec": 3}},
+        ]
+        muts: List[Dict[str, Any]] = [
+            {
+                "iteration": 30,
+                "parent_ops": {"+": 350, "Vec": 2},
+                "child_ops": {"+": 360, "Vec": 2},
+                "delta_score": -0.5,
+            }
+        ]
+        trajectory = [55.0, 56.0, 57.9, 57.94, 57.94, 57.94]
+
+        prompt = _build_diagnosis_user_prompt(
+            best_metrics=best,
+            archive_metrics=archive,
+            recent_mutations=muts,
+            score_trajectory=trajectory,
+            config=cfg,
+        )
+
+        self.assertIn("Current best", prompt)
+        self.assertIn("combined_score=57.94", prompt)
+        self.assertIn("operation_counts", prompt)
+        # Archive distribution should show + as a strong mean signal.
+        self.assertIn("+: mean=", prompt)
+        # Recent mutation triple rendered as diff ops.
+        self.assertIn("Δscore=-0.50", prompt)
+        self.assertIn("Best-score trajectory", prompt)
+        # Crucial invariant: no code-fence appears in the diagnosis prompt.
+        self.assertNotIn("```", prompt)
+
+
+class TestDiagnosisEngineGating(unittest.TestCase):
+    """The engine respects the `enabled` gate without touching the LLM."""
+
+    def test_disabled_engine_short_circuits_sync(self):
+        class _NullLLM:
+            async def generate_with_context(self, **kwargs):  # pragma: no cover
+                raise AssertionError("LLM must not be called when engine is disabled")
+
+        cfg = StagnationDiagnosisConfig(enabled=False)
+        engine = StagnationDiagnosisEngine(_NullLLM(), cfg)
+        result = engine.diagnose_sync(
+            best_metrics={}, archive_metrics=[], recent_mutations=[], score_trajectory=[]
+        )
+        self.assertIsNone(result)
+
+
+class TestBreakBasinPromptBuilder(unittest.TestCase):
+    """build_break_basin_prompt composes the diagnosis into the template."""
+
+    def _sampler(self) -> PromptSampler:
+        cfg = PromptConfig(template_dir=_VECLANG_TEMPLATE_DIR)
+        return PromptSampler(cfg)
+
+    def test_prompt_hides_parent_and_includes_donor_plus_diagnosis(self):
+        sampler = self._sampler()
+        donor_code = "(VecAddRot (Vec A) (Vec B) 1)"
+        donor_metrics = {"combined_score": 62.0, "raw_mul_depth": 2}
+        diagnosis = {
+            "diagnosis": "archive stuck on scalar + chains",
+            "target_op_shift": {"+": -200, "VecAdd": 5},
+            "forbidden_patterns": ["scalar + chains", "isolated <<"],
+            "suggested_structure": "VecAddRot reduction",
+        }
+        prompt = sampler.build_break_basin_prompt(
+            donor_code=donor_code,
+            donor_metrics=donor_metrics,
+            diagnosis=diagnosis,
+            stagnation_threshold=30,
+            language="veclang",
+        )
+        self.assertIn("system", prompt)
+        self.assertIn("user", prompt)
+        user = prompt["user"]
+        # Must include donor and diagnosis fields.
+        self.assertIn(donor_code, user)
+        self.assertIn("archive stuck on scalar + chains", user)
+        self.assertIn("+: -200", user)
+        self.assertIn("VecAdd: +5", user)
+        self.assertIn("scalar + chains", user)
+        self.assertIn("VecAddRot reduction", user)
+        # Must contain the anti-anchoring language.
+        self.assertIn("BREAK-BASIN", user)
+        self.assertIn("hide the current parent", user.lower())
+
+    def test_prompt_handles_empty_diagnosis(self):
+        sampler = self._sampler()
+        prompt = sampler.build_break_basin_prompt(
+            donor_code="(Vec x)",
+            donor_metrics={},
+            diagnosis={},  # empty diagnosis
+            stagnation_threshold=30,
+        )
+        user = prompt["user"]
+        # Falls back to placeholder copy, still renders.
+        self.assertIn("(Vec x)", user)
+        self.assertIn("No structural diagnosis available", user)
+        self.assertIn("no specific op-count shift", user)
+
+    def test_prompt_handles_none_diagnosis(self):
+        sampler = self._sampler()
+        prompt = sampler.build_break_basin_prompt(
+            donor_code="(Vec x)",
+            donor_metrics={},
+            diagnosis=None,  # type: ignore[arg-type]
+            stagnation_threshold=30,
+        )
+        # Should not raise; still produces a valid prompt.
+        self.assertIn("(Vec x)", prompt["user"])
+
+
+class TestStagnationDiagnosisDataclass(unittest.TestCase):
+    def test_is_empty(self):
+        self.assertTrue(StagnationDiagnosis().is_empty())
+        self.assertFalse(StagnationDiagnosis(diagnosis="x").is_empty())
+        self.assertFalse(StagnationDiagnosis(target_op_shift={"+": -1}).is_empty())
+
+    def test_to_dict_roundtrip(self):
+        d = StagnationDiagnosis(
+            diagnosis="x",
+            target_op_shift={"+": -10},
+            forbidden_patterns=["p"],
+            suggested_structure="s",
+        )
+        out = d.to_dict()
+        self.assertEqual(out["diagnosis"], "x")
+        self.assertEqual(out["target_op_shift"], {"+": -10})
+        self.assertEqual(out["forbidden_patterns"], ["p"])
+        self.assertEqual(out["suggested_structure"], "s")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,50 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))) (+ c1_4 (+ c2_4 (* c0_4 (+ c3_4 (* c0_4 c4_4))))))",
+    "optimized_expression": "(VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (VecAdd (Vec c2_0 c2_1 c2_2 c2_3 c2_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c4_0 c4_1 c4_2 c4_3 c4_4))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost under valid VecLang syntax, no let/CSE, and strict same-shape equivalence. Baseline analysis: the input is already Hornerized lane-by-lane, so scalar algebra alone cannot remove a multiplication or reduce multiplicative depth; baseline symbolic metrics are multiplicative_depth=2, weighted_proxy_cost=2015, total_operations=26, expression_depth=7, rotation_count=0, with 15 scalar adds and 10 scalar multiplies across 5 lanes. Candidate exploration kept the original Horner form as a safe fallback and compared three rewrite families. Candidate A was scalar-only reassociation, e.g. regrouping (+ c1_i (+ c2_i ...)) into (+ (+ c1_i c2_i) ...); this preserved multiplicative_depth and weighted_proxy_cost, so it was dominated. Candidate B was scalar expansion to c1_i + c2_i + c0_i*c3_i + c0_i*c0_i*c4_i; this increased multiplication count from 2 to 3 per lane and therefore increased weighted_proxy_cost, so it was rejected. Candidate C lifted the five independent scalar lanes into packed vectors and replaced per-lane +/* with VecAdd/VecMul while preserving the same Horner structure: (VecAdd (Vec c1_*) (VecAdd (Vec c2_*) (VecMul (Vec c0_*) (VecAdd (Vec c3_*) (VecMul (Vec c0_*) (Vec c4_*))))))). This kept multiplicative_depth at 2 but collapsed the 25 non-Vec scalar ops into 5 vector ops plus packing nodes, reducing weighted_proxy_cost from 2015 to 403 and total_operations from 26 to 11; expression_depth stayed 7 and no rotations were introduced. Verification: both baseline and candidate validated under the VecLang type/arity rules, and verify_equivalence(..., contract=strict_contract()) returned proved with message 'Symbolic normalization proved contract equivalence', so the vectorized candidate is contract-safe with no shape change. Execution check: the direct runner was first blocked by a read-only build directory, then rerun with a writable temp build_dir containing the prebuilt veclang_runtime binary. Repeated HE execution over 3 runs succeeded for both expressions. Baseline mean execution_time_ms was 458.536 with mean remaining_noise_budget 296.0; optimized mean execution_time_ms was 394.095 with mean remaining_noise_budget 296.0. Final decision: select the vectorized Horner form because it preserves depth and noise while materially reducing both proxy cost and measured runtime; strongest rejected alternative was scalar reassociation because it offered no objective improvement.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 26,
+        "rotation_count": 0,
+        "weighted_proxy_cost": 2015,
+        "operation_counts": {
+          "*": 10,
+          "+": 15,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 11,
+        "rotation_count": 0,
+        "weighted_proxy_cost": 403,
+        "operation_counts": {
+          "Vec": 6,
+          "VecAdd": 3,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 458.536,
+        "remaining_noise_budget": 296.0
+      },
+      "after": {
+        "execution_time_ms": 394.095,
+        "remaining_noise_budget": 296.0
+      }
+    }
+  }
+}

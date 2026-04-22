@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gx_kernel_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.12,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (+ in_1_3 (- in_1_1)) (+ (* in_0_3 2) (* in_0_1 -2))) (+ (+ in_1_4 (- in_1_2)) (+ (* in_0_4 2) (* in_0_2 -2))) (+ (- in_1_3) (* in_0_3 -2)) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (* in_1_3 2) (* in_1_1 -2)))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (* in_1_4 2) (* in_1_2 -2)))) (+ (- in_2_3) (+ (- in_0_3) (* in_1_3 -2))) (+ in_3_1 (+ in_1_1 (* in_2_1 2))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (* in_2_3 2) (* in_2_1 -2)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (* in_2_4 2) (* in_2_2 -2)))) (+ (- in_3_3) (+ (- in_1_3) (* in_2_3 -2))) (+ in_4_1 (+ in_2_1 (* in_3_1 2))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (* in_3_2 2) (* in_3_0 -2)))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (* in_3_3 2) (* in_3_1 -2)))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (* in_3_4 2) (* in_3_2 -2)))) (+ (- in_4_3) (+ (- in_2_3) (* in_3_3 -2))) (+ in_3_1 (* in_4_1 2)) (+ (+ in_3_2 (- in_3_0)) (+ (* in_4_2 2) (* in_4_0 -2))) (+ (+ in_3_3 (- in_3_1)) (+ (* in_4_3 2) (* in_4_1 -2))) (+ (+ in_3_4 (- in_3_2)) (+ (* in_4_4 2) (* in_4_2 -2))) (+ (- in_3_3) (* in_4_3 -2)))",
+    "optimized_expression": "(VecMinus (VecAdd (VecAdd (Vec 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0) (Vec in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0 0)) (VecAdd (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0) (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0))) (VecAdd (VecAdd (Vec 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3) (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3 0 0 0 0 0)) (VecAdd (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3))))"
+  },
+  "think": "<think>Objective and constraints: minimize multiplicative_depth and weighted_proxy_cost for gx_kernel_5 under strict full-width equivalence; keep valid prefix VecLang, binary operators only, and no let/CSE. Baseline analysis: the validated 25-lane Sobel-Gx tree has multiplicative_depth=1, expression_depth=6, total_operations=152, operation_counts={Vec:1, +:79, *:40, -:32}, and weighted_proxy_cost=711, with the cost dominated by 40 scalar constant multiplies. Candidate exploration kept four rewrite families alive after validation: scalar_naive replaced (* x 2) and (* x -2) with addition/negation only; it removed multiplicative depth but increased total_operations to 172 and only reduced weighted_proxy_cost to 171, so it was dominated. scalar_linear rebuilt each output lane as a balanced linear sum/difference; it proved equivalent under strict_contract, but its symbolic metrics were identical to scalar_naive (depth=0, expression_depth=7, total_operations=172, weighted_proxy_cost=171), so it was also dominated. packed_diff computed the diagonal term as (top_right+bottom_right)-(top_left+bottom_left) and added two copies of the horizontal difference (right-left); strict verification proved equivalence and the symbolic metrics improved to multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecAdd:4, VecMinus:3, Vec:8}, weighted_proxy_cost=7. packed_split formed the positive Sobel side (top_right+bottom_right+right+right) and the negative Sobel side (top_left+bottom_left+left+left) as packed vectors and subtracted them; strict verification also proved equivalence and the symbolic metrics were multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecMinus:1, VecAdd:6, Vec:8}, weighted_proxy_cost=7. Final selection: packed_split and packed_diff tie on all required ranking metrics, so I selected packed_split as the deterministic winner because it mirrors the Sobel decomposition directly and keeps the transformation rationale simplest. Strongest rejected alternative: packed_diff, rejected only by this final deterministic tie-break. Verification evidence: verify_equivalence with strict_contract returned proved for the selected expression via symbolic normalization after random contract checking. Execution metrics were not collected because CHEHAB_WORKSPACE_ROOT was unset and no local veclang runtime build tree was present, so execution_time_ms and remaining_noise_budget remain null.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 152,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 79,
+          "*": 40,
+          "-": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 5,
+        "total_operations": 15,
+        "operation_counts": {
+          "VecMinus": 1,
+          "VecAdd": 6,
+          "Vec": 8
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+# BREAK-BASIN MUTATION MODE
+
+The evolutionary search on this island has made no fitness progress for
+{stagnation_threshold}+ iterations. The archive has converged on a local
+optimum and every recent mutation is a cousin of that optimum.
+
+To escape, we DELIBERATELY hide the current parent expression. You will NOT
+see the basin we are stuck in, and you MUST NOT infer it from the donor below.
+Your goal is to produce an expression in a STRUCTURALLY DIFFERENT class.
+
+## Diagnosis (from metrics-only analysis of the stuck archive)
+{diagnosis_text}
+
+## Target operation shift
+The diagnosis suggests the child expression should change its op-count signature
+as follows (per op: signed integer delta relative to the current best):
+{target_op_shift}
+
+## Forbidden patterns
+Avoid the following patterns — they characterise the basin the search is stuck in:
+{forbidden_patterns}
+
+## Suggested structural direction
+{suggested_structure}
+
+## Structurally distant donor (reference only — not the parent)
+The following expression comes from a structurally DIFFERENT region of the
+archive than the current island's best. Treat it as inspiration for shape,
+not as a template to copy:
+
+```{language}
+{donor_program}
+```
+Donor metrics: {donor_metrics}
+
+## Mutation task
+Produce ONE complete VecLang expression that:
+
+1. Is semantically equivalent to the reference expression (same mathematical
+   meaning — the evaluator will verify this).
+2. Moves the op-count signature toward the target shift above.
+3. Does NOT reproduce the forbidden patterns.
+4. Is structurally distant from the donor (do not copy it — use it only for
+   inspiration on the alternative class).
+
+Two objectives, both minimised:
+- **Multiplicative depth** (`raw_mul_depth`) — longest `*`/`VecMul`/`VecMulRot` chain.
+- **Weighted execution cost** (`raw_weighted_cost`) — FHE-calibrated cost
+  (mul=200, rotation=150, add=1, mul-by-constant=15).
+
+## Output format
+
+Think step-by-step inside `<thought_process>` tags:
+- Which structural class does the diagnosis point to?
+- What concrete VecLang shape realises that class?
+- How do you preserve the reference semantics while changing the op mix?
+
+Then output the complete rewritten expression in a fenced `{language}` code
+block. Keep strict VecLang syntax. Preserve all input symbols. Do not invent
+new variable names.
+
+<thought_process>
+(your step-by-step reasoning here)
+</thought_process>
+
+```{language}
+(your rewritten expression here)
+```

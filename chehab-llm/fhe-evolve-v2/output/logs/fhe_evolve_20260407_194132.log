@@ -1,0 +1,18 @@
+2026-04-07 19:41:32.432 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.controller:173 | Logging to ./output/logs/fhe_evolve_20260407_194132.log
+2026-04-07 19:41:32.465 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.controller:91 | Set random seed to 42
+2026-04-07 19:41:32.470 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.controller:192 | Loaded initial program | path=reference.vec chars=1431
+2026-04-07 19:41:32.473 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.expression_validator:79 | Using default veclang expression validator
+2026-04-07 19:41:32.548 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.llm.openai:138 | Initialized OpenAI LLM with model: openai/gpt-4o
+2026-04-07 19:41:32.549 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.llm.ensemble:61 | Initialized LLM ensemble with models: openai/gpt-4o (weight: 1.00)
+2026-04-07 19:41:32.657 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.prompt.sampler:32 | Initialized prompt sampler
+2026-04-07 19:41:32.745 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.prompt.sampler:40 | Set custom templates: system=evaluator_system_message, user=None
+2026-04-07 19:41:32.746 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.database:179 | Initialized program database with 0 programs
+2026-04-07 19:41:32.824 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.evaluator:88 | Successfully loaded evaluation function from evaluate_veclang.py
+2026-04-07 19:41:32.824 | WARNING | MainProcess[pid=395] | MainThread | fhe_evolve.evaluator:110 | Configuration has 'cascade_evaluation: true' but evaluator 'evaluate_veclang.py' does not define 'evaluate_stage1' function. This will fall back to direct evaluation, making the cascade setting useless. Consider setting 'cascade_evaluation: false' or implementing cascade functions.
+2026-04-07 19:41:32.825 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.evaluator:60 | Initialized evaluator with evaluate_veclang.py
+2026-04-07 19:41:32.825 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.controller:137 | Initialized FHEEvolve with reference.vec
+2026-04-07 19:41:32.825 | INFO | MainProcess[pid=395] | MainThread | __main__:97 | Applied CLI log level override | level=INFO
+2026-04-07 19:41:32.826 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.controller:207 | Run configuration | requested_iterations=100 resolved_iterations=100 target_score=None workers=4 islands=4 checkpoint_interval=10
+2026-04-07 19:41:32.826 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.controller:232 | Adding initial expression to database
+2026-04-07 19:41:32.826 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.evaluator:144 | Evaluation start | program_id=406ded98-a723-48a6-827b-23afea1dce2b code_chars=1431 cascade=True timeout=300s max_retries=3
+2026-04-07 19:41:32.827 | INFO | MainProcess[pid=395] | MainThread | fhe_evolve.evaluator:159 | Evaluation attempt | program_id=406ded98-a723-48a6-827b-23afea1dce2b attempt=1/4

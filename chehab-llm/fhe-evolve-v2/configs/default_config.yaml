@@ -1,0 +1,141 @@
+# FHE-Evolve default configuration
+# Evolutionary optimisation for FHE veclang expressions
+
+# Global settings
+max_iterations: 100
+checkpoint_interval: 10
+log_level: "INFO"
+language: "veclang"
+file_suffix: ".vec"
+max_expression_length: 100000
+
+# Pluggable modules (set to null for built-in defaults)
+expression_validator_module: null
+
+# LLM configuration
+llm:
+  api_base: "https://api.openai.com/v1"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 4096
+  timeout: 120
+  retries: 3
+  retry_delay: 5
+  models:
+    - name: "gpt-4"
+      weight: 0.7
+    - name: "gpt-3.5-turbo"
+      weight: 0.3
+  evaluator_models:
+    - name: "gpt-4"
+      weight: 1.0
+  # Mutation-time tool-calling (agentic self-verification)
+  tools:
+    enabled: true
+    max_tool_rounds: 3           # Max tool call rounds per LLM generation
+    tool_call_timeout: 20.0      # Per-tool timeout in seconds
+    fail_open: false             # If true, retry without tools on failure
+    syntax_tool_enabled: true    # verify_syntax: parse + type-check + variable safety
+    random_semantics_tool_enabled: true  # verify_random_semantics: randomized equivalence testing
+    random_semantics:
+      trials: 24                 # Number of random test cases
+      min_value: -16             # Min random value for test environments
+      max_value: 16              # Max random value
+      max_failures_reported: 3   # Max failing examples shown to LLM
+      default_min_pass_rate: 1.0 # Require 100% pass rate by default
+
+# Prompt configuration
+prompt:
+  # Path is relative to this config file's directory
+  template_dir: "../fhe_evolve/prompts/veclang"
+  system_message: "system_message"
+  num_top_programs: 3
+  num_diverse_programs: 2
+  include_artifacts: true
+  use_template_stochasticity: true
+  template_variations:
+    optimization_focus:
+      - "Focus on reducing **multiplicative depth** — this is the single most impactful optimization for FHE performance. Look for multiplication chains that can be shortened by factoring, reassociating, or distributing."
+      - "Focus on **eliminating redundant operations** — remove identity ops like (+ x 0), (* x 1), double negations, and unnecessary nesting. Every operation removed is one less encrypted computation."
+      - "Focus on **vectorization** — look for lanes that compute structurally similar expressions on shifted inputs. Pack them into a single vector and use VecAdd/VecMul with rotations to process all lanes in one SIMD operation."
+      - "Focus on **tree balancing and reassociation** — flatten left-leaning or right-leaning chains into balanced binary trees. A balanced tree of N additions has depth log2(N) instead of N-1."
+      - "Focus on **algebraic simplification** — apply commutativity, associativity, and distributivity to find simpler equivalent forms. Look for patterns like (+ (+ a b) (+ a c)) which equals (+ (* 2 a) (+ b c)) — but only when the algebraic form actually reduces depth or ops."
+      - "Focus on **rotation fusion** — if the expression rotates a vector and then adds/multiplies it, use VecAddRot/VecMulRot instead. Each fused op saves one rotation step."
+  max_artifact_bytes: 32768
+  artifact_security_filter: true
+  code_length_threshold: 10000
+  suggest_simplification_after_chars: 10000
+  include_changes_under_chars: 500
+  concise_implementation_max_lines: 10
+  comprehensive_implementation_min_lines: 50
+
+# Database configuration
+database:
+  population_size: 200
+  archive_size: 50
+  num_islands: 4
+  feature_dimensions:
+    - "raw_weighted_cost"
+    - "raw_total_ops"
+    - "raw_expression_depth"
+    - "raw_mul_depth"
+  feature_bins: 10
+  exploration_ratio: 0.3
+  exploitation_ratio: 0.4
+  elite_selection_ratio: 0.3
+  migration_interval: 10
+  migration_rate: 0.1
+  dedup_enabled: true
+  db_path: null
+  log_prompts: false
+  cleanup_old_artifacts: true
+  artifact_retention_days: 7
+
+# Evaluator configuration
+evaluator:
+  parallel_evaluations: 4
+  timeout: 300
+  cascade_stages: 1
+  evaluation_budget: null
+  llm_feedback: false
+
+# Adaptive evolution (AdaEvolve + ShinkaEvolve mechanisms)
+adaptive:
+  enabled: true
+  # Level 1: exploration intensity range
+  i_min: 0.10           # minimum exploration probability (full exploit)
+  i_max: 0.70           # maximum exploration probability (full explore)
+  rho: 0.92             # decay factor for moving averages
+  # Level 2: UCB island selection
+  ucb_c: 1.414          # UCB exploration constant (sqrt(2))
+  stagnation_spawn_threshold: 0.02  # spawn new island when all G_t below this
+  max_islands: 8        # max islands (dynamic spawning capped here)
+  # Level 3: meta-guidance
+  meta_stagnation_threshold: 0.12
+  meta_pattern_window: 50
+  max_meta_hints: 3
+  # Crossover mutation (ShinkaEvolve-inspired)
+  crossover_probability: 0.15
+  # Retry on parse/type failures (Reflexion)
+  max_retries_on_parse_fail: 2
+  # Adaptive temperature (tied to exploration intensity)
+  temp_min: 0.4
+  temp_max: 1.0
+  # ShinkaEvolve offspring penalty in parent selection
+  offspring_penalty_enabled: true
+  sigmoid_lambda: 5.0
+  # LLM reflection on improvements (uses evaluator_models)
+  reflection_enabled: true        # Set false to use metric-delta only (no API cost)
+  reflection_timeout: 15.0        # Max seconds per reflection call
+  reflection_min_delta: 0.5       # Only reflect on improvements > this threshold
+  reflection_max_per_window: 10   # Rate limit per meta_pattern_window
+
+# Evolution trace
+evolution_trace:
+  enabled: false
+  format: "jsonl"
+  output_path: null
+  include_code: true
+  include_prompts: false
+  buffer_size: 100
+  compress: false
