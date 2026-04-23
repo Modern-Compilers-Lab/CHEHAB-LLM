@@ -276,20 +276,19 @@ class FitnessWeightProposal:
 # LLM prompt + parser
 # ---------------------------------------------------------------------------
 
-_SYSTEM_PROMPT = """\
-You are calibrating the fitness formula of an FHE optimisation search. The \
-current formula blends a structural proxy (weighted cost + mul_depth penalty) \
-with a runtime component measured on a real FHE backend:
+_SYSTEM_PROMPT = (
+    "You are calibrating the fitness formula of an FHE optimisation search. "
+    "The current formula blends a structural proxy (weighted cost + mul_depth "
+    "penalty) with a runtime component measured on a real FHE backend.\n\n"
+    + FORMULA_DESCRIPTION
+    + "\n\nYou will see a small table of recent top programs with their "
+      "robust_execution_time_ms, their current combined_score, and the raw "
+      "inputs that feed the formula. Some programs run FASTER yet score "
+      "LOWER — your job is to propose small weight deltas that reduce that "
+      "disagreement."
+) + """
 
-  structural   = 100 / (1 + cost_ratio + mul_depth_alpha * md_penalty)
-  time_score   = logistic((ref_time - cand_time) / (time_relative_scale * ref_time))
-                 * exp(-runtime_cv / time_cv_scale)
-  combined     = 100 * (structural_weight * structural/100 + time_weight * time_score)
 
-You will see a small table of recent top programs with their measured real HE \
-execution times (ms), their current combined_score, and the raw inputs that \
-feed the formula. Some programs run FASTER yet score LOWER — your job is to \
-propose small weight deltas that reduce that disagreement.
 
 Constraints:
 - Only adjust the five weights: mul_depth_alpha, structural_weight, time_weight,
@@ -330,18 +329,18 @@ def _build_reflection_user_prompt(
     lines.append(
         f"- weighted_cost: {reference.get('raw_weighted_cost', '?')}"
         f"  mul_depth: {reference.get('raw_mul_depth', '?')}"
-        f"  exec_time_ms: {reference.get('execution_time_ms', '?')}"
+        f"  robust_exec_time_ms: {reference.get('robust_execution_time_ms', '?')}"
     )
 
-    lines.append("\n## Top programs (combined_score vs real HE exec_time_ms)")
+    lines.append("\n## Top programs (combined_score vs robust HE exec time)")
     lines.append(
-        "| # | combined_score | exec_time_ms | runtime_cv | weighted_cost | mul_depth | rotations |"
+        "| # | combined_score | robust_exec_time_ms | runtime_cv | weighted_cost | mul_depth | rotations |"
     )
     lines.append("|---|---|---|---|---|---|---|")
     for i, p in enumerate(programs, 1):
         lines.append(
             f"| {i} | {p.get('combined_score', '?')}"
-            f" | {p.get('execution_time_ms', '?')}"
+            f" | {p.get('robust_execution_time_ms', '?')}"
             f" | {p.get('runtime_cv', '?')}"
             f" | {p.get('raw_weighted_cost', '?')}"
             f" | {p.get('raw_mul_depth', '?')}"
@@ -350,8 +349,8 @@ def _build_reflection_user_prompt(
 
     lines.append(
         "\nAnalyse the ordering mismatch between combined_score (descending) "
-        "and exec_time_ms (ascending). Propose small signed deltas that make the "
-        "two orderings agree better. Respond now with the YAML block."
+        "and robust_exec_time_ms (ascending). Propose small signed deltas that "
+        "make the two orderings agree better. Respond now with the YAML block."
     )
     return "\n".join(lines)
 
@@ -422,12 +421,14 @@ def _parse_reflection_response(response: str) -> Tuple[str, Dict[str, float]]:
 def _filter_eligible_programs(
     programs: Sequence[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-    """Return programs with both a fitness score AND a real exec time recorded.
+    """Return programs with both a fitness score AND a robust runtime recorded.
 
     A program is eligible iff:
     - ``correctness`` is ``1.0`` (otherwise its score is a penalty, not an
       actual evaluation of the formula),
-    - ``execution_time_ms`` is a positive float,
+    - ``robust_execution_time_ms`` is a positive float — the robust signal
+      is what the evaluator blended into the score, so the reflection must
+      validate against the same input,
     - ``raw_weighted_cost`` is not None (so the formula is recomputable).
     """
     out: List[Dict[str, Any]] = []
@@ -436,7 +437,7 @@ def _filter_eligible_programs(
             continue
         if float(p.get("correctness", 0.0) or 0.0) < 1.0:
             continue
-        exec_t = p.get("execution_time_ms")
+        exec_t = p.get("robust_execution_time_ms")
         if exec_t is None:
             continue
         try:
@@ -449,6 +450,31 @@ def _filter_eligible_programs(
             continue
         out.append(p)
     return out
+
+
+def _validate_reference(reference: Dict[str, Any]) -> Optional[str]:
+    """Return ``None`` if the reference is usable, else a short reason string.
+
+    Reflection compares validation proposals against a baseline recomputed
+    from ``reference``. If that baseline is already broken (missing fields
+    or non-finite values) the correlation delta is meaningless, so we skip
+    the call entirely and surface a structured reason in the logs.
+    """
+    if not isinstance(reference, dict):
+        return "reference is not a dict"
+    for field_name in _REQUIRED_REFERENCE_FIELDS:
+        val = reference.get(field_name)
+        if val is None:
+            return f"missing reference field: {field_name}"
+        try:
+            fval = float(val)
+        except (TypeError, ValueError):
+            return f"non-numeric reference field: {field_name}={val!r}"
+        if not math.isfinite(fval):
+            return f"non-finite reference field: {field_name}={fval}"
+        if field_name == "robust_execution_time_ms" and fval <= 0.0:
+            return f"non-positive reference {field_name}={fval}"
+    return None
 
 
 def _split_eligible(
@@ -485,9 +511,8 @@ def _score_correlation(
         s = recompute_combined_score(p, weights, reference)
         if s is None:
             continue
-        try:
-            t = float(p.get("execution_time_ms"))
-        except (TypeError, ValueError):
+        t = _runtime_input(p)
+        if t is None:
             continue
         scores.append(s)
         times.append(-t)  # negated so "higher-is-better" on both axes
@@ -580,6 +605,11 @@ class FitnessReflectionEngine:
         or ``None`` on hard failure (timeout, API error, unparseable response).
         """
         if not self.config.enabled:
+            return None
+
+        bad_ref = _validate_reference(reference)
+        if bad_ref is not None:
+            logger.info("Fitness reflection skipped | invalid reference: %s", bad_ref)
             return None
 
         eligible = _filter_eligible_programs(programs)

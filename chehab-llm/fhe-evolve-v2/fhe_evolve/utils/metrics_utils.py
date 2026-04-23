@@ -116,51 +116,62 @@ def get_objective_vector(
 # ---------------------------------------------------------------------------
 
 def get_fitness_score(
-    metrics: Dict[str, Any], feature_dimensions: Optional[List[str]] = None
+    metrics: Dict[str, Any],
+    feature_dimensions: Optional[List[str]] = None,
+    objectives: Optional[List[str]] = None,
 ) -> float:
-    """
-    Calculate fitness score, excluding MAP-Elites feature dimensions
+    """Fitness score used by scalar ranking and parent sampling.
 
-    This ensures that MAP-Elites features don't pollute the fitness calculation
-    when combined_score is not available.
+    Explicit fallback order (averaging is NOT used — averaging heterogeneous
+    metrics mixes lower-is-better and higher-is-better fields and can invert
+    quality signals):
 
-    Args:
-        metrics: All metrics from evaluation
-        feature_dimensions: List of MAP-Elites dimensions to exclude from fitness
+    1. ``combined_score`` if present and numeric.
+    2. Objective-derived scalar: sum of ``1 / (1 + x)`` across declared
+       objectives. Each objective is minimised (lower is better), so the
+       transform is monotonically decreasing — higher fitness ↔ lower
+       objectives. Requires every objective to be present and finite.
+    3. ``0.0`` (hard fail) so pathological programs cannot pull selection
+       pressure just because they carry a lot of numeric diagnostics.
 
-    Returns:
-        Fitness score (combined_score if available, otherwise average of non-feature metrics)
+    ``feature_dimensions`` is accepted for API compatibility; we no longer
+    average non-feature metrics, so it no longer affects the result.
     """
     if not metrics:
         return 0.0
 
-    # Always prefer combined_score if available
+    # 1. combined_score
     if "combined_score" in metrics:
         try:
-            return float(metrics["combined_score"])
+            val = float(metrics["combined_score"])
         except (ValueError, TypeError):
-            pass
+            val = None
+        if val is not None and val == val:  # finite check (NaN != NaN)
+            return val
 
-    # Otherwise, average only non-feature metrics
-    feature_dimensions = feature_dimensions or []
-    fitness_metrics = {}
+    # 2. Objective-derived scalar
+    if objectives:
+        total = 0.0
+        ok = True
+        for obj in objectives:
+            raw = metrics.get(obj)
+            if raw is None:
+                ok = False
+                break
+            try:
+                fv = float(raw)
+            except (ValueError, TypeError):
+                ok = False
+                break
+            if fv != fv:  # NaN
+                ok = False
+                break
+            total += 1.0 / (1.0 + max(fv, 0.0))
+        if ok:
+            return total
 
-    for key, value in metrics.items():
-        # Exclude MAP feature dimensions from fitness calculation
-        if key not in feature_dimensions:
-            if isinstance(value, (int, float)):
-                try:
-                    float_val = float(value)
-                    if not (float_val != float_val):  # Check for NaN
-                        fitness_metrics[key] = float_val
-                except (ValueError, TypeError, OverflowError):
-                    continue
-
-    # If no non-feature metrics, fall back to all metrics (backward compatibility)
-    if not fitness_metrics:
-        return safe_numeric_average(metrics)
-
-    return safe_numeric_average(fitness_metrics)
+    # 3. Hard fail
+    return 0.0
 
 
 def format_feature_coordinates(metrics: Dict[str, Any], feature_dimensions: List[str]) -> str:

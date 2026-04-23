@@ -262,9 +262,17 @@ class ProgramDatabase:
 
         self.programs[program.id] = program
 
-        # Check if this program passes the correctness gate for the evolutionary pool
+        # Correctness gate for the evolutionary pool. We REQUIRE an explicit
+        # ``correctness >= 1.0``: a missing key is treated as a failed or
+        # malformed evaluation, not as correctness-by-default. Every
+        # evaluator failure path now sets ``correctness: 0.0`` so the only
+        # way to reach the evolutionary pool is to have actually been
+        # evaluated as correct.
         correctness = program.metrics.get("correctness") if program.metrics else None
-        is_correct = correctness is None or correctness >= 1.0
+        try:
+            is_correct = correctness is not None and float(correctness) >= 1.0
+        except (TypeError, ValueError):
+            is_correct = False
 
         if is_correct:
             # Layer 1: correct program → full evolutionary participation
@@ -820,9 +828,41 @@ class ProgramDatabase:
         return random.choices(objs, weights=weights, k=1)[0]
 
     def _sample_from_island_weighted(self, island_id):
-        island_programs = list(self.islands[island_id % len(self.islands)])
+        """MOQD-first parent sampling from per-cell Pareto fronts.
+
+        The archive update is Pareto-based on declared objectives, so
+        selection should share that target: pick a non-empty cell (weighted
+        by its front size so denser fronts get slightly more pull), then
+        pick a random member of that cell's front. This aligns evolution
+        pressure with what the archive actually rewards and avoids the
+        scalar-combined_score pull that could drag solutions off the
+        objective front.
+
+        Falls back to scalar combined_score weighting only when the island
+        has no populated MOQD cells (e.g. very early in a run, or when the
+        objectives config has no recomputable vectors).
+        """
+        island_idx = island_id % len(self.islands)
+        island_programs = list(self.islands[island_idx])
         if not island_programs:
             return self._sample_random_parent()
+
+        feature_map = self.island_feature_maps[island_idx] if island_idx < len(self.island_feature_maps) else {}
+        live_cells: List[Tuple[str, List[str]]] = []
+        for cell_key, front_ids in feature_map.items():
+            live = [pid for pid in front_ids if pid in self.programs]
+            if live:
+                live_cells.append((cell_key, live))
+
+        if live_cells:
+            cell_weights = [float(len(ids)) for _, ids in live_cells]
+            total = sum(cell_weights)
+            cell_weights = [w / total for w in cell_weights] if total > 0 else [1.0 / len(live_cells)] * len(live_cells)
+            chosen_cell_idx = random.choices(range(len(live_cells)), weights=cell_weights, k=1)[0]
+            _, front_ids = live_cells[chosen_cell_idx]
+            return self.programs[random.choice(front_ids)]
+
+        # Fallback: no populated cells — use scalar weighting.
         objs = [self.programs[pid] for pid in island_programs if pid in self.programs]
         if not objs:
             return self._sample_random_parent()

@@ -305,11 +305,19 @@ class Evaluator:
                 if os.path.exists(temp_file_path):
                     os.unlink(temp_file_path)
 
-        # All retries failed
+        # All retries failed — return a strict failure dict so the database
+        # treats this program as incorrect (diagnostic-only) rather than
+        # admitting it to the evolutionary pool. Every failure path MUST
+        # set ``correctness: 0.0`` explicitly; missing correctness used to
+        # be interpreted as "correct" by the admission gate.
         logger.error(
             f"All evaluation attempts failed for program{program_id_str}. Last error: {str(last_exception)}"
         )
-        return {"error": 0.0}
+        return {
+            "combined_score": 0.0,
+            "correctness": 0.0,
+            "error": f"all_retries_failed: {last_exception}",
+        }
 
     def _process_evaluation_result(self, result: Any) -> EvaluationResult:
         """
