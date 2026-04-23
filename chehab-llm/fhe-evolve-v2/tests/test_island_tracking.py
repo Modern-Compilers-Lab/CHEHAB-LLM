@@ -23,7 +23,7 @@ class TestIslandTracking(unittest.TestCase):
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score},
+            metrics={"score": score, "combined_score": score, "correctness": 1.0},
             metadata={"island": island},
         )
         return program
@@ -151,7 +151,7 @@ class TestIslandTracking(unittest.TestCase):
             id="test1",
             code="def test1(): pass",
             language="python",
-            metrics={"score": 0.5, "other": 0.3, "combined_score": 0.4},
+            metrics={"score": 0.5, "other": 0.3, "combined_score": 0.4, "correctness": 1.0},
             metadata={"island": 0},
         )
 
@@ -159,7 +159,7 @@ class TestIslandTracking(unittest.TestCase):
             id="test2",
             code="def test2(): pass",
             language="python",
-            metrics={"score": 0.3, "other": 0.7, "combined_score": 0.5},
+            metrics={"score": 0.3, "other": 0.7, "combined_score": 0.5, "correctness": 1.0},
             metadata={"island": 0},
         )
 

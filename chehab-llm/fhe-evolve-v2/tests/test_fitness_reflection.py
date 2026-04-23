@@ -110,13 +110,13 @@ class TestRecomputeScore(unittest.TestCase):
         raw = {
             "raw_weighted_cost": 400.0,
             "raw_mul_depth": 3.0,
-            "execution_time_ms": 50.0,
+            "robust_execution_time_ms": 50.0,
             "runtime_cv": 0.02,
         }
         ref = {
             "raw_weighted_cost": 400.0,
             "raw_mul_depth": 3.0,
-            "execution_time_ms": 100.0,
+            "robust_execution_time_ms": 100.0,
         }
         w = FitnessWeights()
         score = recompute_combined_score(raw, w, ref)
@@ -218,11 +218,11 @@ class TestReflectionParser(unittest.TestCase):
 class TestEligibility(unittest.TestCase):
     def test_filters_incorrect_and_no_time(self):
         programs = [
-            {"correctness": 1.0, "execution_time_ms": 10.0, "raw_weighted_cost": 100},
-            {"correctness": 0.0, "execution_time_ms": 10.0, "raw_weighted_cost": 100},  # incorrect
-            {"correctness": 1.0, "execution_time_ms": None, "raw_weighted_cost": 100},  # no time
-            {"correctness": 1.0, "execution_time_ms": 0.0, "raw_weighted_cost": 100},    # time <= 0
-            {"correctness": 1.0, "execution_time_ms": 10.0, "raw_weighted_cost": None},  # no cost
+            {"correctness": 1.0, "robust_execution_time_ms": 10.0, "raw_weighted_cost": 100},
+            {"correctness": 0.0, "robust_execution_time_ms": 10.0, "raw_weighted_cost": 100},  # incorrect
+            {"correctness": 1.0, "robust_execution_time_ms": None, "raw_weighted_cost": 100},  # no time
+            {"correctness": 1.0, "robust_execution_time_ms": 0.0, "raw_weighted_cost": 100},   # time <= 0
+            {"correctness": 1.0, "robust_execution_time_ms": 10.0, "raw_weighted_cost": None}, # no cost
         ]
         eligible = _filter_eligible_programs(programs)
         self.assertEqual(len(eligible), 1)
@@ -302,17 +302,17 @@ class TestEngineReflection(unittest.TestCase):
         # measurable correlation gap.
         return [
             {"combined_score": 60.0, "raw_weighted_cost": 100, "raw_mul_depth": 2,
-             "execution_time_ms": 10.0, "runtime_cv": 0.02, "correctness": 1.0},
+             "robust_execution_time_ms": 10.0, "runtime_cv": 0.02, "correctness": 1.0},
             {"combined_score": 55.0, "raw_weighted_cost": 120, "raw_mul_depth": 2,
-             "execution_time_ms": 15.0, "runtime_cv": 0.02, "correctness": 1.0},
+             "robust_execution_time_ms": 15.0, "runtime_cv": 0.02, "correctness": 1.0},
             {"combined_score": 50.0, "raw_weighted_cost": 140, "raw_mul_depth": 2,
-             "execution_time_ms": 20.0, "runtime_cv": 0.02, "correctness": 1.0},
+             "robust_execution_time_ms": 20.0, "runtime_cv": 0.02, "correctness": 1.0},
             {"combined_score": 45.0, "raw_weighted_cost": 160, "raw_mul_depth": 2,
-             "execution_time_ms": 25.0, "runtime_cv": 0.02, "correctness": 1.0},
+             "robust_execution_time_ms": 25.0, "runtime_cv": 0.02, "correctness": 1.0},
             {"combined_score": 40.0, "raw_weighted_cost": 180, "raw_mul_depth": 3,
-             "execution_time_ms": 30.0, "runtime_cv": 0.03, "correctness": 1.0},
+             "robust_execution_time_ms": 30.0, "runtime_cv": 0.03, "correctness": 1.0},
             {"combined_score": 35.0, "raw_weighted_cost": 200, "raw_mul_depth": 3,
-             "execution_time_ms": 35.0, "runtime_cv": 0.03, "correctness": 1.0},
+             "robust_execution_time_ms": 35.0, "runtime_cv": 0.03, "correctness": 1.0},
             # Disqualified row - no exec time
             {"combined_score": 70.0, "raw_weighted_cost": 90, "raw_mul_depth": 1,
              "correctness": 1.0},
@@ -322,7 +322,7 @@ class TestEngineReflection(unittest.TestCase):
         return {
             "raw_weighted_cost": 150.0,
             "raw_mul_depth": 2.0,
-            "execution_time_ms": 22.0,
+            "robust_execution_time_ms": 22.0,
         }
 
     def test_delta_clamping_respects_max_fraction(self):
@@ -423,7 +423,7 @@ class TestEngineReflection(unittest.TestCase):
 
 class TestScoreCorrelation(unittest.TestCase):
     def test_score_correlation_none_when_too_few(self):
-        programs = [{"raw_weighted_cost": 100, "execution_time_ms": 1.0}]
+        programs = [{"raw_weighted_cost": 100, "robust_execution_time_ms": 1.0}]
         self.assertIsNone(_score_correlation(programs, FitnessWeights(), {"raw_weighted_cost": 100}))
 
 

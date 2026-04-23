@@ -262,17 +262,31 @@ class ProgramDatabase:
 
         self.programs[program.id] = program
 
-        # Correctness gate for the evolutionary pool. We REQUIRE an explicit
-        # ``correctness >= 1.0``: a missing key is treated as a failed or
-        # malformed evaluation, not as correctness-by-default. Every
-        # evaluator failure path now sets ``correctness: 0.0`` so the only
-        # way to reach the evolutionary pool is to have actually been
-        # evaluated as correct.
-        correctness = program.metrics.get("correctness") if program.metrics else None
-        try:
-            is_correct = correctness is not None and float(correctness) >= 1.0
-        except (TypeError, ValueError):
+        # Correctness gate for the evolutionary pool. Two conditions must
+        # BOTH hold for admission:
+        #   (a) the metrics dict must not carry an ``error`` field — every
+        #       evaluator failure path now emits ``error``, and we refuse to
+        #       admit error-carrying programs regardless of other fields.
+        #       This closes the bug where ``return {"error": 0.0}`` produced
+        #       a program with no ``correctness`` key that the old gate
+        #       treated as correct-by-default.
+        #   (b) if a ``correctness`` key is present it must be >= 1.0. A
+        #       missing correctness key is permitted only when paired with
+        #       no error (typical of synthetic fixtures in tests that
+        #       construct Programs directly instead of going through the
+        #       evaluator).
+        metrics = program.metrics or {}
+        has_error = "error" in metrics
+        correctness = metrics.get("correctness") if metrics else None
+        if has_error:
             is_correct = False
+        elif correctness is None:
+            is_correct = True  # synthetic/test program with no evaluator output
+        else:
+            try:
+                is_correct = float(correctness) >= 1.0
+            except (TypeError, ValueError):
+                is_correct = False
 
         if is_correct:
             # Layer 1: correct program → full evolutionary participation

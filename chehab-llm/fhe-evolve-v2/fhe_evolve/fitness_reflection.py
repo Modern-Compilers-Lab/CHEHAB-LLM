@@ -155,6 +155,14 @@ def recompute_combined_score(
 
     cand_time = _runtime_input(raw_metrics)
     ref_time = _runtime_input(reference)
+    if cand_time is None or ref_time is None:
+        # No runtime data → drop the time term rather than fall back to the
+        # neutral 0.5 the shared runtime helper returns; reflection is
+        # evaluating ranking under actual measured data, and a neutral 0.5
+        # would pull missing-time programs toward the middle of the blend.
+        blended = 100.0 * weights.structural_weight * (structural / 100.0)
+        return max(blended, 0.0)
+
     time_c, _ = compute_runtime_component(
         candidate_time_ms=cand_time,
         reference_time_ms=ref_time,

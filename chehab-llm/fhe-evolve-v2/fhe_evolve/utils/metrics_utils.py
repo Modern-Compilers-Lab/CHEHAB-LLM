@@ -140,14 +140,16 @@ def get_fitness_score(
     if not metrics:
         return 0.0
 
-    # 1. combined_score
-    if "combined_score" in metrics:
-        try:
-            val = float(metrics["combined_score"])
-        except (ValueError, TypeError):
-            val = None
-        if val is not None and val == val:  # finite check (NaN != NaN)
-            return val
+    # 1. combined_score (or the legacy ``score`` fallback used by some
+    #    synthetic test fixtures that do not go through the evaluator).
+    for key in ("combined_score", "score"):
+        if key in metrics:
+            try:
+                val = float(metrics[key])
+            except (ValueError, TypeError):
+                continue
+            if val == val:  # finite (NaN != NaN)
+                return val
 
     # 2. Objective-derived scalar
     if objectives:

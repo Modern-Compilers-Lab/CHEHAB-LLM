@@ -29,7 +29,7 @@ class TestIslandMapElites(unittest.TestCase):
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score},
+            metrics={"score": score, "combined_score": score, "correctness": 1.0},
             metadata={"island": island},
         )
         # Set features that will map to specific grid coordinates

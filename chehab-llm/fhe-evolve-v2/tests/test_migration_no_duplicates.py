@@ -32,7 +32,7 @@ class TestMigrationNoDuplicates(unittest.TestCase):
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score},
+            metrics={"score": score, "combined_score": score, "correctness": 1.0},
             metadata={"island": island, "generation": generation},
         )
         program.features = features
@@ -273,7 +273,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 "complexity": 50.0,  # Custom complexity (overrides built-in)
                 "diversity": 30.0,   # Custom diversity (overrides built-in)
                 "score": 0.3,
-                "combined_score": 0.3
+                "combined_score": 0.3,
+                "correctness": 1.0,
             },
             metadata={"island": 0, "generation": 3},
         )
@@ -286,7 +287,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 "complexity": 50.0,  # Same as prog_low
                 "diversity": 30.0,   # Same as prog_low
                 "score": 0.9,        # Better score
-                "combined_score": 0.9
+                "combined_score": 0.9,
+                "correctness": 1.0,
             },
             metadata={"island": 0, "generation": 3},
         )
@@ -354,7 +356,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 "complexity": 50.0,
                 "diversity": 30.0,
                 "score": 0.8,
-                "combined_score": 0.8
+                "combined_score": 0.8,
+                "correctness": 1.0,
             },
             metadata={"island": 0, "generation": 3},
         )
@@ -369,7 +372,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 "complexity": 50.0,
                 "diversity": 30.0,
                 "score": 0.7,  # Different score, but same code
-                "combined_score": 0.7
+                "combined_score": 0.7,
+                "correctness": 1.0,
             },
             metadata={"island": 1, "generation": 3},
         )

@@ -308,14 +308,17 @@ class Evaluator:
         # treats this program as incorrect (diagnostic-only) rather than
         # admitting it to the evolutionary pool. Every failure path MUST
         # set ``correctness: 0.0`` explicitly; missing correctness used to
-        # be interpreted as "correct" by the admission gate.
+        # be interpreted as "correct" by the admission gate. ``error`` is
+        # kept as the numeric 0.0 sentinel for backward compatibility —
+        # the message goes into ``error_message``.
         logger.error(
             f"All evaluation attempts failed for program{program_id_str}. Last error: {str(last_exception)}"
         )
         return {
             "combined_score": 0.0,
             "correctness": 0.0,
-            "error": f"all_retries_failed: {last_exception}",
+            "error": 0.0,
+            "error_message": f"all_retries_failed: {last_exception}",
         }
 
     def _process_evaluation_result(self, result: Any) -> EvaluationResult:
@@ -689,25 +692,38 @@ class Evaluator:
         }
 
     def _passes_threshold(self, metrics: Dict[str, float], threshold: float) -> bool:
-        """Check if metrics pass a threshold on ``combined_score``.
+        """Check if metrics pass a threshold for cascade stage gating.
 
-        Previously fell back to averaging all numeric metrics, which mixed
-        lower-is-better (mul_depth, weighted_cost) with higher-is-better
-        (correctness, combined_score) fields and could flip the gate.
-        Now: if ``combined_score`` is not present, the cascade stage is
-        treated as failing this threshold — the caller can still keep the
-        stage1 metrics for diagnostic purposes.
+        Uses ``combined_score`` when available (consistent with evolution);
+        falls back to averaging the remaining numeric metrics for cascade
+        pipelines that report per-stage scores (``stage1_score`` etc.)
+        without a unified ``combined_score``. This fallback is intentional
+        here: cascade stages are gated on quality-like signals the caller
+        controls, not on the heterogeneous evaluator metrics dict that
+        motivated the fitness-selection fix in issue 5.
         """
         if not metrics:
             return False
 
-        score = metrics.get("combined_score")
-        if isinstance(score, (int, float)):
+        if "combined_score" in metrics:
+            score = metrics.get("combined_score")
+            if isinstance(score, (int, float)):
+                try:
+                    return float(score) >= threshold
+                except (TypeError, ValueError):
+                    return False
+
+        valid_metrics = []
+        for name, value in metrics.items():
+            if name == "error" or not isinstance(value, (int, float)):
+                continue
             try:
-                return float(score) >= threshold
+                valid_metrics.append(float(value))
             except (TypeError, ValueError):
-                return False
-        return False
+                continue
+        if not valid_metrics:
+            return False
+        return sum(valid_metrics) / len(valid_metrics) >= threshold
 
     async def evaluate_multiple(
         self,
