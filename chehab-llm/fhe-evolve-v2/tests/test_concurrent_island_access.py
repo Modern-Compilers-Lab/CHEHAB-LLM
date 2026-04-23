@@ -34,7 +34,7 @@ class TestConcurrentIslandAccess(unittest.TestCase):
             program = Program(
                 id=f"prog_{i}",
                 code=f"def test_{i}(): return {i}",
-                metrics={"score": i * 0.1}
+                metrics={"correctness": 1.0, "score": i * 0.1}
             )
             # Use target_island to ensure programs go to correct islands
             target_island = i % 5

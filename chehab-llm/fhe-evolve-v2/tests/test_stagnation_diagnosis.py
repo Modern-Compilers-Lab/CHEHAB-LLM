@@ -256,7 +256,7 @@ class TestDiagnosisEngineGating(unittest.TestCase):
         cfg = StagnationDiagnosisConfig(enabled=False)
         engine = StagnationDiagnosisEngine(_NullLLM(), cfg)
         result = engine.diagnose_sync(
-            best_metrics={}, archive_metrics=[], recent_mutations=[], score_trajectory=[]
+            best_metrics={"correctness": 1.0}, archive_metrics=[], recent_mutations=[], score_trajectory=[]
         )
         self.assertIsNone(result)
 
@@ -303,7 +303,7 @@ class TestBreakBasinPromptBuilder(unittest.TestCase):
         sampler = self._sampler()
         prompt = sampler.build_break_basin_prompt(
             donor_code="(Vec x)",
-            donor_metrics={},
+            donor_metrics={"correctness": 1.0},
             diagnosis={},  # empty diagnosis
             stagnation_threshold=30,
         )
@@ -317,7 +317,7 @@ class TestBreakBasinPromptBuilder(unittest.TestCase):
         sampler = self._sampler()
         prompt = sampler.build_break_basin_prompt(
             donor_code="(Vec x)",
-            donor_metrics={},
+            donor_metrics={"correctness": 1.0},
             diagnosis=None,  # type: ignore[arg-type]
             stagnation_threshold=30,
         )

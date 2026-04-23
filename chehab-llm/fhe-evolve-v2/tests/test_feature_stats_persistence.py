@@ -40,6 +40,7 @@ class TestFeatureStatsPersistence(unittest.TestCase):
                 id=f"test_prog_{i}",
                 code=f"# Test program {i}",
                 metrics={
+                    "correctness": 1.0,
                     "combined_score": 0.1 + i * 0.2,
                     "custom_metric1": 10 + i * 20,
                     "custom_metric2": 100 + i * 50,
@@ -168,6 +169,7 @@ class TestFeatureStatsPersistence(unittest.TestCase):
                 id=f"stats_test_{i}",
                 code=f"# Stats test {i}",
                 metrics={
+                    "correctness": 1.0,
                     "combined_score": 0.2 + i * 0.3,
                     "custom_metric1": 20 + i * 30,
                     "custom_metric2": 200 + i * 100,
@@ -211,6 +213,7 @@ class TestFeatureStatsPersistence(unittest.TestCase):
             id="range_test",
             code="# Program to test range stability",
             metrics={
+                "correctness": 1.0,
                 "combined_score": 0.35,  # Within existing range
                 "custom_metric1": 35,  # Within existing range
                 "custom_metric2": 250,  # Within existing range

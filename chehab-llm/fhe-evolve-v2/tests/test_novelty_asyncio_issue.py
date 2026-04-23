@@ -48,14 +48,14 @@ class TestNoveltyAsyncioIssue(unittest.TestCase):
             id="prog1",
             code="def test(): return 1",
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         program2 = Program(
             id="prog2",
             code="def test(): return 2",
             language="python",
-            metrics={"score": 0.6},
+            metrics={"correctness": 1.0, "score": 0.6},
             parent_id="prog1",
         )
 
@@ -97,14 +97,14 @@ class TestNoveltyAsyncioIssue(unittest.TestCase):
             id="prog3",
             code="def test(): return 3",
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         program2 = Program(
             id="prog4",
             code="def test(): return 4",
             language="python",
-            metrics={"score": 0.6},
+            metrics={"correctness": 1.0, "score": 0.6},
             parent_id="prog3",
         )
 
@@ -134,14 +134,14 @@ class TestNoveltyAsyncioIssue(unittest.TestCase):
             id="prog1",
             code="def test(): return 1",
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         program2 = Program(
             id="prog2",
             code="def test(): return 2",
             language="python",
-            metrics={"score": 0.6},
+            metrics={"correctness": 1.0, "score": 0.6},
         )
 
         async def async_add_programs():

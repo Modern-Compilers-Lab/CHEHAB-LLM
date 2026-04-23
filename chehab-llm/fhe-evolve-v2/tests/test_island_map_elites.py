@@ -105,7 +105,7 @@ class TestIslandMapElites(unittest.TestCase):
             id="prog1",
             code="def test_function_a(): return 42",
             language="python",
-            metrics={"score": 0.5, "combined_score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5, "combined_score": 0.5},
             metadata={"island": 0},
         )
 
@@ -113,7 +113,7 @@ class TestIslandMapElites(unittest.TestCase):
             id="prog2",
             code="def test_function_b(): return 99",  # Different code to pass hash check
             language="python",
-            metrics={"score": 0.8, "combined_score": 0.8},  # Better score
+            metrics={"correctness": 1.0, "score": 0.8, "combined_score": 0.8},  # Better score
             metadata={"island": 0},
         )
 

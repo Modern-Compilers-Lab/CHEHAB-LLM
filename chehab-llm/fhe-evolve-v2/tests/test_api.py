@@ -34,7 +34,7 @@ class TestAPIFunctions(unittest.TestCase):
             best_program=None,
             best_score=0.85,
             best_code="def test(): pass",
-            metrics={"score": 0.85, "runtime": 1.2},
+            metrics={"correctness": 1.0, "score": 0.85, "runtime": 1.2},
             output_dir="/tmp/test"
         )
         
@@ -171,7 +171,7 @@ def test():
                 best_program=None,
                 best_score=1.0,
                 best_code="def initial_sort(arr): return sorted(arr)",
-                metrics={"score": 1.0, "test_pass_rate": 1.0},
+                metrics={"correctness": 1.0, "score": 1.0, "test_pass_rate": 1.0},
                 output_dir=None
             )
             
@@ -197,7 +197,7 @@ def test():
                 best_program=None,
                 best_score=1.0,
                 best_code="class SimpleAlgorithm: pass",
-                metrics={"score": 1.0},
+                metrics={"correctness": 1.0, "score": 1.0},
                 output_dir=None
             )
             
@@ -220,7 +220,7 @@ def test():
                 best_program=None,
                 best_score=0.8,
                 best_code=code,
-                metrics={"score": 0.8},
+                metrics={"correctness": 1.0, "score": 0.8},
                 output_dir=None
             )
             
@@ -241,7 +241,7 @@ def test():
                 best_program=None,
                 best_score=0.9,
                 best_code="def test(): pass",
-                metrics={"score": 0.9},
+                metrics={"correctness": 1.0, "score": 0.9},
                 output_dir=None
             )
             
@@ -263,7 +263,7 @@ def test():
                 best_program=None,
                 best_score=0.7,
                 best_code="def test(): pass", 
-                metrics={"score": 0.7},
+                metrics={"correctness": 1.0, "score": 0.7},
                 output_dir="/tmp/test_output"
             )
             

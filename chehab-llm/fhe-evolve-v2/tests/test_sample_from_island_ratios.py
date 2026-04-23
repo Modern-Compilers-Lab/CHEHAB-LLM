@@ -29,13 +29,25 @@ class TestSampleFromIslandRatios(unittest.TestCase):
 
         self.db = ProgramDatabase(config.database)
 
+        # Populate each island. Each program carries distinct
+        # ``vectorization_ratio``/``rotation_share`` descriptors so they
+        # land in separate MAP-Elites cells; without this the MOQD
+        # Pareto-front dedup inside a single cell collapses the island
+        # to one member and the weighted-sampling test loses its signal.
+        def _feat(i: int) -> dict:
+            # Spread across the [0, 1) descriptor range.
+            return {
+                "vectorization_ratio": (i % 20) / 20.0,
+                "rotation_share": ((i * 3) % 20) / 20.0,
+            }
+
         # Add programs to island 0
         for i in range(20):
             program = Program(
                 id=f"island0_prog{i}",
                 code=f"def test{i}(): pass",
                 language="python",
-                metrics={"score": 0.5 + i * 0.01},  # Increasing scores
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.01, **_feat(i)},
             )
             self.db.add(program, target_island=0)
 
@@ -45,7 +57,7 @@ class TestSampleFromIslandRatios(unittest.TestCase):
                 id=f"island1_prog{i}",
                 code=f"def test_island1_{i}(): pass",
                 language="python",
-                metrics={"score": 0.6 + i * 0.01},
+                metrics={"correctness": 1.0, "score": 0.6 + i * 0.01, **_feat(i)},
             )
             self.db.add(program, target_island=1)
 
@@ -55,7 +67,7 @@ class TestSampleFromIslandRatios(unittest.TestCase):
                 id=f"island2_prog{i}",
                 code=f"def test_island2_{i}(): pass",
                 language="python",
-                metrics={"score": 0.7 + i * 0.01},
+                metrics={"correctness": 1.0, "score": 0.7 + i * 0.01, **_feat(i)},
             )
             self.db.add(program, target_island=2)
 
@@ -228,7 +240,7 @@ class TestSampleFromIslandEdgeCases(unittest.TestCase):
                 id=f"prog{i}",
                 code=f"def test{i}(): pass",
                 language="python",
-                metrics={"score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1},
             )
             self.db.add(program, target_island=0)
 
@@ -253,7 +265,7 @@ class TestSampleFromIslandEdgeCases(unittest.TestCase):
                 id=f"prog{i}",
                 code=f"def test{i}(): pass",
                 language="python",
-                metrics={"score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1},
             )
             self.db.add(program, target_island=0)
 
@@ -270,7 +282,7 @@ class TestSampleFromIslandEdgeCases(unittest.TestCase):
             id="solo",
             code="def solo(): pass",
             language="python",
-            metrics={"score": 0.8},
+            metrics={"correctness": 1.0, "score": 0.8},
         )
         self.db.add(program, target_island=0)
 
@@ -288,7 +300,7 @@ class TestSampleFromIslandEdgeCases(unittest.TestCase):
                 id=f"prog{i}",
                 code=f"def test{i}(): pass",
                 language="python",
-                metrics={"score": 0.5},
+                metrics={"correctness": 1.0, "score": 0.5},
             )
             self.db.add(program, target_island=0)
 

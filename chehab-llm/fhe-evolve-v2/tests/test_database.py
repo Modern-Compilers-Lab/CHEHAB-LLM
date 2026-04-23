@@ -23,7 +23,7 @@ class TestProgramDatabase(unittest.TestCase):
             id="test1",
             code="def test(): pass",
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         self.db.add(program)
@@ -40,14 +40,14 @@ class TestProgramDatabase(unittest.TestCase):
             id="test1",
             code="def test1(): pass",
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         program2 = Program(
             id="test2",
             code="def test2(): pass",
             language="python",
-            metrics={"score": 0.7},
+            metrics={"correctness": 1.0, "score": 0.7},
         )
 
         self.db.add(program1)
@@ -63,14 +63,14 @@ class TestProgramDatabase(unittest.TestCase):
             id="test1",
             code="def test1(): pass",
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         program2 = Program(
             id="test2",
             code="def test2(): pass",
             language="python",
-            metrics={"score": 0.7},
+            metrics={"correctness": 1.0, "score": 0.7},
         )
 
         self.db.add(program1)
@@ -90,7 +90,7 @@ class TestProgramDatabase(unittest.TestCase):
             id="island_test",
             code="def island_test(): pass",
             language="python",
-            metrics={"score": 0.6},
+            metrics={"correctness": 1.0, "score": 0.6},
         )
 
         self.db.add(program)
@@ -116,7 +116,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"test_island_{i}",
                 code=f"def test_{i}(): pass",
                 language="python",
-                metrics={"score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1},
             )
             multi_db.add(program, target_island=i)
 
@@ -130,7 +130,7 @@ class TestProgramDatabase(unittest.TestCase):
             id="feature_test",
             code="def test(): pass",  # Short code
             language="python",
-            metrics={"score": 0.8},
+            metrics={"correctness": 1.0, "score": 0.8},
         )
 
         coords = self.db._calculate_feature_coords(program)
@@ -152,7 +152,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"init_{i}",
                 code=f"def init_{i}(): return {i}",
                 language="python",
-                metrics={"score": 0.3},
+                metrics={"correctness": 1.0, "score": 0.3},
             )
             self.db.add(init_program)
 
@@ -160,14 +160,14 @@ class TestProgramDatabase(unittest.TestCase):
             id="map_test1",
             code="def short(): pass",  # Similar complexity
             language="python",
-            metrics={"score": 0.5},
+            metrics={"correctness": 1.0, "score": 0.5},
         )
 
         program2 = Program(
             id="map_test2",
             code="def also_short(): pass",  # Similar complexity
             language="python",
-            metrics={"score": 0.8},  # Better score
+            metrics={"correctness": 1.0, "score": 0.8},  # Better score
         )
 
         self.db.add(program1)
@@ -212,14 +212,14 @@ class TestProgramDatabase(unittest.TestCase):
             id="metric_test1",
             code="def test1(): pass",
             language="python",
-            metrics={"accuracy": 0.9, "speed": 0.3},
+            metrics={"correctness": 1.0, "accuracy": 0.9, "speed": 0.3},
         )
 
         program2 = Program(
             id="metric_test2",
             code="def test2(): pass",
             language="python",
-            metrics={"accuracy": 0.7, "speed": 0.8},
+            metrics={"correctness": 1.0, "accuracy": 0.7, "speed": 0.8},
         )
 
         self.db.add(program1)
@@ -240,7 +240,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"archive_test_{i}",
                 code=f"def test_{i}(): return {i}",
                 language="python",
-                metrics={"score": i * 0.1},
+                metrics={"correctness": 1.0, "score": i * 0.1},
             )
             self.db.add(program)
 
@@ -258,14 +258,14 @@ class TestProgramDatabase(unittest.TestCase):
             id="best_test1",
             code="def test1(): pass",
             language="python",
-            metrics={"combined_score": 0.6},
+            metrics={"correctness": 1.0, "combined_score": 0.6},
         )
 
         program2 = Program(
             id="best_test2",
             code="def test2(): pass",
             language="python",
-            metrics={"combined_score": 0.9},
+            metrics={"correctness": 1.0, "combined_score": 0.9},
         )
 
         self.db.add(program1)
@@ -286,7 +286,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"limit_test_{i}",
                 code=f"def test_{i}(): pass",
                 language="python",
-                metrics={"score": i * 0.1},
+                metrics={"correctness": 1.0, "score": i * 0.1},
             )
             self.db.add(program)
 
@@ -300,14 +300,14 @@ class TestProgramDatabase(unittest.TestCase):
         """Test adaptive complexity binning with multiple programs"""
         # Add programs with different complexities
         programs = [
-            Program(id="short", code="x=1", metrics={"score": 0.5}),
+            Program(id="short", code="x=1", metrics={"correctness": 1.0, "score": 0.5}),
             Program(
-                id="medium", code="def func():\n    return x*2\n    pass", metrics={"score": 0.5}
+                id="medium", code="def func():\n    return x*2\n    pass", metrics={"correctness": 1.0, "score": 0.5}
             ),
             Program(
                 id="long",
                 code="def complex_function():\n    result = []\n    for i in range(100):\n        result.append(i*2)\n    return result",
-                metrics={"score": 0.5},
+                metrics={"correctness": 1.0, "score": 0.5},
             ),
         ]
 
@@ -339,7 +339,7 @@ class TestProgramDatabase(unittest.TestCase):
         self.assertLess(bin_idx, self.db.feature_bins)
 
         # Add one program - still cold start
-        program = Program(id="single", code="x=1", metrics={"score": 0.5})
+        program = Program(id="single", code="x=1", metrics={"correctness": 1.0, "score": 0.5})
         self.db.add(program)
 
         bin_idx = self.db._calculate_complexity_bin(500)
@@ -350,17 +350,17 @@ class TestProgramDatabase(unittest.TestCase):
         """Test adaptive diversity binning with multiple programs"""
         # Add programs with different code structures for diversity testing
         programs = [
-            Program(id="simple", code="x = 1", metrics={"score": 0.5}),
-            Program(id="function", code="def add(a, b):\n    return a + b", metrics={"score": 0.5}),
+            Program(id="simple", code="x = 1", metrics={"correctness": 1.0, "score": 0.5}),
+            Program(id="function", code="def add(a, b):\n    return a + b", metrics={"correctness": 1.0, "score": 0.5}),
             Program(
                 id="loop",
                 code="for i in range(10):\n    print(i)\n    x += i",
-                metrics={"score": 0.5},
+                metrics={"correctness": 1.0, "score": 0.5},
             ),
             Program(
                 id="complex",
                 code="class MyClass:\n    def __init__(self):\n        self.data = []\n    def process(self, items):\n        return [x*2 for x in items]",
-                metrics={"score": 0.5},
+                metrics={"correctness": 1.0, "score": 0.5},
             ),
         ]
 
@@ -391,7 +391,7 @@ class TestProgramDatabase(unittest.TestCase):
         self.assertLess(bin_idx, self.db.feature_bins)
 
         # Add one program - still cold start
-        program = Program(id="single", code="x=1", metrics={"score": 0.5})
+        program = Program(id="single", code="x=1", metrics={"correctness": 1.0, "score": 0.5})
         self.db.add(program)
 
         bin_idx = self.db._calculate_diversity_bin(500.0)
@@ -403,7 +403,7 @@ class TestProgramDatabase(unittest.TestCase):
         # Add multiple identical programs
         for i in range(3):
             program = Program(
-                id=f"identical_{i}", code="x = 1", metrics={"score": 0.5}  # Same code
+                id=f"identical_{i}", code="x = 1", metrics={"correctness": 1.0, "score": 0.5}  # Same code
             )
             self.db.add(program)
 
@@ -437,9 +437,9 @@ class TestProgramDatabase(unittest.TestCase):
         """Test diversity feature calculation in feature coordinates"""
         # Add programs with different structures
         programs = [
-            Program(id="prog1", code="x = 1", metrics={"score": 0.5}),
-            Program(id="prog2", code="def func():\n    return 2", metrics={"score": 0.5}),
-            Program(id="prog3", code="for i in range(5):\n    print(i)", metrics={"score": 0.5}),
+            Program(id="prog1", code="x = 1", metrics={"correctness": 1.0, "score": 0.5}),
+            Program(id="prog2", code="def func():\n    return 2", metrics={"correctness": 1.0, "score": 0.5}),
+            Program(id="prog3", code="for i in range(5):\n    print(i)", metrics={"correctness": 1.0, "score": 0.5}),
         ]
 
         for program in programs:
@@ -449,7 +449,7 @@ class TestProgramDatabase(unittest.TestCase):
         test_config = self.db.config
         test_config.feature_dimensions = ["score", "complexity", "diversity"]
 
-        test_program = Program(id="test", code="def test(): return 42", metrics={"score": 0.7})
+        test_program = Program(id="test", code="def test(): return 42", metrics={"correctness": 1.0, "score": 0.7})
 
         # Calculate feature coordinates - should include diversity dimension
         coords = self.db._calculate_feature_coords(test_program)
@@ -477,7 +477,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"test_prog_{i}",
                 code=f"def test_{i}(): return {i}",
                 language="python",
-                metrics={"score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1},
             )
             multi_db.add(program, target_island=i)
 
@@ -530,7 +530,7 @@ class TestProgramDatabase(unittest.TestCase):
             id="original_program",
             code="def original(): return 42",
             language="python",
-            metrics={"score": 0.9, "combined_score": 0.9},
+            metrics={"correctness": 1.0, "score": 0.9, "combined_score": 0.9},
         )
         multi_db.add(program, target_island=1)
 
@@ -569,7 +569,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"island_test_{i}",
                 code=f"def test_{i}(): return {i}",
                 language="python",
-                metrics={"score": 0.5 + i * 0.1, "combined_score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1, "combined_score": 0.5 + i * 0.1},
             )
             multi_db.add(program, target_island=i)
             program_ids.append(program.id)
@@ -609,7 +609,7 @@ class TestProgramDatabase(unittest.TestCase):
                 id=f"test_program_{i}",
                 code=f"def test_{i}(): return {i * 2}",
                 language="python",
-                metrics={"score": 0.4 + i * 0.1, "combined_score": 0.4 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.4 + i * 0.1, "combined_score": 0.4 + i * 0.1},
             )
             multi_db.add(program, target_island=i % 3)
 

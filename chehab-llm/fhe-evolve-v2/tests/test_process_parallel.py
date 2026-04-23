@@ -52,7 +52,7 @@ def evaluate(program_path):
                 id=f"test_{i}",
                 code=f"def func_{i}(): return {i}",
                 language="python",
-                metrics={"score": 0.5 + i * 0.1, "performance": 0.4 + i * 0.1},
+                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1, "performance": 0.4 + i * 0.1},
                 iteration_found=0,
             )
             self.database.add(program)

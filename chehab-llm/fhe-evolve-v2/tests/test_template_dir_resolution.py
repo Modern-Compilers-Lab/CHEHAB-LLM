@@ -38,9 +38,17 @@ class TestTemplateDirResolution(unittest.TestCase):
 
     def test_absolute_template_dir_unchanged(self):
         """Absolute paths in template_dir should remain unchanged"""
+        import os
         with tempfile.TemporaryDirectory() as tmpdir:
             config_file = Path(tmpdir) / "test_config.yaml"
-            absolute_template_path = "/absolute/path/to/templates"
+            # Use a platform-appropriate absolute path. "/absolute/..." is
+            # treated as relative on Windows (no drive letter), which made
+            # this test fail on Windows hosts under the previous
+            # hard-coded Unix-style literal.
+            if os.name == "nt":
+                absolute_template_path = r"C:\absolute\path\to\templates"
+            else:
+                absolute_template_path = "/absolute/path/to/templates"
 
             # Write config with absolute template_dir
             config_data = {

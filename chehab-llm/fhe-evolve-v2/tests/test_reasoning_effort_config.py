@@ -195,16 +195,17 @@ llm:
     weight: 1.0
 """
         
+        # Close the handle before reading/deleting so Windows does not hold
+        # a lock on the file for the duration of the ``with`` block.
         with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
             f.write(yaml_content)
-            f.flush()
-            
-            try:
-                config = Config.from_yaml(f.name)
-                self.assertEqual(config.llm.reasoning_effort, "high")
-                self.assertEqual(config.llm.models[0].reasoning_effort, "high")
-            finally:
-                os.unlink(f.name)
+            temp_path = f.name
+        try:
+            config = Config.from_yaml(temp_path)
+            self.assertEqual(config.llm.reasoning_effort, "high")
+            self.assertEqual(config.llm.models[0].reasoning_effort, "high")
+        finally:
+            os.unlink(temp_path)
 
 
 if __name__ == "__main__":

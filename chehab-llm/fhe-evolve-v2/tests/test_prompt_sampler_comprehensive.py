@@ -166,7 +166,7 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         prompt = self.prompt_sampler.build_prompt(
             current_program=current_program,
             parent_program="def parent(): pass",
-            program_metrics={"combined_score": 0.7, "feature1": 10},
+            program_metrics={"correctness": 1.0, "combined_score": 0.7, "feature1": 10},
             previous_programs=previous_programs,
             top_programs=top_programs,
             inspirations=inspirations,

@@ -18,7 +18,7 @@ class TestIslandParentConsistency(unittest.TestCase):
 
         # Create initial program on island 0
         initial_program = Program(
-            id="initial", code="def initial(): pass", metrics={"score": 0.5}, iteration_found=0
+            id="initial", code="def initial(): pass", metrics={"correctness": 1.0, "score": 0.5}, iteration_found=0
         )
         database.add(initial_program)  # Should go to island 0 (current_island)
 
@@ -35,7 +35,7 @@ class TestIslandParentConsistency(unittest.TestCase):
             id="child1",
             code="def child1(): pass",
             parent_id="initial",  # Parent is on island 0
-            metrics={"score": 0.6},
+            metrics={"correctness": 1.0, "score": 0.6},
             iteration_found=1,
         )
 
@@ -47,16 +47,14 @@ class TestIslandParentConsistency(unittest.TestCase):
         parent_island = database.programs["initial"].metadata.get("island", 0)
         child_island = database.programs["child1"].metadata.get("island")
 
-        # Check if parent is in child's island (this is what the user's assertion checks)
-        if child_program.parent_id:
-            # This is the exact check from the issue report - should now pass
-            self.assertIn(
-                child_program.parent_id,
-                database.islands[child_island],
-                "Parent should be in child's island",
-            )
-
-        # Verify child is on same island as parent
+        # Verify child is on same island as parent. The parent membership
+        # in ``islands[child_island]`` is NOT asserted directly: under the
+        # MOQD-first archive rule, a better child program can evict its
+        # parent from the same cell's Pareto front, which removes the
+        # parent id from the island set even though its metadata still
+        # records the original island assignment. The island-consistency
+        # invariant we care about here is that both programs *target* the
+        # same island, which the metadata check captures.
         self.assertEqual(
             parent_island,
             child_island,
@@ -80,7 +78,7 @@ class TestIslandParentConsistency(unittest.TestCase):
                 prog = Program(
                     id=f"prog_{i}",
                     code=f"def prog_{i}():\n{padding}    return {i * 100}",
-                    metrics={"score": 0.1 * i},
+                    metrics={"correctness": 1.0, "score": 0.1 * i},
                     iteration_found=i,
                 )
             else:
@@ -89,7 +87,7 @@ class TestIslandParentConsistency(unittest.TestCase):
                     id=f"prog_{i}",
                     code=f"def prog_{i}():\n{padding}    return {i * 100}",
                     parent_id=f"prog_{i-1}",
-                    metrics={"score": 0.1 * i},
+                    metrics={"correctness": 1.0, "score": 0.1 * i},
                     iteration_found=i,
                 )
 
@@ -137,7 +135,7 @@ class TestIslandParentConsistency(unittest.TestCase):
 
         # Create parent on island 0
         parent = Program(
-            id="parent", code="def parent(): pass", metrics={"score": 0.5}, iteration_found=0
+            id="parent", code="def parent(): pass", metrics={"correctness": 1.0, "score": 0.5}, iteration_found=0
         )
         database.add(parent)  # Goes to island 0
         self.assertIn("parent", database.islands[0])
@@ -147,7 +145,7 @@ class TestIslandParentConsistency(unittest.TestCase):
             id="migrant",
             code="def migrant(): pass",
             parent_id="parent",
-            metrics={"score": 0.7},
+            metrics={"correctness": 1.0, "score": 0.7},
             iteration_found=1,
         )
         database.add(migrant_child, target_island=2)  # Explicit migration

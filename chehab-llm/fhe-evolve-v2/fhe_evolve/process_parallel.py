@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from fhe_evolve.config import Config
 from fhe_evolve.database import Program, ProgramDatabase
 from fhe_evolve.logging_utils import ensure_console_logging
-from fhe_evolve.utils.metrics_utils import safe_numeric_average
+from fhe_evolve.utils.metrics_utils import get_fitness_score
 
 logger = logging.getLogger(__name__)
 
@@ -273,9 +273,16 @@ def _run_iteration_worker(
             temperature_override or _worker_config.llm.temperature or 0.7,
         )
 
-        # Sort by metrics for top programs
+        # Sort by metrics for top programs. Use ``get_fitness_score`` so
+        # the fallback (when a program lacks ``combined_score``) follows
+        # the same hard-fail / objective-derived policy as selection —
+        # never the old heterogeneous average that could invert ranking.
         island_programs.sort(
-            key=lambda p: p.metrics.get("combined_score", safe_numeric_average(p.metrics)),
+            key=lambda p: get_fitness_score(
+                p.metrics,
+                _worker_config.database.feature_dimensions,
+                _worker_config.database.objectives,
+            ),
             reverse=True,
         )
 
@@ -1342,12 +1349,16 @@ class ProcessParallelController:
                                 "combined_score" not in child_program.metrics
                                 and not self._warned_about_combined_score
                             ):
-                                avg_score = safe_numeric_average(child_program.metrics)
+                                fallback_score = get_fitness_score(
+                                    child_program.metrics,
+                                    self.database.config.feature_dimensions,
+                                    self.database.config.objectives,
+                                )
                                 logger.warning(
                                     f"⚠️  No 'combined_score' metric found in evaluation results. "
-                                    f"Using average of all numeric metrics ({avg_score:.4f}) for evolution guidance. "
-                                    f"For better evolution results, please modify your evaluator to return a 'combined_score' "
-                                    f"metric that properly weights different aspects of program performance."
+                                    f"Using strict fitness fallback ({fallback_score:.4f}) for evolution guidance. "
+                                    f"For best results, modify your evaluator to return a 'combined_score' metric; "
+                                    f"the fallback hard-fails to 0.0 when no declared objectives match."
                                 )
                                 self._warned_about_combined_score = True
 
@@ -1515,21 +1526,30 @@ class ProcessParallelController:
                                 )
                                 break
 
-                        # Check early stopping
+                        # Check early stopping. Fallback uses
+                        # ``get_fitness_score`` instead of the old numeric
+                        # average so an absent ``combined_score`` does not
+                        # trigger (or suppress) early stopping based on a
+                        # mixed-direction blend of unrelated diagnostics.
                         if early_stopping_enabled and child_program.metrics:
-                            # Get the metric to track for early stopping
                             current_score = None
                             if self.config.early_stopping_metric in child_program.metrics:
                                 current_score = child_program.metrics[self.config.early_stopping_metric]
                             elif self.config.early_stopping_metric == "combined_score":
-                                # Default metric not found, use safe average (standard pattern)
-                                current_score = safe_numeric_average(child_program.metrics)
-                            else:
-                                # User specified a custom metric that doesn't exist
-                                logger.warning(
-                                    f"Early stopping metric '{self.config.early_stopping_metric}' not found, using safe numeric average"
+                                current_score = get_fitness_score(
+                                    child_program.metrics,
+                                    self.database.config.feature_dimensions,
+                                    self.database.config.objectives,
                                 )
-                                current_score = safe_numeric_average(child_program.metrics)
+                            else:
+                                logger.warning(
+                                    f"Early stopping metric '{self.config.early_stopping_metric}' not found, using strict fitness fallback"
+                                )
+                                current_score = get_fitness_score(
+                                    child_program.metrics,
+                                    self.database.config.feature_dimensions,
+                                    self.database.config.objectives,
+                                )
 
                             if current_score is not None and isinstance(current_score, (int, float)):
                                 # Check for improvement

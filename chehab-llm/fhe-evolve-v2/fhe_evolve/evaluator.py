@@ -273,8 +273,9 @@ class Evaluator:
                 return {
                     "combined_score": 0.0,
                     "correctness": 0.0,
-                    "error": "timeout",
-                    "timeout": 1.0,
+                    "error": 0.0,
+                    "error_type": "timeout",
+                    "timeout": True,
                     "execution_time_ms": 0.0,
                     "remaining_noise_budget": 0,
                 }

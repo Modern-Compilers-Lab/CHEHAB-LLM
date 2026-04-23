@@ -70,7 +70,7 @@ class TestArtifactStorageWithLimit(unittest.TestCase):
                 id=f"prog_{i}",
                 code=f"def func_{i}(): pass",
                 generation=0,
-                metrics={"score": i * 0.1},
+                metrics={"correctness": 1.0, "score": i * 0.1},
             )
             db.add(program)
             db.store_artifacts(f"prog_{i}", {"output": f"result_{i}"})
@@ -91,7 +91,7 @@ class TestArtifactStorageWithLimit(unittest.TestCase):
                 id=f"prog_{i}",
                 code=f"def func_{i}(): pass",
                 generation=0,
-                metrics={"score": i * 0.1},
+                metrics={"correctness": 1.0, "score": i * 0.1},
             )
             db.add(program)
             db.store_artifacts(f"prog_{i}", {"output": f"result_{i}"})

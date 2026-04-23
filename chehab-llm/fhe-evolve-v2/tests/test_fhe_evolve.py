@@ -172,7 +172,13 @@ class TestConfig:
         from fhe_evolve.config import Config
 
         config = Config()
-        assert not hasattr(config, "diff_based_evolution")
+        # ``diff_based_evolution`` is reinstated to support
+        # large-codebase flows that drive compact change descriptions
+        # (see test_changes_description). It defaults to False so the
+        # legacy behaviour (full-rewrite prompts) is unchanged. The
+        # legacy ``diff_pattern`` field is still gone.
+        assert hasattr(config, "diff_based_evolution")
+        assert config.diff_based_evolution is False
         assert not hasattr(config, "diff_pattern")
 
     def test_config_no_embedding_fields(self):
@@ -231,7 +237,7 @@ class TestDatabase:
             id=str(uuid.uuid4()),
             code=code,
             language="veclang",
-            metrics=metrics or {"score": 0.5},
+            metrics=metrics or {"correctness": 1.0, "score": 0.5},
         )
 
     def test_add_program(self):
@@ -299,8 +305,8 @@ class TestDatabase:
 
     def test_get_best_program(self):
         db = self._make_db()
-        p1 = self._make_program(code="add(x, y)", metrics={"score": 0.3})
-        p2 = self._make_program(code="mul(x, y)", metrics={"score": 0.9})
+        p1 = self._make_program(code="add(x, y)", metrics={"correctness": 1.0, "score": 0.3})
+        p2 = self._make_program(code="mul(x, y)", metrics={"correctness": 1.0, "score": 0.9})
 
         db.add(p1)
         db.add(p2)
@@ -324,7 +330,7 @@ class TestDatabase:
                 db_path=db_path,
             )
             db = ProgramDatabase(config)
-            p = self._make_program(code="add(x, y)", metrics={"score": 0.8})
+            p = self._make_program(code="add(x, y)", metrics={"correctness": 1.0, "score": 0.8})
             db.add(p)
             db.save(db_path)
 

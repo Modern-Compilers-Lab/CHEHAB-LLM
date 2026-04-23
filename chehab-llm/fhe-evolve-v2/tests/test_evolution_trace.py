@@ -28,8 +28,8 @@ class TestEvolutionTrace(unittest.TestCase):
             timestamp=1234567890.0,
             parent_id="parent-123",
             child_id="child-456",
-            parent_metrics={"score": 0.5, "accuracy": 0.8},
-            child_metrics={"score": 0.6, "accuracy": 0.85}
+            parent_metrics={"correctness": 1.0, "score": 0.5, "accuracy": 0.8},
+            child_metrics={"correctness": 1.0, "score": 0.6, "accuracy": 0.85}
         )
         
         self.assertEqual(trace.iteration, 1)
@@ -43,8 +43,8 @@ class TestEvolutionTrace(unittest.TestCase):
             timestamp=1234567890.0,
             parent_id="parent-123",
             child_id="child-456",
-            parent_metrics={"score": 0.5, "accuracy": 0.8, "label": "good"},
-            child_metrics={"score": 0.6, "accuracy": 0.75, "label": "better"}
+            parent_metrics={"correctness": 1.0, "score": 0.5, "accuracy": 0.8, "label": "good"},
+            child_metrics={"correctness": 1.0, "score": 0.6, "accuracy": 0.75, "label": "better"}
         )
         
         improvement = trace.calculate_improvement()
@@ -60,8 +60,8 @@ class TestEvolutionTrace(unittest.TestCase):
             timestamp=1234567890.0,
             parent_id="parent-123",
             child_id="child-456",
-            parent_metrics={"score": 0.5},
-            child_metrics={"score": 0.6},
+            parent_metrics={"correctness": 1.0, "score": 0.5},
+            child_metrics={"correctness": 1.0, "score": 0.6},
             parent_code="def f(): pass",
             island_id=2
         )
@@ -84,7 +84,7 @@ class TestEvolutionTracer(unittest.TestCase):
             id="parent-123",
             code="def f(): return 1",
             language="python",
-            metrics={"score": 0.5, "accuracy": 0.8},
+            metrics={"correctness": 1.0, "score": 0.5, "accuracy": 0.8},
             generation=1
         )
         self.child_program = Program(
@@ -92,7 +92,7 @@ class TestEvolutionTracer(unittest.TestCase):
             code="def f(): return 2",
             language="python",
             parent_id="parent-123",
-            metrics={"score": 0.6, "accuracy": 0.85},
+            metrics={"correctness": 1.0, "score": 0.6, "accuracy": 0.85},
             generation=2
         )
         

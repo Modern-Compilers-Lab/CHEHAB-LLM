@@ -48,7 +48,7 @@ class TestEvaluationResult(unittest.TestCase):
     def test_artifact_size_calculation(self):
         """Test artifact size calculation"""
         eval_result = EvaluationResult(
-            metrics={"score": 1.0}, artifacts={"text": "hello world", "binary": b"binary data"}
+            metrics={"correctness": 1.0, "score": 1.0}, artifacts={"text": "hello world", "binary": b"binary data"}
         )
 
         # Text should be encoded to bytes for size calculation
@@ -73,7 +73,7 @@ class TestDatabaseArtifacts(unittest.TestCase):
         self.database = ProgramDatabase(config)
 
         # Create a test program
-        self.program = Program(id="test_program_1", code="print('hello')", metrics={"score": 0.5})
+        self.program = Program(id="test_program_1", code="print('hello')", metrics={"correctness": 1.0, "score": 0.5})
         self.database.add(self.program)
 
     def test_store_small_artifacts(self):
@@ -189,7 +189,7 @@ def evaluate(program_path):
 
     def test_process_evaluation_result_evaluation_result(self):
         """Test processing EvaluationResult objects"""
-        original = EvaluationResult(metrics={"score": 0.8}, artifacts={"stderr": "warning message"})
+        original = EvaluationResult(metrics={"correctness": 1.0, "score": 0.8}, artifacts={"stderr": "warning message"})
 
         result = self.evaluator._process_evaluation_result(original)
         self.assertEqual(result, original)
@@ -296,7 +296,7 @@ class TestPromptArtifacts(unittest.TestCase):
         prompt = self.sampler.build_prompt(
             current_program="print('test')",
             parent_program="print('test')",
-            program_metrics={"score": 0.5},
+            program_metrics={"correctness": 1.0, "score": 0.5},
             previous_programs=[],
             top_programs=[],
             program_artifacts=artifacts,
@@ -311,7 +311,7 @@ class TestPromptArtifacts(unittest.TestCase):
         prompt = self.sampler.build_prompt(
             current_program="print('test')",
             parent_program="print('test')",
-            program_metrics={"score": 0.5},
+            program_metrics={"correctness": 1.0, "score": 0.5},
             previous_programs=[],
             top_programs=[],
         )

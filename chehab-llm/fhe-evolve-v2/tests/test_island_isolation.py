@@ -31,7 +31,7 @@ class TestIslandIsolation(unittest.TestCase):
         # Add some test programs to different islands
         for i in range(9):
             program = Program(
-                id=f"test_prog_{i}", code=f"# Test program {i}", metrics={"combined_score": 0.5}
+                id=f"test_prog_{i}", code=f"# Test program {i}", metrics={"correctness": 1.0, "combined_score": 0.5}
             )
             island_id = i % 3
             program.metadata["island"] = island_id
@@ -68,11 +68,12 @@ class TestIslandIsolation(unittest.TestCase):
         # Track which islands were sampled
         sampled_islands = []
 
-        def mock_sample_from_island(island_id, num_inspirations=None):
-            # Record which island was sampled (using the island_id parameter)
+        def mock_sample_from_island(island_id, num_inspirations=None, **kwargs):
+            # Accept arbitrary kwargs (exploration_intensity,
+            # adaptive_controller, etc.) that the controller forwards —
+            # the test only cares about the island_id.
             sampled_islands.append(island_id)
-            # Return mock parent and inspirations
-            mock_program = Program(id="mock", code="", metrics={})
+            mock_program = Program(id="mock", code="", metrics={"correctness": 1.0})
             return mock_program, []
 
         with patch.object(self.database, "sample_from_island", side_effect=mock_sample_from_island):
@@ -93,7 +94,7 @@ class TestIslandIsolation(unittest.TestCase):
         # Add test programs
         for i in range(6):
             program = Program(
-                id=f"test_prog_{i}", code=f"# Test program {i}", metrics={"combined_score": 0.5}
+                id=f"test_prog_{i}", code=f"# Test program {i}", metrics={"correctness": 1.0, "combined_score": 0.5}
             )
             island_id = i % 3
             program.metadata["island"] = island_id
@@ -120,7 +121,7 @@ class TestIslandIsolation(unittest.TestCase):
         # Add test programs
         for i in range(9):
             program = Program(
-                id=f"test_prog_{i}", code=f"# Test program {i}", metrics={"combined_score": 0.5}
+                id=f"test_prog_{i}", code=f"# Test program {i}", metrics={"correctness": 1.0, "combined_score": 0.5}
             )
             island_id = i % 3
             program.metadata["island"] = island_id
@@ -172,7 +173,7 @@ class TestIslandMigration(unittest.TestCase):
         # Add programs to islands properly
         for i in range(30):
             program = Program(
-                id=f"prog_{i}", code=f"# Program {i}", metrics={"combined_score": i * 0.1}
+                id=f"prog_{i}", code=f"# Program {i}", metrics={"correctness": 1.0, "combined_score": i * 0.1}
             )
             island_id = i % 3
             program.metadata["island"] = island_id

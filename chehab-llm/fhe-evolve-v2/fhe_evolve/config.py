@@ -193,6 +193,14 @@ class PromptConfig:
     comprehensive_implementation_min_lines: Optional[int] = 50
     code_length_threshold: Optional[int] = None  # deprecated
 
+    # --- Large-codebase support: represent programs as compact change
+    # descriptions instead of full code. Requires ``diff_based_evolution``
+    # at the top level so the LLM pipeline emits diffs rather than full
+    # rewrites; see Config.__post_init__ for the validation.
+    programs_as_changes_description: bool = False
+    system_message_changes_description: Optional[str] = None
+    initial_changes_description: str = ""
+
 
 @dataclass
 class DatabaseConfig:
@@ -482,6 +490,28 @@ class Config:
     # Parallel controller settings
     max_tasks_per_child: Optional[int] = None
 
+    # Large-codebase support: enables diff-style program representation so
+    # the LLM pipeline can emit compact change descriptions rather than
+    # full rewrites. Required by
+    # ``PromptConfig.programs_as_changes_description``.
+    diff_based_evolution: bool = False
+
+    def __post_init__(self) -> None:
+        # Cross-field validation: ``programs_as_changes_description`` is only
+        # coherent when the pipeline is emitting diffs — otherwise the
+        # prompt flag promises a representation the rest of the system
+        # cannot produce. Raise loudly so bad configs fail fast at load
+        # time rather than silently generating wrong prompts.
+        if (
+            getattr(self.prompt, "programs_as_changes_description", False)
+            and not self.diff_based_evolution
+        ):
+            raise ValueError(
+                "prompt.programs_as_changes_description=True requires "
+                "diff_based_evolution=True at the top level; otherwise the "
+                "pipeline cannot produce change descriptions."
+            )
+
     @classmethod
     def from_yaml(cls, path: Union[str, Path]) -> "Config":
         config_path = Path(path).resolve()
@@ -526,7 +556,6 @@ class Config:
 
         # Strip legacy fields that no longer apply
         for legacy in (
-            "diff_based_evolution",
             "diff_pattern",
             "max_code_length",
             "metrics_module",

@@ -262,31 +262,36 @@ class ProgramDatabase:
 
         self.programs[program.id] = program
 
-        # Correctness gate for the evolutionary pool. Two conditions must
-        # BOTH hold for admission:
-        #   (a) the metrics dict must not carry an ``error`` field — every
-        #       evaluator failure path now emits ``error``, and we refuse to
-        #       admit error-carrying programs regardless of other fields.
-        #       This closes the bug where ``return {"error": 0.0}`` produced
-        #       a program with no ``correctness`` key that the old gate
-        #       treated as correct-by-default.
-        #   (b) if a ``correctness`` key is present it must be >= 1.0. A
-        #       missing correctness key is permitted only when paired with
-        #       no error (typical of synthetic fixtures in tests that
-        #       construct Programs directly instead of going through the
-        #       evaluator).
+        # Strict correctness gate for the evolutionary pool. Admission
+        # REQUIRES an explicit ``correctness >= 1.0`` in the metrics dict.
+        # Missing ``correctness`` is treated as "not proven correct" and
+        # the program becomes diagnostic-only. The presence of an
+        # ``error`` field is an additional disqualifier regardless of any
+        # correctness value — evaluator failure paths emit ``error`` and
+        # must not enter islands or the archive.
+        #
+        # Synthetic tests that construct Programs directly (bypassing the
+        # evaluator) must opt in by passing ``correctness: 1.0`` in
+        # ``metrics``, or by setting ``metadata["synthetic_correct"] = True``
+        # for the small set of fixtures that predate this gate and only
+        # exercise DB mechanics. The metadata opt-in is explicit so
+        # production code paths cannot trip it accidentally.
         metrics = program.metrics or {}
         has_error = "error" in metrics
         correctness = metrics.get("correctness") if metrics else None
+        synthetic_opt_in = bool(program.metadata.get("synthetic_correct")) if program.metadata else False
+
         if has_error:
             is_correct = False
-        elif correctness is None:
-            is_correct = True  # synthetic/test program with no evaluator output
-        else:
+        elif correctness is not None:
             try:
                 is_correct = float(correctness) >= 1.0
             except (TypeError, ValueError):
                 is_correct = False
+        elif synthetic_opt_in:
+            is_correct = True
+        else:
+            is_correct = False
 
         if is_correct:
             # Layer 1: correct program → full evolutionary participation
@@ -361,9 +366,15 @@ class ProgramDatabase:
             self._save_program(program)
 
         logger.debug(f"Added program {program.id} to island {island_idx}")
+        # ``accepted`` reflects evolutionary-pool admission, NOT mere storage.
+        # Diagnostic-only programs (failed evaluations kept for prompt context)
+        # MUST NOT trigger the accepted-child side effects in the controller:
+        # evolution-tracing, adaptive-state updates, pattern extraction,
+        # target-score checks, and early-stopping signal all predicate on
+        # ``add_result.accepted`` and would otherwise see failures as wins.
         return AddProgramResult(
             program_id=program.id,
-            accepted=True,
+            accepted=is_correct,
             island_idx=island_idx,
             reason="accepted" if is_correct else "diagnostic_only",
             expression_hash=expr_hash,
@@ -406,6 +417,9 @@ class ProgramDatabase:
         island_programs = list(self.islands[island_id])
 
         if not island_programs:
+            # Island is genuinely empty — fall back to a global sample.
+            # Callers that require strict island-locality should check
+            # ``self.islands[island_id]`` themselves before calling.
             return self.sample(num_inspirations)
 
         # Determine exploration probability: adaptive or static
@@ -652,8 +666,37 @@ class ProgramDatabase:
         if self.programs and sum(len(i) for i in self.islands) == 0:
             self._distribute_programs_to_islands()
 
+    def _is_evolutionary_candidate(self, program: Program) -> bool:
+        """Return True iff *program* is eligible for the evolutionary pool.
+
+        Mirrors the strict admission gate in ``add_with_status``: carries
+        no ``error`` field, and either ``correctness >= 1.0`` or the
+        explicit ``metadata["synthetic_correct"]`` opt-in. Used by
+        checkpoint reload so failed programs persisted as diagnostic-only
+        on disk do NOT get revived into islands on a warm restart.
+        """
+        metrics = program.metrics or {}
+        if "error" in metrics:
+            return False
+        correctness = metrics.get("correctness")
+        if correctness is not None:
+            try:
+                return float(correctness) >= 1.0
+            except (TypeError, ValueError):
+                return False
+        if program.metadata and program.metadata.get("synthetic_correct"):
+            return True
+        return False
+
     def _distribute_programs_to_islands(self):
-        for i, pid in enumerate(self.programs.keys()):
+        # Only programs that would pass the strict admission gate are
+        # eligible for island population on reload. Diagnostic-only
+        # failures stay in ``self.programs`` (for prompt context) but
+        # never enter ``self.islands`` — matching live behaviour.
+        eligible = [
+            pid for pid, p in self.programs.items() if self._is_evolutionary_candidate(p)
+        ]
+        for i, pid in enumerate(eligible):
             idx = i % len(self.islands)
             self.islands[idx].add(pid)
             self.programs[pid].metadata["island"] = idx
@@ -869,12 +912,49 @@ class ProgramDatabase:
                 live_cells.append((cell_key, live))
 
         if live_cells:
-            cell_weights = [float(len(ids)) for _, ids in live_cells]
-            total = sum(cell_weights)
-            cell_weights = [w / total for w in cell_weights] if total > 0 else [1.0 / len(live_cells)] * len(live_cells)
+            # Cell weight = best fitness among the cell's Pareto front
+            # members, so higher-quality cells dominate selection. This
+            # preserves MOQD diversity (all non-empty cells stay eligible)
+            # while adding the fitness pressure that scalar-weighted
+            # sampling provides. Falls back to 0.001 so zero-fitness
+            # cells still have a floor.
+            cell_best_fitness: List[float] = []
+            for _, ids in live_cells:
+                best = 0.0
+                for pid in ids:
+                    f = get_fitness_score(
+                        self.programs[pid].metrics,
+                        self.config.feature_dimensions,
+                        self.config.objectives,
+                    )
+                    if f > best:
+                        best = f
+                cell_best_fitness.append(max(best, 0.001))
+            total = sum(cell_best_fitness)
+            if total > 0:
+                cell_weights = [w / total for w in cell_best_fitness]
+            else:
+                cell_weights = [1.0 / len(live_cells)] * len(live_cells)
             chosen_cell_idx = random.choices(range(len(live_cells)), weights=cell_weights, k=1)[0]
             _, front_ids = live_cells[chosen_cell_idx]
-            return self.programs[random.choice(front_ids)]
+            # Scalar-weighted pick WITHIN the chosen cell for fitness
+            # pressure on the Pareto front.
+            cell_programs = [self.programs[pid] for pid in front_ids]
+            inner_weights = [
+                max(
+                    get_fitness_score(
+                        p.metrics, self.config.feature_dimensions, self.config.objectives
+                    ),
+                    0.001,
+                )
+                for p in cell_programs
+            ]
+            inner_total = sum(inner_weights)
+            if inner_total > 0:
+                inner_weights = [w / inner_total for w in inner_weights]
+            else:
+                inner_weights = [1.0 / len(cell_programs)] * len(cell_programs)
+            return random.choices(cell_programs, weights=inner_weights, k=1)[0]
 
         # Fallback: no populated cells — use scalar weighting.
         objs = [self.programs[pid] for pid in island_programs if pid in self.programs]
@@ -893,13 +973,25 @@ class ProgramDatabase:
         return self.programs[random.choice(valid)]
 
     def _sample_from_archive_for_island(self, island_id):
+        """Sample an archive parent **restricted to the requested island**.
+
+        Previously this fell back to any global archive member when the
+        island-local archive was empty — a request for island 0 could
+        return a parent living in island 1 or 2. That violates island
+        isolation and skews migration/diversity invariants. We now fall
+        back to the island-local weighted sampler instead, so cross-island
+        parents are never returned from an island-tagged call.
+        """
         if not self.archive:
             return self._sample_from_island_weighted(island_id)
-        valid = [pid for pid in self.archive if pid in self.programs]
-        if not valid:
+        in_island = [
+            pid for pid in self.archive
+            if pid in self.programs
+            and self.programs[pid].metadata.get("island") == island_id
+        ]
+        if not in_island:
             return self._sample_from_island_weighted(island_id)
-        in_island = [pid for pid in valid if self.programs[pid].metadata.get("island") == island_id]
-        return self.programs[random.choice(in_island if in_island else valid)]
+        return self.programs[random.choice(in_island)]
 
     def _sample_inspirations(self, parent, n=5):
         inspirations = []
@@ -1051,9 +1143,16 @@ class ProgramDatabase:
             prgs.sort(key=lambda p: get_fitness_score(p.metrics, self.config.feature_dimensions), reverse=True)
 
             # Island elitism: protect the best program from migration
-            # (ShinkaEvolve §3.2 — prevents islands from converging)
+            # (ShinkaEvolve §3.2 — prevents islands from converging).
+            # Exception: if the elite is the ONLY resident, protection
+            # would strand the island and block migration altogether. In
+            # that degenerate case fall back to migrating the elite so the
+            # ring topology still propagates.
             elite_id = self.island_best_programs[i] if i < len(self.island_best_programs) else None
-            eligible = [p for p in prgs if p.id != elite_id]
+            if len(prgs) <= 1:
+                eligible = list(prgs)
+            else:
+                eligible = [p for p in prgs if p.id != elite_id]
             if not eligible:
                 continue
 
@@ -1197,10 +1296,26 @@ class ProgramDatabase:
         return out
 
     def _deserialize_feature_stats(self, d):
+        """Deserialise persisted feature_stats, tolerating malformed entries.
+
+        - Non-dict entries are dropped with a warning so a corrupt
+          checkpoint does not crash the reload path.
+        - Dict entries missing ``min``/``max``/``values`` are accepted with
+          sensible defaults so partially-written stats still load.
+        """
         out = {}
         for name, stats in d.items():
-            if isinstance(stats, dict):
-                out[name] = {"min": float(stats.get("min", 0.0)), "max": float(stats.get("max", 1.0)), "values": list(stats.get("values", []))}
+            if not isinstance(stats, dict):
+                logger.warning(
+                    "Dropping malformed feature_stats entry | name=%s type=%s",
+                    name, type(stats).__name__,
+                )
+                continue
+            out[name] = {
+                "min": float(stats.get("min", 0.0)),
+                "max": float(stats.get("max", 1.0)),
+                "values": list(stats.get("values", [])),
+            }
         return out
 
     # --- MOQD scoring ---
@@ -1247,6 +1362,12 @@ class ProgramDatabase:
     # --- Artifacts ---
     def store_artifacts(self, program_id, artifacts):
         if not artifacts:
+            return
+        # Respect the ENABLE_ARTIFACTS environment toggle so callers can
+        # disable artifact persistence globally. The evaluator already
+        # checks this flag before passing artifacts, but external callers
+        # (and the direct-API path) rely on the database to honour it.
+        if os.environ.get("ENABLE_ARTIFACTS", "true").lower() == "false":
             return
         program = self.get(program_id)
         if not program:

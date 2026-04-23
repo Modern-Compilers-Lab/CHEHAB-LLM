@@ -27,8 +27,13 @@ class MockEvaluator:
     async def evaluate_program(self, code, program_id):
         """Mock evaluation that returns predictable metrics"""
         self.call_count += 1
-        # Return slightly different metrics each time to simulate real evaluation
+        # Return slightly different metrics each time to simulate real
+        # evaluation. ``correctness`` is set explicitly so the strict
+        # admission gate treats the mocked program as evaluated-correct;
+        # otherwise it would land in the diagnostic-only pool and the
+        # controller would skip the post-add effects the test asserts on.
         return {
+            "correctness": 1.0,
             "score": 0.5 + (self.call_count * 0.1) % 0.5,
             "combined_score": 0.6 + (self.call_count * 0.05) % 0.4,
         }
@@ -65,11 +70,17 @@ def evaluate(program_path):
         with open(self.evaluator_path, "w") as f:
             f.write(self.evaluator_content)
 
-        # Create test config
+        # Create test config. LLMEnsemble now requires at least one model
+        # configuration; we register a stub that never gets called because
+        # the evaluator is mocked at the class level in each test.
+        from fhe_evolve.config import LLMModelConfig
+
         self.config = Config()
         self.config.max_iterations = 2  # Keep tests fast
         self.config.checkpoint_interval = 1
         self.config.database.in_memory = True
+        self.config.llm.models = [LLMModelConfig(name="stub-model", weight=1.0)]
+        self.config.llm.evaluator_models = [LLMModelConfig(name="stub-evaluator", weight=1.0)]
 
     def tearDown(self):
         """Clean up test environment"""
@@ -106,21 +117,30 @@ def evaluate(program_path):
                     mock_controller.stop = Mock(return_value=None)
                     mock_controller.shutdown_event = Mock()
                     mock_controller.shutdown_event.is_set.return_value = False
+                    # adaptive_controller must be None (not a Mock) so
+                    # _save_checkpoint's truthiness check skips the JSON
+                    # dump — a Mock is truthy but not JSON-serialisable.
+                    mock_controller.adaptive_controller = None
                     mock_controller_class.return_value = mock_controller
 
                     # Run for 0 iterations (just initialization)
                     result = await controller.run(iterations=0)
 
-                # Verify initial program was added
-                self.assertEqual(len(controller.database.programs), 1)
+                # Initial program is now seeded into EVERY island (one copy
+                # per island, each with its own UUID) so no island starts
+                # empty under the stricter-admission regime. Expect
+                # num_islands programs total, all sharing the initial code.
+                expected_count = self.config.database.num_islands
+                self.assertEqual(len(controller.database.programs), expected_count)
 
-                # Verify the initial program has the correct content
                 programs = list(controller.database.programs.values())
-                initial_program = programs[0]
-                self.assertEqual(initial_program.code, self.test_program_content)
-                self.assertEqual(initial_program.iteration_found, 0)
+                for p in programs:
+                    self.assertEqual(p.code, self.test_program_content)
+                    self.assertEqual(p.iteration_found, 0)
 
-                # Verify evaluator was called exactly once for initial program
+                # Evaluator is called once for the initial program; the
+                # per-island seeds reuse the same metrics dict so no extra
+                # evaluator calls happen.
                 self.assertEqual(mock_evaluator.call_count, 1)
 
         # Run the async test
@@ -146,7 +166,7 @@ def evaluate(program_path):
                     id="different_id",
                     code=self.test_program_content,  # Same content as initial program
                     language="python",
-                    metrics={"score": 0.7, "combined_score": 0.8},
+                    metrics={"correctness": 1.0, "score": 0.7, "combined_score": 0.8},
                     iteration_found=0,
                 )
 
@@ -162,6 +182,10 @@ def evaluate(program_path):
                     mock_controller.stop = Mock(return_value=None)
                     mock_controller.shutdown_event = Mock()
                     mock_controller.shutdown_event.is_set.return_value = False
+                    # adaptive_controller must be None (not a Mock) so
+                    # _save_checkpoint's truthiness check skips the JSON
+                    # dump — a Mock is truthy but not JSON-serialisable.
+                    mock_controller.adaptive_controller = None
                     mock_controller_class.return_value = mock_controller
 
                     # Run for 0 iterations (just initialization)
@@ -196,7 +220,7 @@ def evaluate(program_path):
                     id="existing_program_id",
                     code=self.test_program_content,  # Same content as initial program
                     language="python",
-                    metrics={"score": 0.7, "combined_score": 0.8},
+                    metrics={"correctness": 1.0, "score": 0.7, "combined_score": 0.8},
                     iteration_found=5,
                 )
 
@@ -217,6 +241,10 @@ def evaluate(program_path):
                     mock_controller.stop = Mock(return_value=None)
                     mock_controller.shutdown_event = Mock()
                     mock_controller.shutdown_event.is_set.return_value = False
+                    # adaptive_controller must be None (not a Mock) so
+                    # _save_checkpoint's truthiness check skips the JSON
+                    # dump — a Mock is truthy but not JSON-serialisable.
+                    mock_controller.adaptive_controller = None
                     mock_controller_class.return_value = mock_controller
 
                     # Run for 0 iterations (just initialization)
@@ -254,7 +282,7 @@ def evaluate(program_path):
                     id="different_id",
                     code="def different_function(): pass",  # Different content
                     language="python",
-                    metrics={"score": 0.6, "combined_score": 0.7},
+                    metrics={"correctness": 1.0, "score": 0.6, "combined_score": 0.7},
                     iteration_found=0,
                 )
 
@@ -275,6 +303,10 @@ def evaluate(program_path):
                     mock_controller.stop = Mock(return_value=None)
                     mock_controller.shutdown_event = Mock()
                     mock_controller.shutdown_event.is_set.return_value = False
+                    # adaptive_controller must be None (not a Mock) so
+                    # _save_checkpoint's truthiness check skips the JSON
+                    # dump — a Mock is truthy but not JSON-serialisable.
+                    mock_controller.adaptive_controller = None
                     mock_controller_class.return_value = mock_controller
 
                     # Run for 0 iterations (just initialization)
@@ -316,6 +348,9 @@ def evaluate(program_path):
                     mock_parallel.start = MagicMock()
                     mock_parallel.stop = MagicMock()
                     mock_parallel.shutdown_event.is_set.return_value = False
+                    # adaptive_controller must be None so _save_checkpoint
+                    # skips the JSON dump — see sibling tests.
+                    mock_parallel.adaptive_controller = None
                     mock_parallel_class.return_value = mock_parallel
 
                     # Run first time

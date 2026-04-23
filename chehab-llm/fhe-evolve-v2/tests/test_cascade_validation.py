@@ -142,7 +142,7 @@ from fhe_evolve.evaluation_result import EvaluationResult
 
 def evaluate(program_path):
     return EvaluationResult(
-        metrics={"score": 0.8, "accuracy": 0.9},
+        metrics={"correctness": 1.0, "score": 0.8, "accuracy": 0.9},
         artifacts={"debug_info": "test data"}
     )
 """
@@ -160,7 +160,7 @@ def evaluate(program_path):
         # Mock the evaluation function
         def mock_evaluate(path):
             return EvaluationResult(
-                metrics={"score": 0.8, "accuracy": 0.9}, artifacts={"debug_info": "test data"}
+                metrics={"correctness": 1.0, "score": 0.8, "accuracy": 0.9}, artifacts={"debug_info": "test data"}
             )
 
         evaluator.evaluate_function = mock_evaluate

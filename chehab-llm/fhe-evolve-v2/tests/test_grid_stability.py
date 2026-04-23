@@ -88,6 +88,7 @@ class TestGridStability(unittest.TestCase):
             id="within_range_test",
             code="# New program within established range",
             metrics={
+                "correctness": 1.0,
                 "combined_score": 0.35,  # Between existing values
                 "prompt_length": 200,  # Between existing values
                 "reasoning_sophistication": 0.3,  # Between existing values
@@ -124,6 +125,7 @@ class TestGridStability(unittest.TestCase):
                 id=f"initial_{i}",
                 code=f"# Initial program {i}",
                 metrics={
+                    "correctness": 1.0,
                     "combined_score": 0.4 + i * 0.1,  # 0.4 to 0.6
                     "execution_time": 10 + i * 5,  # 10 to 20
                 },
@@ -154,6 +156,7 @@ class TestGridStability(unittest.TestCase):
             id="expansion_test",
             code="# Program to test range expansion",
             metrics={
+                "correctness": 1.0,
                 "combined_score": 0.9,  # Higher than existing max (0.6)
                 "execution_time": 50,  # Higher than existing max (20)
             },
@@ -177,7 +180,7 @@ class TestGridStability(unittest.TestCase):
         reference_program = Program(
             id="reference",
             code="# Reference program for consistency testing",
-            metrics={"combined_score": 0.5, "memory_usage": 1024},
+            metrics={"correctness": 1.0, "combined_score": 0.5, "memory_usage": 1024},
         )
 
         # Cycle 1: Establish initial feature stats
@@ -206,7 +209,7 @@ class TestGridStability(unittest.TestCase):
             Program(
                 id="cycle2_program",
                 code="# Cycle 2 program",
-                metrics={"combined_score": 0.3, "memory_usage": 512},
+                metrics={"correctness": 1.0, "combined_score": 0.3, "memory_usage": 512},
             )
         )
 
@@ -248,7 +251,7 @@ class TestGridStability(unittest.TestCase):
             program = Program(
                 id=f"phase1_{i}",
                 code=f"# Phase 1 program {i}",
-                metrics={"combined_score": 0.2 + i * 0.2, "complexity": 100 + i * 50},
+                metrics={"correctness": 1.0, "combined_score": 0.2 + i * 0.2, "complexity": 100 + i * 50},
             )
             db1.add(program)
 
@@ -266,7 +269,7 @@ class TestGridStability(unittest.TestCase):
             program = Program(
                 id=f"phase2_{i}",
                 code=f"# Phase 2 program {i}",
-                metrics={"combined_score": 0.1 + i * 0.3, "complexity": 75 + i * 75},
+                metrics={"correctness": 1.0, "combined_score": 0.1 + i * 0.3, "complexity": 75 + i * 75},
             )
             db2.add(program)
 
