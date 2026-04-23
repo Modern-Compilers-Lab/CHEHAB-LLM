@@ -206,21 +206,20 @@ class Evaluator:
                         eval_result.metrics[f"llm_{name}"] = weighted_value
                         llm_scores.append(value)  # Use unweighted value for average
 
-                    # Add average of LLM metrics
+                    # Record LLM feedback as its OWN metric. We used to fold
+                    # it into combined_score with a hard-coded 70/30 blend,
+                    # but the two signals live on incompatible scales
+                    # (combined_score is a structural-proxy on [0,100], LLM
+                    # scores are subjective quality ratings) so blending
+                    # distorts fitness and interacts badly with the MOQD
+                    # archive. Keep them separate; any downstream fusion
+                    # should happen deliberately with calibrated weights.
                     if llm_scores:
                         llm_average = sum(llm_scores) / len(llm_scores)
                         eval_result.metrics["llm_average"] = (
                             llm_average * self.config.llm_feedback_weight
                         )
-
-                        # Recalculate combined_score if it exists
-                        if "combined_score" in eval_result.metrics:
-                            # Original combined_score is just accuracy
-                            accuracy = eval_result.metrics["combined_score"]
-                            # Combine with LLM average (70% accuracy, 30% LLM quality)
-                            eval_result.metrics["combined_score"] = (
-                                accuracy * 0.7 + llm_average * 0.3
-                            )
+                        eval_result.metrics["llm_quality_score"] = llm_average
 
                 # Store artifacts if enabled and present
                 if (

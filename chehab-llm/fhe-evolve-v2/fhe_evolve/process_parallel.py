@@ -1561,8 +1561,16 @@ class ProcessParallelController:
                                         break
 
                                 else:
-                                    # Event-based early stopping
-                                    if current_score == self.config.convergence_threshold:
+                                    # Event-based early stopping with a small
+                                    # floating-point tolerance. Exact equality
+                                    # on floats is brittle and often
+                                    # unreachable in practice; combined_score
+                                    # is blended from multiple components so
+                                    # it never lands on an integer threshold
+                                    # exactly. We treat "higher-is-better"
+                                    # here because combined_score maximises.
+                                    _CONVERGENCE_EPS = 1e-6
+                                    if current_score >= self.config.convergence_threshold - _CONVERGENCE_EPS:
                                         best_score = current_score
                                         logger.info(
                                             f"🛑 Early stopping (event-based) triggered at iteration {completed_iteration}: "
