@@ -84,6 +84,24 @@ from veclang_tools.veclang_runner import (
     cleanup_run,
 )
 
+# Shared scoring primitives — the ONE place combined_score is defined.
+# ``fhe_evolve`` is importable because its parent (this script's dir) is on
+# sys.path via the existing test_run layout; add an explicit guard so the
+# raw ``python evaluate_veclang.py`` invocation keeps working.
+_PKG_PARENT = str(_THIS_DIR)
+if _PKG_PARENT not in sys.path:
+    sys.path.insert(0, _PKG_PARENT)
+from fhe_evolve.scoring import (  # noqa: E402
+    DEFAULT_MUL_DEPTH_ALPHA,
+    DEFAULT_STRUCTURAL_SCORE_WEIGHT,
+    DEFAULT_TIME_SCORE_WEIGHT,
+    DEFAULT_TIME_RELATIVE_SCALE,
+    DEFAULT_TIME_CV_SCALE,
+    compute_structural_component,
+    compute_runtime_component,
+    compute_runtime_stats,
+)
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -208,15 +226,12 @@ def _check_equivalence_symbolic(candidate: Expr, reference_polys: list) -> bool:
 #   candidate 10x cheaper   →  ~83
 #   candidate 100x cheaper  →  ~97
 # ---------------------------------------------------------------------------
-MUL_DEPTH_ALPHA: float = 0.3  # mul_depth weight relative to cost
-
-# Final blend with runtime when compiler results are available.
-STRUCTURAL_SCORE_WEIGHT: float = 0.90
-TIME_SCORE_WEIGHT: float = 0.10
-
-# Runtime sensitivity/confidence parameters.
-TIME_RELATIVE_SCALE: float = 0.05
-TIME_CV_SCALE: float = 0.05
+# Re-exports from fhe_evolve.scoring so existing imports keep working.
+MUL_DEPTH_ALPHA: float = DEFAULT_MUL_DEPTH_ALPHA
+STRUCTURAL_SCORE_WEIGHT: float = DEFAULT_STRUCTURAL_SCORE_WEIGHT
+TIME_SCORE_WEIGHT: float = DEFAULT_TIME_SCORE_WEIGHT
+TIME_RELATIVE_SCALE: float = DEFAULT_TIME_RELATIVE_SCALE
+TIME_CV_SCALE: float = DEFAULT_TIME_CV_SCALE
 
 
 def _compute_combined_score(
@@ -228,78 +243,27 @@ def _compute_combined_score(
     ref_rotation_count: Optional[float],
     ref_weighted_cost: Optional[float] = None,
 ) -> float:
+    """Thin wrapper around ``compute_structural_component``.
+
+    Kept for backward compatibility with callers that pass the legacy
+    rotation-count parameters; rotation_count was never part of the formula
+    (rotations are inside ``weighted_cost``).
     """
-    Compute the combined fitness score.
-
-    score = 100 / (1 + cost_ratio + MUL_DEPTH_ALPHA * md_penalty)
-
-    where cost_ratio = cand_cost / ref_cost, and md_penalty handles
-    zero-baseline gracefully (small fixed penalty per level when ref=0).
-
-    raw_rotation_count is accepted for API compatibility but not used
-    in the score -- rotations are already captured inside weighted_cost.
-    """
-    if raw_weighted_cost is None or ref_weighted_cost is None:
-        return 0.0
-
-    # Cost ratio: primary signal
-    if ref_weighted_cost > 0:
-        cost_ratio = float(raw_weighted_cost) / float(ref_weighted_cost)
-    elif raw_weighted_cost == 0:
-        cost_ratio = 0.0
-    else:
-        cost_ratio = float(raw_weighted_cost) / 1000.0
-
-    # Mul depth penalty: secondary signal
-    md_penalty = 0.0
-    if raw_mul_depth is not None and ref_mul_depth is not None:
-        if ref_mul_depth > 0:
-            md_penalty = float(raw_mul_depth) / float(ref_mul_depth)
-        elif raw_mul_depth > 0:
-            # ref has 0 depth but candidate introduces multiplications:
-            # small fixed penalty per level (~30% cost equivalent each)
-            md_penalty = float(raw_mul_depth) * 0.3
-
-    score = 100.0 / (1.0 + cost_ratio + MUL_DEPTH_ALPHA * md_penalty)
-    return max(float(score), 0.0)
+    return compute_structural_component(
+        raw_weighted_cost=raw_weighted_cost,
+        ref_weighted_cost=ref_weighted_cost,
+        raw_mul_depth=raw_mul_depth,
+        ref_mul_depth=ref_mul_depth,
+        mul_depth_alpha=MUL_DEPTH_ALPHA,
+    )
 
 
 def _compute_robust_time_stats(
     per_run_execution_time_ms: Optional[List[Optional[float]]],
     fallback_mean_execution_time_ms: Optional[float],
 ) -> Tuple[Optional[float], Optional[float]]:
-    """Return robust runtime estimate and coefficient of variation (CV)."""
-    valid: List[float] = []
-    for t in per_run_execution_time_ms or []:
-        if t is None:
-            continue
-        tf = float(t)
-        if tf >= 0:
-            valid.append(tf)
-
-    if not valid and fallback_mean_execution_time_ms is not None and fallback_mean_execution_time_ms >= 0:
-        valid = [float(fallback_mean_execution_time_ms)]
-
-    if not valid:
-        return None, None
-
-    valid.sort()
-    n = len(valid)
-    if n >= 5:
-        trim = max(1, int(0.2 * n))
-        core = valid[trim : n - trim]
-        robust_time = sum(core) / len(core) if core else valid[n // 2]
-    else:
-        robust_time = valid[n // 2]
-
-    mean_time = sum(valid) / n
-    if n >= 2 and mean_time > 0:
-        variance = sum((x - mean_time) ** 2 for x in valid) / n
-        cv = math.sqrt(variance) / mean_time
-    else:
-        cv = 0.0
-
-    return robust_time, cv
+    """Thin wrapper around ``compute_runtime_stats``."""
+    return compute_runtime_stats(per_run_execution_time_ms, fallback_mean_execution_time_ms)
 
 
 def _compute_runtime_component(
@@ -307,23 +271,14 @@ def _compute_runtime_component(
     candidate_time_cv: Optional[float],
     reference_time_ms: Optional[float],
 ) -> Tuple[float, float]:
-    """
-    Runtime score in [0, 1], plus confidence in [0, 1].
-    Uses neutral 0.5 when runtime stats are unavailable.
-    """
-    if candidate_time_ms is None or reference_time_ms is None or reference_time_ms <= 0:
-        return 0.5, 0.0
-
-    rel = (reference_time_ms - candidate_time_ms) / (TIME_RELATIVE_SCALE * reference_time_ms)
-    raw_time_term = 0.5 + 0.5 * math.tanh(rel)
-
-    cv = max(float(candidate_time_cv or 0.0), 0.0)
-    confidence = math.exp(-cv / TIME_CV_SCALE)
-    confidence = max(0.0, min(1.0, confidence))
-
-    adjusted = 0.5 + (raw_time_term - 0.5) * confidence
-    adjusted = max(0.0, min(1.0, adjusted))
-    return adjusted, confidence
+    """Thin wrapper around ``compute_runtime_component``."""
+    return compute_runtime_component(
+        candidate_time_ms=candidate_time_ms,
+        reference_time_ms=reference_time_ms,
+        runtime_cv=candidate_time_cv,
+        time_relative_scale=TIME_RELATIVE_SCALE,
+        time_cv_scale=TIME_CV_SCALE,
+    )
 
 
 def _load_reference_time_ms(

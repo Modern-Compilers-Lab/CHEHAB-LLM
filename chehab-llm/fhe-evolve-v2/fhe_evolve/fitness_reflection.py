@@ -37,10 +37,33 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from fhe_evolve.scoring import (
+    DEFAULT_MUL_DEPTH_ALPHA,
+    DEFAULT_STRUCTURAL_SCORE_WEIGHT,
+    DEFAULT_TIME_SCORE_WEIGHT,
+    DEFAULT_TIME_RELATIVE_SCALE,
+    DEFAULT_TIME_CV_SCALE,
+    FORMULA_DESCRIPTION,
+    compute_structural_component,
+    compute_runtime_component,
+)
+
 logger = logging.getLogger(__name__)
+
+
+# Fields on a program metrics dict that the reflection engine requires.
+# Centralised so the validation gate and the prompt-building code stay in
+# sync — if the score formula grows new inputs, add them here and every
+# consumer picks them up.
+_REQUIRED_REFERENCE_FIELDS: Tuple[str, ...] = (
+    "raw_weighted_cost",
+    "raw_mul_depth",
+    "robust_execution_time_ms",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -63,11 +86,11 @@ class FitnessWeights:
         combined = 100 * (structural_weight * structural/100 + time_weight * time_component)
     """
 
-    mul_depth_alpha: float = 0.3
-    structural_weight: float = 0.90
-    time_weight: float = 0.10
-    time_relative_scale: float = 0.05
-    time_cv_scale: float = 0.05
+    mul_depth_alpha: float = DEFAULT_MUL_DEPTH_ALPHA
+    structural_weight: float = DEFAULT_STRUCTURAL_SCORE_WEIGHT
+    time_weight: float = DEFAULT_TIME_SCORE_WEIGHT
+    time_relative_scale: float = DEFAULT_TIME_RELATIVE_SCALE
+    time_cv_scale: float = DEFAULT_TIME_CV_SCALE
 
     def to_dict(self) -> Dict[str, float]:
         return asdict(self)
@@ -89,28 +112,21 @@ class FitnessWeights:
         return out
 
 
-def _time_component(
-    candidate_time_ms: Optional[float],
-    reference_time_ms: Optional[float],
-    runtime_cv: Optional[float],
-    time_relative_scale: float,
-    time_cv_scale: float,
-) -> float:
-    """Logistic time score ∈ ``[0, 1]``. Mirrors ``evaluate_veclang``."""
-    if candidate_time_ms is None or reference_time_ms is None or reference_time_ms <= 0:
-        return 0.0
-    if time_relative_scale <= 0:
-        return 0.0
-    rel = (reference_time_ms - candidate_time_ms) / (time_relative_scale * reference_time_ms)
-    import math as _math
+def _runtime_input(metrics: Dict[str, Any]) -> Optional[float]:
+    """Return the canonical runtime input (robust estimate) from a metrics dict.
 
-    logistic = 1.0 / (1.0 + _math.exp(-rel))
-    cv = float(runtime_cv or 0.0)
-    if time_cv_scale > 0:
-        confidence = _math.exp(-cv / time_cv_scale)
-    else:
-        confidence = 1.0
-    return max(0.0, min(1.0, logistic * confidence))
+    Reflection and scoring share the same runtime signal: the robust
+    (trimmed-mean) per-run estimate, stored as ``robust_execution_time_ms``
+    by the evaluator. ``execution_time_ms`` is a diagnostic mean and must
+    not leak into scoring.
+    """
+    val = metrics.get("robust_execution_time_ms")
+    if val is None:
+        return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
 
 
 def recompute_combined_score(
@@ -122,44 +138,26 @@ def recompute_combined_score(
 
     Returns ``None`` when the inputs are insufficient (missing cost, bad ref)
     so the caller can skip the program rather than fabricate a zero.
+    Delegates to ``fhe_evolve.scoring`` so the formula is single-sourced.
     """
     raw_cost = raw_metrics.get("raw_weighted_cost")
     ref_cost = reference.get("raw_weighted_cost")
     if raw_cost is None or ref_cost is None:
         return None
-    try:
-        raw_cost_f = float(raw_cost)
-        ref_cost_f = float(ref_cost)
-    except (TypeError, ValueError):
-        return None
 
-    if ref_cost_f > 0:
-        cost_ratio = raw_cost_f / ref_cost_f
-    elif raw_cost_f == 0.0:
-        cost_ratio = 0.0
-    else:
-        cost_ratio = raw_cost_f / 1000.0
+    structural = compute_structural_component(
+        raw_weighted_cost=raw_cost,
+        ref_weighted_cost=ref_cost,
+        raw_mul_depth=raw_metrics.get("raw_mul_depth"),
+        ref_mul_depth=reference.get("raw_mul_depth"),
+        mul_depth_alpha=weights.mul_depth_alpha,
+    )
 
-    md_penalty = 0.0
-    raw_md = raw_metrics.get("raw_mul_depth")
-    ref_md = reference.get("raw_mul_depth")
-    if raw_md is not None and ref_md is not None:
-        try:
-            raw_md_f = float(raw_md)
-            ref_md_f = float(ref_md)
-        except (TypeError, ValueError):
-            raw_md_f = ref_md_f = 0.0
-        if ref_md_f > 0:
-            md_penalty = raw_md_f / ref_md_f
-        elif raw_md_f > 0:
-            md_penalty = raw_md_f * 0.3
-
-    structural = 100.0 / (1.0 + cost_ratio + weights.mul_depth_alpha * md_penalty)
-    structural = max(structural, 0.0)
-
-    time_c = _time_component(
-        candidate_time_ms=raw_metrics.get("execution_time_ms"),
-        reference_time_ms=reference.get("execution_time_ms"),
+    cand_time = _runtime_input(raw_metrics)
+    ref_time = _runtime_input(reference)
+    time_c, _ = compute_runtime_component(
+        candidate_time_ms=cand_time,
+        reference_time_ms=ref_time,
         runtime_cv=raw_metrics.get("runtime_cv"),
         time_relative_scale=weights.time_relative_scale,
         time_cv_scale=weights.time_cv_scale,
