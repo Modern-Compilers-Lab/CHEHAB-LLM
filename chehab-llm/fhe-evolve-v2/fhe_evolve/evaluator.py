@@ -689,45 +689,25 @@ class Evaluator:
         }
 
     def _passes_threshold(self, metrics: Dict[str, float], threshold: float) -> bool:
-        """
-        Check if metrics pass a threshold
+        """Check if metrics pass a threshold on ``combined_score``.
 
-        Uses 'combined_score' if available (for consistency with evolution),
-        otherwise falls back to averaging all numeric metrics except 'error'
-
-        Args:
-            metrics: Dictionary of metric name to score
-            threshold: Threshold to pass
-
-        Returns:
-            True if metrics pass threshold
+        Previously fell back to averaging all numeric metrics, which mixed
+        lower-is-better (mul_depth, weighted_cost) with higher-is-better
+        (correctness, combined_score) fields and could flip the gate.
+        Now: if ``combined_score`` is not present, the cascade stage is
+        treated as failing this threshold — the caller can still keep the
+        stage1 metrics for diagnostic purposes.
         """
         if not metrics:
             return False
 
-        # Use combined_score if available - this is what evolution uses
-        if "combined_score" in metrics:
-            score = metrics.get("combined_score")
-            if isinstance(score, (int, float)):
+        score = metrics.get("combined_score")
+        if isinstance(score, (int, float)):
+            try:
                 return float(score) >= threshold
-
-        # Fallback: average all numeric metrics except 'error'
-        # This maintains backward compatibility
-        valid_metrics = []
-        for name, value in metrics.items():
-            # Skip 'error' keys and ensure values are numeric
-            if name != "error" and isinstance(value, (int, float)):
-                try:
-                    valid_metrics.append(float(value))
-                except (TypeError, ValueError):
-                    logger.warning(f"Skipping non-numeric metric: {name}={value}")
-                    continue
-
-        if not valid_metrics:
-            return False
-
-        avg_score = sum(valid_metrics) / len(valid_metrics)
-        return avg_score >= threshold
+            except (TypeError, ValueError):
+                return False
+        return False
 
     async def evaluate_multiple(
         self,
