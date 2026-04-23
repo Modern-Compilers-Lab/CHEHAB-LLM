@@ -97,6 +97,7 @@ from fhe_evolve.scoring import (  # noqa: E402
     DEFAULT_TIME_SCORE_WEIGHT,
     DEFAULT_TIME_RELATIVE_SCALE,
     DEFAULT_TIME_CV_SCALE,
+    compute_combined_score,
     compute_structural_component,
     compute_runtime_component,
     compute_runtime_stats,
@@ -525,23 +526,22 @@ def evaluate(program_path: str) -> Dict[str, Any]:
         cleanup_run(run_result.run_root)
 
     # --- Phase 6: Final score ---
-    structural_score = _compute_combined_score(
-        raw_mul_depth=float(cand_metrics.multiplicative_depth),
-        raw_rotation_count=float(cand_metrics.rotation_count),
-        raw_weighted_cost=float(cand_wcost),
-        ref_mul_depth=float(ref_metrics.multiplicative_depth),
-        ref_rotation_count=float(ref_metrics.rotation_count),
-        ref_weighted_cost=float(_REFERENCE_WCOST) if _REFERENCE_WCOST else None,
-    )
+    # Delegate to the canonical scorer so the formula, clipping, and CV
+    # handling match fitness-reflection / ranking / early-stop exactly.
     reference_time_ms = _load_reference_time_ms(runner_config, ref_expr)
-    time_component, runtime_confidence = _compute_runtime_component(
-        robust_execution_time_ms,
-        runtime_cv,
-        reference_time_ms,
-    )
-    final_score = 100.0 * (
-        STRUCTURAL_SCORE_WEIGHT * (structural_score / 100.0)
-        + TIME_SCORE_WEIGHT * time_component
+    final_score, structural_score, (time_component, runtime_confidence) = compute_combined_score(
+        raw_weighted_cost=float(cand_wcost),
+        ref_weighted_cost=float(_REFERENCE_WCOST) if _REFERENCE_WCOST else None,
+        raw_mul_depth=float(cand_metrics.multiplicative_depth),
+        ref_mul_depth=float(ref_metrics.multiplicative_depth),
+        candidate_time_ms=robust_execution_time_ms,
+        reference_time_ms=reference_time_ms,
+        runtime_cv=runtime_cv,
+        mul_depth_alpha=MUL_DEPTH_ALPHA,
+        structural_weight=STRUCTURAL_SCORE_WEIGHT,
+        time_weight=TIME_SCORE_WEIGHT,
+        time_relative_scale=TIME_RELATIVE_SCALE,
+        time_cv_scale=TIME_CV_SCALE,
     )
 
     result: Dict[str, Any] = {

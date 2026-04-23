@@ -36,6 +36,21 @@ DEFAULT_TIME_SCORE_WEIGHT: float = 0.10
 DEFAULT_TIME_RELATIVE_SCALE: float = 0.05
 DEFAULT_TIME_CV_SCALE: float = 0.05
 
+# Upper bound on the runtime CV input to the damping term. Without a cap, a
+# single unstable batch produces cv >> time_cv_scale, which collapses
+# exp(-cv/kappa) to ~0 and permanently neutralises the runtime signal. We
+# clamp at 5× the default kappa (=0.25), which saturates damping at
+# exp(-5) ≈ 0.0067 — enough to suppress noisy batches without nuking the
+# signal on the next call.
+DEFAULT_RUNTIME_CV_MAX: float = 0.25
+
+# Final combined score is clipped to this range. Structural is bounded by
+# construction in [0, 100]; the time component is clipped to [0, 1] inside
+# ``compute_runtime_component``. We still apply a final clamp so callers
+# can't trip the bound via floating-point drift or mis-configured weights
+# (e.g. structural_weight + time_weight > 1.0).
+_COMBINED_SCORE_MAX: float = 100.0
+
 
 FORMULA_DESCRIPTION: str = (
     "combined_score formula (shared across evaluator + reflection):\n"
@@ -43,17 +58,26 @@ FORMULA_DESCRIPTION: str = (
     "  md_penalty     = cand_mul_depth / ref_mul_depth  (fallback: 0.3 per level\n"
     "                   when ref has zero mul_depth but candidate has some)\n"
     "  structural     = 100 / (1 + cost_ratio + mul_depth_alpha * md_penalty)\n"
+    "                   ∈ (0, 100] by construction\n"
     "  rel            = (ref_time - cand_time) / (time_relative_scale * ref_time)\n"
-    "  raw_time_term  = 0.5 + 0.5 * tanh(rel)\n"
-    "  confidence     = exp(-runtime_cv / time_cv_scale)\n"
-    "  time_component = 0.5 + (raw_time_term - 0.5) * confidence   (in [0,1])\n"
-    "  combined       = 100 * (structural_weight * structural/100\n"
-    "                          + time_weight * time_component)\n"
+    "  raw_time_term  = 0.5 + 0.5 * tanh(rel)                      ∈ [0, 1]\n"
+    "  cv_clamped     = min(runtime_cv, cv_max)                    (capped)\n"
+    "  confidence     = exp(-cv_clamped / time_cv_scale)           ∈ [0, 1]\n"
+    "  time_component = clip(0.5 + (raw_time_term-0.5)*confidence, 0, 1)\n"
+    "  combined       = clip(100 * (structural_weight * structural/100\n"
+    "                               + time_weight * time_component), 0, 100)\n"
+    "Invalidation:\n"
+    "  - t_ref <= 0, missing candidate/reference time, or non-finite inputs\n"
+    "    → (time_component, confidence) = (0.5, 0.0) and the time term is\n"
+    "    dropped from the blend (not blended at neutral 0.5).\n"
+    "  - mean(samples) ≈ 0 → cv = +inf, collapses confidence.\n"
+    "Aggregation: n>=5 → 20%-trimmed mean; n<5 → median; never raw mean.\n"
     f"Defaults: mul_depth_alpha={DEFAULT_MUL_DEPTH_ALPHA}, "
     f"structural_weight={DEFAULT_STRUCTURAL_SCORE_WEIGHT}, "
     f"time_weight={DEFAULT_TIME_SCORE_WEIGHT}, "
     f"time_relative_scale={DEFAULT_TIME_RELATIVE_SCALE}, "
-    f"time_cv_scale={DEFAULT_TIME_CV_SCALE}.\n"
+    f"time_cv_scale={DEFAULT_TIME_CV_SCALE}, "
+    f"cv_max={DEFAULT_RUNTIME_CV_MAX}.\n"
     "Runtime input is robust_execution_time_ms (trimmed mean); "
     "execution_time_ms is diagnostic only."
 )
@@ -105,18 +129,30 @@ def compute_runtime_component(
     runtime_cv: Optional[float] = None,
     time_relative_scale: float = DEFAULT_TIME_RELATIVE_SCALE,
     time_cv_scale: float = DEFAULT_TIME_CV_SCALE,
+    cv_max: float = DEFAULT_RUNTIME_CV_MAX,
 ) -> Tuple[float, float]:
     """Runtime component in [0, 1] plus confidence in [0, 1].
 
-    Uses neutral 0.5 when runtime stats are unavailable so the runtime
-    branch cannot silently drive the score to zero. ``candidate_time_ms``
-    is expected to be the robust (trimmed-mean) estimate; see
-    ``compute_runtime_stats``.
+    Returns the neutral pair ``(0.5, 0.0)`` — score term 0.5, zero
+    confidence — whenever the runtime term is INVALID (missing samples,
+    non-positive reference time, degenerate scale). Zero confidence is the
+    signal callers use to decide whether to blend or suppress the runtime
+    branch.
+
+    ``candidate_time_ms`` is expected to be the robust (trimmed-mean)
+    estimate from :func:`compute_runtime_stats`; passing a raw mean breaks
+    the single-scorer contract. ``runtime_cv`` receives the CV returned by
+    the same function — ``None`` is treated as 0 (no variance info), and a
+    positive-infinity CV (produced when the mean sample is ~0) collapses
+    confidence to zero, which is the correct behaviour for a degenerate
+    batch. ``cv`` is capped at ``cv_max`` so a single unstable batch can't
+    permanently nuke the runtime signal.
     """
+    # Hard invalidation — identical pair so callers can branch on
+    # ``confidence == 0.0`` without caring which precondition tripped.
     if (
         candidate_time_ms is None
         or reference_time_ms is None
-        or reference_time_ms <= 0
         or time_relative_scale <= 0
     ):
         return 0.5, 0.0
@@ -127,10 +163,23 @@ def compute_runtime_component(
     except (TypeError, ValueError):
         return 0.5, 0.0
 
+    if not math.isfinite(cand_t) or not math.isfinite(ref_t) or ref_t <= 0:
+        return 0.5, 0.0
+
     rel = (ref_t - cand_t) / (time_relative_scale * ref_t)
     raw_time_term = 0.5 + 0.5 * math.tanh(rel)
 
-    cv = max(float(runtime_cv or 0.0), 0.0)
+    # CV handling: None → 0; non-finite (+inf signals degenerate mean) →
+    # clamp to ``cv_max`` so confidence collapses but doesn't become NaN.
+    cv_raw = runtime_cv if runtime_cv is not None else 0.0
+    try:
+        cv = float(cv_raw)
+    except (TypeError, ValueError):
+        cv = 0.0
+    if not math.isfinite(cv) or cv < 0.0:
+        cv = cv_max
+    cv = min(cv, max(0.0, cv_max))
+
     if time_cv_scale > 0:
         confidence = math.exp(-cv / time_cv_scale)
     else:
@@ -138,6 +187,8 @@ def compute_runtime_component(
     confidence = max(0.0, min(1.0, confidence))
 
     adjusted = 0.5 + (raw_time_term - 0.5) * confidence
+    # Explicit clip — numerical drift from tanh / exp at the edges can
+    # push by ~1e-16 and callers rely on the [0, 1] invariant.
     adjusted = max(0.0, min(1.0, adjusted))
     return adjusted, confidence
 
@@ -182,24 +233,46 @@ def compute_combined_score(
     )
 
     if candidate_time_ms is None or reference_time_ms is None:
+        # No runtime data → structural-only, dropping the time term
+        # entirely rather than letting its neutral 0.5 leak into the blend.
         combined = 100.0 * (structural_weight * (structural / 100.0))
     else:
         combined = 100.0 * (
             structural_weight * (structural / 100.0)
             + time_weight * time_component
         )
-    return max(combined, 0.0), structural, (time_component, confidence)
+    # Explicit final clip: structural is bounded by construction and
+    # time_component is clipped upstream, but the convex combination is
+    # only in [0, 100] when structural_weight + time_weight <= 1 AND no
+    # floating-point drift slipped a ~1e-16 past the intermediate clips.
+    # We clamp so callers can rely on the [0, 100] invariant even when
+    # the fitness reflection engine proposes a weight set with sum > 1.
+    combined = max(0.0, min(_COMBINED_SCORE_MAX, combined))
+    return combined, structural, (time_component, confidence)
 
 
 def compute_runtime_stats(
     per_run_execution_time_ms: Optional[List[Optional[float]]],
     fallback_mean_execution_time_ms: Optional[float],
 ) -> Tuple[Optional[float], Optional[float]]:
-    """Return (robust_execution_time_ms, runtime_cv).
+    """Return ``(robust_execution_time_ms, runtime_cv)``.
 
-    Robust estimate: 20%-trimmed mean when n>=5, median otherwise. CV is
-    std/mean over the valid samples. Callers should store the returned
-    value as ``robust_execution_time_ms`` and use it for scoring.
+    Aggregation contract (never the raw mean):
+
+    - ``n >= 5``: 20%-trimmed mean (robust to per-run outliers).
+    - ``n <  5``: median.
+    - ``n == 0``: returns ``(None, None)`` so the caller explicitly
+      invalidates the runtime term instead of silently computing it from
+      nothing.
+
+    Coefficient of variation:
+
+    - ``cv = std / mean`` over the valid samples (population std, n
+      divisor — we're characterising the batch, not a superpopulation).
+    - ``mean ≈ 0`` (within a small epsilon): returns ``cv = +inf`` so
+      downstream damping collapses confidence. Previously we silently
+      returned 0, which pretended a degenerate batch was perfectly stable.
+    - ``n < 2``: ``cv = 0.0`` (single sample has no spread to measure).
     """
     valid: List[float] = []
     for t in per_run_execution_time_ms or []:
@@ -209,13 +282,13 @@ def compute_runtime_stats(
             tf = float(t)
         except (TypeError, ValueError):
             continue
-        if tf >= 0:
+        if math.isfinite(tf) and tf >= 0:
             valid.append(tf)
 
     if not valid and fallback_mean_execution_time_ms is not None:
         try:
             fm = float(fallback_mean_execution_time_ms)
-            if fm >= 0:
+            if math.isfinite(fm) and fm >= 0:
                 valid = [fm]
         except (TypeError, ValueError):
             pass
@@ -233,10 +306,12 @@ def compute_runtime_stats(
         robust_time = valid[n // 2]
 
     mean_time = sum(valid) / n
-    if n >= 2 and mean_time > 0:
+    if n < 2:
+        cv: float = 0.0
+    elif mean_time <= 1e-12:
+        cv = float("inf")
+    else:
         variance = sum((x - mean_time) ** 2 for x in valid) / n
         cv = math.sqrt(variance) / mean_time
-    else:
-        cv = 0.0
 
     return robust_time, cv

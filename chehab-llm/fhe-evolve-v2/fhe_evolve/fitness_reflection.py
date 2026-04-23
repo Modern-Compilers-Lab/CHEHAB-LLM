@@ -48,8 +48,7 @@ from fhe_evolve.scoring import (
     DEFAULT_TIME_RELATIVE_SCALE,
     DEFAULT_TIME_CV_SCALE,
     FORMULA_DESCRIPTION,
-    compute_structural_component,
-    compute_runtime_component,
+    compute_combined_score,
 )
 
 logger = logging.getLogger(__name__)
@@ -136,46 +135,32 @@ def recompute_combined_score(
 ) -> Optional[float]:
     """Recompute ``combined_score`` from raw metrics + reference + weights.
 
-    Returns ``None`` when the inputs are insufficient (missing cost, bad ref)
-    so the caller can skip the program rather than fabricate a zero.
-    Delegates to ``fhe_evolve.scoring`` so the formula is single-sourced.
+    Returns ``None`` when the inputs are insufficient (missing cost, bad
+    ref) so the caller can skip the program rather than fabricate a zero.
+    Delegates ENTIRELY to :func:`compute_combined_score` so the formula
+    and all guard rails (score/time clipping, CV cap, invalidation
+    semantics) live in one place — no local blend arithmetic here.
     """
     raw_cost = raw_metrics.get("raw_weighted_cost")
     ref_cost = reference.get("raw_weighted_cost")
     if raw_cost is None or ref_cost is None:
         return None
 
-    structural = compute_structural_component(
+    combined, _, _ = compute_combined_score(
         raw_weighted_cost=raw_cost,
         ref_weighted_cost=ref_cost,
         raw_mul_depth=raw_metrics.get("raw_mul_depth"),
         ref_mul_depth=reference.get("raw_mul_depth"),
-        mul_depth_alpha=weights.mul_depth_alpha,
-    )
-
-    cand_time = _runtime_input(raw_metrics)
-    ref_time = _runtime_input(reference)
-    if cand_time is None or ref_time is None:
-        # No runtime data → drop the time term rather than fall back to the
-        # neutral 0.5 the shared runtime helper returns; reflection is
-        # evaluating ranking under actual measured data, and a neutral 0.5
-        # would pull missing-time programs toward the middle of the blend.
-        blended = 100.0 * weights.structural_weight * (structural / 100.0)
-        return max(blended, 0.0)
-
-    time_c, _ = compute_runtime_component(
-        candidate_time_ms=cand_time,
-        reference_time_ms=ref_time,
+        candidate_time_ms=_runtime_input(raw_metrics),
+        reference_time_ms=_runtime_input(reference),
         runtime_cv=raw_metrics.get("runtime_cv"),
+        mul_depth_alpha=weights.mul_depth_alpha,
+        structural_weight=weights.structural_weight,
+        time_weight=weights.time_weight,
         time_relative_scale=weights.time_relative_scale,
         time_cv_scale=weights.time_cv_scale,
     )
-
-    blended = 100.0 * (
-        weights.structural_weight * (structural / 100.0)
-        + weights.time_weight * time_c
-    )
-    return max(blended, 0.0)
+    return combined
 
 
 # ---------------------------------------------------------------------------
