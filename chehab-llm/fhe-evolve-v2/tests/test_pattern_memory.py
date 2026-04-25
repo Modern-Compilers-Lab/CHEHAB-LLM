@@ -371,13 +371,14 @@ class TestPatternExtractorGating(unittest.TestCase):
             async def generate_with_context(self, **kwargs):  # pragma: no cover
                 raise AssertionError()
 
+        # 5% relative MOQD-delta threshold: a 4% gain is below, 5% and above pass.
         cfg = PatternExtractorConfig(
-            enabled=True, min_score_for_extraction=85.0, max_extractions_per_window=2
+            enabled=True, min_moqd_delta_for_extraction=0.05, max_extractions_per_window=2
         )
         extractor = PatternExtractor(_Nope(), cfg)
-        self.assertFalse(extractor.should_extract(80.0))
-        self.assertTrue(extractor.should_extract(85.0))
-        self.assertTrue(extractor.should_extract(99.0))
+        self.assertFalse(extractor.should_extract(0.04))
+        self.assertTrue(extractor.should_extract(0.05))
+        self.assertTrue(extractor.should_extract(0.20))
 
     def test_rate_limit_blocks_after_max_extractions(self):
         class _Nope:
@@ -385,14 +386,14 @@ class TestPatternExtractorGating(unittest.TestCase):
                 raise AssertionError()
 
         cfg = PatternExtractorConfig(
-            enabled=True, min_score_for_extraction=85.0, max_extractions_per_window=2
+            enabled=True, min_moqd_delta_for_extraction=0.05, max_extractions_per_window=2
         )
         extractor = PatternExtractor(_Nope(), cfg)
         extractor._extractions_in_window = 2
-        self.assertFalse(extractor.should_extract(95.0))
+        self.assertFalse(extractor.should_extract(0.30))
         # Reset brings it back.
         extractor.reset_window(iteration=100)
-        self.assertTrue(extractor.should_extract(95.0))
+        self.assertTrue(extractor.should_extract(0.30))
 
 
 class TestSeededKBCatalogue(unittest.TestCase):

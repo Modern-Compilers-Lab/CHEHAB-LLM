@@ -40,14 +40,20 @@ class TestProgramDatabase(unittest.TestCase):
             id="test1",
             code="def test1(): pass",
             language="python",
-            metrics={"correctness": 1.0, "score": 0.5},
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 0.5, "raw_weighted_cost": 0.5,
+            },
         )
 
         program2 = Program(
             id="test2",
             code="def test2(): pass",
             language="python",
-            metrics={"correctness": 1.0, "score": 0.7},
+            metrics={  # Pareto-dominates program1 on both objectives.
+                "correctness": 1.0,
+                "raw_mul_depth": 0.3, "raw_weighted_cost": 0.3,
+            },
         )
 
         self.db.add(program1)
@@ -56,30 +62,6 @@ class TestProgramDatabase(unittest.TestCase):
         best = self.db.get_best_program()
         self.assertIsNotNone(best)
         self.assertEqual(best.id, "test2")
-
-    def test_sample(self):
-        """Test sampling from the database"""
-        program1 = Program(
-            id="test1",
-            code="def test1(): pass",
-            language="python",
-            metrics={"correctness": 1.0, "score": 0.5},
-        )
-
-        program2 = Program(
-            id="test2",
-            code="def test2(): pass",
-            language="python",
-            metrics={"correctness": 1.0, "score": 0.7},
-        )
-
-        self.db.add(program1)
-        self.db.add(program2)
-
-        parent, inspirations = self.db.sample()
-
-        self.assertIsNotNone(parent)
-        self.assertIn(parent.id, ["test1", "test2"])
 
     def test_island_operations_basic(self):
         """Test basic island operations"""
@@ -160,14 +142,20 @@ class TestProgramDatabase(unittest.TestCase):
             id="map_test1",
             code="def short(): pass",  # Similar complexity
             language="python",
-            metrics={"correctness": 1.0, "score": 0.5},
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 0.5, "raw_weighted_cost": 0.5,
+            },
         )
 
         program2 = Program(
             id="map_test2",
             code="def also_short(): pass",  # Similar complexity
             language="python",
-            metrics={"correctness": 1.0, "score": 0.8},  # Better score
+            metrics={  # Pareto-dominates program1.
+                "correctness": 1.0,
+                "raw_mul_depth": 0.2, "raw_weighted_cost": 0.2,
+            },
         )
 
         self.db.add(program1)
@@ -258,21 +246,27 @@ class TestProgramDatabase(unittest.TestCase):
             id="best_test1",
             code="def test1(): pass",
             language="python",
-            metrics={"correctness": 1.0, "combined_score": 0.6},
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 0.4, "raw_weighted_cost": 0.4,
+            },
         )
 
         program2 = Program(
             id="best_test2",
             code="def test2(): pass",
             language="python",
-            metrics={"correctness": 1.0, "combined_score": 0.9},
+            metrics={  # Pareto-dominates program1 on both objectives.
+                "correctness": 1.0,
+                "raw_mul_depth": 0.1, "raw_weighted_cost": 0.1,
+            },
         )
 
         self.db.add(program1)
         self.assertEqual(self.db.best_program_id, "best_test1")
 
         self.db.add(program2)
-        self.assertEqual(self.db.best_program_id, "best_test2")  # Should update to better program
+        self.assertEqual(self.db.best_program_id, "best_test2")  # Should update to dominant program
 
     def test_population_limit_enforcement(self):
         """Test population size limit enforcement"""

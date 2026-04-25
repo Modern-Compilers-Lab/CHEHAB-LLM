@@ -95,8 +95,6 @@ def evaluate_stage3(program_path):
         return Evaluator(
             config=config,
             evaluation_file=self.test_eval_file.name,
-            llm_ensemble=None,
-            prompt_sampler=None,
         )
 
     def test_fast_evaluation_completes(self):
@@ -284,8 +282,6 @@ def evaluate_stage3(program_path):
             evaluator = Evaluator(
                 config=config,
                 evaluation_file=self.test_eval_file.name,
-                llm_ensemble=None,
-                prompt_sampler=None,
             )
 
             # Use RAISE_ERROR to trigger actual exceptions that will be retried
@@ -321,8 +317,6 @@ def evaluate_stage3(program_path):
             evaluator = Evaluator(
                 config=config,
                 evaluation_file=self.test_eval_file.name,
-                llm_ensemble=None,
-                prompt_sampler=None,
             )
 
             # Use SLEEP_LONG to trigger timeout
@@ -423,8 +417,6 @@ def evaluate(program_path):
                 evaluator = Evaluator(
                     config=config,
                     evaluation_file=test_eval_file.name,
-                    llm_ensemble=None,
-                    prompt_sampler=None,
                 )
 
                 program_code = """

@@ -26,7 +26,7 @@ class TestGridStability(unittest.TestCase):
         """Test that feature ranges are preserved across checkpoint save/load cycles"""
         config = DatabaseConfig(
             db_path=self.test_dir,
-            feature_dimensions=["score", "prompt_length", "reasoning_sophistication"],
+            feature_dimensions=["prompt_length", "reasoning_sophistication"],
             feature_bins=5,  # Use smaller bins for easier testing
         )
 
@@ -113,7 +113,7 @@ class TestGridStability(unittest.TestCase):
     def test_grid_expansion_behavior(self):
         """Test that grid expands correctly when new programs exceed existing ranges"""
         config = DatabaseConfig(
-            db_path=self.test_dir, feature_dimensions=["score", "execution_time"], feature_bins=5
+            db_path=self.test_dir, feature_dimensions=["execution_time", "prompt_length"], feature_bins=5
         )
 
         # Phase 1: Establish initial range
@@ -126,15 +126,15 @@ class TestGridStability(unittest.TestCase):
                 code=f"# Initial program {i}",
                 metrics={
                     "correctness": 1.0,
-                    "combined_score": 0.4 + i * 0.1,  # 0.4 to 0.6
                     "execution_time": 10 + i * 5,  # 10 to 20
+                    "prompt_length": 100 + i * 50,
                 },
             )
             db1.add(program)
 
         # Record feature ranges
-        original_score_min = db1.feature_stats["score"]["min"]
-        original_score_max = db1.feature_stats["score"]["max"]
+        original_pl_min = db1.feature_stats["prompt_length"]["min"]
+        original_pl_max = db1.feature_stats["prompt_length"]["max"]
         original_time_min = db1.feature_stats["execution_time"]["min"]
         original_time_max = db1.feature_stats["execution_time"]["max"]
 
@@ -146,8 +146,8 @@ class TestGridStability(unittest.TestCase):
         db2.load(self.test_dir)
 
         # Verify ranges were preserved
-        self.assertAlmostEqual(db2.feature_stats["score"]["min"], original_score_min)
-        self.assertAlmostEqual(db2.feature_stats["score"]["max"], original_score_max)
+        self.assertAlmostEqual(db2.feature_stats["prompt_length"]["min"], original_pl_min)
+        self.assertAlmostEqual(db2.feature_stats["prompt_length"]["max"], original_pl_max)
         self.assertAlmostEqual(db2.feature_stats["execution_time"]["min"], original_time_min)
         self.assertAlmostEqual(db2.feature_stats["execution_time"]["max"], original_time_max)
 
@@ -157,16 +157,16 @@ class TestGridStability(unittest.TestCase):
             code="# Program to test range expansion",
             metrics={
                 "correctness": 1.0,
-                "combined_score": 0.9,  # Higher than existing max (0.6)
                 "execution_time": 50,  # Higher than existing max (20)
+                "prompt_length": 500,  # Higher than existing max (200)
             },
         )
 
         db2.add(expansion_program)
 
         # Verify ranges expanded appropriately
-        self.assertLessEqual(db2.feature_stats["score"]["min"], original_score_min)
-        self.assertGreaterEqual(db2.feature_stats["score"]["max"], 0.9)
+        self.assertLessEqual(db2.feature_stats["prompt_length"]["min"], original_pl_min)
+        self.assertGreaterEqual(db2.feature_stats["prompt_length"]["max"], 500)
         self.assertLessEqual(db2.feature_stats["execution_time"]["min"], original_time_min)
         self.assertGreaterEqual(db2.feature_stats["execution_time"]["max"], 50)
 
@@ -241,7 +241,7 @@ class TestGridStability(unittest.TestCase):
     def test_feature_stats_accumulation(self):
         """Test that feature_stats accumulate correctly across checkpoint cycles"""
         config = DatabaseConfig(
-            db_path=self.test_dir, feature_dimensions=["score", "complexity"], feature_bins=10
+            db_path=self.test_dir, feature_dimensions=["execution_time", "complexity"], feature_bins=10
         )
 
         # Cycle 1: Initial programs
@@ -251,12 +251,12 @@ class TestGridStability(unittest.TestCase):
             program = Program(
                 id=f"phase1_{i}",
                 code=f"# Phase 1 program {i}",
-                metrics={"correctness": 1.0, "combined_score": 0.2 + i * 0.2, "complexity": 100 + i * 50},
+                metrics={"correctness": 1.0, "execution_time": 0.2 + i * 0.2, "complexity": 100 + i * 50},
             )
             db1.add(program)
 
         # Record phase 1 stats
-        phase1_score_values = set(db1.feature_stats["score"]["values"])
+        phase1_time_values = set(db1.feature_stats["execution_time"]["values"])
         phase1_complexity_values = set(db1.feature_stats["complexity"]["values"])
 
         db1.save(self.test_dir, iteration=15)
@@ -269,18 +269,18 @@ class TestGridStability(unittest.TestCase):
             program = Program(
                 id=f"phase2_{i}",
                 code=f"# Phase 2 program {i}",
-                metrics={"correctness": 1.0, "combined_score": 0.1 + i * 0.3, "complexity": 75 + i * 75},
+                metrics={"correctness": 1.0, "execution_time": 0.1 + i * 0.3, "complexity": 75 + i * 75},
             )
             db2.add(program)
 
         # Verify that phase 1 values are still present
-        phase2_score_values = set(db2.feature_stats["score"]["values"])
+        phase2_time_values = set(db2.feature_stats["execution_time"]["values"])
         phase2_complexity_values = set(db2.feature_stats["complexity"]["values"])
 
         # Phase 1 values should be preserved (subset relationship)
         self.assertTrue(
-            phase1_score_values.issubset(phase2_score_values),
-            "Phase 1 score values were lost after loading checkpoint",
+            phase1_time_values.issubset(phase2_time_values),
+            "Phase 1 execution_time values were lost after loading checkpoint",
         )
         self.assertTrue(
             phase1_complexity_values.issubset(phase2_complexity_values),

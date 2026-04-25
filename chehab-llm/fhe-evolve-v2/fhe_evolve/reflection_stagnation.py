@@ -1,13 +1,23 @@
-"""
-LLM-based stagnation diagnosis for FHE-Evolve (Phase 2).
+"""LLM-based stagnation diagnosis for FHE-Evolve (Phase 2).
 
-When an island has gone ``stagnation_threshold`` iterations without a strict
-fitness improvement, the evolution loop fires a single metrics-only diagnosis
-call. The LLM sees only aggregate statistics — best-metric snapshot, op-count
-distribution across the top-K archive members, the trajectory of recent
-(parent_ops, child_ops, delta_score) triples and the best-score curve. No full
-program code is shown: the point is to break the LLM's anchoring to the current
-basin, not to re-prime it with more exemplars of the stuck lineage.
+Purpose
+-------
+This module is the *stagnation-aware* steering layer. When an island
+has gone ``stagnation_threshold`` iterations (default 30) without a
+strict MOQD improvement, the evolution loop fires a single
+metrics-only diagnosis call against an LLM. The LLM sees only
+aggregate statistics:
+
+  * Best-metric snapshot of the island's top program.
+  * Op-count distribution (mean + stdev per op) across the top-K
+    archive members — low stdev is a "basin signature".
+  * The trajectory of recent (parent_ops, child_ops, MOQD-delta)
+    triples — what the search has been *trying* lately.
+  * The best-score trajectory — how flat is the curve?
+
+No full program code is shown: the point is to break the LLM's
+anchoring to the current basin, not to re-prime it with more exemplars
+of the stuck lineage.
 
 The response is parsed into a ``StagnationDiagnosis`` with four fields:
 - ``diagnosis``:            one or two sentences describing what's stuck.
@@ -19,6 +29,17 @@ The response is parsed into a ``StagnationDiagnosis`` with four fields:
 All four fields are optional; a fully-empty response is returned as an
 all-empty ``StagnationDiagnosis`` rather than ``None`` so the caller can still
 open the break-basin window (it will just lack diagnosis-driven hints).
+
+When invoked
+------------
+``StagnationDiagnosisEngine`` is constructed once by
+``ProcessParallelController`` (line 842 of ``process_parallel.py``) when
+``config.adaptive.stagnation_diagnosis_enabled`` is True. The controller's
+post-iteration block calls ``AdaptiveController.should_trigger_stagnation_diagnosis``
+on the iteration's island; if true, it builds the metrics inputs and
+invokes ``diagnose_sync`` (line 1894). The returned diagnosis is fed
+into ``AdaptiveController.begin_break_basin`` (line 1910), opening
+the break-basin mutation window for ``break_basin_window`` iterations.
 
 Design principles (mirror ``reflection.py``):
 - Strict context budget — metrics only, no code, capped at a few thousand tokens.
@@ -41,7 +62,27 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class StagnationDiagnosisConfig:
-    """Configuration for the stagnation diagnosis engine."""
+    """Configuration for the stagnation diagnosis engine.
+
+    Attributes:
+        enabled: Master switch. When False, ``diagnose_async`` returns
+            ``None`` immediately and the engine never calls the LLM.
+            Mirrored from ``adaptive_config.stagnation_diagnosis_enabled``
+            in the controller's wiring code.
+        timeout: Hard wall-clock cap on a single diagnosis call.
+            On timeout we return ``None`` and the caller skips opening
+            the break-basin window for this trigger.
+        max_tokens: Output token cap. 600 is enough for the four-line
+            schema plus a sentence per field.
+        top_archive_window: Number of top archive programs whose
+            ``operation_counts`` get aggregated into the mean/stdev
+            distribution shown to the LLM.
+        mutation_window: Number of recent mutation triples to show.
+            More triples => more context but also more tokens; 20 is a
+            good balance.
+        trajectory_window: Number of best-score points (most-recent
+            window) to include in the prompt.
+    """
 
     enabled: bool = False
     timeout: float = 30.0
@@ -56,7 +97,26 @@ class StagnationDiagnosisConfig:
 
 @dataclass
 class StagnationDiagnosis:
-    """Structured result of a diagnosis call."""
+    """Structured result of a diagnosis call.
+
+    Stored on the per-island ``IslandState.active_diagnosis`` (as a dict
+    via ``to_dict``) for the duration of the break-basin window. Read by
+    prompt-assembly code to inject diagnosis-driven hints.
+
+    Attributes:
+        diagnosis: One or two sentences describing what structural class
+            the archive is stuck in. Free-form prose. Empty if the LLM
+            omitted the field.
+        target_op_shift: Desired changes in op counts, expressed as
+            integer deltas. Positive => add more, negative => remove.
+            Example: ``{"+": -200, "VecAdd": +5}``.
+        forbidden_patterns: Short textual descriptions of patterns the
+            LLM should avoid (e.g. "long + chains", "redundant rotations").
+        suggested_structure: One-line restructuring hint describing what
+            the child should look like (e.g. "a single VecAddRot
+            reduction over a vectorised constant-multiplied input").
+        raw_response: Full unmodified LLM output, for debugging.
+    """
 
     diagnosis: str = ""
     target_op_shift: Dict[str, int] = field(default_factory=dict)
@@ -65,6 +125,19 @@ class StagnationDiagnosis:
     raw_response: str = ""
 
     def is_empty(self) -> bool:
+        """Report whether *all* semantic fields are empty.
+
+        Returns:
+            ``True`` if every field that drives downstream behaviour is
+            unset. Used by tests and by callers that want to differentiate
+            "LLM said nothing useful" from "LLM call failed".
+
+        Called by:
+            Tests in ``tests/test_stagnation_diagnosis.py`` and
+            ``tests/_audit_e2e.py``.
+        Calls:
+            None.
+        """
         return not (
             self.diagnosis
             or self.target_op_shift
@@ -73,6 +146,21 @@ class StagnationDiagnosis:
         )
 
     def to_dict(self) -> Dict[str, Any]:
+        """Serialise the parsed fields as a plain dict.
+
+        Returns:
+            Dict mirror of the dataclass without ``raw_response``.
+            ``target_op_shift`` and ``forbidden_patterns`` are copied
+            (not aliased) so downstream mutation cannot corrupt this
+            instance.
+
+        Called by:
+            ``ProcessParallelController._fire_stagnation_diagnosis`` at
+            line 1910 of ``process_parallel.py`` (passes the dict to
+            ``AdaptiveController.begin_break_basin``).
+        Calls:
+            None.
+        """
         return {
             "diagnosis": self.diagnosis,
             "target_op_shift": dict(self.target_op_shift),
@@ -81,6 +169,30 @@ class StagnationDiagnosis:
         }
 
 
+# LLM SYSTEM PROMPT for the stagnation diagnosis call.
+#
+# Structure:
+#   1. Role: "FHE optimisation analyst diagnosing a stuck evolutionary
+#      search". The "stuck" framing is critical — we want the LLM to
+#      propose escape directions, not refinements.
+#   2. Cost-model primer: ops + weights (VecMul=200, rotation=150,
+#      mul-by-const=15, add=1) and the depth-vs-noise relation.
+#   3. Constraint statement: "ONLY aggregate metrics, no full code".
+#      Helps the model resist the urge to suggest token-level edits.
+#   4. Output schema: four labelled lines (DIAGNOSIS:, TARGET_OP_SHIFT:,
+#      FORBIDDEN_PATTERNS:, SUGGESTED_STRUCTURE:). Parsed by
+#      ``_parse_diagnosis_response``.
+#   5. Tone guidance: structural class, not specific token sequences.
+#
+# Expected response format (one line per field):
+#   DIAGNOSIS: ...
+#   TARGET_OP_SHIFT: op:delta, op:delta, ...
+#   FORBIDDEN_PATTERNS: pattern, pattern, ...
+#   SUGGESTED_STRUCTURE: ...
+#
+# The parser is tolerant — labels may appear out-of-order, prefixed
+# with extra prose, or use ``=`` instead of ``:`` inside TARGET_OP_SHIFT
+# items.
 _SYSTEM_PROMPT = """\
 You are an FHE optimisation analyst diagnosing a *stuck* evolutionary search on \
 VecLang expressions. The search has produced no fitness improvement for many \
@@ -110,8 +222,27 @@ Be concrete and op-level. Aim for the structural class, not specific token seque
 
 
 def _fmt_ops(ops: Dict[str, int]) -> str:
+    """Render an op-count or op-delta dict for the prompt.
+
+    Sorts by absolute magnitude (so the most extreme entries are
+    listed first) and caps at 12 ops to keep the prompt compact.
+
+    Args:
+        ops: Map of op-name -> integer count or delta. Empty dicts
+            render as ``"(none)"``.
+
+    Returns:
+        Comma-separated ``"name=value"`` string.
+
+    Called by:
+        ``_build_diagnosis_user_prompt``.
+    Calls:
+        None.
+    """
     if not ops:
         return "(none)"
+    # Sort by absolute magnitude — both large positive (more of an op)
+    # and large negative (much less of an op) deltas are informative.
     items = sorted(ops.items(), key=lambda kv: -abs(kv[1]))
     return ", ".join(f"{k}={v}" for k, v in items[:12])
 
@@ -119,9 +250,26 @@ def _fmt_ops(ops: Dict[str, int]) -> str:
 def _summarise_archive_ops(
     archive_metrics: Sequence[Dict[str, Any]], k: int
 ) -> Tuple[Dict[str, float], Dict[str, float]]:
-    """Mean and stdev of each op count across the top-k archive members.
+    """Mean and population stdev of each op count across the top-k archive members.
 
-    Returns two dicts keyed by op-name: (means, stdevs).
+    Members that did not use an op contribute 0 to the mean / stdev for
+    that op (zero-padded), so the stats reflect the full sample size
+    rather than only members where the op appeared.
+
+    Args:
+        archive_metrics: Iterable of metrics dicts (each with an
+            ``operation_counts`` key). Order matters — first ``k`` are
+            sampled.
+        k: Top-K cutoff.
+
+    Returns:
+        ``(means, stdevs)`` — two dicts keyed by op name. Empty if
+        ``archive_metrics`` is empty.
+
+    Called by:
+        ``_build_diagnosis_user_prompt``.
+    Calls:
+        None.
     """
     if not archive_metrics:
         return {}, {}
@@ -136,8 +284,13 @@ def _summarise_archive_ops(
     n = len(sample)
     for op, counts in totals.items():
         # Pad with zeros for archive members that did not use this op.
+        # Without padding, stdev would be biased toward 0 because the
+        # zero-count members would be silently dropped.
         padded = counts + [0] * (n - len(counts))
         mean = sum(padded) / n
+        # Population variance (divide by n, not n-1). The choice doesn't
+        # matter much at the prompt level — we just need a magnitude
+        # signal for "is this op highly variable across the archive?".
         var = sum((c - mean) ** 2 for c in padded) / n
         means[op] = mean
         stdevs[op] = var ** 0.5
@@ -151,15 +304,47 @@ def _build_diagnosis_user_prompt(
     score_trajectory: Sequence[float],
     config: StagnationDiagnosisConfig,
 ) -> str:
-    """Assemble the metrics-only diagnosis prompt."""
+    """Assemble the metrics-only diagnosis prompt.
+
+    Layout (markdown-ish):
+      * ``## Current best (island)`` — core metrics + per-op counts
+        of the best program on this island.
+      * ``## Op-count distribution across top N archive members`` —
+        mean / stdev for each op (helps the LLM see which ops the
+        archive has converged on).
+      * ``## Recent mutations`` — last ``mutation_window`` triples,
+        each summarised as ``iter=K dMOQD=+x.xx% Dops: ...``. Only
+        ops that *changed* between parent and child are listed (keeps
+        rows compact).
+      * ``## Best-score trajectory (oldest -> newest)`` — list of
+        recent best-score values for the LLM to read curvature off.
+      * Final reminder of the four-line schema.
+
+    Args:
+        best_metrics: Metrics dict for the island's best program.
+        archive_metrics: Sequence of metrics dicts for the top archive
+            members (already sorted by score upstream).
+        recent_mutations: Sequence of dicts with ``iteration``,
+            ``parent_ops``, ``child_ops``, ``moqd_delta``.
+        score_trajectory: Sequence of floats — recent best-score
+            values, oldest first.
+        config: Engine configuration controlling window sizes.
+
+    Returns:
+        Full user-prompt text.
+
+    Called by:
+        ``StagnationDiagnosisEngine.diagnose_async``.
+    Calls:
+        ``_fmt_ops``, ``_summarise_archive_ops``.
+    """
     parts: List[str] = []
 
     # --- Current best ---
     best_ops = best_metrics.get("operation_counts") or {}
     parts.append("## Current best (island)")
     parts.append(
-        f"- combined_score={best_metrics.get('combined_score', '?')}"
-        f"  mul_depth={best_metrics.get('raw_mul_depth', '?')}"
+        f"- mul_depth={best_metrics.get('raw_mul_depth', '?')}"
         f"  weighted_cost={best_metrics.get('raw_weighted_cost', '?')}"
         f"  rotations={best_metrics.get('raw_rotation_count', '?')}"
         f"  total_ops={best_metrics.get('raw_total_ops', '?')}"
@@ -167,6 +352,10 @@ def _build_diagnosis_user_prompt(
     parts.append(f"- operation_counts: {_fmt_ops(best_ops)}")
 
     # --- Top-K archive op distribution ---
+    # Low stdev on an op across the top-K archive members is the
+    # canonical "we're stuck in a basin" signature — the search has
+    # converged on similar values for that op. The trailing parenthetical
+    # below explicitly tells the LLM how to read the stdev column.
     means, stdevs = _summarise_archive_ops(archive_metrics, config.top_archive_window)
     if means:
         parts.append(
@@ -179,15 +368,24 @@ def _build_diagnosis_user_prompt(
             "(Low stdev on an op = the archive has converged on a similar count — a signature of basin-convergence.)"
         )
 
-    # --- Recent mutations (parent_ops, child_ops, delta_score) ---
+    # --- Recent mutations (parent_ops, child_ops, moqd_delta) ---
+    # We dump the *last* mutation_window triples (chronological order
+    # preserved) so the LLM can see the trajectory of attempts. Each
+    # row shows only the ops that CHANGED — full op counts would
+    # bloat the prompt and obscure the signal of *what was tried*.
     if recent_mutations:
         parts.append("\n## Recent mutations (most recent last)")
         window = list(recent_mutations)[-config.mutation_window:]
         for i, m in enumerate(window):
             p_ops = m.get("parent_ops") or {}
             c_ops = m.get("child_ops") or {}
-            delta = m.get("delta_score", 0.0)
+            # ``moqd_delta`` is the relative MOQD-score change produced by
+            # this child's insertion. 0.0 = dominated/duplicate insert,
+            # >0 = HV gain.
+            moqd_delta = m.get("moqd_delta", 0.0)
             # Only show the ops that CHANGED to keep the context compact.
+            # Build the diff over the union of parent and child op keys
+            # so additions and removals are both surfaced.
             diff_ops = {}
             all_ops = set(p_ops) | set(c_ops)
             for op in all_ops:
@@ -195,9 +393,14 @@ def _build_diagnosis_user_prompt(
                 if d != 0:
                     diff_ops[op] = d
             diff_str = _fmt_ops(diff_ops) if diff_ops else "(no op changes)"
-            parts.append(f"- iter={m.get('iteration', i)} Δscore={delta:+.2f} Δops: {diff_str}")
+            parts.append(
+                f"- iter={m.get('iteration', i)} ΔMOQD={moqd_delta * 100:+.2f}% "
+                f"Δops: {diff_str}"
+            )
 
     # --- Score trajectory ---
+    # Trailing window of best-score values; the LLM can read curvature
+    # (flat? slowly decreasing? oscillating?) off this list directly.
     if score_trajectory:
         traj = list(score_trajectory)[-config.trajectory_window:]
         parts.append("\n## Best-score trajectory (oldest -> newest)")
@@ -205,6 +408,8 @@ def _build_diagnosis_user_prompt(
             "[" + ", ".join(f"{s:.2f}" for s in traj) + "]"
         )
 
+    # Final reminder of the schema. Repeating the labels here (in
+    # addition to the system prompt) reduces drift in the model's output.
     parts.append(
         "\nRespond now with the four required lines "
         "(DIAGNOSIS:, TARGET_OP_SHIFT:, FORBIDDEN_PATTERNS:, SUGGESTED_STRUCTURE:)."
@@ -212,14 +417,31 @@ def _build_diagnosis_user_prompt(
     return "\n".join(parts)
 
 
+# Token for op-shift parsing. Captures (op_name, integer_delta) where
+# the separator is ``:`` or ``=``, the integer may have an explicit sign,
+# and surrounding whitespace is tolerated. Op names exclude whitespace,
+# commas, colons, and equals so they remain unambiguous.
 _OP_SHIFT_TOKEN = re.compile(r"\s*([^\s,:=]+)\s*[:=]\s*([+-]?\d+)\s*")
 
 
 def _parse_target_op_shift(value: str) -> Dict[str, int]:
     """Parse "op1: +1, op2: -10" style strings into ``Dict[str, int]``.
 
-    Lenient: tolerates ``=`` instead of ``:``, surrounding quotes, missing
-    leading ``+``, and trailing prose. Non-integer tokens are silently skipped.
+    Lenient: tolerates ``=`` instead of ``:``, surrounding quotes,
+    missing leading ``+``, and trailing prose. Non-integer tokens are
+    silently skipped.
+
+    Args:
+        value: Right-hand side text of a TARGET_OP_SHIFT line.
+
+    Returns:
+        Dict mapping op-name to integer delta. Empty dict on
+        falsy/empty input.
+
+    Called by:
+        ``_parse_diagnosis_response``.
+    Calls:
+        ``_OP_SHIFT_TOKEN.fullmatch`` / ``.search``, ``int``.
     """
     if not value:
         return {}
@@ -233,18 +455,37 @@ def _parse_target_op_shift(value: str) -> Dict[str, int]:
         m = _OP_SHIFT_TOKEN.fullmatch(chunk)
         if not m:
             # Best-effort: scan for first matching key:value pair inside the chunk.
+            # Handles cases like "VecAdd: +5 (more reductions)" where prose
+            # follows the integer.
             m = _OP_SHIFT_TOKEN.search(chunk)
         if not m:
             continue
         try:
             out[m.group(1)] = int(m.group(2))
         except ValueError:
+            # Defensive — the regex should already guarantee a valid int,
+            # but a future regex edit could break this assumption.
             continue
     return out
 
 
 def _parse_csv_list(value: str) -> List[str]:
-    """Parse a comma-separated prose list, stripping quotes and empties."""
+    """Parse a comma-separated prose list into a Python list of strings.
+
+    Strips surrounding bracket/quote characters and per-item leading
+    or trailing quotes/whitespace. Empty items are dropped.
+
+    Args:
+        value: Right-hand side text of a FORBIDDEN_PATTERNS line.
+
+    Returns:
+        List of cleaned, non-empty strings.
+
+    Called by:
+        ``_parse_diagnosis_response``.
+    Calls:
+        None.
+    """
     if not value:
         return []
     cleaned = value.strip().strip("{}[]\"'`")
@@ -257,7 +498,28 @@ def _parse_csv_list(value: str) -> List[str]:
 
 
 def _parse_diagnosis_response(response: str) -> StagnationDiagnosis:
-    """Parse the four-line response; tolerant of extra prose and line re-ordering."""
+    """Parse the four-line LLM response into a ``StagnationDiagnosis``.
+
+    Tolerates:
+      * Out-of-order labels.
+      * Surrounding prose (lines without a recognised label are
+        ignored).
+      * Both underscore and space variants of the labels
+        (``TARGET_OP_SHIFT`` and ``TARGET OP SHIFT``).
+      * Case-insensitive label matching.
+
+    Args:
+        response: Raw LLM output.
+
+    Returns:
+        Populated ``StagnationDiagnosis``. Missing fields default to
+        empty values; ``raw_response`` is always preserved.
+
+    Called by:
+        ``StagnationDiagnosisEngine.diagnose_async``.
+    Calls:
+        ``_parse_target_op_shift``, ``_parse_csv_list``.
+    """
     diagnosis_text = ""
     target_ops: Dict[str, int] = {}
     forbidden: List[str] = []
@@ -271,6 +533,9 @@ def _parse_diagnosis_response(response: str) -> StagnationDiagnosis:
         if upper.startswith("DIAGNOSIS:"):
             diagnosis_text = stripped[len("DIAGNOSIS:"):].strip()
         elif upper.startswith("TARGET_OP_SHIFT:") or upper.startswith("TARGET OP SHIFT:"):
+            # str.partition(":") gives us the right-hand side regardless of
+            # whether the label uses an underscore or a space — robust
+            # without needing two separate prefix slices.
             _, _, rhs = stripped.partition(":")
             target_ops = _parse_target_op_shift(rhs)
         elif upper.startswith("FORBIDDEN_PATTERNS:") or upper.startswith("FORBIDDEN PATTERNS:"):
@@ -292,15 +557,45 @@ def _parse_diagnosis_response(response: str) -> StagnationDiagnosis:
 class StagnationDiagnosisEngine:
     """Issues LLM diagnosis calls on behalf of the main evolution loop.
 
-    The engine holds a reference to an ``LLMEnsemble`` (conventionally
-    ``evaluator_models``, identical to the one used for reflection — cheap model,
-    low temperature) plus a ``StagnationDiagnosisConfig``. It exposes both
-    async and sync entry points; the process-parallel controller uses the
-    sync wrapper because it runs inside an asyncio-driven result loop but
-    needs a blocking call at the trigger point.
+    Role:
+        The Phase-2 sibling of ``ReflectionEngine``. Where reflection
+        runs *on success*, this engine runs *on failure to make
+        progress*. Single-instance per controller.
+
+    Lifecycle:
+        Constructed once at controller startup (line 842 of
+        ``process_parallel.py``) when stagnation diagnosis is enabled.
+        Lives for the entire run. Stateless beyond ``self.llm`` and
+        ``self.config`` — no rate-limit counters here because triggers
+        are already gated by per-island stagnation thresholds and
+        cooldowns inside ``AdaptiveController``.
+
+    Key state:
+        llm: ``LLMEnsemble`` instance (conventionally
+            ``evaluator_models`` — cheap model, low temperature, same
+            as ``ReflectionEngine``).
+        config: Static config (enabled flag, timeout, window sizes,
+            max tokens).
+
+    Invocation:
+        Async-first design with a ``diagnose_sync`` wrapper for the
+        process-pool controller, which runs inside an asyncio-driven
+        result loop but needs a blocking call at the trigger point.
     """
 
     def __init__(self, llm_ensemble, config: StagnationDiagnosisConfig):
+        """Initialise with an LLM ensemble and config.
+
+        Args:
+            llm_ensemble: ``LLMEnsemble`` instance.
+            config: Static engine configuration.
+
+        Called by:
+            ``ProcessParallelController.__init__`` at line 842 of
+            ``process_parallel.py``.
+        Calls:
+            None.
+        """
         self.llm = llm_ensemble
         self.config = config
 
@@ -311,12 +606,44 @@ class StagnationDiagnosisEngine:
         recent_mutations: Sequence[Dict[str, Any]],
         score_trajectory: Sequence[float],
     ) -> Optional[StagnationDiagnosis]:
-        """Fire one diagnosis call. Returns ``None`` on timeout/API error.
+        """Fire one diagnosis call.
 
-        A parsed-but-empty ``StagnationDiagnosis`` is still returned as a real
-        object (not ``None``) so the caller can distinguish "LLM replied, but
-        gave no usable structure" from "LLM call failed, skip this trigger".
+        Issues exactly one chat completion against ``self.llm`` with
+        the system prompt fixed and a per-call user prompt assembled
+        from the four metrics inputs. Hard timeout via
+        ``asyncio.wait_for``.
+
+        Returns ``None`` on timeout / API error. A parsed-but-empty
+        ``StagnationDiagnosis`` is still returned as a real object
+        (not ``None``) so the caller can distinguish "LLM replied, but
+        gave no usable structure" from "LLM call failed, skip this
+        trigger". The caller (``ProcessParallelController``) opens the
+        break-basin window even on the empty case.
+
+        Args:
+            best_metrics: Metrics dict for the island's best program.
+            archive_metrics: Sequence of metrics dicts for the top
+                archive members (sorted by score, best first).
+            recent_mutations: Sequence of dicts with keys ``iteration``,
+                ``parent_ops``, ``child_ops``, ``moqd_delta``.
+            score_trajectory: Recent best-score values, oldest first.
+
+        Returns:
+            ``StagnationDiagnosis`` (possibly empty) on success, or
+            ``None`` on timeout / disabled / API error.
+
+        Raises:
+            Nothing — all exceptions caught and logged.
+
+        Called by:
+            ``diagnose_sync`` (this module).
+        Calls:
+            ``_build_diagnosis_user_prompt``,
+            ``self.llm.generate_with_context``,
+            ``_parse_diagnosis_response``.
         """
+        # Master switch — return early before building a prompt or
+        # touching the LLM.
         if not self.config.enabled:
             return None
 
@@ -329,6 +656,8 @@ class StagnationDiagnosisEngine:
         )
 
         try:
+            # Wrap the LLM call in asyncio.wait_for to enforce the
+            # configured timeout. Same pattern as ReflectionEngine.
             response = await asyncio.wait_for(
                 self.llm.generate_with_context(
                     system_message=_SYSTEM_PROMPT,
@@ -344,10 +673,14 @@ class StagnationDiagnosisEngine:
             )
             return None
         except Exception as exc:
+            # Catch-all so a flaky API can never crash the controller.
             logger.warning("Stagnation diagnosis failed: %s", exc)
             return None
 
         if not response or not response.strip():
+            # Distinguishes "empty reply" from "no reply" — we still
+            # return a (technically-empty) Diagnosis so the caller
+            # opens a break-basin window (without diagnosis-driven hints).
             logger.debug("Stagnation diagnosis returned empty response")
             return StagnationDiagnosis(raw_response="")
 
@@ -368,7 +701,38 @@ class StagnationDiagnosisEngine:
         recent_mutations: Sequence[Dict[str, Any]],
         score_trajectory: Sequence[float],
     ) -> Optional[StagnationDiagnosis]:
-        """Synchronous wrapper. Safe to call from inside or outside an event loop."""
+        """Synchronous wrapper for ``diagnose_async``.
+
+        Safe to call from inside or outside an event loop — see
+        ``ReflectionEngine.reflect_sync`` for the same pattern: when a
+        loop is running we spawn a worker thread (re-entering the loop
+        with another ``asyncio.run`` would deadlock), otherwise we use
+        ``asyncio.run`` directly.
+
+        Args:
+            best_metrics: Metrics dict for the island's best program.
+            archive_metrics: Sequence of metrics dicts for the top
+                archive members.
+            recent_mutations: Sequence of recent (parent_ops, child_ops,
+                moqd_delta) triples.
+            score_trajectory: Recent best-score values.
+
+        Returns:
+            ``StagnationDiagnosis`` on success (possibly empty), or
+            ``None`` on any failure.
+
+        Raises:
+            Nothing — all exceptions caught and logged.
+
+        Called by:
+            ``ProcessParallelController._fire_stagnation_diagnosis``
+            at line 1894 of ``process_parallel.py``, and tests in
+            ``tests/_audit_e2e.py`` /
+            ``tests/test_stagnation_diagnosis.py``.
+        Calls:
+            ``self.diagnose_async`` (via ``asyncio.run``),
+            ``concurrent.futures.ThreadPoolExecutor`` (when nested).
+        """
         coro = self.diagnose_async(
             best_metrics=best_metrics,
             archive_metrics=archive_metrics,
@@ -379,6 +743,8 @@ class StagnationDiagnosisEngine:
             asyncio.get_running_loop()
             # Inside a running loop — run the coroutine on a dedicated worker
             # thread to avoid re-entering asyncio.run (which would deadlock).
+            # The +5 second padding on the future timeout ensures the inner
+            # asyncio.wait_for timeout (config.timeout) wins over the outer.
             import concurrent.futures
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
@@ -388,5 +754,6 @@ class StagnationDiagnosisEngine:
             # No running loop — safe to use asyncio.run directly.
             return asyncio.run(coro)
         except Exception as exc:
+            # Defensive catch-all for any unexpected wrapper-level error.
             logger.warning("Stagnation diagnosis sync wrapper failed: %s", exc)
             return None

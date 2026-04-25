@@ -41,12 +41,7 @@ memory:
   kb_path: "kb"
   match_top_k: 2
   match_threshold: 0.4
-  extraction_min_score: 80.0
-fitness_reflection:
-  enabled: true
-  interval: 25
-  min_programs: 4
-  apply_mid_run: false
+  extraction_min_moqd_delta: 0.02
 """,
         encoding="utf-8",
     )
@@ -76,9 +71,6 @@ fitness_reflection:
     assert cfg.memory.extraction_enabled is True
     assert Path(cfg.memory.kb_path).is_absolute()
     assert cfg.memory.kb_path.endswith("kb")
-    assert cfg.fitness_reflection.enabled is True
-    assert cfg.fitness_reflection.interval == 25
-    assert cfg.fitness_reflection.apply_mid_run is False
     print("  OK config fields + kb_path resolution")
 
     print("== 2. Engine instantiation (all gates ON) ==")
@@ -124,19 +116,6 @@ fitness_reflection:
     matcher = PatternMatcher(kb)
     print("  OK PatternKB / PatternMatcher")
 
-    from fhe_evolve.fitness_reflection import (
-        FitnessReflectionConfig,
-        FitnessReflectionEngine,
-        FitnessWeights,
-    )
-
-    fre = FitnessReflectionEngine(
-        _DiagLLM(),
-        FitnessReflectionConfig(enabled=True, interval=25, min_programs=4),
-        initial_weights=FitnessWeights(),
-    )
-    print("  OK FitnessReflectionEngine")
-
     print("== 3. Phase 2 end-to-end: diagnose_sync with mocked LLM ==")
     diag = sde.diagnose_sync(
         best_metrics={
@@ -154,7 +133,7 @@ fitness_reflection:
                 "iteration": 1,
                 "parent_ops": {"+": 350, "Vec": 2},
                 "child_ops": {"+": 360, "Vec": 2},
-                "delta_score": -0.5,
+                "moqd_delta": 0.0,
             }
         ],
         score_trajectory=[55, 56, 57.9, 57.94, 57.94],
@@ -220,72 +199,18 @@ fitness_reflection:
 
     extractor = PatternExtractor(
         _ExtractLLM(),
-        PatternExtractorConfig(enabled=True, min_score_for_extraction=85),
+        PatternExtractorConfig(enabled=True, min_moqd_delta_for_extraction=0.05),
     )
-    assert extractor.should_extract(90.0)
+    assert extractor.should_extract(0.10)
     pat = extractor.extract_sync(
         code="(+ (* x c1) c0)",
-        metrics={"combined_score": 92},
+        metrics={"raw_mul_depth": 2.0, "raw_weighted_cost": 80.0},
         benchmark="lin_reg_3",
     )
     assert pat is not None and pat.pattern_name == "horner"
     saved = kb.save_extraction(pat)
     assert saved.exists()
     print(f"  OK extraction parsed + saved to {saved.relative_to(tmp)}")
-
-    print("== 5. Phase 4 end-to-end: reflect_sync with LLM proposing deltas ==")
-
-    class _WeightLLM:
-        async def generate_with_context(self, **kw):
-            return "reasoning: increase time weight\ndeltas:\n  time_weight: 0.02\n"
-
-    fre2 = FitnessReflectionEngine(
-        _WeightLLM(),
-        FitnessReflectionConfig(
-            enabled=True,
-            interval=1,
-            min_programs=3,
-            min_correlation_gain=-99.0,
-            apply_mid_run=True,
-        ),
-        initial_weights=FitnessWeights(),
-    )
-    ref = {"raw_weighted_cost": 400, "raw_mul_depth": 3, "execution_time_ms": 100}
-    programs = [
-        {
-            "combined_score": 60, "raw_weighted_cost": 100, "raw_mul_depth": 2,
-            "execution_time_ms": 30, "runtime_cv": 0.02, "correctness": 1.0,
-        },
-        {
-            "combined_score": 55, "raw_weighted_cost": 200, "raw_mul_depth": 2,
-            "execution_time_ms": 60, "runtime_cv": 0.02, "correctness": 1.0,
-        },
-        {
-            "combined_score": 50, "raw_weighted_cost": 300, "raw_mul_depth": 3,
-            "execution_time_ms": 120, "runtime_cv": 0.02, "correctness": 1.0,
-        },
-        {
-            "combined_score": 45, "raw_weighted_cost": 500, "raw_mul_depth": 4,
-            "execution_time_ms": 250, "runtime_cv": 0.02, "correctness": 1.0,
-        },
-    ]
-    before = fre2.current_weights.time_weight
-    proposal = fre2.reflect_sync(iteration=25, programs=programs, reference=ref)
-    assert proposal is not None
-    assert "time_weight" in proposal.proposed_deltas
-    assert abs(proposal.proposed_deltas["time_weight"] - 0.02) < 1e-9
-    assert proposal.validated is True
-    assert proposal.applied is True
-    assert abs(fre2.current_weights.time_weight - (before + 0.02)) < 1e-9
-    print(f"  before_time_weight = {before}")
-    print(f"  deltas             = {proposal.proposed_deltas}")
-    print(
-        f"  corr {proposal.correlation_before:.3f} -> {proposal.correlation_after:.3f}"
-    )
-    print(f"  validated={proposal.validated} applied={proposal.applied}")
-    snap = fre2.to_dict()
-    assert len(snap["history"]) == 1
-    print("  OK engine snapshot serializable")
 
     print("== 6. Phase 1 invariant: max-min reaches far cluster ==")
     from fhe_evolve.utils.code_utils import max_min_structural_selection
@@ -301,7 +226,7 @@ fitness_reflection:
     print(f"  max-min top-2 = {picked}  (far must be first)")
 
     print("== 7. Adaptive state roundtrip with Phase 2 fields ==")
-    ac.update_state(1, 0.5)
+    ac.update_state(1, moqd_before=0.0, moqd_after=0.5)
     ac.begin_break_basin(1, {"diagnosis": "bar"})
     # Consume the full window so island 1 transitions into cool-down.
     for _ in range(ac_cfg.break_basin_window):

@@ -1,10 +1,42 @@
-"""
-Configuration handling for FHE-Evolve.
+"""Configuration handling for FHE-Evolve.
 
-- Always full-expression generation (no diffs).
-- Hash-based deduplication (no embedding / novelty LLM).
-- Pluggable expression_validator_module path.
-- Default language is "veclang".
+This module is the single source of truth for every tunable knob exposed to
+users of the FHE-Evolve evolutionary compiler.  It defines a layered set of
+``@dataclass`` containers (``Config`` at the root, with nested ``LLMConfig``,
+``PromptConfig``, ``DatabaseConfig``, ``EvaluatorConfig``,
+``EvolutionTraceConfig``, ``AdaptiveEvolutionConfig`` and ``MemoryConfig``)
+and the YAML/dict loaders that hydrate them.
+
+Design contracts honoured by this module:
+
+* **Full-expression generation only** — diff/patch-style mutations were
+  removed in v2; legacy fields like ``diff_pattern`` / ``max_code_length``
+  are silently dropped during loading for backwards-compatibility with old
+  YAML files.
+* **Hash-based deduplication** — embedding/novelty-LLM features were
+  retired; legacy ``database.embedding_model`` / ``similarity_threshold`` /
+  ``novelty_llm`` fields are also silently dropped.
+* **Pluggable** ``expression_validator_module`` — users may point at a
+  Python file that supplies the syntax/semantics validator; relative paths
+  are resolved against the YAML file's directory.
+* **Default language** is ``veclang`` (FHE vector DSL) with file suffix
+  ``.vec``.
+
+Loaders perform two pieces of magic worth flagging:
+
+1. ``${VAR}`` environment-variable substitution for ``api_key`` (and any
+   future opt-in field that calls :func:`_resolve_env_var`).
+2. Path normalisation for ``prompt.template_dir``,
+   ``expression_validator_module`` and ``memory.kb_path`` so YAML configs
+   can use short relative paths.
+
+Called by:
+    * ``fhe_evolve.cli`` — entry point parses CLI args then calls
+      :func:`load_config`.
+    * ``fhe_evolve.api`` — programmatic ``run_fhe_evolve(...)`` accepts a
+      YAML path which is forwarded to :func:`load_config`.
+    * Many tests under ``tests/`` build :class:`Config` instances directly
+      (see ``tests/test_*config*.py`` and ``tests/test_fhe_evolve.py``).
 """
 
 import logging
@@ -17,25 +49,70 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 import dacite
 import yaml
 
+# ``LLMInterface`` is only imported for type-checker visibility — importing
+# it eagerly would create a circular dependency between ``fhe_evolve.config``
+# and ``fhe_evolve.llm.base`` because the LLM stack itself needs ``LLMConfig``.
 if TYPE_CHECKING:
     from fhe_evolve.llm.base import LLMInterface
 
+# Module-level logger.  All log lines emitted from this file flow through
+# the standard ``logging`` machinery so the controller can capture them in
+# the run's log directory.
 logger = logging.getLogger(__name__)
 
 
+# Regex for the ``${VAR_NAME}`` syntax used to indirect API keys through
+# environment variables.  The pattern intentionally requires the *entire*
+# string to be a single placeholder (no partial substitution / no chaining).
 _ENV_VAR_PATTERN = re.compile(r"^\$\{([^}]+)\}$")
 
 
 def _resolve_env_var(value: Optional[str]) -> Optional[str]:
-    """Resolve ${VAR} environment variable reference in a string value."""
+    """Resolve a ``${VAR}`` environment-variable reference.
+
+    The function is a tiny security/ergonomics helper used so users can
+    keep secrets out of YAML files: writing ``api_key: "${OPENAI_API_KEY}"``
+    causes the runtime to substitute the literal value of the
+    ``OPENAI_API_KEY`` environment variable at load time.
+
+    Behaviour matrix:
+        * ``value is None``                                   -> returns ``None``
+        * ``value`` does not match ``^\\$\\{NAME\\}$`` exactly -> returned verbatim
+        * ``value`` matches but ``os.environ`` lacks the var  -> raises ``ValueError``
+        * otherwise                                            -> returns the env-var value
+
+    Args:
+        value: Raw string from the parsed YAML/dict, or ``None``.
+
+    Returns:
+        The resolved string, the original string, or ``None`` (see matrix
+        above).
+
+    Raises:
+        ValueError: If ``value`` is a ``${VAR}`` placeholder and ``VAR`` is
+            not set in ``os.environ``.
+
+    Called by:
+        * :meth:`LLMModelConfig.__post_init__` — applies to ``api_key``.
+        * ``tests/test_api_key_from_env.py`` — direct unit-test calls.
+
+    Calls:
+        * :func:`re.Pattern.match` (compiled at module load).
+        * :func:`os.environ.get`.
+    """
+    # Preserve None so callers can keep using truthy/None checks downstream.
     if value is None:
         return None
     match = _ENV_VAR_PATTERN.match(value)
     if not match:
+        # Not a placeholder — caller passed a literal secret or a normal
+        # string field; just hand it back untouched.
         return value
     var_name = match.group(1)
     env_value = os.environ.get(var_name)
     if env_value is None:
+        # Hard-fail rather than silently leaking ``None`` into the LLM
+        # client where it would yield a confusing 401 later.
         raise ValueError(f"Environment variable {var_name} is not set")
     logger.debug("Resolved environment variable reference | variable=%s", var_name)
     return env_value
@@ -43,7 +120,26 @@ def _resolve_env_var(value: Optional[str]) -> Optional[str]:
 
 @dataclass
 class LLMRandomSemanticsToolConfig:
-    """Configuration for the random semantics verification tool."""
+    """Configuration for the random-semantics verification tool.
+
+    The "random semantics" tool is a mutation-time agentic verifier that
+    plugs random integer assignments into both the parent and child
+    expressions and checks that they evaluate to the same value.  It is
+    one of two tools the LLM can call mid-generation (the other being
+    syntax/type checking).  These settings control how aggressive that
+    sampling is.
+
+    Attributes:
+        enabled: Master on/off switch for the random-semantics tool.
+        trials: Number of random test cases generated per invocation.
+            Higher = stronger empirical equivalence check but more CPU.
+        min_value: Minimum random integer assigned to free variables.
+        max_value: Maximum random integer assigned to free variables.
+        max_failures_reported: Cap on how many counter-examples are echoed
+            back to the LLM (keeps the prompt budget bounded).
+        default_min_pass_rate: Fraction of trials that must pass for the
+            mutation to be accepted; ``1.0`` means strict equivalence.
+    """
 
     enabled: bool = True
     trials: int = 24
@@ -55,7 +151,28 @@ class LLMRandomSemanticsToolConfig:
 
 @dataclass
 class LLMToolsConfig:
-    """Configuration for mutation-time tool-calling (agentic verification)."""
+    """Configuration for mutation-time tool-calling (agentic verification).
+
+    Wraps the suite of self-verification tools the LLM can invoke while
+    drafting a mutation.  Tools provide compile/runtime feedback before
+    the candidate ever reaches the evaluator, raising the success rate of
+    each LLM call.
+
+    Attributes:
+        enabled: Master switch — disables every tool when ``False``.
+        max_tool_rounds: Maximum number of tool-call rounds per LLM
+            generation; prevents runaway loops.
+        tool_call_timeout: Per-tool timeout in seconds (``None`` = no cap).
+        fail_open: When ``True``, on a tool-related failure the system
+            retries without tools rather than aborting.  Default ``False``
+            preserves correctness over throughput.
+        syntax_tool_enabled: Toggle for the parse + type-check + variable
+            safety tool.
+        random_semantics_tool_enabled: Toggle for randomized equivalence
+            testing.
+        random_semantics: Nested config controlling the random-semantics
+            tool's sampling parameters.
+    """
 
     enabled: bool = True
     max_tool_rounds: int = 3
@@ -70,7 +187,43 @@ class LLMToolsConfig:
 
 @dataclass
 class LLMModelConfig:
-    """Configuration for a single LLM model"""
+    """Configuration for a single LLM model.
+
+    One :class:`LLMModelConfig` describes a single model endpoint that the
+    ensemble can sample.  Multiple instances live inside :class:`LLMConfig`
+    (``models`` for mutation, ``evaluator_models`` for evaluator/reflection
+    calls) and are randomly sampled with weights at each generation.
+
+    Attributes:
+        api_base: Base URL of the OpenAI-compatible HTTP endpoint.
+            Inherits from the parent :class:`LLMConfig` if unset.
+        api_key: API token.  ``${VAR}`` placeholders are resolved against
+            ``os.environ`` in :meth:`__post_init__`.
+        name: Provider-specific model identifier (e.g. ``"gpt-4o-mini"``,
+            ``"gemini-2.0-flash"``).
+        init_client: Optional callable injection point used by tests / custom
+            transports to override the default HTTP client.
+        weight: Ensemble sampling weight; relative to siblings in
+            ``models``/``evaluator_models``.  ``1.0`` = uniform when alone.
+        system_message: Per-model system prompt override.  Falls back to
+            ``LLMConfig.system_message`` if ``None``.
+        temperature: Sampling temperature (``0.0``-``2.0``); ``None`` =
+            inherit.
+        top_p: Nucleus sampling threshold; ``None`` = inherit.
+        max_tokens: Max generation tokens for completions.
+        timeout: HTTP request timeout in seconds.
+        retries: Number of retries on transient failures.
+        retry_delay: Seconds slept between retries.
+        random_seed: Provider-side determinism seed (e.g. OpenAI's
+            ``seed``); ``None`` = unseeded.
+        reasoning_effort: Optional ``"low"``/``"medium"``/``"high"`` knob
+            for reasoning models (e.g. o-series); ``None`` if unsupported.
+        manual_mode: When ``True``, route requests through a file-system
+            queue instead of an HTTP API (used for human-in-the-loop runs
+            and offline LLM proxies).
+        _manual_queue_dir: Internal — directory path used by manual mode.
+            Underscored to mark it as not user-facing.
+    """
 
     api_base: str = None
     api_key: Optional[str] = None
@@ -90,12 +243,67 @@ class LLMModelConfig:
     _manual_queue_dir: Optional[str] = None
 
     def __post_init__(self):
+        """Resolve ``${VAR}`` env-var placeholders in ``api_key``.
+
+        Runs automatically after dataclass construction.  No-ops for keys
+        that are literal strings or ``None``.
+
+        Called by:
+            * Python dataclass machinery — fires once per construction.
+            * :meth:`LLMConfig.__post_init__` (via ``super().__post_init__``)
+              for the top-level :class:`LLMConfig` instance.
+
+        Calls:
+            :func:`_resolve_env_var`.
+        """
         self.api_key = _resolve_env_var(self.api_key)
 
 
 @dataclass
 class LLMConfig(LLMModelConfig):
-    """Configuration for LLM models"""
+    """Top-level LLM configuration aggregating ensemble + tools.
+
+    Inherits from :class:`LLMModelConfig` because the top-level block
+    doubles as a "default" model spec — fields like ``temperature`` and
+    ``max_tokens`` set here propagate down to children that left those
+    fields ``None``.
+
+    Two pools of models are tracked:
+
+    * ``models`` — sampled at mutation time to draft new programs.
+    * ``evaluator_models`` — used for LLM-judge / reflection calls
+      (defaults to a copy of ``models`` if not specified).
+
+    For a tiny YAML, two convenience aliases are accepted:
+
+    * ``primary_model`` (+ ``primary_model_weight``)
+    * ``secondary_model`` (+ ``secondary_model_weight``)
+
+    These are expanded into ``LLMModelConfig`` entries inside the
+    ``models`` list during ``__post_init__``.
+
+    Attributes:
+        api_base: Default endpoint URL for child models that lack one.
+        system_message: Default system prompt; the controller usually
+            overrides this with :class:`PromptConfig.system_message`.
+        temperature: Default sampling temperature (``0.7``).
+        top_p: Default nucleus-sampling threshold (``None`` = unset).
+        max_tokens: Default token cap.
+        timeout: Default HTTP timeout (seconds).
+        retries: Default retry count for transient failures.
+        retry_delay: Default seconds slept between retries.
+        models: Ensemble used to draft mutations.
+        evaluator_models: Ensemble used for evaluator/reflection calls.
+        primary_model: Convenience alias — name of the dominant model.
+        primary_model_weight: Sampling weight for ``primary_model``.
+        secondary_model: Convenience alias — name of the fallback model.
+        secondary_model_weight: Sampling weight for ``secondary_model``;
+            zero (and not-None) means *do not* register it.
+        reasoning_effort: Default reasoning-effort for reasoning models.
+        manual_mode: If ``True``, route every model through the manual
+            (file-queue) transport.
+        tools: Mutation-time tool-calling configuration.
+    """
 
     api_base: str = "https://api.openai.com/v1"
     system_message: Optional[str] = "system_message"
@@ -116,12 +324,42 @@ class LLMConfig(LLMModelConfig):
     tools: LLMToolsConfig = field(default_factory=LLMToolsConfig)
 
     def __post_init__(self):
+        """Expand primary/secondary aliases and propagate shared defaults.
+
+        Steps:
+            1. Run :meth:`LLMModelConfig.__post_init__` to resolve
+               ``${VAR}`` in ``api_key``.
+            2. Expand ``primary_model`` / ``secondary_model`` aliases into
+               ``models`` entries (skipping zero-weighted secondaries).
+            3. Validate that *some* model exists if any alias was set.
+            4. Default ``evaluator_models`` to a copy of ``models``.
+            5. Push shared defaults (api_base, temperature, ...) into every
+               child whose field is still ``None`` via
+               :meth:`update_model_params`.
+
+        Raises:
+            ValueError: If aliases were given but none produced a model
+                entry (e.g. only weights without names).
+
+        Called by:
+            * Dataclass machinery on construction.
+            * :class:`Config.from_dict` indirectly through ``dacite``.
+
+        Calls:
+            * :meth:`LLMModelConfig.__post_init__` (super).
+            * :meth:`update_model_params`.
+        """
         super().__post_init__()
+        # Alias expansion: ``primary_model: "gpt-4"`` becomes a single
+        # ``LLMModelConfig(name="gpt-4", weight=primary_model_weight or 1.0)``
+        # appended to ``models``.  This keeps simple YAMLs concise.
         if self.primary_model:
             self.models.append(
                 LLMModelConfig(name=self.primary_model, weight=self.primary_model_weight or 1.0)
             )
         if self.secondary_model:
+            # An explicit ``secondary_model_weight: 0`` disables the
+            # secondary entirely (handy for ablations).
             if self.secondary_model_weight is None or self.secondary_model_weight > 0:
                 self.models.append(
                     LLMModelConfig(
@@ -129,12 +367,21 @@ class LLMConfig(LLMModelConfig):
                         weight=self.secondary_model_weight if self.secondary_model_weight is not None else 0.2,
                     )
                 )
+        # If the user supplied alias-related fields but the resulting list
+        # is empty, fail fast — silent fall-through would later surface as
+        # a confusing "no models" error deep inside the ensemble.
         if (
             self.primary_model or self.secondary_model or self.primary_model_weight or self.secondary_model_weight
         ) and not self.models:
             raise ValueError("No LLM models configured.")
+        # Default ``evaluator_models`` mirror ``models`` so configs that
+        # don't care about a separate judge pool just work.
         if not self.evaluator_models:
             self.evaluator_models = self.models.copy()
+        # Build the shared-defaults dict pushed into children.  Note:
+        # ``manual_mode`` is included here but omitted from
+        # :meth:`rebuild_models` (CLI overrides should not flip the
+        # transport).
         shared_config = {
             "api_base": self.api_base, "api_key": self.api_key,
             "temperature": self.temperature, "top_p": self.top_p,
@@ -146,12 +393,56 @@ class LLMConfig(LLMModelConfig):
         self.update_model_params(shared_config)
 
     def update_model_params(self, args: Dict[str, Any], overwrite: bool = False) -> None:
+        """Propagate shared parameters into every nested model config.
+
+        Iterates over the union ``models + evaluator_models`` and sets the
+        given keys on each ``LLMModelConfig`` instance.  By default only
+        fills in *missing* values (``None``); pass ``overwrite=True`` to
+        force-override.
+
+        Args:
+            args: Mapping of attribute name to value.
+            overwrite: If ``True``, replace existing values; otherwise
+                leave non-``None`` fields untouched.
+
+        Returns:
+            None — mutates the model instances in place.
+
+        Called by:
+            * :meth:`LLMConfig.__post_init__`.
+            * :meth:`LLMConfig.rebuild_models`.
+            * :func:`load_config` (for ``api_key``/``api_base``/system_message
+              defaults from environment and prompt config).
+
+        Calls:
+            * Built-in ``getattr`` / ``setattr``.
+        """
         for model in self.models + self.evaluator_models:
             for key, value in args.items():
                 if overwrite or getattr(model, key, None) is None:
                     setattr(model, key, value)
 
     def rebuild_models(self) -> None:
+        """Discard ``models``/``evaluator_models`` and rebuild from aliases.
+
+        Used by the CLI when ``--model``/``--secondary-model`` flags are
+        passed: those flags overwrite ``primary_model`` /
+        ``secondary_model`` then call this method to regenerate the
+        ensemble lists from scratch.  Differs from :meth:`__post_init__`
+        in that it skips ``manual_mode`` propagation (the CLI doesn't
+        change transports).
+
+        Returns:
+            None — mutates ``self`` in place.
+
+        Called by:
+            * :func:`fhe_evolve.cli` when ``--model`` is supplied.
+            * Many tests under ``tests/test_cli_model_override.py``.
+
+        Calls:
+            * :meth:`update_model_params`.
+        """
+        # Wipe both pools so previous entries don't linger.
         self.models = []
         self.evaluator_models = []
         if self.primary_model:
@@ -161,6 +452,8 @@ class LLMConfig(LLMModelConfig):
                 name=self.secondary_model,
                 weight=self.secondary_model_weight if self.secondary_model_weight is not None else 0.2,
             ))
+        # Mirror ``models`` into ``evaluator_models`` if the user didn't
+        # specify a separate judge pool.
         if not self.evaluator_models:
             self.evaluator_models = self.models.copy()
         shared = {
@@ -175,7 +468,48 @@ class LLMConfig(LLMModelConfig):
 
 @dataclass
 class PromptConfig:
-    """Configuration for prompt generation"""
+    """Configuration for prompt generation.
+
+    The prompt layer assembles the LLM context window from templates +
+    program samples drawn from the database.  This dataclass controls
+    *which* templates, *how many* samples of each kind, and
+    *post-processing* such as stochastic phrase substitution.
+
+    Attributes:
+        template_dir: Directory holding ``.txt`` / ``.json`` templates.
+            Resolved relative to the YAML file's directory by
+            :meth:`Config.from_yaml`.  ``None`` falls back to built-in
+            defaults.
+        system_message: System prompt used for mutation calls.
+        evaluator_system_message: System prompt used for evaluator/LLM
+            judge calls.
+        num_top_programs: How many top-fitness programs to include in the
+            "good examples" section of the prompt.
+        num_diverse_programs: How many MAP-Elites diverse programs to
+            include in the "structurally different examples" section.
+        use_template_stochasticity: When ``True``, randomly pick from
+            ``template_variations`` to vary the prompt across calls.
+        template_variations: Map of slot name -> list of phrase
+            alternatives sampled when ``use_template_stochasticity``.
+        include_artifacts: Whether evaluator artifacts (logs, IR, etc.)
+            are injected into prompts.
+        max_artifact_bytes: Hard cap on artifact bytes in the prompt;
+            larger artifacts are truncated.
+        artifact_security_filter: When ``True``, scrub artifacts for
+            secrets / paths before inclusion.
+        suggest_simplification_after_chars: If a program exceeds this
+            many characters, the prompt nudges the LLM toward simpler
+            forms.  ``None`` disables.
+        include_changes_under_chars: Threshold below which a "diff
+            summary" is shown alongside the new program.  ``None``
+            disables.
+        concise_implementation_max_lines: Threshold tagging programs as
+            "concise" in prompt metadata.
+        comprehensive_implementation_min_lines: Threshold tagging
+            programs as "comprehensive" in prompt metadata.
+        mode_slot_counts: Per-mode slot table — see attribute comment
+            below for the full schema.
+    """
 
     template_dir: Optional[str] = None
     system_message: str = "system_message"
@@ -191,15 +525,31 @@ class PromptConfig:
     include_changes_under_chars: Optional[int] = 100
     concise_implementation_max_lines: Optional[int] = 10
     comprehensive_implementation_min_lines: Optional[int] = 50
-    code_length_threshold: Optional[int] = None  # deprecated
 
-    # --- Large-codebase support: represent programs as compact change
-    # descriptions instead of full code. Requires ``diff_based_evolution``
-    # at the top level so the LLM pipeline emits diffs rather than full
-    # rewrites; see Config.__post_init__ for the validation.
-    programs_as_changes_description: bool = False
-    system_message_changes_description: Optional[str] = None
-    initial_changes_description: str = ""
+    # --- Mode-aware prompt slot tables (3d + crossover redesign) ---------
+    # Per-mode counts for ``top``/``diverse``/``inspirations``/``failed``
+    # slots. Mode names match the four-way dispatch from
+    # :meth:`AdaptiveController.select_mode` (``exploit`` /
+    # ``crossover_exploit`` / ``explore`` / ``crossover_explore``).
+    # When the worker supplies ``mode=...`` to the rendering layer the
+    # slot counts here override ``num_top_programs`` /
+    # ``num_diverse_programs`` for that render.
+    #
+    # Defaults reflect the explore/exploit dial:
+    #   * exploit  → top-heavy, very little diverse, many failed children
+    #     (the LLM is refining, so it needs detailed avoidance signal)
+    #   * explore  → diverse-heavy, fewer top, fewer failed children
+    #     (the LLM should jump basins, not patch the current one)
+    #
+    # Crossover variants share the slot table of their base mode but the
+    # rendering path collapses ``inspirations`` to at most 2 since the
+    # second parent already provides structural diversity in the prompt.
+    mode_slot_counts: Dict[str, Dict[str, int]] = field(
+        default_factory=lambda: {
+            "exploit": {"top": 5, "diverse": 1, "inspirations": 2, "failed": 3},
+            "explore": {"top": 2, "diverse": 3, "inspirations": 4, "failed": 1},
+        }
+    )
 
 
 @dataclass
@@ -229,6 +579,28 @@ class DatabaseConfig:
     Post-hoc filters (deployment-time, not archive-time):
       - ``post_filters`` is a placeholder dict for future criteria such as
         ``num_distinct_rotation_amounts <= K`` or ``expression_depth <= D``.
+
+    Attributes:
+        db_path: Filesystem path for persistent SQLite storage; ``None``
+            (with ``in_memory=True``) keeps everything ephemeral.
+        in_memory: When ``True``, database lives only in RAM (faster but
+            no checkpoints).
+        log_prompts: When ``True``, every LLM prompt/response is recorded
+            to disk for audit & debugging.
+        population_size: Total number of programs retained across all
+            islands (oldest evicted when exceeded).
+        archive_size: Maximum number of cells in the global MAP-Elites
+            archive.
+        num_islands: Number of parallel sub-populations (island model).
+            Higher = more diversity, slower convergence.
+        elite_selection_ratio: Fraction of selections drawn from elites
+            (top archive cells).
+        exploration_ratio: Fraction of selections drawn at random
+            (exploration tier).
+        exploitation_ratio: Fraction of selections drawn from current
+            top-performers within an island.
+        diversity_metric: Metric for diversity ranking; fixed to
+            ``"edit_distance"`` in v2.
     """
 
     db_path: Optional[str] = None
@@ -269,15 +641,35 @@ class DatabaseConfig:
     # --- Post-hoc deployment-time filters (empty for now) ---
     post_filters: Dict[str, Any] = field(default_factory=dict)
 
+    # Number of bins per feature dimension.  Either a single int applied
+    # to every dimension, or a dict mapping dimension name -> bin count
+    # for non-uniform discretisation.  More bins = finer-grained archive
+    # cells but harder to fill.
     feature_bins: Union[int, Dict[str, int]] = 10
+    # Sample size used by edit-distance diversity calculations against
+    # the reference set (cap on per-call O(N*M) work).
     diversity_reference_size: int = 20
+    # Migration cadence (in generations) between islands; lower = more
+    # cross-pollination, higher = more independent evolution.
     migration_interval: int = 50
+    # Fraction of an island's top programs migrated each interval.
     migration_rate: float = 0.1
+    # Seed for deterministic island assignment + sampling (``None`` =
+    # OS entropy).  Falls back to top-level ``Config.random_seed``.
     random_seed: Optional[int] = 42
+    # Base directory for artifact storage (logs, IR dumps, traces).
+    # ``None`` = derive from log_dir / db_path.
     artifacts_base_path: Optional[str] = None
+    # Inline-vs-file threshold for artifact persistence: payloads under
+    # this size are stored inline in the DB row, larger ones spill to
+    # ``artifacts_base_path`` to keep the SQLite file lean.
     artifact_size_threshold: int = 32 * 1024
+    # Whether to garbage-collect old artifacts during checkpoints.
     cleanup_old_artifacts: bool = True
+    # Retention horizon (days) before old artifacts are eligible for GC.
     artifact_retention_days: int = 30
+    # Cap on artifacts retained per snapshot file (prevents runaway
+    # disk usage on long runs).  ``None`` = unbounded.
     max_snapshot_artifacts: Optional[int] = 100
     # Hash-based deduplication (replaces embedding-based novelty)
     dedup_enabled: bool = True
@@ -293,7 +685,32 @@ class DatabaseConfig:
 
 @dataclass
 class EvaluatorConfig:
-    """Configuration for program evaluation"""
+    """Configuration for program evaluation.
+
+    The evaluator runs candidate VecLang programs through the FHE metric
+    pipeline (mul-depth, weighted-cost, vectorization ratio, ...).  This
+    config governs *resource budgets* and *staging behaviour* but **not**
+    the metric definitions themselves (those live in
+    ``fhe_evolve.utils.metric``).
+
+    Attributes:
+        timeout: Per-program evaluation timeout in seconds.
+        max_retries: Number of retries on transient evaluator errors
+            (e.g. flaky subprocess crashes).
+        memory_limit_mb: Optional RSS cap per evaluation worker.
+        cpu_limit: Optional fractional CPU cap (e.g. ``1.5`` cores).
+        cascade_evaluation: Enable progressive (cheap-first) evaluation
+            stages with early-exit on threshold failures.
+        cascade_thresholds: Per-stage pass thresholds; programs scoring
+            below the threshold for stage *i* are dropped before stage
+            *i+1*.
+        parallel_evaluations: Number of evaluator workers (process pool).
+        distributed: Reserved — multi-host evaluation.  Currently a no-op.
+        enable_artifacts: Whether to persist evaluator artifacts (IR
+            dumps, traces) to disk.
+        max_artifact_storage: Total disk budget (bytes) for evaluator
+            artifacts.  When exceeded, oldest artifacts are GC'd.
+    """
 
     timeout: int = 300
     max_retries: int = 3
@@ -303,15 +720,46 @@ class EvaluatorConfig:
     cascade_thresholds: List[float] = field(default_factory=lambda: [0.5, 0.75, 0.9])
     parallel_evaluations: int = 1
     distributed: bool = False
-    use_llm_feedback: bool = False
-    llm_feedback_weight: float = 0.1
     enable_artifacts: bool = True
     max_artifact_storage: int = 100 * 1024 * 1024
+
+    def __post_init__(self) -> None:
+        # Surface incoherent cascade configs at config-load time rather
+        # than waiting until the evaluator module is loaded inside a
+        # worker process. The deeper check (whether the evaluator file
+        # actually defines ``evaluate_stage1/2/3``) still happens in
+        # :meth:`Evaluator._validate_evaluator_module` — that one needs
+        # the live module — but the field-level mismatch can be caught
+        # earlier here.
+        if self.cascade_evaluation and not self.cascade_thresholds:
+            logger.warning(
+                "EvaluatorConfig: cascade_evaluation=True but "
+                "cascade_thresholds is empty. The cascade will degenerate "
+                "to a single direct evaluation. Set cascade_evaluation=False "
+                "or supply at least one threshold."
+            )
 
 
 @dataclass
 class EvolutionTraceConfig:
-    """Configuration for evolution trace logging"""
+    """Configuration for evolution trace logging.
+
+    The trace is a structured per-iteration log capturing parent/child
+    pairs, fitness deltas, and (optionally) raw code & prompts.  Used for
+    post-hoc analysis, plotting, and reproducibility.
+
+    Attributes:
+        enabled: Master on/off for trace emission.
+        format: Output format; currently only ``"jsonl"`` is supported.
+        include_code: When ``True``, embed parent + child VecLang
+            expressions in each trace record (significantly larger files).
+        include_prompts: When ``True``, embed the full LLM prompt that
+            produced each child.
+        output_path: File path for the trace stream.  ``None`` defaults
+            to a path under ``log_dir``.
+        buffer_size: Number of records buffered before flushing to disk.
+        compress: When ``True``, gzip the trace file.
+    """
 
     enabled: bool = False
     format: str = "jsonl"
@@ -324,7 +772,77 @@ class EvolutionTraceConfig:
 
 @dataclass
 class AdaptiveEvolutionConfig:
-    """Configuration for adaptive evolution mechanisms (AdaEvolve + ShinkaEvolve)."""
+    """Configuration for adaptive evolution mechanisms (AdaEvolve + ShinkaEvolve).
+
+    Three layered adaptive loops drive evolution:
+
+    1. **Exploration intensity** — a moving-average over recent fitness
+       gain modulates ``mode_intensity`` between ``i_min`` (full exploit)
+       and ``i_max`` (full explore).  Drives the explore/exploit dial in
+       :class:`PromptConfig.mode_slot_counts`.
+    2. **UCB island selection** — Upper-Confidence-Bound bandit picks
+       which island to mutate next; ``ucb_c`` is the exploration
+       coefficient.
+    3. **Meta-guidance** — over a sliding window of recent improvements,
+       the controller mines patterns and feeds hints back into prompts.
+
+    On top of these, three orthogonal mechanisms:
+
+    * **Reflexion-style retry** on parse/type failures
+      (``max_retries_on_parse_fail``).
+    * **Adaptive temperature** tied to the exploration intensity
+      (``temp_min``..``temp_max``).
+    * **ShinkaEvolve offspring penalty** — reduces selection probability
+      of programs already heavily reproduced.
+
+    Attributes:
+        enabled: Master switch for adaptive mechanisms.
+        i_min: Minimum exploration probability (full exploit).
+        i_max: Maximum exploration probability (full explore).
+        rho: EMA decay for tracking recent improvement rate.
+        epsilon: Small constant added to denominators for numeric safety.
+        ucb_c: UCB1 exploration coefficient (``sqrt(2)`` is canonical).
+        stagnation_spawn_threshold: Below this gain rate, dynamically
+            spawn a new island (capped by ``max_islands``).
+        max_islands: Hard cap on island count.
+        meta_stagnation_threshold: Below this rate, meta-hints are
+            injected into prompts.
+        meta_pattern_window: Sliding window length (iterations) used by
+            meta pattern miner.
+        max_meta_hints: Cap on hints emitted per prompt.
+        max_retries_on_parse_fail: Reflexion-style retry budget when an
+            LLM mutation fails to parse.
+        temp_min: Lower bound of adaptive temperature.
+        temp_max: Upper bound of adaptive temperature.
+        offspring_penalty_enabled: Toggle ShinkaEvolve penalty (1/(1+offspring_count)).
+        beta_base: Base coefficient for the quality-distribution sharpness
+            and time-score weighting. Effective β = ``beta_base * alpha``,
+            so exploit (α≈1) sharpens preference for high-quality programs
+            and explore (α≈0) flattens it. Also drives the time-score
+            penalty ``exp(-beta_base * alpha * log_t_norm)``.
+        n_candidates_max: Upper bound on the number of children generated
+            per iteration. Effective N = ``round(1 + (1 - alpha) * (n_candidates_max - 1))``,
+            so exploit (α≈1) collapses to a single focused candidate and
+            explore (α≈0) fans out to ``n_candidates_max`` parallel
+            candidates from the same parent.
+        reflection_enabled: Enable LLM-judge reflection on improvements.
+        reflection_timeout: Per-call reflection timeout (seconds).
+        reflection_min_delta: Minimum fitness improvement to trigger a
+            reflection call.
+        reflection_max_per_window: Rate limit on reflection calls per
+            ``meta_pattern_window``.
+        stagnation_diagnosis_enabled: Phase-2 break-basin gate.  See
+            attribute comment below for the full mechanism.
+        stagnation_threshold: Iterations of no improvement before
+            diagnosis fires.
+        break_basin_window: Iterations spent in break-basin mode after
+            diagnosis.
+        stagnation_diagnosis_cooldown: Iterations of cool-down before a
+            new diagnosis can fire.
+        stagnation_diagnosis_timeout: Per-diagnosis LLM-call timeout.
+        stagnation_diagnosis_max_tokens: Max tokens for the diagnosis
+            response (kept small — metrics only).
+    """
 
     enabled: bool = True
 
@@ -344,9 +862,6 @@ class AdaptiveEvolutionConfig:
     meta_pattern_window: int = 50
     max_meta_hints: int = 3
 
-    # Crossover
-    crossover_probability: float = 0.15
-
     # Retry on parse/type failures
     max_retries_on_parse_fail: int = 2
 
@@ -356,7 +871,11 @@ class AdaptiveEvolutionConfig:
 
     # ShinkaEvolve offspring penalty
     offspring_penalty_enabled: bool = True
-    sigmoid_lambda: float = 5.0
+
+    # Quality-scoring sharpness coefficient and N-candidates ceiling.
+    # See class docstring for the alpha-coupling formulas.
+    beta_base: float = 0.5
+    n_candidates_max: int = 4
 
     # LLM-based reflection on improvements (uses evaluator_models)
     reflection_enabled: bool = True
@@ -386,35 +905,6 @@ class AdaptiveEvolutionConfig:
 
 
 @dataclass
-class FitnessReflectionConfig:
-    """Configuration for Phase 4 fitness reflection / reward alignment.
-
-    Gate OFF by default. When ``enabled``, every ``interval`` iterations the
-    loop snapshots top programs that have both a ``combined_score`` and a
-    measured ``execution_time_ms``, asks an LLM for small deltas to the
-    adaptive weights, validates them against a held-out Spearman rank
-    correlation, and LOGS the proposal. Mid-run application is OFF by default
-    because changing weights invalidates the archive's cached scores.
-    """
-
-    enabled: bool = False
-    interval: int = 50
-    min_programs: int = 8
-    validation_fraction: float = 0.4
-    max_weight_change_fraction: float = 0.30
-    min_correlation_gain: float = 0.05
-    apply_mid_run: bool = False
-    timeout: float = 30.0
-    max_tokens: int = 800
-    # Initial (overridable) weights. Leave at defaults to match evaluate_veclang.
-    initial_mul_depth_alpha: float = 0.30
-    initial_structural_weight: float = 0.90
-    initial_time_weight: float = 0.10
-    initial_time_relative_scale: float = 0.05
-    initial_time_cv_scale: float = 0.05
-
-
-@dataclass
 class MemoryConfig:
     """Configuration for the pattern memory / agentic KB (Phase 3, v2).
 
@@ -424,9 +914,33 @@ class MemoryConfig:
          against each mutation's parent at mutation time.
       3. Injects matched patterns into the mutation prompt via the
          ``applicable_patterns`` section.
-      4. Extracts candidate new patterns from high-scoring children (score
-         ``>= extraction_min_score``) and writes them to ``kb_path/extractions/``
-         for manual review before promotion.
+      4. Extracts candidate new patterns from children producing notable
+         MOQD-score gains (relative HV delta ``>= extraction_min_moqd_delta``)
+         and writes them to ``kb_path/extractions/`` for manual review
+         before promotion.
+
+    Attributes:
+        enabled: Master switch for the pattern-memory subsystem.
+        kb_path: Directory containing ``patterns/`` + ``extractions/`` +
+            ``index.json``.  Relative paths resolved against the YAML
+            file's directory.
+        match_top_k: Number of top matched patterns to inject into prompts.
+        match_threshold: Minimum match score (``0.0``-``1.0``) to count
+            as a hit.
+        match_keyword_weight: Weight assigned to keyword-overlap signals
+            in the composite match score.
+        match_regex_weight: Weight assigned to regex-pattern signals
+            in the composite match score (``+ keyword_weight = 1.0``).
+        extraction_enabled: Toggle LLM-based pattern extraction from
+            successful children.
+        extraction_min_moqd_delta: Relative HV improvement threshold for
+            triggering an extraction call.
+        extraction_max_per_window: Rate limit on extraction calls per
+            meta-pattern window (avoids LLM cost blow-ups).
+        extraction_timeout: Per-call extraction timeout (seconds).
+        extraction_max_tokens: Token cap on extraction response.
+        seed_initial_population: When ``True``, seed the initial
+            population with pattern templates from the KB.
     """
 
     enabled: bool = False
@@ -440,7 +954,7 @@ class MemoryConfig:
     match_regex_weight: float = 0.4
     # Extraction (LLM-based, writes to extractions/ pending review)
     extraction_enabled: bool = False
-    extraction_min_score: float = 85.0
+    extraction_min_moqd_delta: float = 0.02
     extraction_max_per_window: int = 3
     extraction_timeout: float = 45.0
     extraction_max_tokens: int = 1200
@@ -455,6 +969,44 @@ class Config:
     - Always full-expression generation (no diffs).
     - Pluggable *expression_validator_module*.
     - Default language is 'veclang', file_suffix is '.vec'.
+
+    The ``Config`` object is the single value passed to every major
+    subsystem (controller, database, evaluator, prompt sampler).  It
+    therefore acts as the contract surface between the YAML/CLI layer
+    and the runtime.
+
+    Attributes:
+        max_iterations: Total generations to run before clean exit.
+        checkpoint_interval: Iterations between database checkpoints.
+        log_level: Standard ``logging`` level name (``"DEBUG"``,
+            ``"INFO"``, ``"WARNING"``, ``"ERROR"``).
+        log_dir: Directory for log output; ``None`` defers to default
+            handlers.
+        random_seed: Seed for global RNGs; ``None`` = OS entropy.
+            Propagated to ``database.random_seed`` if that is unset.
+        language: Identifier for the target DSL — selects prompt
+            templates and validator.  Default ``"veclang"``.
+        file_suffix: File extension used for serialised programs
+            (``".vec"`` for VecLang).
+        llm: Nested LLM configuration.
+        prompt: Nested prompt configuration.
+        database: Nested database / archive configuration.
+        evaluator: Nested evaluator configuration.
+        evolution_trace: Nested trace-logging configuration.
+        adaptive: Nested adaptive-evolution configuration.
+        memory: Nested pattern-memory configuration.
+        max_expression_length: Hard cap on expression character length;
+            longer mutations are rejected outright.
+        expression_validator_module: Optional Python file path supplying
+            a custom validator.  Resolved relative to the YAML file's
+            directory by :meth:`from_yaml`.
+        early_stopping_patience: MOQD plateau length before halt.
+            ``None`` or non-positive disables early stopping.
+        convergence_threshold: Relative MOQD-delta threshold below which
+            an iteration counts toward the patience window.
+        max_tasks_per_child: Multiprocessing knob — recycle a worker
+            after this many tasks (helps mitigate memory leaks in C
+            extensions).  ``None`` disables recycling.
     """
 
     max_iterations: int = 10000
@@ -472,9 +1024,6 @@ class Config:
     evolution_trace: EvolutionTraceConfig = field(default_factory=EvolutionTraceConfig)
     adaptive: AdaptiveEvolutionConfig = field(default_factory=AdaptiveEvolutionConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
-    fitness_reflection: FitnessReflectionConfig = field(
-        default_factory=FitnessReflectionConfig
-    )
 
     # Expression length limit
     max_expression_length: int = 50000
@@ -483,48 +1032,68 @@ class Config:
     expression_validator_module: Optional[str] = None
 
     # Early stopping settings
+    # Early stopping based on MOQD-score plateau. ``early_stopping_patience``
+    # is the number of consecutive iterations with relative MOQD delta below
+    # ``convergence_threshold`` before the run halts. ``None`` disables it,
+    # ``0`` is treated as disabled (any non-positive patience).
     early_stopping_patience: Optional[int] = None
     convergence_threshold: float = 0.001
-    early_stopping_metric: str = "combined_score"
 
     # Parallel controller settings
     max_tasks_per_child: Optional[int] = None
 
-    # Large-codebase support: enables diff-style program representation so
-    # the LLM pipeline can emit compact change descriptions rather than
-    # full rewrites. Required by
-    # ``PromptConfig.programs_as_changes_description``.
-    diff_based_evolution: bool = False
-
-    def __post_init__(self) -> None:
-        # Cross-field validation: ``programs_as_changes_description`` is only
-        # coherent when the pipeline is emitting diffs — otherwise the
-        # prompt flag promises a representation the rest of the system
-        # cannot produce. Raise loudly so bad configs fail fast at load
-        # time rather than silently generating wrong prompts.
-        if (
-            getattr(self.prompt, "programs_as_changes_description", False)
-            and not self.diff_based_evolution
-        ):
-            raise ValueError(
-                "prompt.programs_as_changes_description=True requires "
-                "diff_based_evolution=True at the top level; otherwise the "
-                "pipeline cannot produce change descriptions."
-            )
-
     @classmethod
     def from_yaml(cls, path: Union[str, Path]) -> "Config":
+        """Load and hydrate a :class:`Config` from a YAML file.
+
+        Reads the YAML, delegates dataclass hydration to :meth:`from_dict`,
+        and then resolves a few path-style fields relative to the YAML
+        file's directory so configs can use short relative paths.
+
+        Path fields normalised here:
+            * ``prompt.template_dir``
+            * ``expression_validator_module``
+            * ``memory.kb_path``
+
+        Args:
+            path: Filesystem path to the YAML configuration.
+
+        Returns:
+            Fully constructed :class:`Config` instance with absolute paths.
+
+        Raises:
+            FileNotFoundError: If ``path`` does not exist.
+            yaml.YAMLError: If the YAML payload is malformed.
+            ValueError: Propagated from :meth:`LLMConfig.__post_init__` /
+                :func:`_resolve_env_var` when env vars are missing.
+
+        Called by:
+            * :func:`load_config`.
+            * Tests under ``tests/test_valid_configs.py``,
+              ``tests/test_template_dir_resolution.py``, etc.
+
+        Calls:
+            * :func:`yaml.safe_load`.
+            * :meth:`from_dict`.
+            * :class:`pathlib.Path` arithmetic for path resolution.
+        """
         config_path = Path(path).resolve()
         logger.info("Loading config from YAML | path=%s", config_path)
         with open(config_path, "r") as f:
             config_dict = yaml.safe_load(f)
         config = cls.from_dict(config_dict)
 
+        # Resolve template_dir relative to the YAML file so users can
+        # write ``template_dir: "../fhe_evolve/prompts/veclang"`` and
+        # have it work regardless of CWD.
         if config.prompt.template_dir:
             template_path = Path(config.prompt.template_dir)
             if not template_path.is_absolute():
                 config.prompt.template_dir = str((config_path.parent / template_path).resolve())
 
+        # Same trick for plugin module paths.  The loop is single-element
+        # today but kept as a tuple to make adding future plugin path
+        # fields a one-line change.
         for attr in ("expression_validator_module",):
             val = getattr(config, attr, None)
             if val:
@@ -547,7 +1116,45 @@ class Config:
 
     @classmethod
     def from_dict(cls, config_dict: Dict[str, Any]) -> "Config":
+        """Hydrate a :class:`Config` from a plain dictionary.
+
+        This is the central deserialisation routine used by both
+        :meth:`from_yaml` and programmatic API callers (see
+        ``fhe_evolve.api``).  It performs three jobs:
+
+        1. **Sanitise** ``llm.temperature`` / ``llm.top_p`` if explicitly
+           set to ``None`` (otherwise dacite would fail because the
+           field defaults are non-``None``).
+        2. **Strip deprecated fields** (top-level: ``diff_pattern``,
+           ``max_code_length``, ``metrics_module``, ``objective_module``;
+           ``database.*``: ``embedding_model``, ``similarity_threshold``,
+           ``novelty_llm``).  These are silently dropped so old YAMLs
+           keep working.
+        3. **Construct** the dataclass tree via ``dacite``, then sync the
+           database seed from the top-level seed if not given.
+
+        Args:
+            config_dict: Pre-parsed YAML dict (or hand-built mapping).
+
+        Returns:
+            Hydrated :class:`Config` instance.
+
+        Raises:
+            dacite.DaciteError: On schema mismatches that survive sanitisation.
+            ValueError: Propagated from nested ``__post_init__`` hooks.
+
+        Called by:
+            * :meth:`from_yaml`.
+            * ``fhe_evolve.api.run_fhe_evolve`` when a dict is supplied.
+
+        Calls:
+            * :func:`dacite.from_dict`.
+            * Various ``logger.info`` lines for telemetry.
+        """
         removed_legacy_fields: List[str] = []
+        # Treat explicit ``None`` for temperature/top_p as "use the
+        # default" — convenient when YAMLs build the LLM block from
+        # templates that may emit nulls.
         if "llm" in config_dict:
             if "temperature" in config_dict["llm"] and config_dict["llm"]["temperature"] is None:
                 del config_dict["llm"]["temperature"]
@@ -555,6 +1162,9 @@ class Config:
                 del config_dict["llm"]["top_p"]
 
         # Strip legacy fields that no longer apply
+        # These all date back to v1 (diff-based evolution + embedding
+        # novelty).  Keeping them around silently lets users migrate
+        # gradually without breaking on first load.
         for legacy in (
             "diff_pattern",
             "max_code_length",
@@ -570,11 +1180,19 @@ class Config:
                 removed_legacy_fields.append(f"database.{legacy_db}")
                 db.pop(legacy_db, None)
 
+        # ``dacite`` walks the nested type annotations and constructs the
+        # full dataclass tree.  ``cast=[List, Union]`` lets it coerce
+        # YAML lists into the right generic types; the forward-reference
+        # mapping shuts up the deferred ``LLMInterface`` import.
         config: Config = dacite.from_dict(
             data_class=cls,
             data=config_dict,
             config=dacite.Config(cast=[List, Union], forward_references={"LLMInterface": Any}),
         )
+        # Inherit top-level seed into the database if user left it blank.
+        # Reproducibility is best-effort but this avoids the surprising
+        # case where ``random_seed: 7`` at the top level is ignored by
+        # the archive.
         if config.database.random_seed is None and config.random_seed is not None:
             config.database.random_seed = config.random_seed
         if removed_legacy_fields:
@@ -592,19 +1210,85 @@ class Config:
         return config
 
     def to_dict(self) -> Dict[str, Any]:
+        """Recursively convert the dataclass tree into a plain dict.
+
+        Returns:
+            ``dict`` representation suitable for JSON / YAML serialisation.
+
+        Called by:
+            * :meth:`to_yaml`.
+            * Tests / external introspection tools.
+
+        Calls:
+            * :func:`dataclasses.asdict`.
+        """
         return asdict(self)
 
     def to_yaml(self, path: Union[str, Path]) -> None:
+        """Serialise this config back to a YAML file.
+
+        Args:
+            path: Output path; existing files are overwritten.
+
+        Returns:
+            None.
+
+        Called by:
+            * Tests that round-trip configs.
+            * Manual export workflows.
+
+        Calls:
+            * :meth:`to_dict`.
+            * :func:`yaml.dump`.
+        """
         with open(path, "w") as f:
             yaml.dump(self.to_dict(), f, default_flow_style=False)
 
 
 def load_config(config_path: Optional[Union[str, Path]] = None) -> Config:
-    """Load configuration from a YAML file or use defaults"""
+    """Load configuration from a YAML file or use built-in defaults.
+
+    This is the *recommended* entry point for any code that wants a
+    fully wired :class:`Config`.  When a path is supplied the file is
+    parsed via :meth:`Config.from_yaml`; otherwise a default
+    :class:`Config` is built and overlaid with two environment
+    variables:
+
+    * ``OPENAI_API_KEY`` — applied to every model lacking ``api_key``.
+    * ``OPENAI_API_BASE`` — applied to every model lacking ``api_base``;
+      defaults to ``"https://api.openai.com/v1"``.
+
+    Regardless of branch, the prompt's ``system_message`` is then
+    propagated into every model config (only filling in unset fields)
+    so the controller can rely on a non-``None`` system prompt
+    everywhere.
+
+    Args:
+        config_path: Optional path to a YAML config file.  ``None`` or a
+            non-existent path falls through to the defaults branch.
+
+    Returns:
+        Fully configured :class:`Config` instance ready for use by the
+        controller / API layer.
+
+    Called by:
+        * :mod:`fhe_evolve.cli` — main CLI entry point.
+        * :mod:`fhe_evolve.api` — programmatic ``run_fhe_evolve``.
+        * ``test_run/test_prompts.py`` and integration tests.
+
+    Calls:
+        * :meth:`Config.from_yaml`.
+        * :meth:`LLMConfig.update_model_params`.
+        * :func:`os.environ.get`, :func:`os.path.exists`.
+    """
     if config_path and os.path.exists(config_path):
         config = Config.from_yaml(config_path)
         logger.info("Using YAML config | path=%s", config_path)
     else:
+        # No path (or missing file) — build a vanilla default and overlay
+        # the two most common environment variables.  This is the path
+        # used by smoke tests and quick-start scripts that just set
+        # ``OPENAI_API_KEY`` and run.
         config = Config()
         api_key = os.environ.get("OPENAI_API_KEY")
         api_base = os.environ.get("OPENAI_API_BASE", "https://api.openai.com/v1")
@@ -615,6 +1299,10 @@ def load_config(config_path: Optional[Union[str, Path]] = None) -> Config:
             bool(api_key),
         )
 
+    # Always sync the prompt-level system_message into every nested
+    # model config (only if that model didn't override it).  This keeps
+    # the contract "every LLM call has a system prompt" trivially true
+    # in downstream code.
     config.llm.update_model_params({"system_message": config.prompt.system_message})
     logger.debug(
         "Applied shared system message to model configs | system_message=%s",

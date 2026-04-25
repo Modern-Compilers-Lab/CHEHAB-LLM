@@ -37,57 +37,34 @@ class TestProcessParallelFix(unittest.TestCase):
         self.eval_file = "dummy_evaluator.py"
         
     def test_submit_iteration_uses_sample_from_island(self):
-        """Test that _submit_iteration uses the safe sample_from_island method"""
-        
-        # Create controller
+        """Test that _submit_iteration uses sample_from_island with the
+        requested island id, not the database's current_island."""
+
         controller = ProcessParallelController(
             config=self.config,
             evaluation_file=self.eval_file,
             database=self.database
         )
-        
-        # Mock the executor
+
         controller.executor = Mock()
-        mock_future = Mock(spec=Future)
-        controller.executor.submit.return_value = mock_future
-        
-        # Spy on the database methods
-        original_sample = self.database.sample
+        controller.executor.submit.return_value = Mock(spec=Future)
+
         original_sample_from_island = self.database.sample_from_island
-        
-        sample_called = []
         sample_from_island_called = []
-        
-        def track_sample(*args, **kwargs):
-            sample_called.append((args, kwargs))
-            return original_sample(*args, **kwargs)
-        
+
         def track_sample_from_island(*args, **kwargs):
             sample_from_island_called.append((args, kwargs))
             return original_sample_from_island(*args, **kwargs)
-        
-        self.database.sample = track_sample
+
         self.database.sample_from_island = track_sample_from_island
-        
-        # Submit an iteration to island 3
-        result = controller._submit_iteration(iteration=1, island_id=3)
-        
-        # Verify sample_from_island was called with correct island
-        self.assertEqual(len(sample_from_island_called), 1, 
-                        "sample_from_island should be called exactly once")
-        
-        call_args, call_kwargs = sample_from_island_called[0]
-        self.assertIn("island_id", call_kwargs)
-        self.assertEqual(call_kwargs["island_id"], 3, 
-                        "sample_from_island should be called with island_id=3")
-        
-        # Verify the old sample method was NOT called
-        # (it might be called indirectly if island is empty, but not directly)
-        direct_sample_calls = [c for c in sample_called if "from_island" not in str(c)]
-        self.assertEqual(len(direct_sample_calls), 0,
-                        "The old sample() method should not be called directly")
-        
-        print("✅ _submit_iteration now uses safe sample_from_island method")
+
+        controller._submit_iteration(iteration=1, island_id=3)
+
+        self.assertEqual(len(sample_from_island_called), 1,
+                         "sample_from_island should be called exactly once")
+        _, call_kwargs = sample_from_island_called[0]
+        self.assertEqual(call_kwargs.get("island_id"), 3,
+                         "sample_from_island should be called with island_id=3")
     
     def test_concurrent_submissions_no_race_condition(self):
         """Test that concurrent submissions don't cause race conditions"""

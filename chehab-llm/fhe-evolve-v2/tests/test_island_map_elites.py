@@ -24,16 +24,28 @@ class TestIslandMapElites(unittest.TestCase):
         self.db = ProgramDatabase(config.database)
 
     def _create_test_program(self, program_id: str, score: float, features: list, island: int = 0) -> Program:
-        """Helper to create a test program with specific features"""
+        """Helper to create a test program with specific features.
+
+        Maps the synthetic ``score`` arg to objective metrics so that higher
+        ``score`` Pareto-dominates lower ``score`` (objectives are minimised).
+        ``features`` is bound to the MAP-Elites feature dimensions
+        ``vectorization_ratio`` and ``rotation_share``.
+        """
+        vec_ratio = features[0] if len(features) > 0 else 0.0
+        rot_share = features[1] if len(features) > 1 else 0.0
         program = Program(
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score, "correctness": 1.0},
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 1.0 - score,
+                "raw_weighted_cost": 1.0 - score,
+                "vectorization_ratio": vec_ratio,
+                "rotation_share": rot_share,
+            },
             metadata={"island": island},
         )
-        # Set features that will map to specific grid coordinates
-        program.features = features
         return program
 
     def test_island_feature_maps_initialization(self):
@@ -105,7 +117,11 @@ class TestIslandMapElites(unittest.TestCase):
             id="prog1",
             code="def test_function_a(): return 42",
             language="python",
-            metrics={"correctness": 1.0, "score": 0.5, "combined_score": 0.5},
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 0.5, "raw_weighted_cost": 0.5,
+                "vectorization_ratio": 0.0, "rotation_share": 0.0,
+            },
             metadata={"island": 0},
         )
 
@@ -113,7 +129,11 @@ class TestIslandMapElites(unittest.TestCase):
             id="prog2",
             code="def test_function_b(): return 99",  # Different code to pass hash check
             language="python",
-            metrics={"correctness": 1.0, "score": 0.8, "combined_score": 0.8},  # Better score
+            metrics={  # Pareto-dominates prog1: lower on both objectives.
+                "correctness": 1.0,
+                "raw_mul_depth": 0.2, "raw_weighted_cost": 0.2,
+                "vectorization_ratio": 0.0, "rotation_share": 0.0,
+            },
             metadata={"island": 0},
         )
 

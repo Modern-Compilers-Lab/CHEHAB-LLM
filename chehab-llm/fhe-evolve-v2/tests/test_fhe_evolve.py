@@ -168,19 +168,6 @@ class TestExpressionValidator:
 class TestConfig:
     """Test that config has no diff or embedding fields."""
 
-    def test_config_no_diff_fields(self):
-        from fhe_evolve.config import Config
-
-        config = Config()
-        # ``diff_based_evolution`` is reinstated to support
-        # large-codebase flows that drive compact change descriptions
-        # (see test_changes_description). It defaults to False so the
-        # legacy behaviour (full-rewrite prompts) is unchanged. The
-        # legacy ``diff_pattern`` field is still gone.
-        assert hasattr(config, "diff_based_evolution")
-        assert config.diff_based_evolution is False
-        assert not hasattr(config, "diff_pattern")
-
     def test_config_no_embedding_fields(self):
         from fhe_evolve.config import DatabaseConfig
 
@@ -294,26 +281,29 @@ class TestDatabase:
         island_size = sum(len(island) for island in db.islands)
         assert island_size == 2  # Both added since dedup is off
 
-    def test_sample_returns_program(self):
-        db = self._make_db()
-        p = self._make_program()
-        db.add(p)
-
-        parent, inspirations = db.sample()
-        assert parent is not None
-        assert parent.id == p.id
-
     def test_get_best_program(self):
         db = self._make_db()
-        p1 = self._make_program(code="add(x, y)", metrics={"correctness": 1.0, "score": 0.3})
-        p2 = self._make_program(code="mul(x, y)", metrics={"correctness": 1.0, "score": 0.9})
+        p1 = self._make_program(
+            code="add(x, y)",
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 0.7, "raw_weighted_cost": 0.7,
+            },
+        )
+        p2 = self._make_program(
+            code="mul(x, y)",
+            metrics={  # Pareto-dominates p1.
+                "correctness": 1.0,
+                "raw_mul_depth": 0.1, "raw_weighted_cost": 0.1,
+            },
+        )
 
         db.add(p1)
         db.add(p2)
 
         best = db.get_best_program()
         assert best is not None
-        assert best.metrics["score"] == 0.9
+        assert best.id == p2.id
 
     def test_save_and_load(self):
         from fhe_evolve.config import DatabaseConfig

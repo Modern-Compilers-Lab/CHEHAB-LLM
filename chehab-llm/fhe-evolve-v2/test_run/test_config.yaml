@@ -15,7 +15,6 @@ expression_validator_module: null
 # 40 gives enough runway for the breakthrough model (10% weight) to fire ~20 times.
 early_stopping_patience: 40
 convergence_threshold: 0.001
-early_stopping_metric: "combined_score"
 
 llm:
   api_base: "https://openrouter.ai/api/v1"
@@ -124,8 +123,6 @@ adaptive:
   meta_stagnation_threshold: 0.12
   meta_pattern_window: 50
   max_meta_hints: 3
-  # Crossover mutation (ShinkaEvolve-inspired)
-  crossover_probability: 0.15
   # Retry on parse/type failures (Reflexion)
   max_retries_on_parse_fail: 2
   # Adaptive temperature (tied to exploration intensity)
@@ -133,7 +130,8 @@ adaptive:
   temp_max: 1.0
   # ShinkaEvolve offspring penalty in parent selection
   offspring_penalty_enabled: true
-  sigmoid_lambda: 5.0
+  beta_base: 0.5
+  n_candidates_max: 4
 
 
 evaluator:

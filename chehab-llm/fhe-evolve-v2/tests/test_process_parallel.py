@@ -139,7 +139,7 @@ def evaluate(program_path):
 
                 # Run evolution for 1 iteration
                 result = await controller.run_evolution(
-                    start_iteration=1, max_iterations=1, target_score=None
+                    start_iteration=1, max_iterations=1
                 )
 
                 # Verify iteration was submitted with island_id

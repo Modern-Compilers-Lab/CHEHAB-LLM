@@ -34,9 +34,21 @@ class TestSampleFromIslandRatios(unittest.TestCase):
         # land in separate MAP-Elites cells; without this the MOQD
         # Pareto-front dedup inside a single cell collapses the island
         # to one member and the weighted-sampling test loses its signal.
-        def _feat(i: int) -> dict:
-            # Spread across the [0, 1) descriptor range.
+        # Higher-``score`` programs Pareto-dominate lower-``score`` ones
+        # via lower objective values — this gives the cell-HV weighting in
+        # ``_sample_from_island_weighted`` a real signal to amplify.
+        def _metrics(score: float, i: int) -> dict:
+            # Scale objectives to span a meaningful fraction of the
+            # hypervolume reference point ([20.0, 100000.0]) so the per-cell
+            # HV weighting in ``_sample_from_island_weighted`` produces a
+            # detectable signal across the score range. Higher score → lower
+            # objectives → larger per-cell HV → preferred in weighted
+            # sampling.
             return {
+                "correctness": 1.0,
+                "score": score,
+                "raw_mul_depth": 18.0 * (1.0 - score),
+                "raw_weighted_cost": 90000.0 * (1.0 - score),
                 "vectorization_ratio": (i % 20) / 20.0,
                 "rotation_share": ((i * 3) % 20) / 20.0,
             }
@@ -47,7 +59,7 @@ class TestSampleFromIslandRatios(unittest.TestCase):
                 id=f"island0_prog{i}",
                 code=f"def test{i}(): pass",
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5 + i * 0.01, **_feat(i)},
+                metrics=_metrics(0.5 + i * 0.01, i),
             )
             self.db.add(program, target_island=0)
 
@@ -57,7 +69,7 @@ class TestSampleFromIslandRatios(unittest.TestCase):
                 id=f"island1_prog{i}",
                 code=f"def test_island1_{i}(): pass",
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.6 + i * 0.01, **_feat(i)},
+                metrics=_metrics(0.6 + i * 0.01, i),
             )
             self.db.add(program, target_island=1)
 
@@ -67,7 +79,7 @@ class TestSampleFromIslandRatios(unittest.TestCase):
                 id=f"island2_prog{i}",
                 code=f"def test_island2_{i}(): pass",
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.7 + i * 0.01, **_feat(i)},
+                metrics=_metrics(0.7 + i * 0.01, i),
             )
             self.db.add(program, target_island=2)
 

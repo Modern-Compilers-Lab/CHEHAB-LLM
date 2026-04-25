@@ -1,38 +1,74 @@
 # FHE-Evolve Configuration with Early Stopping Example
 # This configuration demonstrates how to use the early stopping feature
+#
+# Early stopping monitors the *relative* MOQD score (hypervolume of the
+# Pareto front, normalised by the reference point in
+# ``database.hypervolume_ref``).  When the per-iteration delta stays
+# below ``convergence_threshold`` for ``early_stopping_patience``
+# consecutive iterations, the controller exits cleanly with the current
+# archive.  Set ``early_stopping_patience`` to ``null`` (or 0) to
+# disable.
 
+# ----------------------------------------------------------------------
 # Basic settings
+# ----------------------------------------------------------------------
+
+# Hard cap on iterations even if early stopping never fires.
 max_iterations: 1000
+# Iterations between full DB snapshots and progress logs.
 checkpoint_interval: 50
+# Standard logging level.
 log_level: "INFO"
 
-# Early stopping configuration - stops evolution if no improvement for 30 iterations
-early_stopping_patience: 30          # Stop after 30 iterations without improvement
-convergence_threshold: 0.01          # Minimum improvement of 0.01 required to reset patience
-early_stopping_metric: "combined_score"  # Track the combined_score metric
+# Early stopping configuration — MOQD-score plateau detection.
+# Stops evolution when relative MOQD delta stays below the threshold for
+# ``early_stopping_patience`` consecutive iterations.
+early_stopping_patience: 30          # Plateau length before halt
+convergence_threshold: 0.01          # Relative MOQD-delta threshold
 
-# LLM configuration
+# ----------------------------------------------------------------------
+# LLM configuration — minimal single-model setup
+# ----------------------------------------------------------------------
 llm:
+  # Single-model ensemble (weight 1.0 = always picked).
   models:
     - name: "gpt-4o-mini"
       weight: 1.0
-  
+
+  # OpenAI-compatible endpoint URL.
   api_base: "https://api.openai.com/v1"
+  # Sampling temperature.
   temperature: 0.7
+  # Max generation tokens per LLM call.
   max_tokens: 4096
 
-# Database configuration
+# ----------------------------------------------------------------------
+# Database configuration — small population suited to quick runs
+# ----------------------------------------------------------------------
 database:
+  # Total programs across all islands.
   population_size: 50
+  # Number of parallel sub-populations.
   num_islands: 3
+  # Generations between island migration events.
   migration_interval: 20
 
-# Evaluation settings
+# ----------------------------------------------------------------------
+# Evaluation settings — short timeouts for rapid iteration
+# ----------------------------------------------------------------------
 evaluator:
+  # Per-program evaluation timeout (seconds).
   timeout: 60
+  # Retries on transient evaluator errors.
   max_retries: 2
+  # Number of parallel evaluator workers.
   parallel_evaluations: 2
 
-# Evolution settings
+# ----------------------------------------------------------------------
+# Evolution settings (legacy keys — silently dropped by the loader,
+# preserved here for backward compatibility with v1 scripts)
+# ----------------------------------------------------------------------
+# Legacy: v1 diff-based evolution toggle (ignored in v2).
 diff_based_evolution: true
+# Legacy: v1 max code length (ignored — see ``max_expression_length``).
 max_code_length: 8000

@@ -272,8 +272,7 @@ class TestMigrationNoDuplicates(unittest.TestCase):
             metrics={
                 "complexity": 50.0,  # Custom complexity (overrides built-in)
                 "diversity": 30.0,   # Custom diversity (overrides built-in)
-                "score": 0.3,
-                "combined_score": 0.3,
+                "raw_mul_depth": 0.7, "raw_weighted_cost": 0.7,
                 "correctness": 1.0,
             },
             metadata={"island": 0, "generation": 3},
@@ -283,11 +282,10 @@ class TestMigrationNoDuplicates(unittest.TestCase):
             id="high_score",
             code="def high_func(): return 2",
             language="python",
-            metrics={
-                "complexity": 50.0,  # Same as prog_low
+            metrics={  # Pareto-dominates prog_low.
+                "complexity": 50.0,  # Same as prog_low (same MAP-Elites cell)
                 "diversity": 30.0,   # Same as prog_low
-                "score": 0.9,        # Better score
-                "combined_score": 0.9,
+                "raw_mul_depth": 0.1, "raw_weighted_cost": 0.1,
                 "correctness": 1.0,
             },
             metadata={"island": 0, "generation": 3},
@@ -342,8 +340,8 @@ class TestMigrationNoDuplicates(unittest.TestCase):
             migrant_program = self.db.programs[migrant_id]
             # The migrant is a copy, so code should match high_score's code
             self.assertEqual(migrant_program.code, "def high_func(): return 2", "Migrant should have high_score's code")
-            self.assertEqual(migrant_program.metrics["combined_score"], 0.9,
-                           "Migrant should preserve high score")
+            self.assertEqual(migrant_program.metrics["raw_mul_depth"], 0.1,
+                           "Migrant should preserve dominant objective values")
 
     def test_migration_skips_duplicate_code_on_target_island(self):
         """Test that migration skips programs if target island already has identical code"""

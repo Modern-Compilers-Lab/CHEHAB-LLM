@@ -22,7 +22,6 @@ expression_validator_module: null
 # before giving up, vs ~4-6 in the default config.
 early_stopping_patience: 80
 convergence_threshold: 0.001
-early_stopping_metric: "combined_score"
 
 llm:
   api_base: "https://openrouter.ai/api/v1"
@@ -118,12 +117,12 @@ adaptive:
   meta_stagnation_threshold: 0.12
   meta_pattern_window: 50
   max_meta_hints: 3
-  crossover_probability: 0.15
   max_retries_on_parse_fail: 2
   temp_min: 0.4
   temp_max: 1.0
   offspring_penalty_enabled: true
-  sigmoid_lambda: 5.0
+  beta_base: 0.5
+  n_candidates_max: 4
 
 
 evaluator:

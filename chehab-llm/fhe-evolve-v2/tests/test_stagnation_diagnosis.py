@@ -42,54 +42,66 @@ def _adaptive(threshold: int = 5, window: int = 3, cooldown: int = 4) -> Adaptiv
 
 
 class TestStagnationLifecycle(unittest.TestCase):
-    """End-to-end lifecycle of the per-island stagnation / break-basin state."""
+    """End-to-end lifecycle of the per-island stagnation / break-basin state.
+
+    Stagnation is keyed off MOQD-score gain (Σ HV(cell)), not scalar fitness.
+    Helper convention used throughout these tests:
+      - ``_no_hv_gain(ac, island)``  : flat MOQD (delta == 0) → counter ticks
+      - ``_hv_gain(ac, island)``     : positive MOQD delta    → counter resets
+    """
+
+    @staticmethod
+    def _no_hv_gain(ac, island_idx):
+        ac.update_state(island_idx=island_idx, moqd_before=1.0, moqd_after=1.0)
+
+    @staticmethod
+    def _hv_gain(ac, island_idx):
+        ac.update_state(island_idx=island_idx, moqd_before=1.0, moqd_after=2.0)
 
     def test_disabled_never_triggers(self):
         cfg = AdaptiveConfig(
             stagnation_diagnosis_enabled=False, stagnation_threshold=1
         )
         ac = AdaptiveController(cfg, num_islands=1)
-        # Feed many non-improving iterations
         for _ in range(10):
-            ac.update_state(island_idx=0, child_fitness=0.0)
+            self._no_hv_gain(ac, 0)
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
 
     def test_counter_increments_on_non_improvement(self):
         ac = _adaptive(threshold=5)
         for _ in range(4):
-            ac.update_state(island_idx=0, child_fitness=0.0)
+            self._no_hv_gain(ac, 0)
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
 
     def test_improvement_resets_counter(self):
         ac = _adaptive(threshold=3)
         for _ in range(3):
-            ac.update_state(island_idx=0, child_fitness=0.0)
+            self._no_hv_gain(ac, 0)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
-        # A strict improvement should reset the counter AND cool-down
-        ac.update_state(island_idx=0, child_fitness=1.0)
+        # A positive HV delta should reset the counter AND cool-down
+        self._hv_gain(ac, 0)
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
         self.assertEqual(ac.islands[0].iterations_since_improvement, 0)
 
     def test_break_basin_window_suppresses_trigger(self):
         ac = _adaptive(threshold=2, window=3)
-        ac.update_state(island_idx=0, child_fitness=0.0)
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
+        self._no_hv_gain(ac, 0)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
         ac.begin_break_basin(0, diagnosis={"diagnosis": "stuck"})
         # While break_basin is open, trigger must stay False even as counter grows.
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
 
     def test_break_basin_window_decrements_and_enters_cooldown(self):
         ac = _adaptive(threshold=1, window=2, cooldown=3)
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
         ac.begin_break_basin(0, diagnosis={"diagnosis": "stuck"})
         self.assertTrue(ac.in_break_basin(0))
-        # Consume two slots (window=2) -> transitions to cool-down
         ac.consume_break_basin_slot(0)
         self.assertTrue(ac.in_break_basin(0))
         ac.consume_break_basin_slot(0)
@@ -99,24 +111,21 @@ class TestStagnationLifecycle(unittest.TestCase):
 
     def test_cooldown_blocks_retrigger(self):
         ac = _adaptive(threshold=1, window=1, cooldown=3)
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
         ac.begin_break_basin(0)
         ac.consume_break_basin_slot(0)  # closes window, opens cool-down=3
-        # Even with stagnation continuing, trigger must be blocked.
         for _ in range(2):
-            ac.update_state(island_idx=0, child_fitness=0.0)
+            self._no_hv_gain(ac, 0)
             ac.tick_diagnosis_cooldown(0)
             self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
-        # After enough ticks, cool-down expires and a fresh trigger is allowed.
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
         ac.tick_diagnosis_cooldown(0)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
 
     def test_per_island_isolation(self):
         ac = _adaptive(threshold=3)
-        # Only island 1 stagnates
         for _ in range(3):
-            ac.update_state(island_idx=1, child_fitness=0.0)
+            self._no_hv_gain(ac, 1)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(1))
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
 
@@ -129,13 +138,12 @@ class TestStagnationLifecycle(unittest.TestCase):
 
     def test_serialization_roundtrips_phase2_state(self):
         ac = _adaptive(threshold=2, window=3, cooldown=4)
-        ac.update_state(island_idx=0, child_fitness=0.0)
-        ac.update_state(island_idx=0, child_fitness=0.0)
+        self._no_hv_gain(ac, 0)
+        self._no_hv_gain(ac, 0)
         ac.begin_break_basin(0, diagnosis={"diagnosis": "x"})
         ac.consume_break_basin_slot(0)
 
         snapshot = ac.to_dict()
-        # Re-hydrate into a fresh controller with the same shape.
         ac2 = _adaptive(threshold=2, window=3, cooldown=4)
         ac2.load_dict(snapshot)
 
@@ -203,7 +211,6 @@ class TestDiagnosisPromptBuilder(unittest.TestCase):
     def test_prompt_includes_best_metrics_and_archive_distribution(self):
         cfg = StagnationDiagnosisConfig()
         best = {
-            "combined_score": 57.94,
             "raw_mul_depth": 3,
             "raw_weighted_cost": 420,
             "raw_rotation_count": 5,
@@ -220,7 +227,7 @@ class TestDiagnosisPromptBuilder(unittest.TestCase):
                 "iteration": 30,
                 "parent_ops": {"+": 350, "Vec": 2},
                 "child_ops": {"+": 360, "Vec": 2},
-                "delta_score": -0.5,
+                "moqd_delta": 0.0,
             }
         ]
         trajectory = [55.0, 56.0, 57.9, 57.94, 57.94, 57.94]
@@ -234,12 +241,14 @@ class TestDiagnosisPromptBuilder(unittest.TestCase):
         )
 
         self.assertIn("Current best", prompt)
-        self.assertIn("combined_score=57.94", prompt)
+        # Per-objective values show up; combined_score header line is gone.
+        self.assertIn("mul_depth=3", prompt)
+        self.assertIn("weighted_cost=420", prompt)
         self.assertIn("operation_counts", prompt)
         # Archive distribution should show + as a strong mean signal.
         self.assertIn("+: mean=", prompt)
         # Recent mutation triple rendered as diff ops.
-        self.assertIn("Δscore=-0.50", prompt)
+        self.assertIn("ΔMOQD=+0.00%", prompt)
         self.assertIn("Best-score trajectory", prompt)
         # Crucial invariant: no code-fence appears in the diagnosis prompt.
         self.assertNotIn("```", prompt)

@@ -1,61 +1,110 @@
 # FHE-Evolve Island-Based Evolution Configuration
 # This configuration demonstrates the proper use of island-based evolution
+#
+# Island-based evolution maintains ``num_islands`` parallel sub-populations
+# that evolve independently most of the time but periodically exchange
+# their best programs (migration).  This delays convergence and helps
+# escape local optima — particularly useful for FHE expressions where
+# the search space has many cost-equivalent basins.
 
+# ----------------------------------------------------------------------
 # General settings
+# ----------------------------------------------------------------------
+
+# Total number of evolutionary generations.
 max_iterations: 1000
+# Iterations between full database snapshots / progress logs.
 checkpoint_interval: 100
+# Standard logging level; one of DEBUG / INFO / WARNING / ERROR.
 log_level: "INFO"
 
-# LLM configuration
+# ----------------------------------------------------------------------
+# LLM configuration — uses the convenient primary/secondary alias form
+# ----------------------------------------------------------------------
 llm:
+  # Dominant model — drafts most mutations.
   primary_model: "gemini-2.0-flash-lite"
+  # Sampling weight for primary; ~80% of generations.
   primary_model_weight: 0.8
+  # Fallback model for diversity.
   secondary_model: "gemini-2.0-flash"
+  # Sampling weight for secondary; ~20% of generations.
+  # Set to 0 to disable the secondary entirely.
   secondary_model_weight: 0.2
+  # Sampling temperature; 0.7 balances exploration and signal.
   temperature: 0.7
+  # Nucleus-sampling threshold; 1.0 disables, lower truncates the tail.
   top_p: 0.95
+  # Max generation tokens per LLM call.
   max_tokens: 4096
 
+# ----------------------------------------------------------------------
 # Database configuration with proper island settings
+# ----------------------------------------------------------------------
 database:
+  # Total programs retained across all islands.
   population_size: 500
+  # Number of cells in the MAP-Elites archive.
   archive_size: 100
-  
+
   # Island-based evolution settings
   num_islands: 5                    # Number of separate populations
   migration_interval: 50            # Migrate every 50 generations
   migration_rate: 0.1               # Migrate 10% of top programs
-  
+
   # Selection parameters
+  # Fraction of selections drawn from elite archive cells.
   elite_selection_ratio: 0.1
+  # Fraction drawn at random (full exploration).
   exploration_ratio: 0.3
+  # Fraction drawn from current top-performers (exploitation).
+  # Ratios should sum to ~1.0 (here 0.1 + 0.3 + 0.7 = 1.1; the
+  # controller renormalises, but keep close to 1.0 for clarity).
   exploitation_ratio: 0.7
   # Note: diversity_metric fixed to "edit_distance"
-  
+
   # Feature map dimensions for MAP-Elites
   # Default if not specified: ["complexity", "diversity"]
   # Comment out the line below to use the defaults
   # feature_dimensions: ["complexity", "diversity"]
+  # Bins per feature dimension; 10 is a sane default.
   feature_bins: 10
   # Can also use per-dimension bins:
   # feature_bins:
   #   performance: 20
   #   correctness: 10
 
+# ----------------------------------------------------------------------
 # Prompt configuration
+# ----------------------------------------------------------------------
 prompt:
+  # Number of top-fitness programs in the prompt.
   num_top_programs: 3
+  # Number of diverse (MAP-Elites) programs in the prompt.
   num_diverse_programs: 2
+  # Enable randomised template fragment selection on each render.
   use_template_stochasticity: true
 
+# ----------------------------------------------------------------------
 # Evaluator configuration
+# ----------------------------------------------------------------------
 evaluator:
+  # Per-program evaluation timeout in seconds.
   timeout: 300
+  # Number of retries on transient evaluator errors.
   max_retries: 3
+  # Enable cascade (cheap-first) evaluation pipeline.
   cascade_evaluation: true
+  # Number of parallel evaluator workers.
   parallel_evaluations: 4
 
-# Evolution settings
+# ----------------------------------------------------------------------
+# Evolution settings (legacy keys — silently dropped by the loader,
+# preserved here for backward compatibility with v1 scripts)
+# ----------------------------------------------------------------------
+# Legacy: v1 diff-based evolution toggle (ignored in v2).
 diff_based_evolution: true
+# Legacy: v1 allow-full-rewrites toggle (ignored in v2).
 allow_full_rewrites: false
+# Legacy: v1 max code length (ignored — see ``max_expression_length``).
 max_code_length: 10000

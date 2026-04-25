@@ -21,7 +21,7 @@ class TestFeatureStatsPersistence(unittest.TestCase):
         self.test_dir = tempfile.mkdtemp()
         self.config = DatabaseConfig(
             db_path=self.test_dir,
-            feature_dimensions=["score", "custom_metric1", "custom_metric2"],
+            feature_dimensions=["custom_metric1", "custom_metric2"],
             feature_bins=10,
         )
 
@@ -50,7 +50,6 @@ class TestFeatureStatsPersistence(unittest.TestCase):
             db1.add(program)
 
         # Verify feature_stats were built
-        self.assertIn("score", db1.feature_stats)
         self.assertIn("custom_metric1", db1.feature_stats)
         self.assertIn("custom_metric2", db1.feature_stats)
 

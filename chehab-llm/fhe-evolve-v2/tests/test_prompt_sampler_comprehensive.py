@@ -3,7 +3,6 @@ Comprehensive tests for PromptSampler including inspirations and feature_dimensi
 """
 
 import unittest
-from unittest.mock import MagicMock, patch
 from fhe_evolve.config import Config
 from fhe_evolve.prompt.sampler import PromptSampler
 
@@ -24,7 +23,8 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         current_program = "def optimized(): pass"
         parent_program = "def original(): pass"
         program_metrics = {
-            "combined_score": 0.85,
+            "raw_mul_depth": 5,
+            "raw_weighted_cost": 120,
             "accuracy": 0.9,
             "speed": 0.8,
             "complexity": 5,
@@ -37,7 +37,8 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
                 "id": "insp1",
                 "code": "def fast_implementation(): pass",
                 "metrics": {
-                    "combined_score": 0.75,
+                    "raw_mul_depth": 3,
+                    "raw_weighted_cost": 200,
                     "accuracy": 0.7,
                     "speed": 0.95,
                     "complexity": 3,
@@ -49,7 +50,8 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
                 "id": "insp2",
                 "code": "def memory_efficient(): pass",
                 "metrics": {
-                    "combined_score": 0.65,
+                    "raw_mul_depth": 7,
+                    "raw_weighted_cost": 80,
                     "accuracy": 0.8,
                     "speed": 0.5,
                     "complexity": 7,
@@ -76,10 +78,12 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         self.assertIn("fast_implementation", prompt["user"])
         self.assertIn("memory_efficient", prompt["user"])
 
-        # Verify fitness scores are calculated correctly (excluding feature dimensions)
-        # The inspirations should show their fitness scores, not including complexity/memory_usage
-        self.assertIn("0.75", prompt["user"])  # insp1's combined_score
-        self.assertIn("0.65", prompt["user"])  # insp2's combined_score
+        # Pareto-MOQD per-program metric block is rendered for each program.
+        self.assertIn("mul_depth: 3", prompt["user"])
+        self.assertIn("weighted_cost: 200", prompt["user"])
+        self.assertIn("mul_depth: 7", prompt["user"])
+        self.assertIn("weighted_cost: 80", prompt["user"])
+        self.assertIn("pareto:", prompt["user"])
 
     def test_format_inspirations_section_with_feature_dimensions(self):
         """Test _format_inspirations_section directly with feature_dimensions"""
@@ -88,7 +92,8 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
                 "id": "test1",
                 "code": "def test_func(): return 42",
                 "metrics": {
-                    "combined_score": 0.9,
+                    "raw_mul_depth": 4,
+                    "raw_weighted_cost": 150,
                     "accuracy": 0.95,
                     "complexity": 10,  # Feature dimension
                     "memory_usage": 200,  # Feature dimension
@@ -102,10 +107,11 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
             inspirations, "python", feature_dimensions=["complexity", "memory_usage"]
         )
 
-        # Should not raise NameError
         self.assertIsInstance(result, str)
         self.assertIn("test_func", result)
-        self.assertIn("0.9000", result)  # The fitness score
+        # Per-objective display block is rendered for each inspiration.
+        self.assertIn("mul_depth: 4", result)
+        self.assertIn("weighted_cost: 150", result)
 
     def test_format_inspirations_section_without_feature_dimensions(self):
         """Test _format_inspirations_section works without feature_dimensions"""
@@ -125,18 +131,50 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         self.assertIn("another_func", result)
 
     def test_determine_program_type_with_feature_dimensions(self):
-        """Test _determine_program_type with feature_dimensions parameter"""
+        """Test _determine_program_type returns Pareto-aware labels.
+
+        With a comparison pool, the method labels programs as Pareto-front
+        members or dominated archive members based on (raw_mul_depth,
+        raw_weighted_cost). Without a pool, it returns the generic
+        ``Archive sample`` label. Metadata flags (diverse/migrant/random)
+        still short-circuit the decision.
+        """
         program = {
-            "metrics": {"combined_score": 0.85, "complexity": 5, "memory_usage": 100},
+            "metrics": {"raw_mul_depth": 2.0, "raw_weighted_cost": 50.0,
+                        "complexity": 5, "memory_usage": 100},
             "metadata": {},
         }
 
-        # Test with feature_dimensions
-        program_type = self.prompt_sampler._determine_program_type(
+        # Without a comparison pool: generic label.
+        no_pool_label = self.prompt_sampler._determine_program_type(
             program, feature_dimensions=["complexity", "memory_usage"]
         )
+        self.assertEqual(no_pool_label, "Archive sample")
 
-        self.assertEqual(program_type, "High-Performer")  # Based on combined_score of 0.85
+        # With a Pareto pool that this program dominates: non-dominated.
+        front_label = self.prompt_sampler._determine_program_type(
+            program,
+            feature_dimensions=["complexity", "memory_usage"],
+            comparison_pool=[{"raw_mul_depth": 5.0, "raw_weighted_cost": 200.0}],
+        )
+        self.assertEqual(front_label, "Pareto-front member")
+
+        # With a Pareto pool that dominates this program.
+        dominated_label = self.prompt_sampler._determine_program_type(
+            program,
+            feature_dimensions=["complexity", "memory_usage"],
+            comparison_pool=[{"raw_mul_depth": 1.0, "raw_weighted_cost": 25.0}],
+        )
+        self.assertEqual(dominated_label, "Dominated archive member")
+
+        # Metadata flag still wins.
+        program_diverse = {**program, "metadata": {"diverse": True}}
+        diverse_label = self.prompt_sampler._determine_program_type(
+            program_diverse,
+            feature_dimensions=[],
+            comparison_pool=[{"raw_mul_depth": 1.0, "raw_weighted_cost": 25.0}],
+        )
+        self.assertEqual(diverse_label, "Diverse approach")
 
     def test_extract_unique_features_calls_determine_program_type(self):
         """Test that _extract_unique_features correctly handles program_type determination"""
@@ -172,7 +210,6 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
             inspirations=inspirations,
             language="python",
             evolution_round=5,
-            diff_based_evolution=True,
             feature_dimensions=["feature1"],
             program_artifacts={"output": "test output"},
         )
@@ -184,18 +221,20 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         self.assertIn("best", prompt["user"])
         self.assertIn("creative", prompt["user"])
 
-    def test_fitness_calculation_consistency(self):
-        """Test that fitness calculation is consistent across all methods"""
+    def test_metrics_block_renders_pareto_objectives(self):
+        """Test that the per-program metric block surfaces the two Pareto
+        objectives (raw_mul_depth, raw_weighted_cost) instead of any scalar
+        score, even when normalised metrics are also present."""
         metrics = {
-            "combined_score": 0.8,
+            "raw_mul_depth": 4,
+            "raw_weighted_cost": 175,
             "accuracy": 0.9,
             "speed": 0.7,
-            "complexity": 5,  # Feature dimension
-            "memory_usage": 100,  # Feature dimension
+            "complexity": 5,
+            "memory_usage": 100,
         }
         feature_dimensions = ["complexity", "memory_usage"]
 
-        # Build a prompt with these metrics
         prompt = self.prompt_sampler.build_prompt(
             current_program="def test(): pass",
             program_metrics=metrics,
@@ -203,8 +242,8 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
             feature_dimensions=feature_dimensions,
         )
 
-        # The fitness score should be 0.8 (combined_score), not an average including features
-        self.assertIn("0.8000", prompt["user"])  # Fitness score in prompt
+        self.assertIn("mul_depth: 4", prompt["user"])
+        self.assertIn("weighted_cost: 175", prompt["user"])
 
     def test_empty_inspirations_list(self):
         """Test that empty inspirations list doesn't break anything"""
@@ -268,6 +307,110 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         self.assertIn("complexity", user_msg)
         self.assertIn("memory_usage", user_msg)
         self.assertIn("cpu_usage", user_msg)
+
+
+class TestCrossCellFlagging(unittest.TestCase):
+    """3b: cross-cell donor descriptor on inspirations.
+
+    An inspiration is "cross-cell" when it sits in a different
+    low/mid/high bucket than the parent on at least one feature dimension.
+    """
+
+    def setUp(self):
+        config = Config()
+        config.database.feature_dimensions = ["vectorization_ratio", "rotation_share"]
+        self.sampler = PromptSampler(config.prompt)
+        self.feature_dimensions = ["vectorization_ratio", "rotation_share"]
+
+    def _build(self, parent_metrics, inspirations):
+        return self.sampler.build_prompt(
+            current_program="(+ a b)",
+            program_metrics=parent_metrics,
+            inspirations=inspirations,
+            feature_dimensions=self.feature_dimensions,
+        )
+
+    def test_cross_cell_inspiration_gets_descriptor(self):
+        parent = {"raw_mul_depth": 5, "raw_weighted_cost": 100,
+                  "vectorization_ratio": 0.1, "rotation_share": 0.05}
+        cross = {
+            "id": "cross", "code": "(VecMulRot a b 1)",
+            "metrics": {"raw_mul_depth": 7, "raw_weighted_cost": 80,
+                        "vectorization_ratio": 0.9, "rotation_share": 0.7},
+        }
+        prompt = self._build(parent, [cross])
+        self.assertIn("Cross-cell donor", prompt["user"])
+        self.assertIn("vec: low", prompt["user"])
+        self.assertIn("rot: low", prompt["user"])
+
+    def test_same_cell_inspiration_no_descriptor(self):
+        parent = {"raw_mul_depth": 5, "raw_weighted_cost": 100,
+                  "vectorization_ratio": 0.1, "rotation_share": 0.05}
+        same = {
+            "id": "same", "code": "(+ c d)",
+            "metrics": {"raw_mul_depth": 6, "raw_weighted_cost": 90,
+                        "vectorization_ratio": 0.15, "rotation_share": 0.1},
+        }
+        prompt = self._build(parent, [same])
+        self.assertNotIn("Cross-cell donor", prompt["user"])
+
+    def test_cross_cell_descriptor_flags_only_diverging_dimensions(self):
+        # vec stays in the same bucket, rot moves: descriptor should
+        # mention rot and NOT vec.
+        parent = {"raw_mul_depth": 5, "raw_weighted_cost": 100,
+                  "vectorization_ratio": 0.5, "rotation_share": 0.05}
+        cross = {
+            "id": "cross", "code": "(<< a 3)",
+            "metrics": {"raw_mul_depth": 4, "raw_weighted_cost": 110,
+                        "vectorization_ratio": 0.55, "rotation_share": 0.85},
+        }
+        prompt = self._build(parent, [cross])
+        self.assertIn("Cross-cell donor", prompt["user"])
+        self.assertIn("rot: low", prompt["user"])
+        # Specifically: no "vec:" appears inside the cross-cell tag itself.
+        # We probe the tag region directly to avoid matching unrelated
+        # mentions of "vectorization_ratio" elsewhere in the prompt.
+        import re
+        tag = re.search(r"Cross-cell donor \(([^)]+)\)", prompt["user"])
+        self.assertIsNotNone(tag)
+        self.assertNotIn("vec:", tag.group(1))
+
+    def test_no_descriptor_when_feature_dimensions_missing(self):
+        parent = {"raw_mul_depth": 5, "raw_weighted_cost": 100,
+                  "vectorization_ratio": 0.1, "rotation_share": 0.05}
+        cross = {
+            "id": "cross", "code": "(VecMulRot a b 1)",
+            "metrics": {"raw_mul_depth": 7, "raw_weighted_cost": 80,
+                        "vectorization_ratio": 0.9, "rotation_share": 0.7},
+        }
+        prompt = self.sampler.build_prompt(
+            current_program="(+ a b)",
+            program_metrics=parent,
+            inspirations=[cross],
+            feature_dimensions=[],
+        )
+        self.assertNotIn("Cross-cell donor", prompt["user"])
+
+    def test_descriptor_leads_unique_features(self):
+        # The cross-cell descriptor should appear *before* other
+        # unique-feature entries so the LLM reads it first.
+        parent = {"raw_mul_depth": 5, "raw_weighted_cost": 100,
+                  "vectorization_ratio": 0.1, "rotation_share": 0.05}
+        cross = {
+            "id": "cross", "code": "(rotate a 1)",
+            "metrics": {"raw_mul_depth": 7, "raw_weighted_cost": 80,
+                        "vectorization_ratio": 0.9, "rotation_share": 0.7,
+                        "accuracy": 0.95},
+        }
+        prompt = self._build(parent, [cross])
+        text = prompt["user"]
+        cross_idx = text.find("Cross-cell donor")
+        # Any other unique-feature is appended after the cross-cell tag.
+        for tail in ("Uses rotation operations", "Excellent accuracy"):
+            tail_idx = text.find(tail)
+            if tail_idx == -1:
+                continue
+            self.assertLess(cross_idx, tail_idx)
 
 
 if __name__ == "__main__":

@@ -47,8 +47,8 @@ def main():
 
     # Verify fragments loaded
     required_fragments = [
-        "fitness_improved", "fitness_declined", "fitness_stable",
         "no_specific_guidance", "attempt_all_metrics_improved",
+        "inspiration_type_pareto_front", "inspiration_type_archive_sample",
     ]
     for name in required_fragments:
         assert name in tm.fragments, f"Fragment '{name}' not loaded"

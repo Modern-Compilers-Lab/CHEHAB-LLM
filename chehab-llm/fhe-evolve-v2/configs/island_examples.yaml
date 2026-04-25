@@ -1,5 +1,18 @@
 # FHE-Evolve Island-Based Evolution Configuration Examples
 # Different configurations for various use cases
+#
+# This file is a *catalogue* of named archetypes — each top-level key
+# (max_diversity, focused_exploration, ...) is a self-contained
+# ``database`` block illustrating a different point in the
+# islands x migration design space.  Pick one and either copy it into
+# a real config or load it directly with a YAML key selector.
+#
+# All blocks below tune the same four database knobs:
+#   num_islands         — number of parallel sub-populations
+#   migration_interval  — generations between cross-island migrations
+#   migration_rate      — fraction of top programs migrated each event
+#   population_size     — total programs across all islands
+#   archive_size        — number of MAP-Elites cells
 
 # Configuration for Maximum Diversity (Many Islands, Frequent Migration)
 # Use this when you want to explore the search space thoroughly
@@ -9,10 +22,12 @@ max_diversity:
     num_islands: 10                   # More islands = more diversity
     migration_interval: 25            # More frequent migration
     migration_rate: 0.2               # Higher migration rate
+    # Large population to fund 10 parallel islands.
     population_size: 1000
+    # Wide archive to capture more behavioural niches.
     archive_size: 200
 
-# Configuration for Focused Exploration (Few Islands, Rare Migration)  
+# Configuration for Focused Exploration (Few Islands, Rare Migration)
 # Use this when you want deeper exploration within each island
 # Good for: Problems with clear structure, shorter runs
 focused_exploration:
@@ -20,7 +35,9 @@ focused_exploration:
     num_islands: 3                    # Fewer islands = deeper exploration
     migration_interval: 100           # Less frequent migration
     migration_rate: 0.05              # Lower migration rate
+    # Moderate population concentrated in 3 deep basins.
     population_size: 500
+    # Smaller archive — focused niching.
     archive_size: 50
 
 # Configuration for Balanced Approach (Default Settings)
@@ -31,7 +48,9 @@ balanced:
     num_islands: 5                    # Balanced number of islands
     migration_interval: 50            # Moderate migration frequency
     migration_rate: 0.1               # Moderate migration rate
+    # Default-sized population.
     population_size: 1000
+    # Default-sized archive.
     archive_size: 100
 
 # Configuration for Quick Exploration (Small Scale)
@@ -39,10 +58,15 @@ balanced:
 # Good for: Small problems, quick experiments
 quick_exploration:
   database:
+    # 3 islands keeps overhead low for <100-iteration smoke runs.
     num_islands: 3
+    # Migrate every 20 gens so quick runs see at least 1-2 migrations.
     migration_interval: 20
+    # Slightly elevated rate to compensate for short run length.
     migration_rate: 0.15
+    # Tiny population for rapid iteration.
     population_size: 200
+    # Compact archive matched to the small population.
     archive_size: 30
 
 # Configuration for Large-Scale Evolution (High Performance)
@@ -54,6 +78,7 @@ large_scale:
     migration_interval: 75            # Balanced migration timing
     migration_rate: 0.08              # Conservative migration rate
     population_size: 2000             # Large populations
+    # Wide archive for fine-grained niching across 15 islands.
     archive_size: 300
 
 # Guidelines for choosing parameters:

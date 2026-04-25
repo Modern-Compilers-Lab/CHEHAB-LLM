@@ -18,12 +18,22 @@ class TestIslandTracking(unittest.TestCase):
         self.db = ProgramDatabase(config.database)
 
     def _create_test_program(self, program_id: str, score: float, island: int) -> Program:
-        """Helper to create a test program"""
+        """Helper to create a test program.
+
+        Maps the synthetic ``score`` to objective metrics so that higher
+        ``score`` Pareto-dominates lower ``score``.
+        """
         program = Program(
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score, "correctness": 1.0},
+            metrics={
+                "correctness": 1.0,
+                "raw_mul_depth": 1.0 - score,
+                "raw_weighted_cost": 1.0 - score,
+                "vectorization_ratio": 0.0,
+                "rotation_share": 0.0,
+            },
             metadata={"island": island},
         )
         return program
@@ -143,32 +153,6 @@ class TestIslandTracking(unittest.TestCase):
         self.assertEqual(len(island1_top), 2)
         self.assertEqual(island1_top[0].id, "prog4")  # Highest score in island 1
         self.assertEqual(island1_top[1].id, "prog5")  # Second highest in island 1
-
-    def test_island_best_with_combined_score(self):
-        """Test island best tracking with combined_score metric"""
-        # Add programs with combined_score
-        program1 = Program(
-            id="test1",
-            code="def test1(): pass",
-            language="python",
-            metrics={"score": 0.5, "other": 0.3, "combined_score": 0.4, "correctness": 1.0},
-            metadata={"island": 0},
-        )
-
-        program2 = Program(
-            id="test2",
-            code="def test2(): pass",
-            language="python",
-            metrics={"score": 0.3, "other": 0.7, "combined_score": 0.5, "correctness": 1.0},
-            metadata={"island": 0},
-        )
-
-        self.db.add(program1, target_island=0)
-        self.assertEqual(self.db.island_best_programs[0], "test1")
-
-        # program2 has higher combined_score, should become best
-        self.db.add(program2, target_island=0)
-        self.assertEqual(self.db.island_best_programs[0], "test2")
 
     def test_island_best_with_missing_program(self):
         """Test island best tracking when best program is removed"""

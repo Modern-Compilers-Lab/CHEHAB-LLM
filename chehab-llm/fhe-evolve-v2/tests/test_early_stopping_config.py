@@ -1,5 +1,10 @@
 """
 Tests for early stopping configuration and behavior.
+
+Early stopping under the Pareto-MOQD pipeline is purely a MOQD-score
+plateau check: if relative ``moqd_delta`` stays below ``convergence_threshold``
+for ``early_stopping_patience`` consecutive iterations, the run halts.
+There is no scalar metric to track and no event-based "task solved" mode.
 """
 
 import unittest
@@ -19,11 +24,6 @@ class TestEarlyStoppingConfigDefaults(unittest.TestCase):
         """Test that convergence_threshold defaults to 0.001"""
         config = Config()
         self.assertEqual(config.convergence_threshold, 0.001)
-
-    def test_metric_default(self):
-        """Test that early_stopping_metric defaults to combined_score"""
-        config = Config()
-        self.assertEqual(config.early_stopping_metric, "combined_score")
 
 
 class TestEarlyStoppingConfigFromDict(unittest.TestCase):
@@ -47,27 +47,16 @@ class TestEarlyStoppingConfigFromDict(unittest.TestCase):
         config = Config.from_dict(config_dict)
         self.assertEqual(config.convergence_threshold, 0.01)
 
-    def test_custom_metric(self):
-        """Test setting custom early_stopping_metric"""
-        config_dict = {
-            "llm": {"primary_model": "gpt-4"},
-            "early_stopping_metric": "score",
-        }
-        config = Config.from_dict(config_dict)
-        self.assertEqual(config.early_stopping_metric, "score")
-
     def test_all_early_stopping_options(self):
         """Test setting all early stopping options together"""
         config_dict = {
             "llm": {"primary_model": "gpt-4"},
             "early_stopping_patience": 100,
             "convergence_threshold": 0.005,
-            "early_stopping_metric": "validity",
         }
         config = Config.from_dict(config_dict)
         self.assertEqual(config.early_stopping_patience, 100)
         self.assertEqual(config.convergence_threshold, 0.005)
-        self.assertEqual(config.early_stopping_metric, "validity")
 
     def test_zero_patience_disables_early_stopping(self):
         """Test that patience=0 effectively disables early stopping"""
@@ -77,16 +66,6 @@ class TestEarlyStoppingConfigFromDict(unittest.TestCase):
         }
         config = Config.from_dict(config_dict)
         self.assertEqual(config.early_stopping_patience, 0)
-
-    def test_negative_patience_allowed(self):
-        """Test that negative patience is allowed (but probably shouldn't be used)"""
-        config_dict = {
-            "llm": {"primary_model": "gpt-4"},
-            "early_stopping_patience": -1,
-        }
-        # Should not raise an error during loading
-        config = Config.from_dict(config_dict)
-        self.assertEqual(config.early_stopping_patience, -1)
 
 
 class TestEarlyStoppingWithYaml(unittest.TestCase):
@@ -99,7 +78,6 @@ class TestEarlyStoppingWithYaml(unittest.TestCase):
 
         self.assertIn("early_stopping_patience", config_dict)
         self.assertIn("convergence_threshold", config_dict)
-        self.assertIn("early_stopping_metric", config_dict)
 
 
 if __name__ == "__main__":

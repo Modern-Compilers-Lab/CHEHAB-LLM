@@ -9,7 +9,7 @@ Covers:
 """
 
 import unittest
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from fhe_evolve.config import Config
 from fhe_evolve.database import Program, ProgramDatabase
@@ -154,11 +154,20 @@ class TestDatabaseInspirationSelection(unittest.TestCase):
         pid: str,
         ops: Dict[str, int],
         score: float = 0.5,
+        cell_seed: Optional[int] = None,
     ) -> Program:
+        # Spread programs across MAP-Elites cells via distinct feature
+        # descriptors so the per-cell Pareto-front update doesn't collapse
+        # the population to one survivor; the inspiration tests need the
+        # full pool present.
+        seed = cell_seed if cell_seed is not None else hash(pid) & 0xFFFF
         metrics: Dict[str, Any] = {
             "score": score,
-            "combined_score": score,
             "correctness": 1.0,
+            "raw_mul_depth": 1.0 - score,
+            "raw_weighted_cost": 1.0 - score,
+            "vectorization_ratio": (seed % 23) / 23.0,
+            "rotation_share": ((seed * 7) % 19) / 19.0,
         }
         if ops:
             metrics["operation_counts"] = ops
