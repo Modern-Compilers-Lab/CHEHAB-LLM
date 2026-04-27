@@ -1,35 +1,33 @@
 #!/usr/bin/env bash
-# Ablation runner — invokes fhe-evolve once per (config, benchmark)
-# pair, skipping pairs whose results already exist on disk.
+# Ablation runner — invokes fhe-evolve once per (config, benchmark) pair,
+# skipping pairs whose results already exist on disk.
 #
 # Usage (WSL):
 #     export OPENROUTER_API_KEY=...
 #     bash scripts/ablation/run_ablation.sh \
 #         --configs c2 c3 c4 \
 #         --benchmarks box_blur_3 lin_reg_3 max_5 \
-#         --benchmarks-dir /path/to/CHEHAB/benchmarks/veclang \
-#         --evaluator evaluate_veclang.py \
-#         --iterations 200 \
+#         --benchmarks-file /mnt/d/chehab/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt \
+#         --evaluator /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py \
+#         --chehab-root /mnt/d/chehab \
 #         --results-dir results/phase1
 #
-# What this does
-# --------------
-# For each (cN, benchmark) pair:
-#   1. Merge default_config.yaml + configs/ablations/<cN>_*.yaml into
-#      a temporary resolved YAML inside ``$results_dir/<cN>/<benchmark>/``.
-#   2. Skip if ``$results_dir/<cN>/<benchmark>/metrics.json`` exists
-#      (idempotent re-runs).
-#   3. Invoke ``python -m fhe_evolve.cli`` with the resolved config,
-#      writing logs / trace / checkpoints into the per-cell output dir.
-#   4. Append a summary line (config, benchmark, exit_code, wall_time)
-#      to ``$results_dir/_runlog.tsv`` so failed cells are easy to find.
+# How benchmarks work
+# -------------------
+# Benchmark expressions live in a single text file (--benchmarks-file).
+# Each line is:  <veclang-expression>:<benchmark_name>
 #
-# Skill-memory cross-run accumulation
-# -----------------------------------
-# c6 and c7 read ``skill_memory.skills_dir`` from the resolved config.
-# To accumulate skills *across* benchmarks in a family, point all runs
-# in that family at the same ``skills_dir`` by setting it explicitly
-# in the overlay (or via --skills-dir-override flag below).
+# For each (cN, benchmark) pair the runner:
+#   1. Looks up the expression for <benchmark_name> in that file.
+#   2. Writes it to a per-cell .vec file (doubles as the initial program).
+#   3. Merges default_config.yaml + configs/ablations/<cN>_*.yaml.
+#   4. Skips if $results_dir/<cN>/<benchmark>/metrics.json already exists.
+#   5. Invokes python -m fhe_evolve.cli with the required env vars:
+#        REFERENCE_EXPRESSION_PATH   = the per-cell .vec file
+#        CHEHAB_WORKSPACE_ROOT       = --chehab-root (default: two dirs above repo)
+#        CHEHAB_BUILD_DIR            = $CHEHAB_WORKSPACE_ROOT/build
+#        VECLANG_INPUT_SLOT_COUNT    = trailing number from benchmark name
+#   6. Appends a summary line to $results_dir/_runlog.tsv.
 
 set -euo pipefail
 
@@ -42,17 +40,13 @@ MERGE_SCRIPT="$REPO_ROOT/scripts/ablation/merge_config.py"
 
 CONFIGS=()
 BENCHMARKS=()
-BENCHMARKS_DIR=""
+BENCHMARKS_FILE=""
 EVALUATOR=""
-# Iteration count is normally driven by the resolved config's
-# ``max_iterations`` (default 200). Pass ``--iterations N`` to override
-# at the CLI; leave unset to use the config value (the v1 pattern).
-ITERATIONS=""
-# Wall-clock cap applied by wrapping the python invocation in GNU
-# ``timeout`` (e.g. ``--timeout 30m``). Empty disables the wrapper.
 TIMEOUT=""
 RESULTS_DIR="$REPO_ROOT/results/ablation"
 SKILLS_DIR_OVERRIDE=""
+# Root of the CHEHAB repo (needed by the veclang compiler runner).
+CHEHAB_ROOT=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -68,12 +62,12 @@ while [[ $# -gt 0 ]]; do
                 BENCHMARKS+=("$1"); shift
             done
             ;;
-        --benchmarks-dir)  BENCHMARKS_DIR="$2"; shift 2 ;;
-        --evaluator)       EVALUATOR="$2"; shift 2 ;;
-        --iterations)      ITERATIONS="$2"; shift 2 ;;
-        --timeout)         TIMEOUT="$2"; shift 2 ;;
-        --results-dir)     RESULTS_DIR="$2"; shift 2 ;;
-        --skills-dir)      SKILLS_DIR_OVERRIDE="$2"; shift 2 ;;
+        --benchmarks-file)   BENCHMARKS_FILE="$2"; shift 2 ;;
+        --evaluator)         EVALUATOR="$2"; shift 2 ;;
+        --timeout)           TIMEOUT="$2"; shift 2 ;;
+        --results-dir)       RESULTS_DIR="$2"; shift 2 ;;
+        --skills-dir)        SKILLS_DIR_OVERRIDE="$2"; shift 2 ;;
+        --chehab-root)       CHEHAB_ROOT="$2"; shift 2 ;;
         -h|--help)
             sed -n '2,40p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *)
@@ -87,24 +81,28 @@ if [[ -z "${OPENROUTER_API_KEY:-}" && -z "${OPENAI_API_KEY:-}" ]]; then
     echo "ERROR: set OPENROUTER_API_KEY (or OPENAI_API_KEY) before invoking." >&2
     exit 2
 fi
-# fhe-evolve reads OPENAI_API_KEY by default; export from OpenRouter key
-# if the user only set the OpenRouter one.
 export OPENAI_API_KEY="${OPENAI_API_KEY:-$OPENROUTER_API_KEY}"
 
 [[ ${#CONFIGS[@]}    -gt 0 ]] || { echo "--configs required"; exit 2; }
 [[ ${#BENCHMARKS[@]} -gt 0 ]] || { echo "--benchmarks required"; exit 2; }
-[[ -n "$BENCHMARKS_DIR"     ]] || { echo "--benchmarks-dir required"; exit 2; }
+[[ -n "$BENCHMARKS_FILE"    ]] || { echo "--benchmarks-file required"; exit 2; }
+[[ -f "$BENCHMARKS_FILE"    ]] || { echo "benchmarks file not found: $BENCHMARKS_FILE"; exit 2; }
 [[ -n "$EVALUATOR"          ]] || { echo "--evaluator required"; exit 2; }
 [[ -f "$DEFAULT_CONFIG"     ]] || { echo "default config missing: $DEFAULT_CONFIG"; exit 2; }
 
+# Default CHEHAB_ROOT: three dirs above the repo (repo lives in chehab-llm/fhe-evolve-v2)
+if [[ -z "$CHEHAB_ROOT" ]]; then
+    CHEHAB_ROOT="$(cd "$REPO_ROOT/../.." && pwd)"
+fi
+CHEHAB_BUILD_DIR="$CHEHAB_ROOT/build"
+
 mkdir -p "$RESULTS_DIR"
 RUNLOG="$RESULTS_DIR/_runlog.tsv"
-[[ -f "$RUNLOG" ]] || echo -e "timestamp\tconfig\tbenchmark\texit_code\twall_seconds" > "$RUNLOG"
+[[ -f "$RUNLOG" ]] || printf "timestamp\tconfig\tbenchmark\texit_code\twall_seconds\n" > "$RUNLOG"
 
-# ---------- main loop --------------------------------------------------------
+# ---------- helpers ----------------------------------------------------------
 
 resolve_overlay() {
-    # Map "c3" -> "c3_bare_reflection.yaml" by glob.
     local short="$1"
     local match
     match=$(ls "$ABLATIONS_DIR/${short}_"*.yaml 2>/dev/null | head -n1 || true)
@@ -115,26 +113,35 @@ resolve_overlay() {
     echo "$match"
 }
 
-resolve_benchmark() {
-    # Find the .vec file for a benchmark name. Tolerates either a flat
-    # ``<dir>/<name>.vec`` or a per-benchmark subdir
-    # ``<dir>/<name>/<name>.vec``.
+lookup_expression() {
+    # Extract the expression for a named benchmark from the .txt file.
+    # Lines are:  <expression>:<benchmark_name>
     local name="$1"
-    if [[ -f "$BENCHMARKS_DIR/${name}.vec" ]]; then
-        echo "$BENCHMARKS_DIR/${name}.vec"
-    elif [[ -f "$BENCHMARKS_DIR/${name}/${name}.vec" ]]; then
-        echo "$BENCHMARKS_DIR/${name}/${name}.vec"
-    else
-        echo "ERROR: benchmark .vec not found for '$name' under $BENCHMARKS_DIR" >&2
+    local expr
+    expr=$(grep -E ":${name}$" "$BENCHMARKS_FILE" | head -n1 | sed 's/:[^:]*$//')
+    if [[ -z "$expr" ]]; then
+        echo "ERROR: benchmark '$name' not found in $BENCHMARKS_FILE" >&2
         return 1
+    fi
+    echo "$expr"
+}
+
+infer_slot_count() {
+    # Return the trailing number from box_blur_3 -> 3; default 1.
+    local name="$1"
+    if [[ "$name" =~ _([0-9]+)$ ]]; then
+        echo "${BASH_REMATCH[1]}"
+    else
+        echo "1"
     fi
 }
 
+# ---------- main loop --------------------------------------------------------
+
 run_one() {
     local cfg_short="$1" bench="$2"
-    local overlay_path bench_path
+    local overlay_path
     overlay_path=$(resolve_overlay "$cfg_short") || return 1
-    bench_path=$(resolve_benchmark "$bench")     || return 1
 
     local out_dir="$RESULTS_DIR/$cfg_short/$bench"
     mkdir -p "$out_dir"
@@ -145,6 +152,12 @@ run_one() {
         return 0
     fi
 
+    # Look up and materialise the reference expression.
+    local expr
+    expr=$(lookup_expression "$bench") || return 1
+    local vec_file="$out_dir/reference.vec"
+    printf '%s\n' "$expr" > "$vec_file"
+
     # Build the resolved config for this run.
     local resolved_yaml="$out_dir/resolved_config.yaml"
     python "$MERGE_SCRIPT" \
@@ -152,11 +165,10 @@ run_one() {
         --overlay "$overlay_path" \
         --output "$resolved_yaml" >/dev/null
 
-    # Optional skill_memory.skills_dir override (e.g. for cross-run
-    # accumulation in Phase 3). Patches the resolved YAML in place.
+    # Optional skill_memory.skills_dir override for cross-run accumulation.
     if [[ -n "$SKILLS_DIR_OVERRIDE" ]]; then
         python - <<PY
-import yaml, sys
+import yaml
 p = "$resolved_yaml"
 with open(p) as f: d = yaml.safe_load(f)
 d.setdefault("skill_memory", {})["skills_dir"] = "$SKILLS_DIR_OVERRIDE"
@@ -164,29 +176,27 @@ with open(p, "w") as f: yaml.safe_dump(d, f, sort_keys=False, default_flow_style
 PY
     fi
 
-    # Iteration count: prefer the config's ``max_iterations`` unless the
-    # caller passed ``--iterations`` explicitly. Wall-clock cap: wrap
-    # the python call in GNU ``timeout`` when ``--timeout`` was passed
-    # (the v1 pattern — config drives iterations, shell drives wall
-    # time).
-    local cli_iter_args=()
-    [[ -n "$ITERATIONS" ]] && cli_iter_args+=(--iterations "$ITERATIONS")
+    local slot_count
+    slot_count=$(infer_slot_count "$bench")
+
     local cmd_prefix=()
     [[ -n "$TIMEOUT" ]] && cmd_prefix+=(timeout --kill-after=10s "$TIMEOUT")
+    local timeout_label="-" ; [[ -n "$TIMEOUT" ]] && timeout_label="$TIMEOUT"
 
-    local iter_label="config" ; [[ -n "$ITERATIONS" ]] && iter_label="$ITERATIONS"
-    local timeout_label="-"   ; [[ -n "$TIMEOUT"    ]] && timeout_label="$TIMEOUT"
-    echo "[run]  $cfg_short / $bench  (iters=$iter_label  timeout=$timeout_label  cfg=$overlay_path)"
+    echo "[run]  $cfg_short / $bench  (slot_count=$slot_count  timeout=$timeout_label  cfg=$overlay_path)"
 
     local t0; t0=$(date +%s)
     local rc=0
     (
+        export REFERENCE_EXPRESSION_PATH="$vec_file"
+        export CHEHAB_WORKSPACE_ROOT="$CHEHAB_ROOT"
+        export CHEHAB_BUILD_DIR="$CHEHAB_BUILD_DIR"
+        export VECLANG_INPUT_SLOT_COUNT="$slot_count"
         cd "$out_dir"
         "${cmd_prefix[@]}" python -m fhe_evolve.cli \
-            "$bench_path" "$EVALUATOR" \
+            "$vec_file" "$EVALUATOR" \
             --config "$resolved_yaml" \
             --output "$out_dir" \
-            "${cli_iter_args[@]}" \
             > "$out_dir/run.log" 2>&1
     ) || rc=$?
     local t1; t1=$(date +%s)
