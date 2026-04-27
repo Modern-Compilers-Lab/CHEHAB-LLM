@@ -21,7 +21,6 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
     def test_build_prompt_with_inspirations(self):
         """Test building a prompt with inspiration programs"""
         current_program = "def optimized(): pass"
-        parent_program = "def original(): pass"
         program_metrics = {
             "raw_mul_depth": 5,
             "raw_weighted_cost": 120,
@@ -64,7 +63,6 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
         # Build prompt with inspirations and feature_dimensions
         prompt = self.prompt_sampler.build_prompt(
             current_program=current_program,
-            parent_program=parent_program,
             program_metrics=program_metrics,
             inspirations=inspirations,
             feature_dimensions=self.feature_dimensions,
@@ -203,13 +201,11 @@ class TestPromptSamplerComprehensive(unittest.TestCase):
 
         prompt = self.prompt_sampler.build_prompt(
             current_program=current_program,
-            parent_program="def parent(): pass",
             program_metrics={"correctness": 1.0, "combined_score": 0.7, "feature1": 10},
             previous_programs=previous_programs,
             top_programs=top_programs,
             inspirations=inspirations,
             language="python",
-            evolution_round=5,
             feature_dimensions=["feature1"],
             program_artifacts={"output": "test output"},
         )

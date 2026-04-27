@@ -282,11 +282,21 @@ class LLMConfig(LLMModelConfig):
     ``max_tokens`` set here propagate down to children that left those
     fields ``None``.
 
-    Two pools of models are tracked:
+    Five pools of models are tracked:
 
-    * ``models`` — sampled at mutation time to draft new programs.
-    * ``evaluator_models`` — used for LLM-judge / reflection calls
-      (defaults to a copy of ``models`` if not specified).
+    * ``models`` — sampled at mutation/crossover time to draft programs.
+    * ``evaluator_models`` — fallback pool for LLM-judge / reflection /
+      stagnation / guidance calls (defaults to a copy of ``models`` if
+      not specified).
+    * ``reflection_models`` — optional override for the per-promotion
+      reflection engine. Falls back to ``evaluator_models`` when empty.
+    * ``stagnation_models`` — optional override for the rare strategic
+      stagnation diagnosis. Falls back to ``evaluator_models``.
+    * ``guidance_models`` — optional override for the rare breakthrough
+      guidance call. Falls back to ``evaluator_models``.
+
+    Each role-specific list is empty by default so old YAMLs that only
+    set ``evaluator_models`` keep behaving identically.
 
     For a tiny YAML, two convenience aliases are accepted:
 
@@ -307,7 +317,16 @@ class LLMConfig(LLMModelConfig):
         retries: Default retry count for transient failures.
         retry_delay: Default seconds slept between retries.
         models: Ensemble used to draft mutations.
-        evaluator_models: Ensemble used for evaluator/reflection calls.
+        evaluator_models: Default ensemble used for evaluator-style
+            calls (reflection / stagnation / guidance) when no
+            role-specific list is set. Mirrors ``models`` if empty.
+        reflection_models: Optional override pool for the per-promotion
+            reflection engine. Empty list = inherit ``evaluator_models``.
+        stagnation_models: Optional override pool for the strategic
+            stagnation-diagnosis engine. Empty list = inherit
+            ``evaluator_models``.
+        guidance_models: Optional override pool for the breakthrough
+            guidance generator. Empty list = inherit ``evaluator_models``.
         primary_model: Convenience alias — name of the dominant model.
         primary_model_weight: Sampling weight for ``primary_model``.
         secondary_model: Convenience alias — name of the fallback model.
@@ -329,6 +348,11 @@ class LLMConfig(LLMModelConfig):
     retry_delay: int = 5
     models: List[LLMModelConfig] = field(default_factory=list)
     evaluator_models: List[LLMModelConfig] = field(default_factory=lambda: [])
+    # Role-specific override pools. Empty list = inherit evaluator_models
+    # at the use site (process_parallel reads ``X_models or evaluator_models``).
+    reflection_models: List[LLMModelConfig] = field(default_factory=list)
+    stagnation_models: List[LLMModelConfig] = field(default_factory=list)
+    guidance_models: List[LLMModelConfig] = field(default_factory=list)
     primary_model: str = None
     primary_model_weight: float = None
     secondary_model: str = None
@@ -431,7 +455,13 @@ class LLMConfig(LLMModelConfig):
         Calls:
             * Built-in ``getattr`` / ``setattr``.
         """
-        for model in self.models + self.evaluator_models:
+        for model in (
+            self.models
+            + self.evaluator_models
+            + self.reflection_models
+            + self.stagnation_models
+            + self.guidance_models
+        ):
             for key, value in args.items():
                 if overwrite or getattr(model, key, None) is None:
                     setattr(model, key, value)
@@ -456,9 +486,12 @@ class LLMConfig(LLMModelConfig):
         Calls:
             * :meth:`update_model_params`.
         """
-        # Wipe both pools so previous entries don't linger.
+        # Wipe all pools so previous entries don't linger.
         self.models = []
         self.evaluator_models = []
+        self.reflection_models = []
+        self.stagnation_models = []
+        self.guidance_models = []
         if self.primary_model:
             self.models.append(LLMModelConfig(name=self.primary_model, weight=self.primary_model_weight or 1.0))
         if self.secondary_model and (self.secondary_model_weight is None or self.secondary_model_weight > 0):
@@ -593,10 +626,6 @@ class DatabaseConfig:
     non-dominated solutions.  When the front exceeds this limit, the solution
     with the smallest NSGA-II crowding distance is evicted.
 
-    Post-hoc filters (deployment-time, not archive-time):
-      - ``post_filters`` is a placeholder dict for future criteria such as
-        ``num_distinct_rotation_amounts <= K`` or ``expression_depth <= D``.
-
     Attributes:
         db_path: Filesystem path for persistent SQLite storage; ``None``
             (with ``in_memory=True``) keeps everything ephemeral.
@@ -612,8 +641,6 @@ class DatabaseConfig:
             Higher = more diversity, slower convergence.
         elite_selection_ratio: Fraction of inspirations drawn from elites
             (top archive cells) inside :meth:`_sample_inspirations`.
-        diversity_metric: Metric for diversity ranking; fixed to
-            ``"edit_distance"`` in v2.
     """
 
     db_path: Optional[str] = None
@@ -623,7 +650,6 @@ class DatabaseConfig:
     archive_size: int = 100
     num_islands: int = 5
     elite_selection_ratio: float = 0.1
-    diversity_metric: str = "edit_distance"
 
     # --- MOQD: objectives (minimised, Pareto-compared within each cell) ---
     objectives: List[str] = field(
@@ -663,9 +689,6 @@ class DatabaseConfig:
         default_factory=lambda: [1.5, 2.0]
     )
 
-    # --- Post-hoc deployment-time filters (empty for now) ---
-    post_filters: Dict[str, Any] = field(default_factory=dict)
-
     # Number of bins per feature dimension.  Either a single int applied
     # to every dimension, or a dict mapping dimension name -> bin count
     # for non-uniform discretisation.  More bins = finer-grained archive
@@ -699,6 +722,21 @@ class DatabaseConfig:
     # Hash-based deduplication (replaces embedding-based novelty)
     dedup_enabled: bool = True
 
+    # Debug-only flag: when True, ``add_with_status`` periodically
+    # recomputes the MOQD score from scratch via
+    # :meth:`_compute_moqd_score` and asserts it agrees with the
+    # incremental ``self.moqd_score`` cache. This catches drift between
+    # the incremental hooks and the canonical formula at the cost of an
+    # O(all_cells × front_size) sweep — never enable in production
+    # runs. Useful when adding new code paths that touch
+    # ``island_cell_hvs`` to confirm the increment math is correct.
+    debug_moqd_verification: bool = False
+    # When ``debug_moqd_verification`` is True, run the assertion every
+    # ``debug_moqd_verification_period`` accepted inserts. Smaller =
+    # tighter coverage; larger = lower overhead. 50 is a sane default
+    # for development.
+    debug_moqd_verification_period: int = 50
+
     # --- Phase 1: structural-distance inspiration selection (v2) ---
     # "random":     legacy behaviour — random.sample over non-elite pool.
     # "structural": greedy max-min op-count distance from (parent ∪ already-picked)
@@ -725,15 +763,12 @@ class EvaluatorConfig:
         parallel_evaluations: Number of evaluator workers (process pool).
         enable_artifacts: Whether to persist evaluator artifacts (IR
             dumps, traces) to disk.
-        max_artifact_storage: Total disk budget (bytes) for evaluator
-            artifacts.  When exceeded, oldest artifacts are GC'd.
     """
 
     timeout: int = 300
     max_retries: int = 3
     parallel_evaluations: int = 1
     enable_artifacts: bool = True
-    max_artifact_storage: int = 100 * 1024 * 1024
 
 
 @dataclass
@@ -870,20 +905,28 @@ class AdaptiveEvolutionConfig:
     # Retry on parse/type failures
     max_retries_on_parse_fail: int = 2
 
-    # Adaptive temperature
+    # Adaptive temperature. ``temp_max`` is the upper bound the explore
+    # wing pushes toward. Set to 1.0 so non-Codex models (Kimi, Flash,
+    # Sonnet, etc.) get the full exploration spread they handle well.
+    # Codex-family models degrade on code generation above ~0.8, so
+    # ``OpenAILLM`` independently clips Codex at 0.8 — the global
+    # ``temp_max`` does not need to be lowered to protect Codex.
     temp_min: float = 0.4
     temp_max: float = 1.0
 
     # ShinkaEvolve offspring penalty
     offspring_penalty_enabled: bool = True
 
-    # Quality / time sharpness — independent bases (see class docstring
-    # for the rationale). β_q multiplies an IQR-normalised quantity;
-    # β_time multiplies a raw log-time deviation. Tune each independently
-    # rather than sharing a global knob; defaults are equal here so the
-    # initial behaviour matches the symmetric calibration.
+    # Quality / time / diversity sharpness — independent bases (see
+    # ``adaptive.AdaptiveConfig`` docstring for the full rationale).
+    # All three scale with α (or 1−α for β_d) so the within-cell blend
+    # is symmetric: quality and time peak at exploit, diversity peaks
+    # at explore. Tune each independently rather than sharing a global
+    # knob; defaults are equal here so the initial behaviour matches a
+    # neutral 50/50 blend at α = 0.5.
     beta_q_base: float = 0.5
     beta_time_base: float = 0.5
+    beta_d_base: float = 0.5
     n_candidates_max: int = 4
 
     # LLM-based reflection on improvements (uses evaluator_models)
@@ -1157,7 +1200,16 @@ class Config:
                 removed_legacy_fields.append(legacy)
                 config_dict.pop(legacy, None)
         db = config_dict.get("database", {})
-        for legacy_db in ("embedding_model", "similarity_threshold", "novelty_llm"):
+        for legacy_db in (
+            "embedding_model",
+            "similarity_threshold",
+            "novelty_llm",
+            # Removed: never consumed at runtime. Strip silently so
+            # legacy YAMLs (and the example YAML that referenced
+            # ``diversity_metric: edit_distance``) still load.
+            "diversity_metric",
+            "post_filters",
+        ):
             if legacy_db in db:
                 removed_legacy_fields.append(f"database.{legacy_db}")
                 db.pop(legacy_db, None)
@@ -1176,6 +1228,11 @@ class Config:
             "cascade_stages",
             "evaluation_budget",
             "llm_feedback",
+            # Removed: never consumed at runtime. Artifact GC uses
+            # ``cleanup_old_artifacts`` + ``artifact_retention_days``
+            # on ``DatabaseConfig``, not a byte budget on
+            # ``EvaluatorConfig``.
+            "max_artifact_storage",
         ):
             if legacy_ev in ev:
                 removed_legacy_fields.append(f"evaluator.{legacy_ev}")

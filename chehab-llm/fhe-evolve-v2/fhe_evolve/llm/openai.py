@@ -807,10 +807,22 @@ class OpenAILLM(LLMInterface):
                 params["verbosity"] = kwargs["verbosity"]
         else:
             # Standard chat-model schema.
+            #
+            # Codex-family models (OpenAI's coding-specialised checkpoints
+            # such as ``gpt-5-codex``) degrade on code generation above
+            # ~0.8 temperature — the adaptive controller may push to its
+            # configured ``temp_max`` during the explore wing, so we cap
+            # *Codex specifically* here to keep it in its well-behaved
+            # range regardless of what the controller asks for. Other
+            # models receive the requested temperature unchanged so the
+            # adaptive signal is preserved across the ensemble.
+            _temp = kwargs.get("temperature", self.temperature)
+            if _temp is not None and "codex" in (self.model or "").lower():
+                _temp = min(float(_temp), 0.8)
             params = {
                 "model": self.model,
                 "messages": messages,
-                "temperature": kwargs.get("temperature", self.temperature),
+                "temperature": _temp,
                 "top_p": kwargs.get("top_p", self.top_p),
                 "max_tokens": kwargs.get("max_tokens", self.max_tokens),
             }

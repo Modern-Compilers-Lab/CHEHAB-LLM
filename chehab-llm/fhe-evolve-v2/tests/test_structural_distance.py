@@ -198,20 +198,48 @@ class TestQualityDiverseWeights(unittest.TestCase):
         # Pure quality vs pure diversity. The anchor's op signature is
         # ``{+: 16}``; ``far`` has an orthogonal signature and a much
         # larger depth → it carries the largest structural distance to
-        # the basin anchor. Explore mode must up-weight it.
+        # the basin anchor. Explore mode must rank by structural
+        # distance, not by Pareto quality.
+        #
+        # Under the symmetric β scaling (β_d = β_d_base * (1 - α)),
+        # explore mode's diversity softmax is intentionally less sharp
+        # than the previous fixed-sharpness regime — so we no longer
+        # require ``w_explore[2] > w_exploit[2]`` (both regimes can
+        # rank ``far`` highest, just for different reasons). What the
+        # test verifies instead is the *structure* of the explore
+        # ranking: it must follow structural distance from the anchor
+        # (far > middle > near), whereas exploit ranks by Pareto-HV
+        # contribution (which puts ``middle`` last because it sits
+        # interior to the front).
         w_exploit = self.db._quality_diverse_weights(
             self.candidates, self.basin, island_idx=0, alpha=1.0,
         )
         w_explore = self.db._quality_diverse_weights(
             self.candidates, self.basin, island_idx=0, alpha=0.0,
         )
-        self.assertGreater(
-            w_explore[2], w_exploit[2],
-            f"explore did not raise far's weight: "
-            f"exploit={w_exploit}, explore={w_explore}",
-        )
-        # ``far`` should be the modal weight under explore.
+        # ``far`` is modal under explore.
         self.assertEqual(w_explore.index(max(w_explore)), 2)
+        # Explore ranking matches structural-distance order:
+        # far > middle > near.
+        self.assertGreater(
+            w_explore[2], w_explore[1],
+            f"explore: far should outrank middle: {w_explore}",
+        )
+        self.assertGreater(
+            w_explore[1], w_explore[0],
+            f"explore: middle should outrank near: {w_explore}",
+        )
+        # Exploit ranking is driven by quality, not diversity, so the
+        # explore and exploit rankings should disagree on the runner-up
+        # (interior ``middle`` ranks below both boundary points under
+        # exploit, but above ``near`` under explore). This is the
+        # signal that the two regimes are using different criteria.
+        self.assertNotEqual(
+            sorted(range(3), key=lambda i: w_explore[i]),
+            sorted(range(3), key=lambda i: w_exploit[i]),
+            f"explore and exploit produced identical orderings: "
+            f"explore={w_explore}, exploit={w_exploit}",
+        )
 
     def test_blend_weights_normalised(self):
         for a in (0.0, 0.25, 0.5, 0.75, 1.0):

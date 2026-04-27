@@ -117,9 +117,16 @@ class VerifyResult:
             the unknown reason. Only set when the cascade reached SMT.
         proof_artifact_dir: Filesystem path to the directory holding the
             manifest+query+certificate when ``proof_output_dir`` was
-            supplied; ``None`` otherwise.
+            supplied AND the write succeeded; ``None`` otherwise.
         proof_manifest_path: Filesystem path to ``manifest.json`` inside
             ``proof_artifact_dir`` (kept separately for convenience).
+        proof_artifact_error: When ``proof_output_dir`` was supplied
+            but the artifact write failed, holds the error message so
+            downstream tooling can distinguish "artifacts disabled"
+            (both fields ``None``) from "artifacts attempted but
+            failed" (``proof_artifact_dir is None`` AND this field
+            populated). ``None`` on success or when artifacts were
+            never requested.
     """
 
     status: VerifyStatus
@@ -128,6 +135,7 @@ class VerifyResult:
     smt_result: Optional[SmtResult] = None
     proof_artifact_dir: Optional[str] = None
     proof_manifest_path: Optional[str] = None
+    proof_artifact_error: Optional[str] = None
 
     @property
     def ok(self) -> bool:
@@ -533,11 +541,26 @@ def _attach_artifacts(
             proof_manifest_path=paths["manifest_path"],
         )
     except Exception as exc:
-        # Never let artifact failure invalidate a real verification verdict.
-        logger.warning("Proof artifact emission failed | output_dir=%s error=%s", proof_output_dir, exc)
+        # Never let artifact failure invalidate a real verification
+        # verdict — but DO surface the failure clearly. Previously we
+        # only appended to ``message`` and logged at WARNING, so a
+        # downstream tool inspecting ``proof_artifact_dir`` saw
+        # ``None`` indistinguishable from "artifacts disabled" and a
+        # broken filesystem could go unnoticed across many
+        # iterations. Now:
+        #   * ``logger.error`` fires (so the log scan flags it),
+        #   * ``proof_artifact_error`` carries the structured error
+        #     message so downstream tooling can branch on it, and
+        #   * ``message`` keeps the human-readable suffix for
+        #     interactive logs.
+        logger.error(
+            "Proof artifact emission failed | output_dir=%s error=%r",
+            proof_output_dir, exc,
+        )
         return replace(
             result,
             message=f"{result.message}; proof artifact emission failed: {exc}",
+            proof_artifact_error=str(exc),
         )
 
 

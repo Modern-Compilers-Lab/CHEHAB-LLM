@@ -764,6 +764,16 @@ class ProgramDatabase:
             # ``new_hv`` to apply ``moqd_score += new_hv - old_hv``.
             old_hv = island_cell_hvs.get(feature_key, 0.0)
 
+            # Track whether the program was admitted into an existing
+            # cell (vs. opening a new cell), and the front-size delta,
+            # so we can emit a productive-progress INFO log alongside
+            # the existing "New MAP-Elites cell occupied" line. Without
+            # this, intra-cell Pareto improvements are silent and a
+            # productive run can look idle in the logs.
+            existing_cell_improvement = False
+            front_size_before = 0
+            front_size_after = 0
+
             if feature_key not in island_feature_map:
                 # New cell — initialise with this program. Pure coverage
                 # gain for MOQD: the cell's HV jumps from 0 to its full
@@ -808,6 +818,15 @@ class ProgramDatabase:
                 for eid in evicted:
                     self.islands[island_idx].discard(eid)
 
+                # Record whether *this* program made it onto the front.
+                # Programs that fail to dominate or fill a non-dominated
+                # niche are silently dropped by ``update_pareto_front``;
+                # we only log when the program was actually admitted.
+                if program.id in new_ids:
+                    existing_cell_improvement = True
+                    front_size_before = len(clean_ids)
+                    front_size_after = len(new_ids)
+
             # --- Incremental MOQD update for the touched cell ---
             # We re-derive the cell's HV exactly once here (a single
             # ``hypervolume_2d`` call on the post-mutation front) instead
@@ -823,6 +842,56 @@ class ProgramDatabase:
                 # so ``moqd_score`` stays consistent with the cell map.
                 island_cell_hvs.pop(feature_key, None)
             self.moqd_score += new_hv - old_hv
+
+            # Productive-progress log for intra-cell improvements (the
+            # new-cell branch already logs above). Without this, a long
+            # run that mostly sharpens existing cells looks idle in the
+            # logs even though MOQD is climbing every iteration.
+            if existing_cell_improvement:
+                logger.info(
+                    "Pareto front improved in cell %s on island %d: "
+                    "front size %d -> %d, HV %.4g -> %.4g (delta=%+.4g)",
+                    feature_key, island_idx,
+                    front_size_before, front_size_after,
+                    old_hv, new_hv, new_hv - old_hv,
+                )
+
+            # Optional debug-only drift check. Recomputes MOQD from
+            # scratch every ``debug_moqd_verification_period`` accepted
+            # inserts and asserts it matches the incremental cache.
+            # O(all_cells × front_size) per check — never enable in
+            # production. ``getattr`` keeps the path safe on older
+            # configs that pre-date the flag.
+            if getattr(self.config, "debug_moqd_verification", False):
+                period = max(
+                    1,
+                    int(getattr(
+                        self.config, "debug_moqd_verification_period", 50,
+                    )),
+                )
+                # Use the per-instance accept counter as the trigger so
+                # the check fires at a stable cadence regardless of how
+                # many candidates the controller submits per iteration.
+                self._moqd_verify_counter = (
+                    getattr(self, "_moqd_verify_counter", 0) + 1
+                )
+                if self._moqd_verify_counter % period == 0:
+                    fresh = self._compute_moqd_score()
+                    drift = abs(self.moqd_score - fresh)
+                    if drift > 1e-6 * max(1.0, abs(fresh)):
+                        # Assertion-style failure; surface as ERROR so
+                        # the user sees it during the dev run that
+                        # introduced the drift.
+                        logger.error(
+                            "MOQD drift detected | incremental=%.6f "
+                            "fresh=%.6f delta=%.6e (n_checks=%d)",
+                            self.moqd_score, fresh, drift,
+                            self._moqd_verify_counter,
+                        )
+                        raise AssertionError(
+                            f"MOQD drift: incremental={self.moqd_score} "
+                            f"fresh={fresh} delta={drift}"
+                        )
 
             # Island membership and bookkeeping for the (now-correct)
             # program. Order matters: archive update reads
@@ -933,7 +1002,7 @@ class ProgramDatabase:
     def sample_from_island(
         self, island_id: int, num_inspirations: Optional[int] = None,
         adaptive_controller: Optional[Any] = None,
-        alpha: float = 1.0,
+        alpha: Optional[float] = None,
     ) -> Tuple[Program, List[Program]]:
         """Draw one parent + a list of inspiration programs from an island.
 
@@ -954,12 +1023,20 @@ class ProgramDatabase:
             num_inspirations: Inspiration count. Defaults to 5.
             adaptive_controller: Optional controller exposing
                 ``compute_alpha(island_id)``. When supplied, its alpha
-                overrides the ``alpha`` argument so a single per-island
-                exploit-axis drives the pipeline.
+                **overrides** the ``alpha`` kwarg (the controller is the
+                canonical source of truth for the per-island exploit
+                axis). If both are passed, a ``WARNING`` is emitted at
+                the call site so the override is not silent — pass
+                either ``adaptive_controller`` for adaptive runs OR
+                ``alpha`` for tests / static-mode runs, not both.
             alpha: Within-cell quality/structural blend factor in [0, 1].
                 Used when no adaptive controller is wired in (tests,
                 static-mode runs). ``1`` = pure quality (HV × log-time);
                 ``0`` = pure structural distance to the anchor cloud.
+                ``None`` (default) means "not supplied"; the function
+                resolves it to ``1.0`` when no controller is wired in,
+                and warns + ignores it when one is. **Ignored** when
+                ``adaptive_controller`` is also supplied.
 
         Returns:
             ``(parent, inspirations)``.
@@ -990,14 +1067,42 @@ class ProgramDatabase:
         # ``_sample_from_island_weighted``) handles the entire
         # exploit/explore spectrum: α→1 collapses to pure HV-quality,
         # α→0 collapses to pure structural diversity to the basin.
+        # Track whether the caller explicitly provided ``alpha`` so we
+        # can warn when both ``adaptive_controller`` and a non-default
+        # ``alpha`` are passed — the controller silently wins, which is
+        # surprising in tests / third-party callers. Sentinel: ``alpha
+        # is None`` means "not supplied".
+        explicit_alpha = alpha
         if adaptive_controller is not None:
+            if explicit_alpha is not None:
+                # Both supplied → controller wins. Warn so the silent
+                # override does not bite a test / third-party caller.
+                # ``stacklevel=2`` points the warning at the caller's
+                # ``sample_from_island(...)`` line, not this branch.
+                logger.warning(
+                    "sample_from_island: both ``adaptive_controller`` and "
+                    "``alpha=%s`` were supplied; the controller's "
+                    "compute_alpha(island=%d) result will be used and the "
+                    "explicit alpha kwarg will be ignored. Pass either "
+                    "``adaptive_controller`` for adaptive runs OR ``alpha`` "
+                    "for static-mode / test runs, not both.",
+                    explicit_alpha, island_id,
+                )
             try:
                 alpha = float(adaptive_controller.compute_alpha(island_id))
             except Exception:
                 # Fall through to the explicit ``alpha`` arg when the
                 # controller doesn't expose ``compute_alpha`` (legacy /
-                # test-double cases). Never a hard error.
-                pass
+                # test-double cases). Never a hard error. Restore the
+                # caller-provided value (or the documented 1.0 default
+                # when nothing was passed) before the weighted sample.
+                alpha = (
+                    explicit_alpha if explicit_alpha is not None else 1.0
+                )
+        elif alpha is None:
+            # Static-mode call with no explicit alpha — use the
+            # documented default (pure-quality / pure-exploit).
+            alpha = 1.0
         parent = self._sample_from_island_weighted(island_id, alpha=alpha)
 
         if num_inspirations is None:
@@ -1109,9 +1214,14 @@ class ProgramDatabase:
             donor_idx = ac.select_donor_island(island_idx, anchor_metrics)
 
         # Fallback: pick the foreign island whose best is structurally
-        # most distant from the anchor cloud. Used when no adaptive
-        # controller is wired (e.g. unit tests instantiating the
-        # database stand-alone).
+        # most distant from the anchor cloud. Fires only when
+        # ``adaptive_controller`` is not wired (test path). In
+        # production, ``_can_crossover_explore`` gating already prevents
+        # this branch from being reached without a controller — the
+        # controller's ``select_donor_island`` is the canonical donor
+        # picker. The fallback exists so unit tests that instantiate
+        # ``ProgramDatabase`` stand-alone (no controller) can still
+        # exercise the crossover-exploit path deterministically.
         if donor_idx is None:
             other_islands = [
                 k for k in range(len(self.islands))
@@ -1723,16 +1833,27 @@ class ProgramDatabase:
 
         Hot-path callers (``add_with_status``, ``_enforce_population_limit``)
         no longer use this — they update ``self.moqd_score`` and
-        ``self.island_cell_hvs`` incrementally per touched cell. This
-        method is retained for warm restart (``load``) and as a
-        verification path; it does NOT mutate the cache.
+        ``self.island_cell_hvs`` incrementally per touched cell. The
+        only production caller is :meth:`_rebuild_moqd_cache`, which
+        is invoked on checkpoint load and when subsystem state changes
+        bypass the incremental hooks (island spawning, manual archive
+        surgery in tests). Optionally also called from
+        :meth:`add_with_status` when ``config.debug_moqd_verification``
+        is enabled — the result is asserted against the incremental
+        ``self.moqd_score`` to catch drift during development. The cost
+        of that assertion is O(all_cells × front_size), which is why
+        it is gated rather than always-on.
+
+        Does NOT mutate the cache.
 
         Returns:
             Float Σ HV(cell). ``0.0`` when the archive is entirely empty.
 
         Called by:
-            :meth:`_rebuild_moqd_cache` (which folds the per-cell HVs
-            into ``self.island_cell_hvs`` while computing the total).
+            :meth:`_rebuild_moqd_cache` (folds per-cell HVs into
+            ``self.island_cell_hvs`` while computing the total) and,
+            when ``debug_moqd_verification`` is enabled,
+            :meth:`add_with_status` for periodic drift checks.
         Calls:
             :func:`fhe_evolve.utils.moqd.moqd_score`.
         """
@@ -1896,6 +2017,11 @@ class ProgramDatabase:
 
     def _is_better(self, p1: Program, p2: Program) -> bool:
         """Strict Pareto-dominance: p1 is better than p2 iff p1 dominates p2.
+
+        Used by archive / best-program tracking (non-cell decisions
+        that pick a single program per slot); cells use the
+        :func:`update_pareto_front` machinery directly so a cell can
+        hold a full Pareto front rather than a single elite.
 
         Conservative on incomparable points — neither program is
         considered better when their objective vectors are mutually
@@ -2204,7 +2330,17 @@ class ProgramDatabase:
             return 0
         try:
             return int(ac.offspring_count(program_id, island_idx))
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            # Surface the underlying error so a controller bug does
+            # not silently degrade parent selection to "no penalty
+            # ever". The caller still gets a safe fallback (0) so the
+            # iteration completes — but the warning makes the bug
+            # visible in the logs instead of vanishing.
+            logger.warning(
+                "_offspring_count_for: lookup failed for program=%s "
+                "island=%d (treating as 0) | err=%r",
+                program_id, island_idx, exc,
+            )
             return 0
 
     def _beta_q_base(self) -> float:
@@ -2233,6 +2369,20 @@ class ProgramDatabase:
         if ac is None:
             return 0.3
         return float(getattr(ac.config, "beta_time_base", 0.5))
+
+    def _beta_d_base(self) -> float:
+        """Diversity-softmax sharpness base, sourced from the controller.
+
+        Multiplied by ``(1 − α)`` to give the per-iteration ``β_d`` that
+        scales the diversity-distance deviation in
+        :meth:`_quality_diverse_weights`. Symmetric in α to ``β_q`` /
+        ``β_time``: quality peaks at exploit, diversity peaks at
+        explore. Defaults to ``0.5`` when no controller is wired.
+        """
+        ac = self.adaptive_controller
+        if ac is None:
+            return 0.5
+        return float(getattr(ac.config, "beta_d_base", 0.5))
 
     def _default_basin_metrics(
         self, island_idx: int, k: int = 3,
@@ -2368,11 +2518,14 @@ class ProgramDatabase:
         Pipeline (matches the agreed spec):
 
         1. ``q_i = hv_contribution(p_i) * time_score(p_i)``
-           (with ``beta_time = beta_base * alpha``).
+           (with ``beta_time = beta_time_base * alpha``).
         2. ``p_quality = softmax(beta_q * (q - median(q)) / spread(q))``
-           (with ``beta_q = beta_base * alpha``).
+           (with ``beta_q = beta_q_base * alpha``).
         3. ``d_i = min_{b ∈ basin} structural_distance(p_i, b)``;
-           ``p_diversity = softmax(d / spread(d))``.
+           ``p_diversity = softmax(beta_d * d / spread(d))``
+           (with ``beta_d = beta_d_base * (1 - alpha)`` — symmetric to
+           β_q so neither term dominates by virtue of fixed sharpness
+           at intermediate α).
         4. ``log_p_i = alpha * log(p_quality_i + ε) + (1 - alpha) * log(p_diversity_i + ε)``;
            ``p_blend = softmax(log_p)``.
         5. Multiply by ``1 / (1 + offspring_count(p_i))`` and normalise.
@@ -2408,14 +2561,16 @@ class ProgramDatabase:
             return [1.0]
 
         a = max(0.0, min(1.0, float(alpha)))
-        # Independent sharpness bases for the two terms — see the
-        # AdaptiveConfig docstring. β_q multiplies an IQR-normalised
-        # quantity (range ~[-2.5, 2.5]); β_time multiplies a raw
-        # log-time deviation (range ~[-3.5, 3.5] for FHE programs). A
-        # single shared base produced ~3× more aggressive time
-        # selection than quality selection.
+        # Independent sharpness bases for all three terms — see the
+        # AdaptiveConfig docstring for the full math. Quality and time
+        # scale with α (exploit axis), diversity scales with (1−α)
+        # (explore axis). The symmetric scaling keeps the within-cell
+        # blend honest at intermediate α: without scaling β_d, the
+        # diversity softmax stays sharp regardless of α and dominates
+        # the (1−α)-weighted log-blend even when α intends a 50/50 mix.
         beta_q_base = self._beta_q_base()
         beta_time_base = self._beta_time_base()
+        beta_d_base = self._beta_d_base()
         ref = list(self.config.hypervolume_ref)
 
         # Quality term: HV contribution × log-time penalty.
@@ -2444,7 +2599,12 @@ class ProgramDatabase:
         else:
             d_scores = [0.0] * n
         d_spread = self._spread_with_floor(d_scores)
-        d_logits = [d / d_spread for d in d_scores]
+        # Symmetric α-scaling for the diversity softmax. β_d peaks at
+        # explore (α → 0) and goes to zero at exploit (α → 1), matching
+        # how β_q peaks at exploit. ``max(0.0, ...)`` guards against
+        # tiny α > 1 due to floating-point drift.
+        beta_d = max(0.0, beta_d_base * (1.0 - a))
+        d_logits = [beta_d * (d / d_spread) for d in d_scores]
         p_diversity = self._softmax(d_logits)
 
         # Log-space α-blend.
@@ -2730,6 +2890,10 @@ class ProgramDatabase:
         protected = {self.best_program_id, exclude_program_id} - {None}
         to_remove = [p for p in sorted_prgs if p.id not in protected][:num_to_remove]
         ref = list(self.config.hypervolume_ref)
+        # Track islands that lose at least one member so the per-island
+        # D_k cache (consumed by ``compute_p_crossover``) is invalidated
+        # exactly once after the loop, not per-program-evicted.
+        affected_islands: set = set()
         for p in to_remove:
             del self.programs[p.id]
             # Index-aligned removal from each cell front: pop the same
@@ -2764,10 +2928,30 @@ class ProgramDatabase:
                             else:
                                 cell_hvs.pop(k, None)
                             self.moqd_score += new_hv - old_hv
-            for island in self.islands:
-                island.discard(p.id)
+            for island_idx, island in enumerate(self.islands):
+                if p.id in island:
+                    island.discard(p.id)
+                    # Track every island whose membership shrank so
+                    # we can invalidate the cached D_k after the loop.
+                    # Without this the next ``compute_p_crossover``
+                    # would compute the mean pairwise distance over a
+                    # stale set that includes the evicted program.
+                    affected_islands.add(island_idx)
             self.archive.discard(p.id)
         self._cleanup_stale_island_bests()
+        # Pop D_k caches for every island that lost a member. Δ_k /
+        # Δ_max are also invalidated because ``_cleanup_stale_island_bests``
+        # may have replaced an island's best pointer; that path goes
+        # through ``_update_island_best_program`` which fires
+        # ``mark_island_best_dirty`` itself, so we only need to handle
+        # the population-level invalidation here.
+        ac = getattr(self, "adaptive_controller", None)
+        if ac is not None and hasattr(ac, "mark_island_population_dirty"):
+            for island_idx in affected_islands:
+                try:
+                    ac.mark_island_population_dirty(island_idx)
+                except Exception:
+                    pass
 
     # --- Island management ---
     def set_current_island(self, idx):

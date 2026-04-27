@@ -18,7 +18,6 @@ class TestPromptSampler(unittest.TestCase):
     def test_build_prompt(self):
         """Test building a prompt"""
         current_program = "def test(): pass"
-        parent_program = "def test(): pass"
         program_metrics = {"score": 0.5}
         previous_programs = [
             {
@@ -37,7 +36,6 @@ class TestPromptSampler(unittest.TestCase):
 
         prompt = self.prompt_sampler.build_prompt(
             current_program=current_program,
-            parent_program=parent_program,
             program_metrics=program_metrics,
             previous_programs=previous_programs,
             top_programs=top_programs,

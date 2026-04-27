@@ -295,7 +295,6 @@ class TestPromptArtifacts(unittest.TestCase):
 
         prompt = self.sampler.build_prompt(
             current_program="print('test')",
-            parent_program="print('test')",
             program_metrics={"correctness": 1.0, "score": 0.5},
             previous_programs=[],
             top_programs=[],
@@ -310,7 +309,6 @@ class TestPromptArtifacts(unittest.TestCase):
         """Test building prompt without artifacts"""
         prompt = self.sampler.build_prompt(
             current_program="print('test')",
-            parent_program="print('test')",
             program_metrics={"correctness": 1.0, "score": 0.5},
             previous_programs=[],
             top_programs=[],

@@ -685,6 +685,11 @@ def _run_iteration_worker(
         # round-tripped back to the controller via SerializableResult and
         # gate the donor-accounting branch in ``update_state``.
         crossover_donor_island = adaptive_params.get("crossover_donor_island")
+        # ``guidance_text`` is the controller-side key; the prompt
+        # template's slot is named ``guidance_section``. We bridge the
+        # naming below at the ``build_*_prompt`` call site by passing
+        # ``guidance_section=guidance_text``. Both the breakthrough
+        # guidance and the skill-memory context block ride this slot.
         guidance_text = adaptive_params.get("guidance_text", "")
         # Phase 2: break_basin overrides the mutation-mode branch below.
         mutation_mode = adaptive_params.get("mutation_mode", "")
@@ -885,12 +890,10 @@ def _run_iteration_worker(
                 program_metrics=parent_metrics,
                 partner_code=partner_code,
                 partner_metrics=partner_metrics,
-                parent_program=parent.code,
                 previous_programs=[p.to_dict() for p in best_programs_only],
                 top_programs=[p.to_dict() for p in programs_for_prompt],
                 inspirations=[p.to_dict() for p in inspirations],
                 language=_worker_config.language,
-                evolution_round=iteration,
                 program_artifacts=parent_artifacts,
                 feature_dimensions=db_snapshot.get("feature_dimensions", []),
                 evaluation_feedback=evaluation_feedback,
@@ -1553,10 +1556,14 @@ class ProcessParallelController:
                 temp_max=config.adaptive.temp_max,
                 base_temperature=config.llm.temperature or 0.7,
                 offspring_penalty_enabled=config.adaptive.offspring_penalty_enabled,
-                # Independent bases for β_q (quality softmax) and β_time
-                # (log-time penalty) — see AdaptiveConfig docstring.
+                # Independent bases for β_q (quality softmax), β_time
+                # (log-time penalty), and β_d (diversity softmax). β_q
+                # and β_time scale with α; β_d scales with (1−α) so the
+                # within-cell blend is symmetric — see AdaptiveConfig
+                # docstring for the full rationale.
                 beta_q_base=getattr(config.adaptive, "beta_q_base", 0.5),
                 beta_time_base=getattr(config.adaptive, "beta_time_base", 0.5),
+                beta_d_base=getattr(config.adaptive, "beta_d_base", 0.5),
                 n_candidates_max=getattr(config.adaptive, "n_candidates_max", 4),
                 # Crossover-probability sigmoid knobs and donor-reward
                 # discount — surfaced on AdaptiveEvolutionConfig so YAML
@@ -1623,7 +1630,7 @@ class ProcessParallelController:
         if (
             self.adaptive_controller
             and getattr(config.adaptive, "stagnation_diagnosis_enabled", False)
-            and config.llm.evaluator_models
+            and (config.llm.stagnation_models or config.llm.evaluator_models)
         ):
             from fhe_evolve.reflection_stagnation import (
                 StagnationDiagnosisConfig,
@@ -1648,7 +1655,14 @@ class ProcessParallelController:
                     config.adaptive, "stagnation_trajectory_window", 30
                 ),
             )
-            stagnation_llm = LLMEnsemble(config.llm.evaluator_models)
+            # Role-specific override: ``stagnation_models`` for the
+            # strategic-meta call (canonical Opus-tier task). Falls back
+            # to ``evaluator_models`` so YAMLs that only set the legacy
+            # field keep the previous behaviour.
+            stagnation_pool = (
+                config.llm.stagnation_models or config.llm.evaluator_models
+            )
+            stagnation_llm = LLMEnsemble(stagnation_pool)
             self.stagnation_engine = StagnationDiagnosisEngine(stagnation_llm, stagnation_cfg)
             logger.info(
                 "Stagnation diagnosis enabled | threshold=%d window=%d cooldown=%d timeout=%.1fs",
@@ -1664,7 +1678,7 @@ class ProcessParallelController:
         if (
             getattr(config, "adaptive", None)
             and getattr(config.adaptive, "reflection_enabled", False)
-            and config.llm.evaluator_models
+            and (config.llm.reflection_models or config.llm.evaluator_models)
         ):
             from fhe_evolve.reflection import ReflectionConfig, ReflectionEngine
             from fhe_evolve.llm.ensemble import LLMEnsemble
@@ -1675,13 +1689,19 @@ class ProcessParallelController:
                 min_delta_for_reflection=getattr(config.adaptive, "reflection_min_delta", 0.5),
                 max_reflections_per_window=getattr(config.adaptive, "reflection_max_per_window", 10),
             )
-            reflection_llm = LLMEnsemble(config.llm.evaluator_models)
+            # Role-specific override: ``reflection_models`` (cheap
+            # analytical model — Flash-tier is sufficient). Falls back
+            # to ``evaluator_models``.
+            reflection_pool = (
+                config.llm.reflection_models or config.llm.evaluator_models
+            )
+            reflection_llm = LLMEnsemble(reflection_pool)
             self.reflection_engine = ReflectionEngine(reflection_llm, reflection_cfg)
             logger.info(
                 "LLM reflection enabled | timeout=%.1fs min_delta=%.1f max_per_window=%d model=%s",
                 reflection_cfg.timeout, reflection_cfg.min_delta_for_reflection,
                 reflection_cfg.max_reflections_per_window,
-                config.llm.evaluator_models[0].name if config.llm.evaluator_models else "?",
+                reflection_pool[0].name if reflection_pool else "?",
             )
         else:
             logger.info("LLM reflection disabled")
@@ -1693,16 +1713,24 @@ class ProcessParallelController:
         self._guidance_iteration: int = -1  # iteration when guidance was last generated
         if (
             self.adaptive_controller
-            and config.llm.evaluator_models
+            and (config.llm.guidance_models or config.llm.evaluator_models)
         ):
             from fhe_evolve.llm.ensemble import LLMEnsemble
             from fhe_evolve.prompt.templates import TemplateManager
 
-            self._guidance_llm = LLMEnsemble(config.llm.evaluator_models)
+            # Role-specific override: ``guidance_models`` (rare, abstraction-
+            # heavy — Sonnet-tier suits it). Falls back to evaluator_models.
+            guidance_pool = (
+                config.llm.guidance_models or config.llm.evaluator_models
+            )
+            self._guidance_llm = LLMEnsemble(guidance_pool)
             self._guidance_templates = TemplateManager(
                 custom_template_dir=config.prompt.template_dir
             )
-            logger.info("Breakthrough guidance enabled")
+            logger.info(
+                "Breakthrough guidance enabled | model=%s",
+                guidance_pool[0].name if guidance_pool else "?",
+            )
 
         logger.info(f"Initialized process parallel controller with {self.num_workers} workers")
 

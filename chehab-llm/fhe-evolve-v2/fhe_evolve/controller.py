@@ -810,6 +810,26 @@ class FHEEvolve:
             )
 
         finally:
+            # Drain any in-flight skill-memory curator threads BEFORE
+            # we tear down the parallel controller. Without this, a
+            # curator call that started on the very last improvement
+            # of the run gets cut off when the process exits — losing
+            # the last write to the memory store. We bound the wait so
+            # a stuck LLM call cannot delay user-visible shutdown
+            # (daemon threads die with the process anyway).
+            if (
+                self.parallel_controller
+                and getattr(self.parallel_controller, "_skill_curator", None)
+                is not None
+            ):
+                try:
+                    self.parallel_controller._skill_curator.flush(timeout=5.0)
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug(
+                        "skill_memory: curator flush failed at shutdown %r",
+                        exc,
+                    )
+
             # Tear down workers and tracer regardless of how we exited.
             # ``stop()`` is idempotent in the parallel controller, so
             # this is safe even after a normal completion.

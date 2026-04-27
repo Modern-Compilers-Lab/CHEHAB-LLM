@@ -1185,13 +1185,11 @@ class PromptSampler:
     def build_prompt(
         self,
         current_program: str = "",
-        parent_program: str = "",
         program_metrics: Dict[str, float] = {},
         previous_programs: List[Dict[str, Any]] = [],
         top_programs: List[Dict[str, Any]] = [],
         inspirations: List[Dict[str, Any]] = [],
         language: str = "veclang",
-        evolution_round: int = 0,
         template_key: Optional[str] = None,
         program_artifacts: Optional[Dict[str, Union[str, bytes]]] = None,
         feature_dimensions: Optional[List[str]] = None,
@@ -1244,8 +1242,6 @@ class PromptSampler:
             current_program: Parent expression (rendered verbatim in a
                 fenced ``{language}`` block — also used as the splice
                 anchor for the partner section).
-            parent_program: Compatibility shim for older callers; not
-                actually used in the current rendering path.
             program_metrics: Parent's metrics dict; drives the parent
                 metric block, the relative-position labels, and
                 vs-previous comparisons.
@@ -1258,9 +1254,6 @@ class PromptSampler:
             inspirations: Pre-sampled list of structurally distant
                 archive entries; truncated to the per-mode slot.
             language: Code-fence tag (defaults to ``"veclang"``).
-            evolution_round: Round counter; carried through for callers
-                that want to interpolate it into custom templates. Not
-                read by the default templates.
             template_key: Optional explicit user-template name (highest
                 precedence — overrides ``self.user_template_override``).
             program_artifacts: Optional ``{name: str|bytes}`` of
@@ -1411,7 +1404,7 @@ class PromptSampler:
         # delta, feature-region hint, code-too-long warnings, and the
         # large-expression surgical-edit nudge.
         improvement_areas = self._identify_improvement_areas(
-            current_program, parent_program, program_metrics, previous_programs, feature_dimensions
+            current_program, program_metrics, previous_programs, feature_dimensions
         )
 
         # ----- (5d) Build the Evolution History block ----------------------
@@ -1863,7 +1856,6 @@ class PromptSampler:
     def _identify_improvement_areas(
         self,
         current_program: str,
-        parent_program: str,
         metrics: Dict[str, float],
         previous_programs: List[Dict[str, Any]],
         feature_dimensions: Optional[List[str]] = None,
@@ -1895,7 +1887,6 @@ class PromptSampler:
 
         Args:
             current_program: Parent expression.
-            parent_program: Compatibility shim (unused).
             metrics: Parent metrics.
             previous_programs: Parent's recent attempts.
             feature_dimensions: Run's feature dim names.
@@ -2755,9 +2746,19 @@ class PromptSampler:
                 "(Open — aim for a structurally different class than the current basin.)"
             )
 
-        # Donor metrics use the same bullet-list format as the parent's
-        # detailed metrics in the regular prompt.
-        donor_metrics_str = self._format_metrics(donor_metrics or {})
+        # Donor metrics: use the same curated Pareto-aware block that
+        # ``build_prompt`` produces for the parent (mul_depth +
+        # weighted_cost + execution_time + structural call-outs)
+        # rather than the verbose ``_format_metrics`` dump. The
+        # mutation LLM sees a consistent format across regular and
+        # break-basin prompts. Comparison pool is a single-element
+        # list (just the donor) so the relative-position annotations
+        # collapse to "best in pool" — informative without forcing a
+        # fake reference set into the prompt.
+        donor_metrics_str = _format_metrics_block(
+            donor_metrics or {},
+            [donor_metrics or {}],
+        )
 
         template = self.template_manager.get_template("break_basin_user")
         user_message = template.format(

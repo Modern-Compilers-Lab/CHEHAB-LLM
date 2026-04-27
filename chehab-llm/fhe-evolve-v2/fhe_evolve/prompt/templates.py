@@ -16,7 +16,6 @@ artefacts that every LLM call in the system depends on:
        top_program.txt                 one top/diverse program block
        inspirations_section.txt        wraps the diverse-approach (inspiration) list
        inspiration_program.txt         one inspiration block
-       evaluation.txt                  used by the evaluator subsystem
        break_basin_user.txt            stagnation-escape prompt (no parent shown)
        breakthrough_guidance.txt       guidance fragment after a breakthrough
        guidance_system_message.txt     system prompt for separate guidance-LLM
@@ -73,7 +72,6 @@ PREVIOUS_ATTEMPT_TEMPLATE = "(loaded from prompts/defaults/previous_attempt.txt)
 TOP_PROGRAM_TEMPLATE = "(loaded from prompts/defaults/top_program.txt)"
 INSPIRATIONS_SECTION_TEMPLATE = "(loaded from prompts/defaults/inspirations_section.txt)"
 INSPIRATION_PROGRAM_TEMPLATE = "(loaded from prompts/defaults/inspiration_program.txt)"
-EVALUATION_TEMPLATE = "(loaded from prompts/defaults/evaluation.txt)"
 
 # Kept for backward compatibility with tests that check key membership.
 # The values are placeholders (see above); only the *keys* matter — they
@@ -87,7 +85,6 @@ DEFAULT_TEMPLATES = {
     "top_program": TOP_PROGRAM_TEMPLATE,
     "inspirations_section": INSPIRATIONS_SECTION_TEMPLATE,
     "inspiration_program": INSPIRATION_PROGRAM_TEMPLATE,
-    "evaluation": EVALUATION_TEMPLATE,
 }
 
 

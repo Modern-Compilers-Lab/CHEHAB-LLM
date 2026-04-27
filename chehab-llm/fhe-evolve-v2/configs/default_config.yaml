@@ -38,11 +38,17 @@ expression_validator_module: null
 # LLM configuration — controls how the controller talks to the model API
 # ----------------------------------------------------------------------
 llm:
-  # Base URL for the OpenAI-compatible HTTP endpoint.  Override for
-  # Azure, Together, vLLM, etc.
-  api_base: "https://api.openai.com/v1"
-  # Sampling temperature; 0.0 (greedy) – 2.0 (very random).
-  # 0.7 balances exploration and signal in mutation prompts.
+  # Base URL for the OpenAI-compatible HTTP endpoint. OpenRouter is the
+  # default because the ensemble mixes providers (Moonshot, Google,
+  # OpenAI, Anthropic) — model strings carry their own provider prefix
+  # (e.g. ``anthropic/claude-...``) and OpenRouter dispatches by prefix.
+  # Override per-model with a per-entry ``api_base`` if a specific model
+  # needs direct provider access.
+  api_base: "https://openrouter.ai/api/v1"
+  # Sampling temperature default for any model entry that does not set
+  # its own. Note: during adaptive evolution this value is overridden
+  # per-iteration by ``AdaptiveController.compute_adaptive_temperature``,
+  # so the YAML default only applies when adaptive is disabled.
   temperature: 0.7
   # Nucleus-sampling threshold; 1.0 disables, lower values truncate the
   # tail.  0.95 is a safe default for most providers.
@@ -56,23 +62,63 @@ llm:
   retries: 3
   # Seconds slept between retries (linear back-off).
   retry_delay: 5
-  # Mutation ensemble: each generation samples a model proportional to
-  # its ``weight``.  Multiple models = ShinkaEvolve-style portfolio.
+  # Mutation + crossover ensemble. Each generation samples one model by
+  # weighted-random draw (``random.choices`` — independent per call,
+  # long-run frequency converges to the weight).
+  #
+  # Model selection rationale (from the agentic-FHE comparison runs in
+  # ``results/comparaisons/.../all_with_opencode_kimi2_and_codex...``):
+  #   - Codex was the strongest LLM optimiser on this substrate
+  #     (38/70 best-on-benchmark, 1.19x avg speedup vs fhe-evolve raw).
+  #   - Kimi-K2-thinking was a clear second (23/70, 1.12x speedup, and
+  #     beat Claude agentic 38-11 head-to-head).
+  #   - Flash provides a cheap throughput safety valve for when Kimi /
+  #     Codex hit OpenRouter rate limits.
+  # Codex is held to a 0.15 minority slice because it is the most
+  # expensive of the three — bulk volume goes to Kimi (best
+  # quality-per-dollar on this task) with Flash absorbing overflow.
   models:
-    # Primary high-quality model — drafts most mutations.
-    - name: "gpt-4"
-      # Sampling weight (relative).  0.7 = ~70% of generations.
-      weight: 0.7
-    # Secondary cheap model — adds diversity at low cost.
-    - name: "gpt-3.5-turbo"
-      # Sampling weight.  0.3 = ~30% of generations.
-      weight: 0.3
-  # Evaluator/judge ensemble: used for LLM-judge calls and reflection.
-  # Defaults to a copy of ``models`` if omitted.
+    # Bulk explorer — empirically strong on FHE-VecLang, mid-cost via
+    # OpenRouter, different prior from both Flash and Codex.
+    - name: "moonshot-ai/kimi-k2-thinking"
+      weight: 0.55
+    # Throughput safety net — cheap, fast, absorbs rate-limit overflow.
+    - name: "google/gemini-2.5-flash"
+      weight: 0.30
+    # Premium top-tier — empirically strongest LLM on this benchmark
+    # suite. Kept at 0.15 because per-call cost is the highest of the
+    # three. Codex is automatically capped at temperature 0.8 in
+    # ``OpenAILLM`` regardless of the adaptive temperature signal,
+    # because Codex models degrade on code generation above ~0.8.
+    - name: "openai/gpt-5.3-codex"
+      weight: 0.15
+  # Default evaluator pool — used by any role-specific list below that
+  # is left empty. Reflection / stagnation / guidance each have an
+  # explicit override below; this default exists for old YAMLs that
+  # only set ``evaluator_models``.
   evaluator_models:
-    # Single high-quality judge.
-    - name: "gpt-4"
-      # Always picked when alone.
+    - name: "google/gemini-2.5-flash"
+      weight: 1.0
+  # Reflection ensemble (per-promotion structural analysis).
+  # Bounded analytical task on already-summarised inputs — Flash-tier
+  # is the right pick. Kept explicit so this default is auditable.
+  # Empty list inherits ``evaluator_models``.
+  reflection_models:
+    - name: "google/gemini-2.5-flash"
+      weight: 1.0
+  # Stagnation diagnosis ensemble. Rare strategic call (every ~30 stuck
+  # iterations, rate-limited). Opus-tier is the right pick because the
+  # task is meta-strategic (read patterns across many programs, propose
+  # a directional escape). Cheaper models stay tactical.
+  stagnation_models:
+    - name: "anthropic/claude-opus-4.7"
+      weight: 1.0
+  # Breakthrough / guidance ensemble. Rare abstraction-heavy call; the
+  # output feeds the curator's pattern-extraction context, so quality
+  # of the abstraction matters. Sonnet-tier is the right pick — Opus
+  # is gold-plating for this volume.
+  guidance_models:
+    - name: "anthropic/claude-sonnet-4.6"
       weight: 1.0
   # Mutation-time tool-calling (agentic self-verification)
   tools:
@@ -242,26 +288,42 @@ adaptive:
   # Retry on parse/type failures (Reflexion)
   # Number of Reflexion retries when LLM output fails to parse / type-check.
   max_retries_on_parse_fail: 2
-  # Adaptive temperature (tied to exploration intensity)
+  # Adaptive temperature (tied to exploration intensity).
   # Temperature is linearly interpolated between these bounds based on
-  # current exploration intensity.
+  # current exploration intensity. ``temp_max: 1.0`` lets non-Codex
+  # models (Kimi-K2, Flash, Sonnet, Haiku, Opus) use the full
+  # exploration spread they handle well. Codex-family models degrade
+  # on code generation above ~0.8, so ``OpenAILLM`` independently
+  # clips any model whose name contains ``"codex"`` to ≤ 0.8 — that
+  # cap is enforced at the request-building layer, so Codex stays in
+  # its well-behaved range even when the controller hands it 1.0.
   temp_min: 0.4
   temp_max: 1.0
   # ShinkaEvolve offspring penalty in parent selection
   # When enabled, programs that have already produced many offspring
   # are down-weighted in parent selection to prevent dominance.
   offspring_penalty_enabled: true
-  # Quality / time sharpness — independent bases.
+  # Quality / time / diversity sharpness — independent bases.
   #
-  #   β_q    = beta_q_base    * alpha   — quality softmax (IQR-normalised)
-  #   β_time = beta_time_base * alpha   — log-time penalty (raw deviation)
+  #   β_q    = beta_q_base    * alpha       — quality softmax (peaks at exploit)
+  #   β_time = beta_time_base * alpha       — log-time penalty (peaks at exploit)
+  #   β_d    = beta_d_base    * (1 - alpha) — diversity softmax (peaks at explore)
   #
-  # The two terms operate on different magnitudes; tune each independently
-  # rather than sharing a single ``beta_base`` knob. Defaults are equal
-  # here so the initial behaviour matches a symmetric calibration; lower
-  # ``beta_time_base`` to soften runtime preference.
+  # β_d is scaled by (1 - alpha) so the diversity softmax is symmetric
+  # to the quality softmax: at intermediate alpha both flatten so neither
+  # term dominates by virtue of fixed sharpness, and the (1 - alpha)
+  # blend coefficient on log(p_d) alone controls the exploit/explore
+  # balance. Without this scaling, fixed-sharpness diversity logits
+  # combined with the (1 - alpha) blend coefficient would let diversity
+  # dominate even at alpha = 0.5.
+  #
+  # The three terms operate on different magnitudes; tune each
+  # independently rather than sharing a single ``beta_base`` knob.
+  # Defaults are equal so the initial behaviour matches a symmetric
+  # calibration. Lower ``beta_time_base`` to soften runtime preference.
   beta_q_base: 0.5
   beta_time_base: 0.5
+  beta_d_base: 0.5
   # Per-iteration N-candidate ceiling: N = round(1 + (1 - alpha) * (n_candidates_max - 1)).
   # Exploit collapses to N=1; explore fans out to up to n_candidates_max children.
   n_candidates_max: 4
@@ -333,4 +395,53 @@ evolution_trace:
   buffer_size: 100
   # When true, gzip the resulting file.
   compress: false
+
+# ----------------------------------------------------------------------
+# SKILL.md-based memory subsystem (curator / context-gate / describer)
+# ----------------------------------------------------------------------
+# Disabled by default. When ``enabled: true``, the controller spawns the
+# benchmark describer at startup, the worker pipeline injects relevant
+# pattern skills into mutation prompts, and the curator extracts new
+# patterns from Pareto-promoted children that beat their parent's wall-
+# clock execution time.
+#
+# Each agent has a different cost/quality profile, so the model field is
+# split per-role. ``model`` is the legacy single-model fallback used by
+# any agent whose role-specific override is empty.
+skill_memory:
+  enabled: false
+  skills_dir: "fhe_memory/skills"
+  # Legacy fallback model. Used only by agents whose role-specific
+  # override below is left empty.
+  model: "google/gemini-2.5-flash"
+  # Curator: per-Pareto-promotion knowledge engineering. Bad skills
+  # poison every future retrieval, so quality compounds — Opus-tier.
+  # Volume is bounded by 4 layers of gating (Pareto admission, MOQD
+  # delta>0, exec-time improvement >= min_improvement_pct, and the
+  # per-window rate limit), so the per-call cost is amortised.
+  curator_model: "anthropic/claude-opus-4.7"
+  # Describer: ONCE per benchmark, cached for the entire run. The
+  # output is the retrieval key every later skill lookup uses, so a
+  # bad description poisons the memory system end-to-end. Opus-tier
+  # is the no-brainer because the cost is paid once.
+  describer_model: "anthropic/claude-opus-4.7"
+  # Context gate: per-iteration yes/no judgement. High volume + narrow
+  # decision shape — Haiku-tier is calibrated well for relevance gating.
+  # Sonnet here would 5× the gate's spend without proportional quality.
+  gate_model: "anthropic/claude-haiku-4.5"
+  api_base: null                # null = inherit ``llm.api_base``
+  api_key: null                 # null = inherit ``llm.api_key``
+  timeout: 20.0
+  # Curator triggers only when the child's execution_time_ms is at
+  # least this percentage faster than the parent's.
+  min_improvement_pct: 5.0
+  # Hard cap on curator LLM calls per ``meta_pattern_window`` iters.
+  # Combined with the upstream gates this keeps Opus spend bounded.
+  max_curator_calls_per_window: 5
+  # Top-N pattern skills (sorted by best execution time) injected into
+  # the mutation prompt when the gate decides to load context.
+  max_pattern_skills_in_context: 3
+  # Whether the describer overwrites an existing benchmark skill at
+  # startup. Default ``false`` — skills persist across runs by design.
+  reset_benchmark_skill: false
 

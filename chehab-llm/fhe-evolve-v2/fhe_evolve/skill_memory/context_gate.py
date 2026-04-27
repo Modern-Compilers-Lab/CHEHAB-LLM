@@ -80,8 +80,13 @@ class _AgentHolder:
 
     def get(self, cfg: SkillMemoryConfig):  # type: ignore[no-untyped-def]
         """Return the cached Agent or build a new one for ``cfg``."""
+        # Gate-specific model override; falls back to ``cfg.model`` when
+        # unset. The gate is high-volume and narrow (yes/no with brief
+        # justification) — a Haiku-tier model fits the shape and keeps
+        # the per-iteration spend low.
+        model_id = cfg.gate_model or cfg.model
         # Re-build only when the config changes (model swap, key swap).
-        signature = (cfg.model, cfg.api_base, cfg.api_key)
+        signature = (model_id, cfg.api_base, cfg.api_key)
         if self._agent is not None and self._cfg_signature == signature:
             return self._agent
 
@@ -93,7 +98,7 @@ class _AgentHolder:
             base_url=cfg.api_base,
             api_key=cfg.api_key,
         )
-        model = OpenAIChatModel(cfg.model, provider=provider)
+        model = OpenAIChatModel(model_id, provider=provider)
         self._agent = Agent(
             model,
             output_type=ContextGateDecision,
@@ -143,6 +148,11 @@ async def decide_context_async(
         returns a fallback decision that requests the full context.
     """
     if not cfg.context_gate_enabled:
+        # Gate disabled by config — load full context unconditionally.
+        # This is the documented escape hatch for runs where the user
+        # wants every iteration to see the entire memory store
+        # (e.g. small skill stores where the gate cost outweighs the
+        # benefit of trimming). Treated as fail-open at the gate level.
         return _full_context_decision("context_gate_disabled")
 
     user_prompt = (

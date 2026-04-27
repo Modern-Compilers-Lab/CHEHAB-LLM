@@ -93,7 +93,12 @@ class _AgentHolder:
 
     def get(self, cfg: SkillMemoryConfig):  # type: ignore[no-untyped-def]
         """Return the cached Agent or build a new one for ``cfg``."""
-        signature = (cfg.model, cfg.api_base, cfg.api_key)
+        # Curator-specific model override; falls back to the shared
+        # ``cfg.model`` when unset so legacy single-model configs still
+        # work. Knowledge-engineering quality compounds — an Opus-tier
+        # model is the right pick when budget allows.
+        model_id = cfg.curator_model or cfg.model
+        signature = (model_id, cfg.api_base, cfg.api_key)
         if self._agent is not None and self._cfg_signature == signature:
             return self._agent
 
@@ -105,7 +110,7 @@ class _AgentHolder:
             base_url=cfg.api_base,
             api_key=cfg.api_key,
         )
-        model = OpenAIChatModel(cfg.model, provider=provider)
+        model = OpenAIChatModel(model_id, provider=provider)
         self._agent = Agent(
             model,
             output_type=CuratorDecision,
@@ -178,6 +183,10 @@ class Curator:
         self._lock = threading.Lock()
         self._calls_in_window = 0
         self._window_start_iteration = 0
+        # Track every spawned daemon thread so :meth:`flush` can wait
+        # on them at run shutdown. Threads are removed once they've
+        # been joined or detected dead.
+        self._inflight: List[threading.Thread] = []
 
     # ------------------------------------------------------------------
     # Pre-check (synchronous, fast)
@@ -215,6 +224,53 @@ class Curator:
                 1, self._cfg.max_curator_calls_per_window
             )
 
+    def flush(self, timeout: float = 5.0) -> int:
+        """Wait up to ``timeout`` seconds for in-flight curator threads.
+
+        Called from :meth:`FHEEvolve.run`'s ``finally`` block at run
+        shutdown. Without this, the last few improvements of a run
+        could be silently dropped because the daemon threads exit when
+        the process does — even if their LLM call was about to return.
+
+        We deliberately cap the total wait by ``timeout`` (default 5s,
+        not the full per-call ``cfg.timeout``) because a stuck LLM
+        call should not delay user-visible shutdown. Threads still
+        running after the deadline are dropped — they are daemon
+        threads, so the interpreter exit will terminate them.
+
+        Args:
+            timeout: Maximum total wall-clock seconds to wait across
+                all in-flight threads. Per-thread share is computed
+                evenly so one slow thread cannot starve the rest.
+
+        Returns:
+            Number of threads that finished within the deadline.
+        """
+        with self._lock:
+            threads = [t for t in self._inflight if t.is_alive()]
+            self._inflight = []
+        if not threads:
+            return 0
+
+        import time
+        deadline = time.monotonic() + max(0.0, timeout)
+        completed = 0
+        for t in threads:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0.0:
+                break
+            t.join(timeout=remaining)
+            if not t.is_alive():
+                completed += 1
+        if completed < len(threads):
+            logger.info(
+                "curator: flush timed out | completed=%d/%d",
+                completed, len(threads),
+            )
+        else:
+            logger.debug("curator: flush completed all %d threads", completed)
+        return completed
+
     # ------------------------------------------------------------------
     # Async dispatcher
     # ------------------------------------------------------------------
@@ -235,6 +291,20 @@ class Curator:
         Does NOT block. Returns immediately after spawning a daemon
         thread that runs the async pipeline. The thread joins itself
         when the LLM call completes (or its timeout fires).
+
+        Visibility timing
+        -----------------
+        The index refresh that follows a successful curator write
+        (``SkillLoader.discover_skills()``) is best-effort: the daemon
+        thread does the LLM round-trip + the file write + the refresh
+        out-of-band, so the new skill is **visible from the following
+        iteration at the earliest**, never the iteration that triggered
+        it. Concurrent reads during the refresh are safe (the loader
+        guards every reader/writer with an ``RLock``), but a reader
+        running before the refresh completes simply observes the
+        previous index — exactly as if the curator had not yet fired.
+        Treat the curator as eventually consistent with the live
+        evolution loop.
         """
         if not self._cfg.enabled:
             return
@@ -265,11 +335,22 @@ class Curator:
                 reflection_text=reflection_text,
             )
 
-        threading.Thread(
+        t = threading.Thread(
             target=lambda: asyncio.run(_run()),
             name=f"curator-iter{iteration}",
             daemon=True,
-        ).start()
+        )
+        t.start()
+        # Stash the thread so :meth:`flush` can wait on it at run
+        # shutdown. Lock-protected because dispatch can race with a
+        # concurrent flush call from another thread.
+        with self._lock:
+            # Opportunistic GC: drop already-dead threads so the list
+            # doesn't grow unbounded over a long run.
+            self._inflight = [
+                th for th in self._inflight if th.is_alive()
+            ]
+            self._inflight.append(t)
 
     async def _process_improvement_async(
         self,

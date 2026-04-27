@@ -234,21 +234,90 @@ def build_context_sync(
 ) -> str:
     """Sync façade for the mutation submitter.
 
-    Wraps the async pipeline in ``asyncio.run`` and swallows every
-    exception (returning ``""``) so a misbehaving gate never breaks
-    the iteration loop.
+    Why this is non-trivial:
+        ``ProcessParallelController._submit_iteration`` is a sync
+        method, but it is called from inside the ``run_evolution``
+        coroutine. Calling :func:`asyncio.run` from any thread that
+        already has a running event loop raises
+        ``RuntimeError: asyncio.run() cannot be called from a
+        running event loop``.
+
+    Strategy:
+        * If no running loop is detected on the current thread, use
+          :func:`asyncio.run` — cheapest path, used by tests and
+          by callers that happen to be on a non-async thread.
+        * If a running loop *is* detected, fall back to running the
+          coroutine on a dedicated worker thread with its own fresh
+          event loop. Total wall-clock cost stays bounded by
+          ``cfg.timeout`` (the gate agent's own deadline) plus a
+          couple of file reads.
+
+    Returns ``""`` on any failure mode — fail-open at the
+    empty-string level so the mutation prompt never breaks.
     """
+    coro_factory = lambda: build_context_async(
+        cfg, loader,
+        benchmark_name=benchmark_name,
+        parent_code=parent_code,
+        iteration=iteration,
+        stagnation_count=stagnation_count,
+    )
+
+    # Detect a running loop on the current thread. ``get_running_loop``
+    # raises ``RuntimeError`` when there isn't one — that's our cheap
+    # fast path.
     try:
-        return asyncio.run(
-            build_context_async(
-                cfg,
-                loader,
-                benchmark_name=benchmark_name,
-                parent_code=parent_code,
-                iteration=iteration,
-                stagnation_count=stagnation_count,
+        asyncio.get_running_loop()
+        running_in_loop = True
+    except RuntimeError:
+        running_in_loop = False
+
+    if not running_in_loop:
+        try:
+            return asyncio.run(coro_factory())
+        except Exception as exc:  # noqa: BLE001
+            logger.debug(
+                "context_provider: asyncio.run failed %r; returning empty",
+                exc,
             )
+            return ""
+
+    # We are inside an already-running event loop (the typical
+    # production path: ``_submit_iteration`` runs inside
+    # ``run_evolution``). Spin up a one-shot thread with its own loop.
+    import threading
+
+    result_holder: dict = {"value": ""}
+
+    def _runner() -> None:
+        loop = asyncio.new_event_loop()
+        try:
+            asyncio.set_event_loop(loop)
+            result_holder["value"] = loop.run_until_complete(coro_factory())
+        except Exception as exc:  # noqa: BLE001
+            logger.debug(
+                "context_provider: thread runner failed %r; returning empty",
+                exc,
+            )
+            result_holder["value"] = ""
+        finally:
+            try:
+                loop.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    # ``cfg.timeout`` is the per-agent timeout; the gate already
+    # enforces it via ``asyncio.wait_for``. We give the thread a
+    # generous absolute ceiling — twice the agent budget plus a
+    # small constant for setup/teardown — to guarantee we never
+    # block the iteration loop forever even if pydantic-ai's
+    # internal cleanup hangs.
+    t = threading.Thread(target=_runner, daemon=True)
+    t.start()
+    t.join(timeout=max(1.0, cfg.timeout * 2 + 5.0))
+    if t.is_alive():
+        logger.debug(
+            "context_provider: thread runner exceeded timeout; returning empty",
         )
-    except Exception as exc:  # noqa: BLE001
-        logger.debug("context_provider: build failed %r; returning empty", exc)
         return ""
+    return result_holder["value"]

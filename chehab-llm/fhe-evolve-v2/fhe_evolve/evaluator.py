@@ -57,6 +57,7 @@ import sys
 import tempfile
 import time
 import traceback
+from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
 from fhe_evolve.config import EvaluatorConfig
@@ -155,7 +156,52 @@ class Evaluator:
         # serialization in ``evaluate_program``.
         self._pending_artifacts: Dict[str, Dict[str, Union[str, bytes]]] = {}
 
+        # Dedicated single-worker thread-pool for the user evaluator.
+        # Python cannot truly interrupt a thread executing arbitrary
+        # native code, so an evaluation that hangs past
+        # ``config.timeout`` will continue to run inside whatever
+        # thread it was scheduled on. Using the *default* event-loop
+        # executor for that work would let the hung thread
+        # accumulate inside a process-wide pool — the next 100
+        # iterations could each contribute a leaked hung thread,
+        # exhaust the pool, and stall the worker. By owning a
+        # private ``ThreadPoolExecutor(max_workers=1)`` we can call
+        # ``shutdown(wait=False)`` on timeout and replace it with a
+        # fresh executor; the leaked thread is contained to its own
+        # abandoned executor and the next evaluation gets a clean
+        # slot. Process-level cleanup still requires the worker
+        # process to exit eventually.
+        from concurrent.futures import ThreadPoolExecutor as _TPE
+        self._user_eval_executor: Optional[_TPE] = _TPE(
+            max_workers=1,
+            thread_name_prefix=f"user-evaluator[{Path(evaluation_file).stem}]",
+        )
+
         logger.info(f"Initialized evaluator with {evaluation_file}")
+
+    def _replace_user_eval_executor(self) -> None:
+        """Abandon the current single-worker pool, install a fresh one.
+
+        Called from the timeout path so a hung user evaluator thread
+        does not block subsequent evaluations. ``shutdown(wait=False)``
+        signals the executor to refuse new work and lets the hung
+        thread complete in its own time; the next evaluation hits a
+        brand-new executor with an empty work queue.
+        """
+        from concurrent.futures import ThreadPoolExecutor as _TPE
+        old = self._user_eval_executor
+        self._user_eval_executor = _TPE(
+            max_workers=1,
+            thread_name_prefix=f"user-evaluator[{Path(self.evaluation_file).stem}]",
+        )
+        if old is not None:
+            try:
+                old.shutdown(wait=False, cancel_futures=True)
+            except TypeError:
+                # ``cancel_futures`` only exists on Python 3.9+; the
+                # codebase targets 3.12 but be defensive in case a
+                # downstream subclass overrides ``shutdown``.
+                old.shutdown(wait=False)
 
     def _load_evaluation_function(self) -> None:
         """Load the evaluation function from the evaluation file.
@@ -602,17 +648,38 @@ class Evaluator:
             ``asyncio.wait_for``.
         """
 
-        # Create a coroutine that runs the evaluation function in an executor
-        # Inner coroutine isolates the executor invocation so the
-        # outer ``wait_for`` only sees one awaitable.
+        # Run the user evaluator on the private single-worker pool so
+        # a timeout can replace the executor without affecting the
+        # event loop's default pool (see ``__init__`` for rationale).
         async def run_evaluation():
             loop = asyncio.get_event_loop()
-            return await loop.run_in_executor(None, self.evaluate_function, program_path)
+            executor = self._user_eval_executor
+            return await loop.run_in_executor(
+                executor, self.evaluate_function, program_path,
+            )
 
-        # Run the evaluation with timeout - let exceptions bubble up for retry handling
-        # ``wait_for`` raises ``asyncio.TimeoutError`` if the timeout
-        # elapses; the caller (``evaluate_program``) catches and handles it.
-        result = await asyncio.wait_for(run_evaluation(), timeout=self.config.timeout)
+        try:
+            result = await asyncio.wait_for(
+                run_evaluation(), timeout=self.config.timeout,
+            )
+        except asyncio.TimeoutError:
+            # Hung user thread is now isolated inside its own
+            # abandoned executor. Replace the pool so the next
+            # evaluation does not queue behind the hung thread.
+            #
+            # Containment, not termination. Python threads cannot be
+            # forcibly killed, so a runaway user evaluator keeps
+            # consuming CPU/memory inside the abandoned executor until
+            # it returns on its own. The replacement keeps subsequent
+            # evaluations responsive but a chronic hang at this layer
+            # leaks resources for the rest of the worker's lifetime.
+            # The full fix is multiprocessing.Process isolation
+            # (subprocess that can be SIGKILL'd) — that is a much
+            # larger change. For now, accept that a single-slot
+            # ThreadPoolExecutor swap contains the symptom but does
+            # not cure the underlying behaviour.
+            self._replace_user_eval_executor()
+            raise
 
         # Return result as-is for ``_process_evaluation_result`` to
         # normalise. Supports both raw dict and EvaluationResult returns.

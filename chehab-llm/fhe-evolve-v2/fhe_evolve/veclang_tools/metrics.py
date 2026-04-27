@@ -37,10 +37,22 @@ Operator categorisation sets:
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
-from typing import Dict
+from typing import Dict, Set
 
 from .ast import Const, Expr, Op
+
+logger = logging.getLogger(__name__)
+
+# Process-lifetime dedup set for the unknown-operator warning emitted by
+# :func:`_weighted_cost`. Without dedup a malformed candidate with a
+# typoed op (e.g. ``VecMulRott``) at every node of a 10k-node tree would
+# emit 10k identical warnings and bury the surrounding signal. We accept
+# that the dedup is per-process — long-running workers will still emit
+# the warning once per distinct typo, which is exactly the diagnostic
+# signal we want during code review.
+_warned_ops: Set[str] = set()
 
 
 # Operators that contribute to *multiplicative depth*.  Includes the
@@ -106,7 +118,15 @@ OP_WEIGHTS_CT_CT: Dict[str, int] = {
 OP_WEIGHTS_PT_CT: Dict[str, int] = {
     "*": _WEIGHT_MUL_PT_CT,
     "VecMul": _WEIGHT_MUL_PT_CT,
-    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+    # NOTE: ``VecMulRot`` is intentionally NOT included here. Its
+    # second argument is a rotation amount (a constant), not a
+    # plaintext multiplier — the actual multiplication is always
+    # ct × ct, so the dispatch in :func:`_weighted_cost` only checks
+    # ``("*", "VecMul")`` for the PT-CT discount and ``VecMulRot``
+    # falls through to the CT-CT table.  We keep the absence
+    # explicit here so a future contributor doesn't add a
+    # ``VecMulRot`` row "for symmetry" and accidentally activate a
+    # row that the dispatch never queries.
 }
 
 # Legacy alias — old code that references OP_WEIGHTS gets ct-ct weights.
@@ -490,12 +510,32 @@ def _weighted_cost(expr: Expr) -> int:
     # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
     if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
         # Cheaper plaintext-times-ciphertext multiply (no relinearization).
-        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+        node_cost = OP_WEIGHTS_PT_CT[expr.op]  # guaranteed present by op-name guard
+    elif expr.op in OP_WEIGHTS_CT_CT:
+        node_cost = OP_WEIGHTS_CT_CT[expr.op]
     else:
-        # Default: full ct-ct cost (everything else, including rotations
-        # and additions, falls through to the cheap _WEIGHT_ADD if the
-        # operator is somehow missing from the table).
-        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+        # Unknown operator. Previously this fell through silently to
+        # ``_WEIGHT_ADD = 1`` — catastrophic when a typo (e.g.
+        # ``VecMulRott``) snuck through the parser, because the
+        # mistyped op would cost essentially nothing and the LLM
+        # would learn to keep producing it. Treat the unknown op as
+        # CT-CT multiplication cost (the most expensive non-rotation
+        # primitive) so the cost-model errs on the side of strongly
+        # discouraging it, and emit a one-time warning so the typo
+        # is visible during review.
+        node_cost = _WEIGHT_MUL_CT_CT
+        # Dedup: emit one warning per distinct unknown operator per
+        # process. A 10k-node tree with a typoed op would otherwise log
+        # 10k identical lines. ``_warned_ops`` is a module-level set; see
+        # its declaration at the top of this file.
+        if expr.op not in _warned_ops:
+            _warned_ops.add(expr.op)
+            logger.warning(
+                "_weighted_cost: unknown operator %r — charging CT-CT mul "
+                "weight (%d) as a defensive fallback (further occurrences "
+                "of this op will be silent for the rest of the process)",
+                expr.op, node_cost,
+            )
 
     # No rotation-amount surcharge: all rotations cost the same in SEAL
     # regardless of the rotation amount (one key-switching operation).

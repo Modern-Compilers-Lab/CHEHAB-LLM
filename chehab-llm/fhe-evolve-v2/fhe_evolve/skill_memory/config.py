@@ -27,10 +27,23 @@ class SkillMemoryConfig:
         skills_dir: Root directory holding the four skill subdirs
             (``benchmarks/``, ``patterns/``, ``failure_modes/``,
             ``custom/``). Created at startup if missing.
-        model: The OpenAI-style model identifier used by every skill-
-            memory agent (curator, context gate, benchmark describer).
-            Kept separate from the mutation ensemble because skill-
-            memory work tolerates a cheaper/faster model.
+        model: Default model identifier used by any skill-memory agent
+            that does not have a role-specific override below. Kept as
+            the backward-compat fallback for legacy YAMLs.
+        curator_model: Optional override for the curator agent
+            (Pareto-promotion → SKILL.md pattern extractor). Knowledge-
+            engineering task: bad skills compound across the run, so
+            an Opus-tier model is recommended. Empty string = inherit
+            ``model``.
+        describer_model: Optional override for the benchmark describer.
+            Fires once per benchmark and caches the result; the output
+            is the *retrieval key* every later skill lookup uses, so
+            quality here is foundational. Empty string = inherit
+            ``model``.
+        gate_model: Optional override for the per-iteration context
+            gate. High volume + narrow yes/no decision; a Haiku-tier
+            model is the right shape (Sonnet here is wasted spend).
+            Empty string = inherit ``model``.
         api_base: Base URL for the LLM provider; falls back to
             ``config.llm.api_base`` when unset.
         api_key: API key; falls back to ``config.llm.api_key`` when
@@ -60,6 +73,12 @@ class SkillMemoryConfig:
     enabled: bool = False
     skills_dir: str = "fhe_memory/skills"
     model: str = "gpt-4o-mini"
+    # Per-agent overrides. Empty string = fall back to ``model`` at use
+    # site (each agent calls ``cfg.<role>_model or cfg.model``). Keeps
+    # legacy single-``model`` YAMLs working unchanged.
+    curator_model: str = ""
+    describer_model: str = ""
+    gate_model: str = ""
     api_base: Optional[str] = None
     api_key: Optional[str] = None
     timeout: float = 20.0

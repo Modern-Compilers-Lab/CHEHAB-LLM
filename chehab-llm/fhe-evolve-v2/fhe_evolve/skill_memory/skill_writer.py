@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -39,6 +40,37 @@ from fhe_evolve.skill_memory.models import SkillMetadata, SkillPriority, SkillTy
 from fhe_evolve.skill_memory.skill_loader import skill_dir_for_type
 
 logger = logging.getLogger(__name__)
+
+
+# Per-skill-name lock registry. Two concurrent curator threads (e.g.
+# from improvements on different islands at the same iteration) can
+# converge on the same pattern name. Without serialisation, both might
+# read-modify-write the same SKILL.md and produce interleaved evidence
+# blocks — atomic ``os.replace`` prevents a half-written file but
+# cannot prevent a lost update where thread A's append is overwritten
+# by thread B's slightly later write.
+#
+# We keep the registry simple: one ``Lock`` per (skill_type, name)
+# tuple, created on demand, never reaped. Curator writes are
+# infrequent (rate-limited per window) so the registry stays small.
+_LOCK_REGISTRY: Dict[tuple, threading.Lock] = {}
+_LOCK_REGISTRY_GUARD = threading.Lock()
+
+
+def _name_lock(skill_type: SkillType, name: str) -> threading.Lock:
+    """Return the threading.Lock for ``(skill_type, name)``.
+
+    Created on first access. The guard lock around the registry only
+    protects lookup/insert; the per-name lock itself is held during
+    file I/O.
+    """
+    key = (skill_type, name)
+    with _LOCK_REGISTRY_GUARD:
+        lock = _LOCK_REGISTRY.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _LOCK_REGISTRY[key] = lock
+        return lock
 
 
 def _guard_not_custom(skill_type: SkillType) -> None:
@@ -146,24 +178,29 @@ def create_skill(
     _guard_not_custom(skill_type)
 
     target = _skill_path(skills_root, skill_type, name)
-    if target.exists() and not overwrite:
-        raise FileExistsError(
-            f"skill_writer: {target} already exists; pass overwrite=True"
-        )
+    # Serialise create + check-existence inside the per-name lock so
+    # two threads racing on the same pattern_name converge to one
+    # winner: the second observes the first's write and raises
+    # ``FileExistsError`` (curator catches and re-routes to append).
+    with _name_lock(skill_type, name):
+        if target.exists() and not overwrite:
+            raise FileExistsError(
+                f"skill_writer: {target} already exists; pass overwrite=True"
+            )
 
-    metadata = SkillMetadata(
-        name=name,
-        type=skill_type,
-        description=description.strip(),
-        path=str(target.resolve()),
-        benchmarks=list(benchmarks or []),
-        best_execution_time_ms=best_execution_time_ms,
-        evidence_count=1,
-        author=author,
-        tags=list(tags or []),
-    )
-    content = _serialise_frontmatter(metadata) + "\n" + body_markdown.rstrip() + "\n"
-    _atomic_write(target, content)
+        metadata = SkillMetadata(
+            name=name,
+            type=skill_type,
+            description=description.strip(),
+            path=str(target.resolve()),
+            benchmarks=list(benchmarks or []),
+            best_execution_time_ms=best_execution_time_ms,
+            evidence_count=1,
+            author=author,
+            tags=list(tags or []),
+        )
+        content = _serialise_frontmatter(metadata) + "\n" + body_markdown.rstrip() + "\n"
+        _atomic_write(target, content)
     logger.info(
         "skill_writer: wrote %s skill %r to %s",
         skill_type.value, name, target,
@@ -228,53 +265,57 @@ def append_evidence_to_skill(
 
     _guard_not_custom(found_type)
 
-    text = candidate.read_text(encoding="utf-8")
-    # Re-parse the file. We deliberately avoid going through
-    # SkillLoader here so this writer remains self-contained and
-    # synchronous — it is called from a background curator thread.
+    # Hold the per-name lock for the entire read-modify-write cycle.
+    # Without this, two concurrent curator threads could both read the
+    # current SKILL.md, both append their evidence block to the same
+    # base text, and the second ``os.replace`` would overwrite the
+    # first — producing a lost update even though each individual
+    # write is atomic.
     from fhe_evolve.skill_memory.skill_loader import _parse_file
 
-    raw = _parse_file(candidate, found_type)
-    if raw is None:
-        logger.warning(
-            "skill_writer: cannot append evidence to malformed %s", candidate,
+    with _name_lock(found_type, name):
+        text = candidate.read_text(encoding="utf-8")
+        raw = _parse_file(candidate, found_type)
+        if raw is None:
+            logger.warning(
+                "skill_writer: cannot append evidence to malformed %s", candidate,
+            )
+            return None
+        metadata = raw.metadata
+        body = raw.body
+
+        # Bump counters and merge metadata fields.
+        metadata.evidence_count = max(1, metadata.evidence_count) + 1
+        if new_execution_time_ms is not None:
+            if (
+                metadata.best_execution_time_ms is None
+                or new_execution_time_ms < metadata.best_execution_time_ms
+            ):
+                metadata.best_execution_time_ms = float(new_execution_time_ms)
+        if benchmark and benchmark not in metadata.benchmarks:
+            metadata.benchmarks.append(benchmark)
+
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        evidence_block = (
+            f"\n## Evidence — {timestamp}\n"
+            f"Benchmark: `{benchmark or 'unknown'}`"
+            + (
+                f"  ·  execution_time_ms = {new_execution_time_ms:.2f}\n"
+                if new_execution_time_ms is not None
+                else "\n"
+            )
+            + (f"\n> {rationale}\n" if rationale else "\n")
+            + evidence_markdown.rstrip()
+            + "\n"
         )
-        return None
-    metadata = raw.metadata
-    body = raw.body
 
-    # Bump counters and merge metadata fields.
-    metadata.evidence_count = max(1, metadata.evidence_count) + 1
-    if new_execution_time_ms is not None:
-        if (
-            metadata.best_execution_time_ms is None
-            or new_execution_time_ms < metadata.best_execution_time_ms
-        ):
-            metadata.best_execution_time_ms = float(new_execution_time_ms)
-    if benchmark and benchmark not in metadata.benchmarks:
-        metadata.benchmarks.append(benchmark)
-
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    evidence_block = (
-        f"\n## Evidence — {timestamp}\n"
-        f"Benchmark: `{benchmark or 'unknown'}`"
-        + (
-            f"  ·  execution_time_ms = {new_execution_time_ms:.2f}\n"
-            if new_execution_time_ms is not None
-            else "\n"
+        new_text = (
+            _serialise_frontmatter(metadata)
+            + "\n"
+            + body.rstrip()
+            + evidence_block
         )
-        + (f"\n> {rationale}\n" if rationale else "\n")
-        + evidence_markdown.rstrip()
-        + "\n"
-    )
-
-    new_text = (
-        _serialise_frontmatter(metadata)
-        + "\n"
-        + body.rstrip()
-        + evidence_block
-    )
-    _atomic_write(candidate, new_text)
+        _atomic_write(candidate, new_text)
     logger.info(
         "skill_writer: appended evidence to %s (count=%d, best=%s)",
         candidate, metadata.evidence_count,

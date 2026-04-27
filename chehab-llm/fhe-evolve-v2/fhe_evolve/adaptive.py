@@ -175,21 +175,43 @@ class AdaptiveConfig:
     # downstream; toggled at the database call site, not here).
     offspring_penalty_enabled: bool = True
 
-    # Quality / N-candidates coupling — see class docstring above.
+    # Sharpness coefficients for the within-cell quality/diversity blend
+    # used by ``_quality_diverse_weights``. All three are α-scaled, with
+    # quality and time-penalty scaling with α (exploit axis) and the
+    # diversity softmax scaling symmetrically with (1−α) (explore axis):
     #
-    # Effective sharpness coefficients are α-scaled:
-    #   β_q    = beta_q_base    · α      (quality softmax)
-    #   β_time = beta_time_base · α      (log-time penalty)
+    #   β_q    = beta_q_base    · α        (quality softmax — peaks at exploit)
+    #   β_time = beta_time_base · α        (log-time penalty — exploit only)
+    #   β_d    = beta_d_base    · (1 − α)  (diversity softmax — peaks at explore)
     #
-    # The two terms operate on different magnitudes and therefore need
-    # independent bases. β_q multiplies an IQR-normalized fitness
-    # deviation ``(s − q_med) / q_spread`` whose typical range is
-    # ``[-2.5, 2.5]``; β_time multiplies a raw log-time deviation
-    # ``log(t) - median_log`` whose magnitude depends on the timing
-    # distribution. The two bases are tuned independently — adjust each
-    # to its own selection pressure rather than sharing a global knob.
+    # Why symmetric scaling for diversity?
+    # ------------------------------------
+    # Without the (1−α) factor on β_d, diversity logits keep a fixed
+    # sharpness regardless of α. The log-space blend
+    # ``log_p = α · log(p_q) + (1−α) · log(p_d)`` then yields effective
+    # coefficients ``α · β_q`` on the quality contribution but
+    # ``(1−α) · β_d`` (with β_d fixed) on the diversity contribution.
+    # At α = 0.5 with the default ``β_q_base = β_d_base = 0.5`` and
+    # ``β_d_fixed ≈ 1`` (i.e. the unscaled ``1/d_spread`` regime) the
+    # diversity term dominates by ~4×, even though the blend
+    # nominally weights them 50/50. Scaling β_d by (1−α) restores the
+    # intended symmetry: at intermediate α both softmaxes flatten so
+    # neither term dominates by virtue of fixed sharpness, and the
+    # blend coefficients alone control the exploit/explore balance.
+    #
+    # Why independent bases?
+    # ----------------------
+    # The three terms operate on different magnitudes. β_q multiplies an
+    # IQR-normalised quantity whose range is ~[-2.5, 2.5]; β_time
+    # multiplies a raw log-time deviation whose range is ~[-3.5, 3.5]
+    # (FHE programs span 3+ orders of magnitude in execution time);
+    # β_d multiplies a ``d / d_spread`` deviation whose range is
+    # roughly [0, 3]. Sharing a single base would couple these together
+    # and produce one term that drowns out the others; tune each
+    # independently to its own selection pressure.
     beta_q_base: float = 0.5
     beta_time_base: float = 0.5
+    beta_d_base: float = 0.5
     n_candidates_max: int = 4
 
     # Phase 2: stagnation diagnosis + break-basin mutation mode
@@ -552,7 +574,7 @@ class AdaptiveController:
         Implements AdaEvolve Eq. 6:
             ``k* = argmax_k [ R_k / V_k + C * sqrt(ln(N) / n_k) ]``
 
-        The first term (exploitation) prefers islands that have produced
+        The first term (exploitation) preFQfers islands that have produced
         large MOQD gains recently; the second term (exploration) prefers
         islands that have been visited fewer times relative to the
         global iteration count.
@@ -721,10 +743,14 @@ class AdaptiveController:
             state.iterations_since_improvement += 1
 
         # Update UCB statistics (AdaEvolve Eq. 5).
-        # R_t accumulates the *signed* reward (delta can be 0 here for
-        # neutral inserts, or in principle negative if a future change
-        # allows it). V_t is a decayed visit count — gives the
-        # exploitation denominator the same recency weighting as R_t.
+        # ``delta`` is non-negative in practice: archive insertion is
+        # monotone, so ``moqd_after >= moqd_before`` and the
+        # ``relative_moqd_delta`` helper returns ``>= 0``. Failed and
+        # duplicate inserts emit ``delta == 0`` (the gate skips this
+        # branch entirely for them). The ``+ reward`` form is kept
+        # for future-proofing if a non-monotone admission policy is
+        # ever introduced — until then ``R_t`` is a non-negative EMA
+        # and ``R_t / V_t`` is a non-negative average reward.
         state.R_t = rho * state.R_t + reward
         state.V_t = rho * state.V_t + 1
         state.n_k += 1
@@ -1792,6 +1818,22 @@ class AdaptiveController:
             return None
         return self.database.programs.get(pid)
 
+    def _island_member_count(self, island_idx: int) -> int:
+        """Cheap correct-member count for the availability gates.
+
+        Reads ``len(self.database.islands[island_idx])`` directly —
+        avoids the per-id ``self.programs`` dereference that
+        :meth:`_correct_programs_on_island` performs to hand back
+        live ``Program`` objects. ``select_mode`` calls the gates
+        every iteration, so cutting the cost from O(N) to O(1) per
+        island matters even though N is small.
+        """
+        if self.database is None:
+            return 0
+        if island_idx < 0 or island_idx >= len(self.database.islands):
+            return 0
+        return len(self.database.islands[island_idx])
+
     def _can_crossover_exploit(self, island_idx: int) -> bool:
         """At least 2 correct programs needed on the same island.
 
@@ -1802,21 +1844,25 @@ class AdaptiveController:
         """
         if self.database is None:
             return True
-        return len(self._correct_programs_on_island(island_idx)) >= 2
+        return self._island_member_count(island_idx) >= 2
 
     def _can_crossover_explore(self, island_idx: int) -> bool:
         """At least 1 correct on this island AND at least 1 on any other.
 
         Same stand-alone permissiveness as :meth:`_can_crossover_exploit`.
+        Uses :meth:`_island_member_count` (a length read on the
+        underlying set) rather than reconstructing the full
+        ``Program``-object list — saves an O(N) dereference per island
+        on every ``select_mode`` call.
         """
         if self.database is None:
             return True
-        if len(self._correct_programs_on_island(island_idx)) < 1:
+        if self._island_member_count(island_idx) < 1:
             return False
         for k in range(self.num_islands):
             if k == island_idx:
                 continue
-            if len(self._correct_programs_on_island(k)) >= 1:
+            if self._island_member_count(k) >= 1:
                 return True
         return False
 

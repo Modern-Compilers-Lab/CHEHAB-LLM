@@ -22,6 +22,7 @@ skill, because malformed entries would pollute the gate prompt.
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -198,6 +199,17 @@ class SkillLoader:
         self._by_type: Dict[SkillType, List[SkillMetadata]] = {
             t: [] for t in SkillType
         }
+        # ``discover_skills`` rebuilds ``_by_name`` and ``_by_type``
+        # in place; concurrent curator daemon threads call it after
+        # every successful write while the main thread reads them via
+        # ``list_by_type`` / ``get`` / ``metadata_listing`` /
+        # ``load_body`` from the context provider. Wrap every reader
+        # and the rebuild itself in this lock so a half-rebuilt index
+        # is never visible to a reader. The lock is reentrant so a
+        # method that internally calls another locked method (e.g.
+        # ``metadata_listing`` invoking ``list_by_type``) does not
+        # deadlock.
+        self._index_lock = threading.RLock()
 
     @property
     def root(self) -> Path:
@@ -206,6 +218,11 @@ class SkillLoader:
 
     def discover_skills(self) -> List[SkillMetadata]:
         """Walk every type subdir and refresh the in-memory index.
+
+        Thread-safe: holds ``self._index_lock`` for the entire rebuild
+        so concurrent curator threads cannot observe a half-rebuilt
+        index. Returns ``[]`` (not raises) when the skills root is
+        absent.
 
         Returns:
             Flat list of every successfully-parsed skill. Order is
@@ -216,56 +233,69 @@ class SkillLoader:
             new contents. Skills that were previously indexed but no
             longer exist on disk are dropped.
         """
-        self._by_name.clear()
-        for t in SkillType:
-            self._by_type[t] = []
+        with self._index_lock:
+            self._by_name.clear()
+            for t in SkillType:
+                self._by_type[t] = []
 
-        if not self._root.exists():
-            # Empty root is a valid state — caller should have called
-            # ``mkdir`` if they actually want to use the system. We
-            # quietly return an empty index rather than raise.
-            return []
+            if not self._root.exists():
+                # Empty root is a valid state — caller should have
+                # called ``mkdir`` if they actually want to use the
+                # system. We quietly return an empty index rather
+                # than raise.
+                return []
 
-        for skill_type in SkillType:
-            type_dir = skill_dir_for_type(self._root, skill_type)
-            if not type_dir.exists():
-                continue
-            # Each skill lives in its own directory containing a
-            # SKILL.md. We accept either ``skills/.../<name>/SKILL.md``
-            # or a flat ``skills/.../<name>.md`` for back-compat with
-            # quickly-authored custom skills.
-            for entry in sorted(type_dir.iterdir()):
-                if entry.is_dir():
-                    skill_path = entry / "SKILL.md"
-                    if not skill_path.exists():
+            for skill_type in SkillType:
+                type_dir = skill_dir_for_type(self._root, skill_type)
+                if not type_dir.exists():
+                    continue
+                # Each skill lives in its own directory containing a
+                # SKILL.md. We accept either
+                # ``skills/.../<name>/SKILL.md`` or a flat
+                # ``skills/.../<name>.md`` for back-compat with
+                # quickly-authored custom skills.
+                for entry in sorted(type_dir.iterdir()):
+                    if entry.is_dir():
+                        skill_path = entry / "SKILL.md"
+                        if not skill_path.exists():
+                            continue
+                    elif entry.is_file() and entry.suffix.lower() == ".md":
+                        skill_path = entry
+                    else:
                         continue
-                elif entry.is_file() and entry.suffix.lower() == ".md":
-                    skill_path = entry
-                else:
-                    continue
-                raw = _parse_file(skill_path, skill_type)
-                if raw is None:
-                    continue
-                self._by_name[raw.metadata.name] = raw.metadata
-                self._by_type[skill_type].append(raw.metadata)
+                    raw = _parse_file(skill_path, skill_type)
+                    if raw is None:
+                        continue
+                    self._by_name[raw.metadata.name] = raw.metadata
+                    self._by_type[skill_type].append(raw.metadata)
 
-        return list(self._by_name.values())
+            return list(self._by_name.values())
 
     def list_by_type(self, skill_type: SkillType) -> List[SkillMetadata]:
-        """Return cached metadata for every skill of a given type."""
-        return list(self._by_type.get(skill_type, []))
+        """Return cached metadata for every skill of a given type.
+
+        Returns a copy of the per-type list so callers can iterate
+        safely without holding the lock.
+        """
+        with self._index_lock:
+            return list(self._by_type.get(skill_type, []))
 
     def get(self, name: str) -> Optional[SkillMetadata]:
         """Look up a skill's metadata by ``name``."""
-        return self._by_name.get(name)
+        with self._index_lock:
+            return self._by_name.get(name)
 
     def load_body(self, name: str) -> str:
         """Re-read a skill's SKILL.md file and return only its body.
 
         Returns ``""`` when the skill is unknown or its file vanished
         between discovery and load (race window after manual edits).
+        Holds the index lock only long enough to look up the path;
+        the disk read happens outside the critical section so a slow
+        filesystem cannot block ``discover_skills``.
         """
-        meta = self._by_name.get(name)
+        with self._index_lock:
+            meta = self._by_name.get(name)
         if meta is None or not meta.path:
             return ""
         try:
@@ -280,21 +310,50 @@ class SkillLoader:
     def metadata_listing(
         self, types: Optional[List[SkillType]] = None,
     ) -> str:
-        """Render a one-line-per-skill listing of the current index.
+        """Render a structured per-type listing of the current index.
 
-        Used as the input to the context-gate agent so it can decide
-        which skill *types* to include without paying for any bodies.
+        Used as the input to the context-gate agent. The output is
+        grouped under one Markdown subsection per type so the LLM can
+        cheaply distinguish "lots of patterns but no failure modes"
+        from "no skills at all" — a flat list buried that distinction.
+        Each section ends with a count when it would otherwise be
+        empty, so the gate sees the absence of evidence rather than
+        having to infer it.
 
         Args:
             types: Optional restriction. ``None`` means all types.
 
         Returns:
-            Newline-joined ``- [type] name: description`` lines.
+            Markdown block with ``### {Type} skills (N)`` headers and
+            ``- {name}: {description}`` bullets per skill. Empty
+            sections render as ``### {Type} skills (0)`` with a
+            ``(none registered)`` placeholder so the gate prompt
+            never silently omits a type.
         """
-        out: List[str] = []
         targets = types or list(SkillType)
+        sections: List[str] = []
+        # Snapshot the per-type lists under the lock so concurrent
+        # rebuilds never produce a torn read.
+        with self._index_lock:
+            snapshot = {t: list(self._by_type.get(t, [])) for t in targets}
         for t in targets:
-            for m in self._by_type.get(t, []):
+            entries = snapshot[t]
+            header = f"### {t.value} skills ({len(entries)})"
+            if not entries:
+                sections.append(f"{header}\n(none registered)")
+                continue
+            lines: List[str] = [header]
+            for m in entries:
                 desc = (m.description or "").replace("\n", " ").strip()
-                out.append(f"- [{t.value}] {m.name}: {desc}")
-        return "\n".join(out)
+                desc_part = f": {desc}" if desc else ""
+                # Surface the rank-key for patterns so the gate can
+                # cheaply prefer fast patterns when restricting the
+                # context to a subset of types.
+                if (
+                    t == SkillType.PATTERN
+                    and m.best_execution_time_ms is not None
+                ):
+                    desc_part += f" [best={m.best_execution_time_ms:.2f}ms]"
+                lines.append(f"- {m.name}{desc_part}")
+            sections.append("\n".join(lines))
+        return "\n\n".join(sections)
