@@ -335,6 +335,57 @@ class FHEEvolve:
         # spawning worker processes.
         self.parallel_controller = None
 
+        # Optional skill-memory subsystem. When ``enabled`` is True we
+        # run the benchmark describer once and let the parallel
+        # controller wire the curator + context provider into the
+        # mutation pipeline. When False this is a fully no-op block.
+        self._skill_loader = None
+        if getattr(self.config, "skill_memory", None) and self.config.skill_memory.enabled:
+            try:
+                from fhe_evolve.skill_memory import (
+                    SkillLoader,
+                    describe_benchmark_at_startup,
+                )
+
+                # Inherit the LLM provider from the mutation ensemble
+                # if the skill_memory config did not override it.
+                sm_cfg = self.config.skill_memory
+                if sm_cfg.api_base is None:
+                    sm_cfg.api_base = self.config.llm.api_base
+                if sm_cfg.api_key is None:
+                    sm_cfg.api_key = self.config.llm.api_key
+
+                # Describer is idempotent (no-op when the benchmark
+                # SKILL.md already exists and reset_benchmark_skill is
+                # False) — see :func:`describe_benchmark_at_startup`.
+                benchmark_name = Path(self.initial_program_path).stem
+                describe_benchmark_at_startup(
+                    sm_cfg,
+                    benchmark_name=benchmark_name,
+                    initial_program_code=self.initial_program_code,
+                )
+
+                # The loader is shared with the parallel controller
+                # (curator writes -> reload -> next iteration sees the
+                # new skill). Stored on ``self._skill_loader`` so
+                # ``ProcessParallelController`` can pick it up.
+                self._skill_loader = SkillLoader(sm_cfg.skills_dir)
+                discovered = self._skill_loader.discover_skills()
+                logger.info(
+                    "skill_memory: subsystem enabled | benchmark=%s skills_dir=%s "
+                    "skills_loaded=%d",
+                    benchmark_name,
+                    sm_cfg.skills_dir,
+                    len(discovered),
+                )
+            except Exception as exc:  # noqa: BLE001 — skill_memory must never break startup
+                logger.warning(
+                    "skill_memory: startup hook failed; subsystem will be disabled "
+                    "for this run | err=%r",
+                    exc,
+                )
+                self._skill_loader = None
+
     def _setup_logging(self) -> None:
         """Configure root logging for the run.
 
@@ -698,6 +749,8 @@ class FHEEvolve:
                 self.database,
                 self.evolution_tracer,
                 file_suffix=self.config.file_suffix,
+                skill_loader=self._skill_loader,
+                benchmark_name=Path(self.initial_program_path).stem,
             )
 
             # Two-stage signal handler:

@@ -1465,6 +1465,8 @@ class ProcessParallelController:
         database: ProgramDatabase,
         evolution_tracer=None,
         file_suffix: str = ".vec",
+        skill_loader=None,
+        benchmark_name: Optional[str] = None,
     ):
         """Wire up the parallel controller and all main-process-only engines.
 
@@ -1507,6 +1509,24 @@ class ProcessParallelController:
         # Created later if the user enabled it; held as ``None`` so
         # call sites can safely check truthiness.
         self.reflection_engine = None
+
+        # Optional skill-memory subsystem. Receives the loader and
+        # benchmark name from the controller; both are ``None`` when
+        # ``skill_memory.enabled`` was False or startup wiring failed.
+        # Both the curator hook and the context-provider call live
+        # under truthiness checks so the disabled path is a clean
+        # no-op.
+        self._skill_loader = skill_loader
+        self._benchmark_name = benchmark_name or ""
+        self._skill_curator = None
+        sm_cfg = getattr(config, "skill_memory", None)
+        if sm_cfg is not None and sm_cfg.enabled and self._skill_loader is not None:
+            from fhe_evolve.skill_memory import Curator
+            self._skill_curator = Curator(sm_cfg, self._skill_loader)
+            logger.info(
+                "skill_memory: parallel controller wired | benchmark=%s",
+                self._benchmark_name,
+            )
 
         # Initialize adaptive controller (AdaEvolve + ShinkaEvolve mechanisms).
         # The controller lives EXCLUSIVELY in the main process — its
@@ -2464,6 +2484,54 @@ class ProcessParallelController:
                                         llm_reflection=llm_reflection,
                                     )
 
+                                    # Skill-memory curator dispatch.
+                                    # Fires only on a child that beats
+                                    # the parent's execution_time_ms by
+                                    # at least ``min_improvement_pct``.
+                                    # Non-blocking: spawns a daemon
+                                    # thread, never joins.
+                                    if self._skill_curator is not None:
+                                        try:
+                                            parent_t = (
+                                                parent_prog.metrics.get(
+                                                    "robust_execution_time_ms"
+                                                )
+                                                or parent_prog.metrics.get(
+                                                    "execution_time_ms"
+                                                )
+                                            )
+                                            child_t = (
+                                                child_program.metrics.get(
+                                                    "robust_execution_time_ms"
+                                                )
+                                                or child_program.metrics.get(
+                                                    "execution_time_ms"
+                                                )
+                                            )
+                                            reflection_text = None
+                                            if llm_reflection is not None:
+                                                to_hint = getattr(llm_reflection, "to_hint", None)
+                                                reflection_text = (
+                                                    to_hint() if callable(to_hint)
+                                                    else str(llm_reflection)
+                                                )
+                                            self._skill_curator.maybe_curate_async(
+                                                benchmark_name=self._benchmark_name,
+                                                parent_code=parent_prog.code,
+                                                child_code=child_program.code,
+                                                parent_execution_time_ms=float(parent_t)
+                                                if parent_t is not None else 0.0,
+                                                child_execution_time_ms=float(child_t)
+                                                if child_t is not None else 0.0,
+                                                iteration=completed_iteration,
+                                                reflection_text=reflection_text,
+                                            )
+                                        except Exception as exc:  # noqa: BLE001
+                                            logger.debug(
+                                                "skill_memory: curator dispatch failed %r",
+                                                exc,
+                                            )
+
                             # Check for new best
                             if self.database.best_program_id == child_program.id:
                                 logger.info(
@@ -2479,6 +2547,11 @@ class ProcessParallelController:
                                 and completed_iteration % self.adaptive_controller.config.meta_pattern_window == 0
                             ):
                                 self.reflection_engine.reset_window(completed_iteration)
+                                # Curator shares the same window so
+                                # rate-limiting is consistent with the
+                                # rest of the meta-guidance plumbing.
+                                if self._skill_curator is not None:
+                                    self._skill_curator.reset_window(completed_iteration)
 
                             # Checkpoint callback
                             # Don't checkpoint at iteration 0 (that's just the initial program)
@@ -3372,6 +3445,49 @@ class ProcessParallelController:
             # and sent to the worker. We add ``sampling_island`` and
             # ``adaptive_params`` here (not inside
             # ``_create_database_snapshot``) because those are
+            # Skill-memory context (post-parent so we can ask the
+            # gate about the actual parent code). The helper returns
+            # ``""`` whenever the subsystem is disabled, the gate
+            # decides no context is needed, the gate times out, or
+            # any unexpected error occurs — every failure mode is
+            # fail-open at the empty-string level. We append the
+            # block to the existing ``guidance_text`` so prompts pick
+            # up both the breakthrough hints and the memory block via
+            # the standard ``guidance_section`` slot.
+            if (
+                self._skill_loader is not None
+                and self._skill_curator is not None
+                and getattr(self.config, "skill_memory", None) is not None
+                and self.config.skill_memory.enabled
+            ):
+                try:
+                    from fhe_evolve.skill_memory import build_context_sync
+
+                    stagn = (
+                        self.adaptive_controller.islands[target_island].iterations_since_improvement
+                        if (
+                            self.adaptive_controller
+                            and 0 <= target_island < len(self.adaptive_controller.islands)
+                        )
+                        else 0
+                    )
+                    skill_context = build_context_sync(
+                        self.config.skill_memory,
+                        self._skill_loader,
+                        benchmark_name=self._benchmark_name,
+                        parent_code=parent.code,
+                        iteration=iteration,
+                        stagnation_count=stagn,
+                    )
+                    if skill_context:
+                        existing = adaptive_params.get("guidance_text", "") or ""
+                        adaptive_params["guidance_text"] = (
+                            f"{existing}\n\n{skill_context}".strip()
+                            if existing else skill_context
+                        )
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("skill_memory: context build failed %r", exc)
+
             # per-submission, not per-database.
             db_snapshot = self._create_database_snapshot()
             db_snapshot["sampling_island"] = target_island

@@ -49,6 +49,8 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 import dacite
 import yaml
 
+from fhe_evolve.skill_memory.config import SkillMemoryConfig
+
 # ``LLMInterface`` is only imported for type-checker visibility — importing
 # it eagerly would create a circular dependency between ``fhe_evolve.config``
 # and ``fhe_evolve.llm.base`` because the LLM stack itself needs ``LLMConfig``.
@@ -1006,6 +1008,11 @@ class Config:
     evaluator: EvaluatorConfig = field(default_factory=EvaluatorConfig)
     evolution_trace: EvolutionTraceConfig = field(default_factory=EvolutionTraceConfig)
     adaptive: AdaptiveEvolutionConfig = field(default_factory=AdaptiveEvolutionConfig)
+    # Optional SKILL.md-based memory system. Disabled by default; when
+    # enabled the controller spawns the benchmark describer at startup
+    # and the worker pipeline injects relevant skills into mutation
+    # prompts. See :mod:`fhe_evolve.skill_memory.config`.
+    skill_memory: SkillMemoryConfig = field(default_factory=SkillMemoryConfig)
 
     # Expression length limit
     max_expression_length: int = 50000
