@@ -1,0 +1,15 @@
+# C5 — Bare + reflection + breakthrough/guidance.
+# Stateless global-reframe call: when ``check_global_stagnation`` fires
+# (every meta_pattern_window-rate-limited), a Sonnet-tier LLM reads
+# the recent best programs + failures and produces a higher-level
+# guidance prompt that gets injected into mutation context. Effect
+# dies with the run.
+# ``stagnation_diagnosis_enabled: false`` keeps the per-island
+# diagnosis off so this ablation isolates the global-reframe
+# contribution.
+adaptive:
+  reflection_enabled: true
+  stagnation_diagnosis_enabled: false
+  guidance_enabled: true
+skill_memory:
+  enabled: false

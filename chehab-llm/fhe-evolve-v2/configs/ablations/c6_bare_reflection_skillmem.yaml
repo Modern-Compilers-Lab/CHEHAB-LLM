@@ -1,0 +1,17 @@
+# C6 — Bare + reflection + skill_memory unit (curator + gate +
+# describer). The ONLY stateful ablation: skills written to
+# ``skills_dir`` persist across runs, so a benchmark run on size-N
+# benefits from skills accumulated during runs on size-(N-1).
+#
+# To measure the cross-run effect, run a *family* sequentially with a
+# shared ``skills_dir``:
+#   --skills-dir results/phase3/box_blur/skills/
+# and *do not* set ``reset_benchmark_skill: true`` (the default keeps
+# skills around).
+adaptive:
+  reflection_enabled: true
+  stagnation_diagnosis_enabled: false
+  guidance_enabled: false
+skill_memory:
+  enabled: true
+  reset_benchmark_skill: false

@@ -949,6 +949,15 @@ class AdaptiveEvolutionConfig:
     #   4. After the window closes, the island enters stagnation_diagnosis_cooldown
     #      iterations before another diagnosis can fire (avoids spamming the LLM).
     stagnation_diagnosis_enabled: bool = False
+    # Breakthrough / guidance toggle. When True (default) the controller
+    # fires the rare LLM-driven guidance call on global stagnation
+    # (see :meth:`AdaptiveController.check_global_stagnation`). Distinct
+    # from ``stagnation_diagnosis_enabled``: stagnation diagnosis is the
+    # per-island strategic redirect; guidance is the global "you have
+    # plateaued — here is a higher-level reframe" prompt injection. The
+    # two are independent so ablations can flip either without affecting
+    # the other.
+    guidance_enabled: bool = True
     stagnation_threshold: int = 30
     break_basin_window: int = 20
     stagnation_diagnosis_cooldown: int = 40

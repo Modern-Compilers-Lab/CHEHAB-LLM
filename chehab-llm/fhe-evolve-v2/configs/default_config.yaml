@@ -11,8 +11,12 @@
 # ----------------------------------------------------------------------
 
 # Total number of evolutionary generations before the controller exits.
-# Typical: 100 (smoke), 1000-5000 (real run), 10000+ (overnight).
-max_iterations: 100
+# 150 is the iteration cap used across the ablation matrix. Bump for
+# overnight headline runs; the wall-clock budget is independently
+# controlled at the shell level by wrapping the CLI invocation in
+# ``timeout`` (the runner accepts ``--timeout`` for this — default
+# 3 hours per cell).
+max_iterations: 150
 # Iterations between full database snapshots / progress logs.
 # Lower = more disk I/O, finer-grained recovery; higher = less overhead.
 checkpoint_interval: 10

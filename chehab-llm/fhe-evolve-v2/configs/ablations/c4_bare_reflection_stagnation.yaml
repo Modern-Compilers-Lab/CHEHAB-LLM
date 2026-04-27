@@ -1,0 +1,13 @@
+# C4 — Bare + reflection + stagnation diagnosis.
+# Stateless meta-strategic call: when an island is stuck for
+# stagnation_threshold iterations, an Opus-tier LLM reads recent
+# trajectory metrics and proposes a directional break. Effect dies
+# with the run; a different benchmark in the next run starts fresh.
+# ``guidance_enabled: false`` keeps the global-reframe path off so
+# this ablation isolates the per-island stagnation contribution.
+adaptive:
+  reflection_enabled: true
+  stagnation_diagnosis_enabled: true
+  guidance_enabled: false
+skill_memory:
+  enabled: false

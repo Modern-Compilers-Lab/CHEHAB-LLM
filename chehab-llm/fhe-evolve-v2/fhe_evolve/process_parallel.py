@@ -3319,9 +3319,16 @@ class ProcessParallelController:
                 meta_hints_list = ac.get_meta_hints()
                 meta_hints = "\n".join(f"- {h}" for h in meta_hints_list) if meta_hints_list else ""
 
-                # Breakthrough guidance on global stagnation
+                # Breakthrough guidance on global stagnation, gated on
+                # ``adaptive.guidance_enabled`` so ablations can disable
+                # the global-reframe call without touching the per-island
+                # stagnation diagnosis (which has its own independent
+                # ``stagnation_diagnosis_enabled`` toggle).
                 guidance_text = ""
-                if ac.check_global_stagnation():
+                if (
+                    getattr(ac.config, "guidance_enabled", True)
+                    and ac.check_global_stagnation()
+                ):
                     guidance_text = self._generate_breakthrough_guidance(iteration) or ""
 
                 # N-candidates fan-out — exploit-leaning islands collapse to
