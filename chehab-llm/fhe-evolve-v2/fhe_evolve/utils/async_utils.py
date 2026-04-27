@@ -14,7 +14,7 @@ or unreliable external resources — namely:
   Python (and sometimes subprocess) work that we want to fan out across many
   programs concurrently without blocking the event loop. We push them into a
   thread executor via :func:`run_in_executor` / :func:`run_sync_with_timeout`
-  and bound the parallelism with :class:`TaskPool` /
+  and bound the parallelism with
   :func:`gather_with_concurrency`.
 
 Algorithmic role
@@ -35,12 +35,10 @@ Public API
   with a hard wall-clock cap.
 * :func:`gather_with_concurrency` — :func:`asyncio.gather` with a semaphore.
 * :func:`retry_async` — exponential-backoff retry wrapper.
-* :class:`TaskPool` — bounded asyncio task pool (semaphore + tracking).
 
 Used by
 -------
-* ``fhe_evolve.evaluator``      — :class:`TaskPool` for parallel evaluations.
-* ``fhe_evolve.controller``     — pool + concurrency limits during evolve loop.
+* ``fhe_evolve.controller``     — concurrency limits during evolve loop.
 * ``fhe_evolve.llm.openai``     — wraps SDK calls in :func:`run_in_executor`.
 * ``fhe_evolve.utils.__init__`` — re-exports the public API.
 """
@@ -383,146 +381,3 @@ async def retry_async(
     return None  # Should never reach here
 
 
-class TaskPool:
-    """A bounded asyncio task pool with tracking, lifecycle, and cancellation.
-
-    A ``TaskPool`` combines two patterns the controller needs:
-
-    1. *Bounded concurrency* — at most ``max_concurrency`` coroutines run
-       inside :meth:`run` at the same time (semaphore-gated).
-    2. *Task tracking* — :meth:`create_task` schedules a coroutine on the
-       loop AND records the resulting :class:`asyncio.Task`, so the caller
-       can later :meth:`wait_all` or :meth:`cancel_all` the whole batch.
-
-    The :class:`asyncio.Semaphore` is created lazily (on first access via the
-    :attr:`semaphore` property) so a ``TaskPool`` can be constructed at
-    import-time / module-level — *before* an event loop exists — without
-    erroring. Once instantiated lazily, the semaphore binds to the running
-    loop on first use.
-
-    Attributes:
-        max_concurrency: Maximum tasks allowed in the critical section
-            simultaneously.
-        _semaphore: Backing semaphore; ``None`` until first access.
-        tasks: Live list of currently-tracked :class:`asyncio.Task` objects.
-
-    Used by:
-        * :class:`fhe_evolve.evaluator.Evaluator` — instantiates a pool with
-          ``max_concurrency=config.parallel_evaluations`` to bound concurrent
-          program evaluations (see ``evaluator.py:45``).
-        * Documented as the controller's primary fan-out mechanism in
-          ``fhe_evolve/utils/__init__.py``.
-    """
-
-    def __init__(self, max_concurrency: int = 10):
-        """Construct an empty pool with the given concurrency cap.
-
-        Args:
-            max_concurrency: Maximum number of coroutines that may execute
-                concurrently inside :meth:`run`.
-        """
-        self.max_concurrency = max_concurrency
-        # Defer semaphore creation: building it here would either need a
-        # running loop or pin the pool to whatever loop happens to be current
-        # at construction time. Both fragile.
-        self._semaphore: Optional[asyncio.Semaphore] = None
-        # Track in-flight tasks so wait_all / cancel_all can act on them.
-        self.tasks: List[asyncio.Task] = []
-
-    @property
-    def semaphore(self) -> asyncio.Semaphore:
-        """Lazy-initialised semaphore, created on first access."""
-        # First access creates the semaphore against the current event loop.
-        # Subsequent accesses return the cached instance.
-        if self._semaphore is None:
-            self._semaphore = asyncio.Semaphore(self.max_concurrency)
-        return self._semaphore
-
-    async def run(self, coro: Callable, *args: Any, **kwargs: Any) -> Any:
-        """Run ``coro`` inside the pool's concurrency limit.
-
-        Acquires the pool's semaphore (blocking until a slot is free) and
-        then awaits ``coro(*args, **kwargs)``.
-
-        Args:
-            coro: An async coroutine function.
-            *args: Forwarded.
-            **kwargs: Forwarded.
-
-        Returns:
-            Whatever ``coro`` returned.
-
-        Raises:
-            Whatever ``coro`` raised.
-
-        Called by:
-            * :meth:`TaskPool.create_task` (internally).
-            * Direct callers may use this for back-pressure without lifecycle
-              tracking.
-
-        Calls:
-            * The lazy :attr:`semaphore` property.
-        """
-        async with self.semaphore:
-            return await coro(*args, **kwargs)
-
-    def create_task(self, coro: Callable, *args: Any, **kwargs: Any) -> asyncio.Task:
-        """Schedule a coroutine on the loop and track its task in the pool.
-
-        Equivalent to :func:`asyncio.create_task` wrapped around :meth:`run`,
-        with automatic deregistration once the task completes (via
-        ``add_done_callback``).
-
-        Args:
-            coro: An async coroutine function.
-            *args: Forwarded.
-            **kwargs: Forwarded.
-
-        Returns:
-            The newly scheduled :class:`asyncio.Task`. Caller may await it
-            individually or rely on :meth:`wait_all`.
-
-        Called by:
-            Internal users of :class:`TaskPool` that want fire-and-forget
-            scheduling with a join point at the end (e.g. the evaluator).
-
-        Calls:
-            * :func:`asyncio.create_task`.
-            * :meth:`TaskPool.run`.
-        """
-        # Wrap the coroutine in the semaphore-gated `run` and schedule it.
-        task = asyncio.create_task(self.run(coro, *args, **kwargs))
-        self.tasks.append(task)
-        # Auto-clean up tracking when the task completes (success or failure).
-        # NOTE: lambda closure captures `self.tasks`; remove() is safe because
-        # the same task object is the one we appended.
-        task.add_done_callback(lambda t: self.tasks.remove(t))
-        return task
-
-    async def wait_all(self) -> None:
-        """Wait for every currently-tracked task to complete.
-
-        Note: any task added *after* ``wait_all`` starts awaiting will not be
-        included — this is a snapshot join, not a long-running drain loop.
-        Exceptions raised by tasks propagate as-is (no ``return_exceptions``).
-        """
-        if self.tasks:
-            # gather without return_exceptions: the first exception propagates
-            # and any peers continue running until they finish on their own.
-            await asyncio.gather(*self.tasks)
-
-    async def cancel_all(self) -> None:
-        """Request cancellation of every tracked task and await their exits.
-
-        Sends ``Task.cancel()`` to each task (cooperative cancellation — the
-        task receives a :class:`asyncio.CancelledError` at its next await
-        point) and then gathers them with ``return_exceptions=True`` so that
-        ``CancelledError`` instances do not bubble out of this method.
-        """
-        for task in self.tasks:
-            task.cancel()
-
-        if self.tasks:
-            # return_exceptions=True so CancelledError from the just-cancelled
-            # tasks does not propagate out of cancel_all itself.
-            await asyncio.gather(*self.tasks, return_exceptions=True)

@@ -84,13 +84,11 @@ def evaluate_stage3(program_path):
         if os.path.exists(self.test_eval_file.name):
             os.unlink(self.test_eval_file.name)
 
-    def _create_evaluator(self, timeout=3, cascade_evaluation=False):
+    def _create_evaluator(self, timeout=3):
         """Helper to create evaluator with given settings (shorter timeout for faster tests)"""
         config = EvaluatorConfig()
         config.timeout = timeout
         config.max_retries = 1  # Minimal retries for faster testing
-        config.cascade_evaluation = cascade_evaluation
-        config.cascade_thresholds = [0.5, 0.7, 0.9]
 
         return Evaluator(
             config=config,
@@ -159,87 +157,15 @@ def evaluate_stage3(program_path):
             self.assertGreater(elapsed_time, 2.5)
             self.assertLess(elapsed_time, 5)
 
-            # Should return timeout result
+            # Should return timeout result with the unified failure schema:
+            # ``correctness=0.0`` + human-readable ``error`` string +
+            # ``error_category="timeout"`` + the legacy ``timeout=True``
+            # flag for callers that still branch on it.
+            self.assertEqual(result["correctness"], 0.0)
             self.assertIn("error", result)
-            self.assertEqual(result["error"], 0.0)
-            self.assertIn("timeout", result)
-            self.assertTrue(result["timeout"])
-
-        asyncio.run(run_test())
-
-    def test_cascade_evaluation_timeout_stage1(self):
-        """Test timeout in cascade evaluation stage 1"""
-
-        async def run_test():
-            evaluator = self._create_evaluator(timeout=3, cascade_evaluation=True)
-            program_code = "# STAGE1_TIMEOUT\ndef test(): return 'stage1_timeout'"
-            start_time = time.time()
-
-            result = await evaluator.evaluate_program(program_code, "test_cascade_stage1")
-
-            elapsed_time = time.time() - start_time
-
-            # Should timeout around the configured timeout
-            self.assertGreater(elapsed_time, 2.5)
-            self.assertLess(elapsed_time, 5)
-
-            # Should return stage1 timeout result
-            self.assertIn("stage1_passed", result)
-            self.assertEqual(result["stage1_passed"], 0.0)
-            self.assertIn("timeout", result)
-            self.assertTrue(result["timeout"])
-
-        asyncio.run(run_test())
-
-    def test_cascade_evaluation_timeout_stage2(self):
-        """Test timeout in cascade evaluation stage 2"""
-
-        async def run_test():
-            evaluator = self._create_evaluator(timeout=3, cascade_evaluation=True)
-            program_code = "# STAGE2_TIMEOUT\ndef test(): return 'stage2_timeout'"
-            start_time = time.time()
-
-            result = await evaluator.evaluate_program(program_code, "test_cascade_stage2")
-
-            elapsed_time = time.time() - start_time
-
-            # Should timeout on stage 2, but stage 1 should complete first
-            self.assertGreater(elapsed_time, 2.5)
-            self.assertLess(elapsed_time, 5)
-
-            # Should have stage1 result but stage2 timeout
-            self.assertIn("stage1_score", result)
-            self.assertEqual(result["stage1_score"], 0.7)
-            self.assertIn("stage2_passed", result)
-            self.assertEqual(result["stage2_passed"], 0.0)
-            self.assertIn("timeout", result)
-            self.assertTrue(result["timeout"])
-
-        asyncio.run(run_test())
-
-    def test_cascade_evaluation_timeout_stage3(self):
-        """Test timeout in cascade evaluation stage 3"""
-
-        async def run_test():
-            evaluator = self._create_evaluator(timeout=3, cascade_evaluation=True)
-            program_code = "# STAGE3_TIMEOUT\ndef test(): return 'stage3_timeout'"
-            start_time = time.time()
-
-            result = await evaluator.evaluate_program(program_code, "test_cascade_stage3")
-
-            elapsed_time = time.time() - start_time
-
-            # Should timeout on stage 3, but stages 1 and 2 should complete first
-            self.assertGreater(elapsed_time, 2.5)
-            self.assertLess(elapsed_time, 5)
-
-            # Should have stage1 and stage2 results but stage3 timeout
-            self.assertIn("stage1_score", result)
-            self.assertEqual(result["stage1_score"], 0.7)
-            self.assertIn("stage2_score", result)
-            self.assertEqual(result["stage2_score"], 0.8)
-            self.assertIn("stage3_passed", result)
-            self.assertEqual(result["stage3_passed"], 0.0)
+            self.assertIsInstance(result["error"], str)
+            self.assertIn("timeout", result["error"].lower())
+            self.assertEqual(result["error_category"], "timeout")
             self.assertIn("timeout", result)
             self.assertTrue(result["timeout"])
 
@@ -277,7 +203,6 @@ def evaluate_stage3(program_path):
             config = EvaluatorConfig()
             config.timeout = 8  # Long timeout to avoid timeout during this test
             config.max_retries = 2  # 3 total attempts
-            config.cascade_evaluation = False
 
             evaluator = Evaluator(
                 config=config,
@@ -298,9 +223,12 @@ def evaluate_stage3(program_path):
             self.assertGreater(elapsed_time, 1.8)  # At least 2 sleep periods
             self.assertLess(elapsed_time, 4)  # But not too long
 
-            # Should return error result after all retries fail
+            # Should return error result after all retries fail — unified
+            # failure schema with ``error_category="compiler"``.
+            self.assertEqual(result["correctness"], 0.0)
             self.assertIn("error", result)
-            self.assertEqual(result["error"], 0.0)
+            self.assertIsInstance(result["error"], str)
+            self.assertEqual(result["error_category"], "compiler")
 
         asyncio.run(run_test())
 
@@ -312,7 +240,6 @@ def evaluate_stage3(program_path):
             config = EvaluatorConfig()
             config.timeout = 2  # Short timeout
             config.max_retries = 2  # Would allow 3 attempts if retries were triggered
-            config.cascade_evaluation = False
 
             evaluator = Evaluator(
                 config=config,
@@ -411,7 +338,6 @@ def evaluate(program_path):
                 config = EvaluatorConfig()
                 config.timeout = 3  # 3 seconds instead of 600
                 config.max_retries = 1
-                config.cascade_evaluation = False
                 config.parallel_evaluations = 1
 
                 evaluator = Evaluator(

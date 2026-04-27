@@ -2,10 +2,11 @@
 Tests for Phase 1 structural-distance inspiration selection.
 
 Covers:
-- op_count_distance() correctness (symmetry, identity, disjoint ops, missing counts).
-- max_min_structural_selection() greedy behaviour + fallbacks.
-- ProgramDatabase._select_diverse_inspirations() config-gated behaviour and
-  graceful fallback when operation_counts are missing.
+- max_min_structural_selection() greedy behaviour + fallbacks (the public
+  diverse-selection API; the underlying min-max-normalised Manhattan
+  distance is exercised end-to-end through it).
+- ProgramDatabase._select_diverse_inspirations() config-gated behaviour
+  and graceful fallback when operation_counts are missing.
 """
 
 import unittest
@@ -13,67 +14,7 @@ from typing import Any, Dict, Optional
 
 from fhe_evolve.config import Config
 from fhe_evolve.database import Program, ProgramDatabase
-from fhe_evolve.utils.code_utils import (
-    max_min_structural_selection,
-    op_count_distance,
-)
-
-
-class TestOpCountDistance(unittest.TestCase):
-    """Structural distance between two operation-count signatures."""
-
-    def test_identity_is_zero(self):
-        m = {"operation_counts": {"Vec": 9, "VecAdd": 8}}
-        self.assertEqual(op_count_distance(m, m), 0.0)
-
-    def test_symmetric(self):
-        a = {"operation_counts": {"VecAdd": 1, "Vec": 2, "+": 356}}
-        b = {"operation_counts": {"VecAdd": 2, "Vec": 3, "+": 292}}
-        self.assertAlmostEqual(
-            op_count_distance(a, b), op_count_distance(b, a), places=9
-        )
-
-    def test_both_empty_is_zero(self):
-        self.assertEqual(op_count_distance({}, {}), 0.0)
-        self.assertEqual(
-            op_count_distance({"operation_counts": {}}, {"operation_counts": {}}),
-            0.0,
-        )
-
-    def test_one_empty_other_populated_is_positive(self):
-        a = {"operation_counts": {"Vec": 9, "VecAdd": 8}}
-        b = {}
-        # Should equal sqrt(|union|) — fully disjoint w/ empty side = 1.0 per op
-        # sqrt(2) for 2 op-types.
-        self.assertAlmostEqual(op_count_distance(a, b), 2 ** 0.5, places=9)
-
-    def test_cousins_closer_than_genuinely_different(self):
-        partial_vec_a = {"operation_counts": {"VecAdd": 1, "Vec": 2, "+": 356}}
-        partial_vec_b = {"operation_counts": {"VecAdd": 2, "Vec": 3, "+": 292}}
-        fully_vectorized = {"operation_counts": {"Vec": 9, "VecAdd": 8}}
-
-        cousin_dist = op_count_distance(partial_vec_a, partial_vec_b)
-        far_dist = op_count_distance(partial_vec_a, fully_vectorized)
-
-        # Cousins of the same algorithmic class should be at least 2x closer
-        # than a program in a genuinely different structural class.
-        self.assertLess(cousin_dist, 0.8)
-        self.assertGreater(far_dist, 1.4)
-        self.assertGreater(far_dist, 2 * cousin_dist)
-
-    def test_disjoint_op_sets_saturate(self):
-        a = {"operation_counts": {"Vec": 5, "VecMul": 2}}
-        b = {"operation_counts": {"+": 10, "-": 5}}
-        # Four disjoint op-types, every term contributes 1.0 -> sqrt(4) = 2.
-        self.assertAlmostEqual(op_count_distance(a, b), 2.0, places=9)
-
-    def test_missing_operation_counts_key(self):
-        # Robustness: metrics without the key should not raise.
-        a: Dict[str, Any] = {"combined_score": 57.0}
-        b: Dict[str, Any] = {"operation_counts": {"Vec": 1}}
-        self.assertEqual(op_count_distance(a, a), 0.0)
-        # a (empty) vs b (one op) => full contribution on one dim = 1.0.
-        self.assertAlmostEqual(op_count_distance(a, b), 1.0, places=9)
+from fhe_evolve.utils.code_utils import max_min_structural_selection
 
 
 class TestMaxMinStructuralSelection(unittest.TestCase):

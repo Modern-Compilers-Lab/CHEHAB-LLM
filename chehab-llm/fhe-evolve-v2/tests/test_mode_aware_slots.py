@@ -115,11 +115,14 @@ class TestBuildPromptHonoursSlotCounts(unittest.TestCase):
 
     def test_exploit_slot_counts(self):
         sections = _count_sections(self._build("exploit")["user"])
-        self.assertEqual(sections, {"top": 5, "diverse": 1, "inspirations": 2, "failed": 3})
+        # 3-full-code cap: parent + 2 top = 3 codes. Failed slot is
+        # truncated, doesn't count toward the cap.
+        self.assertEqual(sections, {"top": 2, "diverse": 0, "inspirations": 0, "failed": 3})
 
     def test_explore_slot_counts(self):
         sections = _count_sections(self._build("explore")["user"])
-        self.assertEqual(sections, {"top": 2, "diverse": 3, "inspirations": 4, "failed": 1})
+        # 3-full-code cap: parent + 1 diverse + 1 inspiration = 3 codes.
+        self.assertEqual(sections, {"top": 0, "diverse": 1, "inspirations": 1, "failed": 1})
 
     def test_none_mode_uses_legacy_caller_supplied_counts(self):
         sections = _count_sections(self._build(None)["user"])
@@ -176,7 +179,7 @@ class TestCrossoverSlotOverrides(unittest.TestCase):
             "raw_expression_depth": 12.0,
         }
 
-    def test_exploit_crossover_caps_inspirations_keeps_failures(self):
+    def test_exploit_crossover_caps_to_3_full_codes(self):
         sections = _count_sections(self.sampler.build_prompt(
             current_program="(+ a b)",
             program_metrics=self.parent_metrics,
@@ -188,13 +191,14 @@ class TestCrossoverSlotOverrides(unittest.TestCase):
             partner_code="(VecMulRot a b 1)",
             partner_metrics=self.partner_metrics,
         )["user"])
-        # Exploit slot has insp=2 by default — crossover keeps it at 2.
-        self.assertEqual(sections["inspirations"], 2)
-        # Diversity + failures preserved on exploit-crossover.
-        self.assertEqual(sections["diverse"], 1)
+        # Exploit-crossover: parent + partner + 1 top = 3 full codes.
+        # Failed children (truncated) preserved as avoidance signal.
+        self.assertEqual(sections["top"], 1)
+        self.assertEqual(sections["diverse"], 0)
+        self.assertEqual(sections["inspirations"], 0)
         self.assertEqual(sections["failed"], 3)
 
-    def test_explore_crossover_suppresses_diverse_and_failures(self):
+    def test_explore_crossover_caps_to_2_full_codes(self):
         sections = _count_sections(self.sampler.build_prompt(
             current_program="(+ a b)",
             program_metrics=self.parent_metrics,
@@ -206,10 +210,13 @@ class TestCrossoverSlotOverrides(unittest.TestCase):
             partner_code="(VecMulRot a b 1)",
             partner_metrics=self.partner_metrics,
         )["user"])
+        # Explore-crossover: synthesis from {P1, P2} only. Every
+        # auxiliary slot (top, diverse, inspirations, failed) zeroed —
+        # total full codes = parent + partner = 2 (under the 3 cap).
+        self.assertEqual(sections["top"], 0)
         self.assertEqual(sections["diverse"], 0)
+        self.assertEqual(sections["inspirations"], 0)
         self.assertEqual(sections["failed"], 0)
-        # Inspirations capped at 2 even though explore default is 4.
-        self.assertEqual(sections["inspirations"], 2)
 
 
 class TestFailedSlotBudgetHelper(unittest.TestCase):

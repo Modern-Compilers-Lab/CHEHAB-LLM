@@ -22,7 +22,7 @@ Where it sits in the call stack
 -------------------------------
 ::
 
-    Controller / process_parallel worker / reflection.* / memory.extractor
+    Controller / process_parallel worker / reflection.*
         --> LLMEnsemble.generate(_with_context)        <- THIS FILE
             --> _sample_model() picks one OpenAILLM by weight
                 --> OpenAILLM.generate(_with_context)  (HTTP call out)
@@ -204,16 +204,21 @@ class LLMEnsemble:
         """Generate text using a randomly selected model based on weights.
 
         WHAT:
-            Picks one underlying model via :meth:`_sample_model` and
-            delegates the call to it. Note: a *fresh* sample is taken
-            on every call, so two consecutive calls may hit different
-            providers.
+            Single-prompt convenience wrapper. Samples one model via
+            :meth:`_sample_model` and forwards a one-shot call to it.
+            Production paths (the parallel worker, reflection engines,
+            pattern extractor, stagnation engine) all use the
+            full-context entry points :meth:`generate_with_context` /
+            :meth:`generate_n_with_context` instead — this method exists
+            for tests and ad-hoc one-liners.
 
         Args:
             prompt: Single user-turn prompt.
             **kwargs: Forwarded verbatim to the sampled model's
                 :meth:`LLMInterface.generate` (e.g. ``temperature``,
-                ``max_tokens``, ``timeout``, ``seed``).
+                ``max_tokens``, ``timeout``, ``seed``). ``tools`` are
+                NOT supported here — call :meth:`generate_with_context`
+                directly when tool-calling is needed.
 
         Returns:
             str: Text produced by the sampled model.
@@ -222,10 +227,8 @@ class LLMEnsemble:
             Whatever the sampled model raises (no failover).
 
         Called by:
-            - :meth:`generate_multiple` and :meth:`parallel_generate`
-              (parallel fan-outs).
-            - Currently no external direct callers — most call sites
-              prefer :meth:`generate_with_context`.
+            - Tests and notebook-style one-liners. The hot path uses
+              :meth:`generate_with_context` / :meth:`generate_n_with_context`.
 
         Calls:
             - :meth:`_sample_model`
@@ -262,7 +265,6 @@ class LLMEnsemble:
               guidance LLM in :func:`_evaluate_program`).
             - ``fhe_evolve.reflection.ReflectionEngine``.
             - ``fhe_evolve.reflection_stagnation.StagnationDiagnosisEngine``.
-            - ``fhe_evolve.memory.extractor`` (pattern extraction).
 
         Calls:
             - :meth:`_sample_model`
@@ -312,102 +314,111 @@ class LLMEnsemble:
         logger.debug(f"Sampled model: {model_name}")
         return sampled_model
 
-    async def generate_multiple(self, prompt: str, n: int, **kwargs) -> List[str]:
-        """Generate multiple texts in parallel from the same prompt.
+    async def generate_n_with_context(
+        self,
+        system_message: str,
+        messages: List[Dict[str, str]],
+        n: int,
+        **kwargs,
+    ) -> List[str]:
+        """Single-call ``n=N`` completion: cheaper than firing N requests.
 
-        WHAT:
-            Fires ``n`` concurrent :meth:`generate` calls with the same
-            prompt. Each call independently samples a model, so the
-            resulting completions can come from different providers.
+        Samples one model from the ensemble and forwards to its
+        ``generate_n_with_context``. The chosen client issues a single
+        Chat Completions request with ``n=N`` so the prompt is paid once
+        and only the output tokens scale with N. Returns the resulting
+        ``N`` completions in API order. Records the sampled model id in
+        ``self.last_model_used``.
 
-        Args:
-            prompt: The shared user prompt.
-            n: Number of completions to produce. Must be >= 0; ``n == 0``
-               returns an empty list.
-            **kwargs: Forwarded to each :meth:`generate`.
-
-        Returns:
-            List[str]: The ``n`` completions in the order they were
-            scheduled (``asyncio.gather`` preserves order).
-
-        Raises:
-            If any call raises, ``asyncio.gather`` re-raises the first
-            exception (default ``return_exceptions=False``).
-
-        Called by:
-            - (no in-tree callers at present; provided as a utility for
-              ad-hoc parallel sampling).
-
-        Calls:
-            - :meth:`generate` (n times) under :func:`asyncio.gather`.
-        """
-        tasks = [self.generate(prompt, **kwargs) for _ in range(n)]
-        return await asyncio.gather(*tasks)
-
-    async def parallel_generate(self, prompts: List[str], **kwargs) -> List[str]:
-        """Generate responses for multiple distinct prompts in parallel.
-
-        WHAT:
-            Like :meth:`generate_multiple` but with one prompt per task.
-            Useful for batch evaluation passes where each item has its
-            own context.
+        Falls back to ``generate_with_context`` (one call) when ``n <= 1``.
 
         Args:
-            prompts: List of prompts (any length, including zero).
-            **kwargs: Forwarded to each :meth:`generate`.
+            system_message: Shared system instruction.
+            messages: Pre-built message turns.
+            n: Number of completions to draw.
+            **kwargs: Forwarded to the underlying client. ``tools`` are
+                not supported here — the caller must keep using the
+                per-candidate path when tools are enabled.
 
         Returns:
-            List[str]: Outputs aligned positionally with ``prompts``.
+            ``List[str]`` of completions, length ``n`` (or 1 when n<=1).
 
         Raises:
-            First exception from any failing task.
-
-        Called by:
-            - (no in-tree callers at present; utility method).
-
-        Calls:
-            - :meth:`generate` (one per prompt).
+            AttributeError: If the sampled client lacks
+                ``generate_n_with_context`` (custom subclasses).
         """
-        tasks = [self.generate(prompt, **kwargs) for prompt in prompts]
-        return await asyncio.gather(*tasks)
+        n = max(1, int(n))
+        client = self._sample_model()
+        if n == 1:
+            text = await client.generate_with_context(
+                system_message=system_message, messages=messages, **kwargs
+            )
+            return [text]
+        fn = getattr(client, "generate_n_with_context", None)
+        if fn is None:
+            # Conservative fallback: caller probably plugged in a custom
+            # client without n=N support. Issue N independent calls
+            # against the same sampled client.
+            tasks = [
+                client.generate_with_context(
+                    system_message=system_message, messages=messages, **kwargs
+                )
+                for _ in range(n)
+            ]
+            return await asyncio.gather(*tasks)
+        return await fn(
+            system_message=system_message, messages=messages, n=n, **kwargs
+        )
 
     async def generate_all_with_context(
         self, system_message: str, messages: List[Dict[str, str]], **kwargs
     ) -> List[str]:
-        """Generate text using *all* available models and return their responses.
+        """Generate text from *every* model in the ensemble in parallel.
 
         WHAT:
-            Bypasses the weighted sampler entirely and serially queries
-            *every* model in the ensemble with the same conversation.
-            Returned in ``self.models`` order. Used for diversity
-            experiments / committee-style aggregation.
+            Bypasses the weighted sampler and queries every model in
+            ``self.models`` concurrently via ``asyncio.gather``. Returns
+            completions in ``self.models`` order. Used for committee-style
+            diversity experiments — the modern fast counterpart to
+            :meth:`generate_n_with_context` (which fans out *one* model
+            ``n`` ways via the API's ``n=N`` parameter; this method fans
+            out across DIFFERENT models with one call each).
 
-        Note:
-            This method is sequential (an ``await`` per model) — not
-            parallel — because it's called rarely and easier to reason
-            about for debugging. Switching to ``asyncio.gather`` would
-            be a one-line change if needed.
+            Both fan-out paths now use ``asyncio.gather`` for the I/O
+            overlap that ``generate_n_with_context`` already provided.
+            Tools are not supported here — pass them only via the
+            per-call :meth:`generate_with_context` path.
 
         Args:
             system_message: Shared system instruction.
             messages: Shared conversation prefix.
-            **kwargs: Forwarded to each model.
+            **kwargs: Forwarded to each model. ``tools`` is rejected.
 
         Returns:
             List[str]: One completion per model, in the order of
-            ``self.models``.
+            ``self.models``. Length equals ``len(self.models)``.
 
         Raises:
-            First exception from any model (loop short-circuits on the
-            first failure because of ``await``).
+            ValueError: If ``tools`` is in ``kwargs``.
+            First exception from any model — :func:`asyncio.gather` with
+            the default ``return_exceptions=False`` re-raises immediately
+            on any failure. Other in-flight tasks are cancelled.
 
         Called by:
-            - (no in-tree callers at present; utility method).
+            - Tests and committee-style diversity experiments.
 
         Calls:
-            - Each model's ``generate_with_context``.
+            - Each model's :meth:`LLMInterface.generate_with_context`,
+              run concurrently via :func:`asyncio.gather`.
         """
-        responses = []
-        for model in self.models:
-            responses.append(await model.generate_with_context(system_message, messages, **kwargs))
-        return responses
+        if kwargs.get("tools"):
+            raise ValueError(
+                "generate_all_with_context does not support tools — "
+                "use per-model generate_with_context loops when tools are enabled"
+            )
+        return await asyncio.gather(
+            *(
+                model.generate_with_context(system_message, messages, **kwargs)
+                for model in self.models
+            )
+        )

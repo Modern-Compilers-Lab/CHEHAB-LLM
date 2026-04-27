@@ -114,16 +114,6 @@ add(mul(x, y), rotate(z, 1))
         # After normalization these should be the same
         assert h1 == h2
 
-    def test_calculate_edit_distance(self):
-        from fhe_evolve.utils.code_utils import calculate_edit_distance
-
-        d = calculate_edit_distance("abc", "abc")
-        assert d == 0
-        d = calculate_edit_distance("abc", "abd")
-        assert d == 1
-        d = calculate_edit_distance("", "abc")
-        assert d == 3
-
 
 # =============================================================================
 # Test expression validator
@@ -224,7 +214,12 @@ class TestDatabase:
             id=str(uuid.uuid4()),
             code=code,
             language="veclang",
-            metrics=metrics or {"correctness": 1.0, "score": 0.5},
+            metrics=metrics or {
+                "correctness": 1.0,
+                "raw_mul_depth": 0.5,
+                "raw_weighted_cost": 0.5,
+                "score": 0.5,
+            },
         )
 
     def test_add_program(self):
@@ -320,7 +315,15 @@ class TestDatabase:
                 db_path=db_path,
             )
             db = ProgramDatabase(config)
-            p = self._make_program(code="add(x, y)", metrics={"correctness": 1.0, "score": 0.8})
+            p = self._make_program(
+                code="add(x, y)",
+                metrics={
+                    "correctness": 1.0,
+                    "raw_mul_depth": 0.8,
+                    "raw_weighted_cost": 0.8,
+                    "score": 0.8,
+                },
+            )
             db.add(p)
             db.save(db_path)
 

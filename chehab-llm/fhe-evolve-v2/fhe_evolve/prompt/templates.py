@@ -366,3 +366,39 @@ class TemplateManager:
               without rewriting all of ``fragments.json``.
         """
         self.fragments[fragment_name] = fragment
+
+    def list_templates(self) -> list:
+        """Enumerate every template currently registered (sorted).
+
+        Returns:
+            Sorted list of template stem names available via
+            :meth:`get_template`. Includes both the ``prompts/defaults``
+            baseline and any overrides from ``custom_template_dir``.
+
+        Called by:
+            * Diagnostic / introspection tools — useful for verifying
+              that a custom ``template_dir`` actually exposes every
+              section the sampler expects.
+        """
+        return sorted(self.templates.keys())
+
+    def list_fragments(self) -> list:
+        """Enumerate every fragment currently registered (sorted).
+
+        Returns:
+            Sorted list of fragment keys available via
+            :meth:`get_fragment`. Same union semantics as
+            :meth:`list_templates`.
+
+        Called by:
+            * Diagnostic / introspection tools.
+        """
+        return sorted(self.fragments.keys())
+
+    def has_template(self, name: str) -> bool:
+        """Return ``True`` iff a template named *name* is registered."""
+        return name in self.templates
+
+    def has_fragment(self, name: str) -> bool:
+        """Return ``True`` iff a fragment named *name* is registered."""
+        return name in self.fragments

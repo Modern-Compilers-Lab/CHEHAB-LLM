@@ -45,9 +45,9 @@ What this module owns
       a frozen view of the database that the worker can mutate without
       affecting the main process.
     - Drives the adaptive controller, stagnation diagnosis engine,
-      pattern memory KB, breakthrough-guidance LLM, and reflection
-      engine — all of which live in the MAIN process and feed
-      per-iteration parameters into the snapshot's ``adaptive_params``.
+      breakthrough-guidance LLM, and reflection engine — all of which
+      live in the MAIN process and feed per-iteration parameters into
+      the snapshot's ``adaptive_params``.
     - Resolves migration, island spawning, checkpointing, early
       stopping, and graceful shutdown.
 
@@ -88,12 +88,11 @@ Pickling quirks (call-outs)
   :func:`_worker_init`'s reconstruction path.
 * :class:`Program` is pickled via ``to_dict`` / ``Program(**dict)`` to
   keep schema explicit and tolerate field additions across versions.
-* The pattern KB, reflection engine, stagnation engine, evolution
-  tracer, and adaptive controller are *deliberately* not shipped to
-  workers — they all live in main, and any per-iteration data they
-  need to influence the worker is pre-rendered into plain strings on
-  the ``adaptive_params`` dict (e.g. ``applicable_patterns``,
-  ``guidance_text``).
+* The reflection engine, stagnation engine, evolution tracer, and
+  adaptive controller are *deliberately* not shipped to workers — they
+  all live in main, and any per-iteration data they need to influence
+  the worker is pre-rendered into plain strings on the
+  ``adaptive_params`` dict (e.g. ``guidance_text``).
 """
 
 import asyncio
@@ -113,6 +112,7 @@ from fhe_evolve.config import Config
 from fhe_evolve.database import Program, ProgramDatabase
 from fhe_evolve.logging_utils import ensure_console_logging
 from fhe_evolve.utils.metrics_utils import pareto_crowding_sort
+from fhe_evolve.utils.moqd import relative_moqd_delta
 
 logger = logging.getLogger(__name__)
 
@@ -213,6 +213,16 @@ class SerializableResult:
     mutation_type: str = "full_rewrite"  # "full_rewrite" or "crossover"
     retries_used: int = 0
     model_used: Optional[str] = None  # LLM model name from ensemble selection
+    # Mode dispatch metadata used by the result handler to pass through
+    # to ``AdaptiveController.update_state``. ``mode_name`` is one of
+    # ``exploit`` / ``crossover_exploit`` / ``explore`` /
+    # ``crossover_explore`` / ``break_basin`` (the last is set by the
+    # break-basin path, not ``select_mode``). ``crossover_donor_island``
+    # is set only for ``crossover_explore`` and identifies the island
+    # that contributed P2; it gates the donor-accounting branch in
+    # ``update_state``.
+    mode_name: Optional[str] = None
+    crossover_donor_island: Optional[int] = None
 
 
 def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = None) -> None:
@@ -452,11 +462,6 @@ def _lazy_init_worker_components():
         # The evaluator gets its OWN LLMEnsemble (typically a stronger /
         # judge-style model) and its OWN PromptSampler initialised with
         # the evaluator system message. This separation lets us mix a
-        # cheap mutation model with an expensive grading model.
-        evaluator_llm = LLMEnsemble(_worker_config.llm.evaluator_models)
-        evaluator_prompt = PromptSampler(_worker_config.prompt)
-        evaluator_prompt.set_templates("evaluator_system_message")
-
         logger.info(
             "Worker component init | worker=%s pid=%d component=evaluator timeout=%ss retries=%s",
             mp.current_process().name,
@@ -464,17 +469,13 @@ def _lazy_init_worker_components():
             _worker_config.evaluator.timeout,
             _worker_config.evaluator.max_retries,
         )
+        # The evaluator is sandboxed: it runs the user's Python harness
+        # in-process and never touches the main DB or LLM ensemble. All
+        # program lookups inside the worker happen against the snapshot
+        # dict that arrives with the task payload.
         _worker_evaluator = Evaluator(
             _worker_config.evaluator,
             _worker_evaluation_file,
-            evaluator_llm,
-            evaluator_prompt,
-            database=None,  # No shared database in worker
-            # The ``database=None`` is critical: workers must NOT touch
-            # the main process's database (it isn't even accessible
-            # across the process boundary). All program lookups inside
-            # the worker happen against the snapshot dict that arrives
-            # with the task payload.
             suffix=getattr(_worker_config, "file_suffix", ".py"),
         )
 
@@ -680,27 +681,29 @@ def _run_iteration_worker(
         meta_hints = adaptive_params.get("meta_hints", "")
         max_retries = adaptive_params.get("max_retries", 0)
         mode_name = adaptive_params.get("mode_name", "")
+        # Donor island for crossover_explore. Captured here so it can be
+        # round-tripped back to the controller via SerializableResult and
+        # gate the donor-accounting branch in ``update_state``.
+        crossover_donor_island = adaptive_params.get("crossover_donor_island")
         guidance_text = adaptive_params.get("guidance_text", "")
         # Phase 2: break_basin overrides the mutation-mode branch below.
         mutation_mode = adaptive_params.get("mutation_mode", "")
         break_basin_donor_id = adaptive_params.get("break_basin_donor_id")
         break_basin_diagnosis = adaptive_params.get("break_basin_diagnosis") or {}
         break_basin_threshold = adaptive_params.get("break_basin_stagnation_threshold", 30)
-        # Phase 3: pre-rendered pattern-memory hint section ("" when disabled).
-        applicable_patterns = adaptive_params.get("applicable_patterns", "")
 
         # Lazy initialization — first iteration on this worker pays
         # the LLM-client / evaluator construction cost; later ones
         # see populated globals and short-circuit.
         _lazy_init_worker_components()
 
-        # Apply adaptive temperature override if provided.
-        # Every model in the mutation ensemble shares the same
-        # temperature knob for this iteration; the ensemble itself
-        # may pick which one to actually call.
-        if temperature_override is not None:
-            for model in _worker_llm_ensemble.models:
-                model.temperature = temperature_override
+        # Adaptive temperature is passed per-call as a kwarg into
+        # ``generate_with_context`` / ``generate_n_with_context`` rather
+        # than mutated onto the shared model object. Mutating the model
+        # in-place persisted across iterations: a later iteration with
+        # ``temperature_override is None`` would silently inherit the
+        # previous override. Per-call kwargs make temperature a
+        # truly per-iteration, per-island knob.
 
         # Reconstruct programs from snapshot.
         # The snapshot ships ``Program.to_dict()`` blobs; reconstituting
@@ -894,7 +897,6 @@ def _run_iteration_worker(
                 meta_hints=meta_hints,
                 mode_context=mode_context_str,
                 guidance_section=guidance_text,
-                applicable_patterns=applicable_patterns,
                 failed_children=failed_children,
             )
             changes_summary = (
@@ -925,14 +927,41 @@ def _run_iteration_worker(
         from fhe_evolve.utils.code_utils import parse_full_expression
 
         # --- Tool-calling setup (agentic verification) ---
-        # When tools are enabled the LLM gets ``verify_syntax`` and
-        # ``verify_random_semantics`` callable as function-calling
-        # tools. The executor below is a closure that runs the tool
-        # locally inside this worker process — so tool execution does
-        # NOT cross the process boundary.
+        # When tools are enabled the LLM gets a single merged
+        # ``verify_candidate`` tool that performs syntax + (optional)
+        # semantic equivalence in one round. The executor below is a
+        # closure that runs the tool locally inside this worker
+        # process — so tool execution does NOT cross the process
+        # boundary.
+        #
+        # N-candidate cost gating: tool-calling forces a per-candidate
+        # multi-round LLM conversation (incompatible with the batched
+        # ``n=N`` API path). For low fanout (N ≤ max_n_for_tools, default
+        # 2) we eat the extra round-trips because in-call self-repair
+        # raises the per-candidate success rate substantially. For high
+        # fanout (N=3, 4) we drop tools and use one batched call —
+        # post-generation evaluator validation still catches bad
+        # candidates, but at one prompt-token bill instead of N. This is
+        # a deliberate quality-vs-cost trade tied to the alpha-driven
+        # explore wing where extra candidates matter more than
+        # per-candidate refinement.
         tools_cfg = getattr(_worker_config.llm, "tools", None)
-        tools_enabled = bool(tools_cfg and tools_cfg.enabled)
+        max_n_for_tools = int(getattr(tools_cfg, "max_n_for_tools", 2)) if tools_cfg else 2
+        tools_enabled_by_config = bool(tools_cfg and tools_cfg.enabled)
+        tools_enabled = tools_enabled_by_config and n_candidates <= max_n_for_tools
+        if tools_enabled_by_config and not tools_enabled:
+            logger.info(
+                "Worker tools gated by N | iteration=%d n_candidates=%d "
+                "max_n_for_tools=%d (post-generation validation only for this iter)",
+                iteration, n_candidates, max_n_for_tools,
+            )
         llm_kwargs: Dict[str, Any] = {}
+        # Per-call temperature override. Forwarded to ``generate_with_context``
+        # / ``generate_n_with_context`` as a kwarg so each iteration sees its
+        # own adaptive temperature without persisting on the shared model
+        # object.
+        if temperature_override is not None:
+            llm_kwargs["temperature"] = float(temperature_override)
         llm_system_message = prompt["system"]
 
         if tools_enabled:
@@ -949,22 +978,35 @@ def _run_iteration_worker(
                 max_failures_reported=int(tools_cfg.random_semantics.max_failures_reported),
                 default_min_pass_rate=float(tools_cfg.random_semantics.default_min_pass_rate),
             )
+            # Derive a per-iteration tool seed from the run-level LLM seed
+            # so the semantic half of verify_candidate is reproducible
+            # across re-runs of the same iteration. ``llm.random_seed``
+            # was set in the controller via md5(seed + "llm"); we mix in
+            # ``iteration`` so different iterations within one run still
+            # see different random tests rather than re-using the same
+            # seed every step.
+            _llm_seed = getattr(_worker_config.llm, "random_seed", None)
+            tool_seed = (
+                None if _llm_seed is None
+                else (int(_llm_seed) + int(iteration)) % (2 ** 31)
+            )
             tool_specs, tool_executor = build_mutation_tools_and_executor(
                 parent_expression=parent.code,
                 runtime_cfg=runtime_cfg,
-                seed=None,
+                seed=tool_seed,
                 syntax_tool_enabled=bool(tools_cfg.syntax_tool_enabled),
                 random_semantics_tool_enabled=bool(tools_cfg.random_semantics_tool_enabled),
             )
             llm_system_message += (
                 "\n\nTool usage policy for this request:\n"
-                "- Use verify_syntax on your candidate before finalizing.\n"
-                "- If syntax fails, repair and re-check.\n"
+                "- Call verify_candidate ONCE on your draft to validate syntax + semantics in one round (default behaviour).\n"
+                "- Pass check_semantics=false only when you want a quick syntax-only sanity check; the default true covers both.\n"
+                "- Adapters default to identity/identity when omitted; supply left_adapter / right_adapter explicitly only when input_projection is needed for shape alignment.\n"
+                "- If syntax fails, repair and re-call verify_candidate.\n"
                 "- Do not invent or rename variables; keep candidate variables within the parent variable set.\n"
                 "- Vector ops (VecAdd/VecMinus/VecMul/Vec*Rot) require vector operands; build vectors explicitly with Vec(...).\n"
                 "- Never use lane-extraction/indexing syntax like (expr)_0 or (expr)[0]; VecLang does not support it.\n"
-                "- Use verify_random_semantics with explicit left_adapter and right_adapter (identity/input_projection).\n"
-                "- If semantic checks fail, retry with a different adapter combination.\n"
+                "- If the semantic half fails, try try_all_adapter_combinations=true or fix the underlying mutation before re-checking.\n"
                 "- Fix failing semantic cases before your final answer.\n"
                 "- Final response must be only the final candidate expression."
             )
@@ -974,7 +1016,7 @@ def _run_iteration_worker(
                 "tool_context": LLMToolCallContext(
                     iteration=iteration,
                     parent_expression=parent.code,
-                    seed=None,
+                    seed=tool_seed,
                     metadata={"language": _worker_config.language},
                 ),
                 "max_tool_rounds": int(tools_cfg.max_tool_rounds),
@@ -997,7 +1039,11 @@ def _run_iteration_worker(
         max_len = getattr(_worker_config, "max_expression_length", 100000)
         max_retries_local = max_retries
 
-        async def _generate_one_candidate(slot: int) -> SerializableResult:
+        async def _generate_one_candidate(
+            slot: int,
+            prefetched_response: Optional[str] = None,
+            prefetched_llm_time: float = 0.0,
+        ) -> SerializableResult:
             import uuid
 
             llm_generation_time = 0.0
@@ -1006,34 +1052,61 @@ def _run_iteration_worker(
             llm_response: Optional[str] = None
             child_code: Optional[str] = None
 
-            llm_start = time.time()
-            try:
-                llm_response = await _worker_llm_ensemble.generate_with_context(
-                    system_message=llm_system_message,
-                    messages=[{"role": "user", "content": prompt["user"]}],
-                    **llm_kwargs,
-                )
-                llm_generation_time = time.time() - llm_start
-            except Exception as e:
-                llm_generation_time = time.time() - llm_start
-                # fail_open: retry without tools if tool-related failure.
-                if tools_enabled and tools_cfg and tools_cfg.fail_open:
-                    logger.warning(
-                        "Worker tool-enabled LLM failed; retrying without tools | iteration=%d slot=%d error=%s",
-                        iteration, slot, e,
+            # Batched ``n=N`` path: the caller already drew this slot's
+            # completion. Skip the per-candidate LLM call and only fall
+            # through to retry-on-parse-fail if the prefetched text fails
+            # to parse.
+            if prefetched_response is not None:
+                llm_response = prefetched_response
+                llm_generation_time = prefetched_llm_time
+                # Jump straight to parsing/eval below.
+            else:
+                llm_start = time.time()
+                try:
+                    llm_response = await _worker_llm_ensemble.generate_with_context(
+                        system_message=llm_system_message,
+                        messages=[{"role": "user", "content": prompt["user"]}],
+                        **llm_kwargs,
                     )
-                    try:
-                        llm_start2 = time.time()
-                        llm_response = await _worker_llm_ensemble.generate_with_context(
-                            system_message=prompt["system"],
-                            messages=[{"role": "user", "content": prompt["user"]}],
+                    llm_generation_time = time.time() - llm_start
+                except Exception as e:
+                    llm_generation_time = time.time() - llm_start
+                    # fail_open: retry without tools if tool-related failure.
+                    if tools_enabled and tools_cfg and tools_cfg.fail_open:
+                        logger.warning(
+                            "Worker tool-enabled LLM failed; retrying without tools | iteration=%d slot=%d error=%s",
+                            iteration, slot, e,
                         )
-                        llm_generation_time += time.time() - llm_start2
-                        retries_used = 1
-                    except Exception as e2:
-                        llm_generation_time += time.time() - llm_start2
+                        try:
+                            llm_start2 = time.time()
+                            # Strip tool-related kwargs but keep the
+                            # per-iteration temperature override so the
+                            # retry honours the same adaptive setting.
+                            retry_kwargs: Dict[str, Any] = {}
+                            if temperature_override is not None:
+                                retry_kwargs["temperature"] = float(temperature_override)
+                            llm_response = await _worker_llm_ensemble.generate_with_context(
+                                system_message=prompt["system"],
+                                messages=[{"role": "user", "content": prompt["user"]}],
+                                **retry_kwargs,
+                            )
+                            llm_generation_time += time.time() - llm_start2
+                            retries_used = 1
+                        except Exception as e2:
+                            llm_generation_time += time.time() - llm_start2
+                            return SerializableResult(
+                                error=f"LLM generation failed (with and without tools): {e2}",
+                                iteration=iteration, target_island=sampling_island,
+                                parent_id=parent.id,
+                                crossover_partner_id=crossover_parent_id if is_crossover else None,
+                                parent_island=parent_island, worker_pid=worker_pid,
+                                worker_name=worker_name, inspiration_count=len(inspirations),
+                                prompt_chars=prompt_chars, llm_generation_time=llm_generation_time,
+                                mutation_type=mutation_type, retries_used=retries_used,
+                            )
+                    else:
                         return SerializableResult(
-                            error=f"LLM generation failed (with and without tools): {e2}",
+                            error=f"LLM generation failed: {e}",
                             iteration=iteration, target_island=sampling_island,
                             parent_id=parent.id,
                             crossover_partner_id=crossover_parent_id if is_crossover else None,
@@ -1042,17 +1115,6 @@ def _run_iteration_worker(
                             prompt_chars=prompt_chars, llm_generation_time=llm_generation_time,
                             mutation_type=mutation_type, retries_used=retries_used,
                         )
-                else:
-                    return SerializableResult(
-                        error=f"LLM generation failed: {e}",
-                        iteration=iteration, target_island=sampling_island,
-                        parent_id=parent.id,
-                        crossover_partner_id=crossover_parent_id if is_crossover else None,
-                        parent_island=parent_island, worker_pid=worker_pid,
-                        worker_name=worker_name, inspiration_count=len(inspirations),
-                        prompt_chars=prompt_chars, llm_generation_time=llm_generation_time,
-                        mutation_type=mutation_type, retries_used=retries_used,
-                    )
 
             if llm_response is None:
                 return SerializableResult(
@@ -1085,9 +1147,18 @@ def _run_iteration_worker(
                     )
                     retry_start = time.time()
                     try:
+                        # Re-pass the merged ``verify_candidate`` tool on
+                        # the retry — this is exactly when it helps most:
+                        # the previous attempt failed to parse, so giving
+                        # the model a self-check tool makes the retry
+                        # strictly better than the original attempt. The
+                        # retry system message already carries the
+                        # tool-policy suffix from the first attempt's
+                        # ``llm_system_message`` build.
                         llm_response = await _worker_llm_ensemble.generate_with_context(
                             system_message=retry_prompt["system"],
                             messages=[{"role": "user", "content": retry_prompt["user"]}],
+                            **llm_kwargs,
                         )
                         llm_generation_time += time.time() - retry_start
                     except Exception:
@@ -1198,10 +1269,56 @@ def _run_iteration_worker(
                 mutation_type=mutation_type,
                 retries_used=retries_used,
                 model_used=getattr(_worker_llm_ensemble, "last_model_used", None),
+                mode_name=mode_name or None,
+                crossover_donor_island=crossover_donor_island,
             )
 
         # ----- Run all N candidates concurrently -----
+        # When N>1 and tools are not in play, draw all completions from a
+        # single ``n=N`` API request (Option B-cheap) so we pay the prompt
+        # tokens once instead of N times. Each prefetched completion then
+        # runs the existing parse / parse-fail-retry / evaluate pipeline
+        # in parallel via gather. We fall back to per-candidate calls
+        # when tools are enabled (the tool-calling loop is multi-round
+        # and not compatible with n=N) or when the batched draw raises.
         async def _run_all() -> List[SerializableResult]:
+            use_batched = n_candidates > 1 and not tools_enabled
+            if use_batched:
+                batched_start = time.time()
+                try:
+                    completions = await _worker_llm_ensemble.generate_n_with_context(
+                        system_message=llm_system_message,
+                        messages=[{"role": "user", "content": prompt["user"]}],
+                        n=n_candidates,
+                        **llm_kwargs,
+                    )
+                    batched_time = time.time() - batched_start
+                    # Some models / providers may return fewer than N
+                    # choices on partial failures. Pad with None so each
+                    # slot still runs (the missing-response path returns
+                    # an error result for that slot).
+                    if len(completions) < n_candidates:
+                        completions = list(completions) + [None] * (n_candidates - len(completions))
+                    # Amortise the single request's wall-clock evenly
+                    # across slots so per-candidate ``llm_generation_time``
+                    # remains a fair attribution of cost.
+                    per_slot_time = batched_time / max(1, n_candidates)
+                    tasks = [
+                        _generate_one_candidate(
+                            i,
+                            prefetched_response=completions[i],
+                            prefetched_llm_time=per_slot_time,
+                        )
+                        for i in range(n_candidates)
+                    ]
+                    return await asyncio.gather(*tasks, return_exceptions=False)
+                except Exception as batched_exc:
+                    logger.warning(
+                        "Batched n=N draw failed; falling back to per-candidate calls "
+                        "| iteration=%d n=%d error=%s",
+                        iteration, n_candidates, batched_exc,
+                    )
+                    # fall through to per-candidate path
             tasks = [_generate_one_candidate(i) for i in range(n_candidates)]
             return await asyncio.gather(*tasks, return_exceptions=False)
 
@@ -1282,8 +1399,8 @@ class ProcessParallelController:
 
     Lifecycle:
         1. ``__init__`` — wires up adaptive controller, stagnation
-           engine, pattern memory, reflection engine, breakthrough
-           guidance LLM. None of these are shipped to workers.
+           engine, reflection engine, breakthrough guidance LLM. None
+           of these are shipped to workers.
         2. :meth:`start` — creates the process pool and runs
            :func:`_worker_init` once per worker.
         3. :meth:`run_evolution` — the asyncio main loop that
@@ -1334,11 +1451,6 @@ class ProcessParallelController:
             controller. Lives in main; produces ``adaptive_params``
             for every submitted iteration.
         stagnation_engine: Optional LLM-driven stagnation diagnoser.
-        pattern_kb / pattern_matcher / pattern_extractor: Pattern
-            memory infrastructure (Phase 3 KB / retrieval / agentic
-            extraction). Read-only in workers (we render strings into
-            ``adaptive_params``); the extractor itself fires only in
-            main.
         _recent_mutations_per_island / _score_trajectory_per_island:
             Per-island ring buffers feeding the stagnation diagnosis
             prompt.
@@ -1421,8 +1533,21 @@ class ProcessParallelController:
                 temp_max=config.adaptive.temp_max,
                 base_temperature=config.llm.temperature or 0.7,
                 offspring_penalty_enabled=config.adaptive.offspring_penalty_enabled,
-                beta_base=getattr(config.adaptive, "beta_base", 0.5),
+                # Independent bases for β_q (quality softmax) and β_time
+                # (log-time penalty) — see AdaptiveConfig docstring.
+                beta_q_base=getattr(config.adaptive, "beta_q_base", 0.5),
+                beta_time_base=getattr(config.adaptive, "beta_time_base", 0.5),
                 n_candidates_max=getattr(config.adaptive, "n_candidates_max", 4),
+                # Crossover-probability sigmoid knobs and donor-reward
+                # discount — surfaced on AdaptiveEvolutionConfig so YAML
+                # overrides reach AdaptiveController.compute_p_crossover
+                # and AdaptiveController.update_state's donor branch.
+                plateau_threshold=getattr(config.adaptive, "plateau_threshold", 30),
+                p_crossover_w1=getattr(config.adaptive, "p_crossover_w1", 1.0),
+                p_crossover_w2=getattr(config.adaptive, "p_crossover_w2", 1.0),
+                p_crossover_w3=getattr(config.adaptive, "p_crossover_w3", 0.5),
+                p_crossover_bias=getattr(config.adaptive, "p_crossover_bias", 3.3),
+                gamma_donor=getattr(config.adaptive, "gamma_donor", 0.3),
             )
             # Phase 2: propagate stagnation-diagnosis fields (default OFF).
             adaptive_cfg.stagnation_diagnosis_enabled = getattr(
@@ -1443,6 +1568,10 @@ class ProcessParallelController:
             # sampler can read offspring counts and beta_base without
             # threading the controller through every API call.
             self.database.adaptive_controller = self.adaptive_controller
+            # And mirror the link so the controller can read population
+            # stats for ``compute_p_crossover`` / ``select_donor_island``
+            # without callers threading the database through every method.
+            self.adaptive_controller.database = self.database
             logger.info(
                 "Adaptive evolution enabled | i_range=[%.2f,%.2f] ucb_c=%.3f retries=%d stagnation_diag=%s",
                 adaptive_cfg.i_min, adaptive_cfg.i_max, adaptive_cfg.ucb_c,
@@ -1486,6 +1615,18 @@ class ProcessParallelController:
                 enabled=True,
                 timeout=getattr(config.adaptive, "stagnation_diagnosis_timeout", 30.0),
                 max_tokens=getattr(config.adaptive, "stagnation_diagnosis_max_tokens", 600),
+                # Window sizes for the metrics-only diagnosis prompt.
+                # Forwarded so YAML overrides reach
+                # :func:`_build_diagnosis_user_prompt` window slicing.
+                top_archive_window=getattr(
+                    config.adaptive, "stagnation_top_archive_window", 20
+                ),
+                mutation_window=getattr(
+                    config.adaptive, "stagnation_mutation_window", 20
+                ),
+                trajectory_window=getattr(
+                    config.adaptive, "stagnation_trajectory_window", 30
+                ),
             )
             stagnation_llm = LLMEnsemble(config.llm.evaluator_models)
             self.stagnation_engine = StagnationDiagnosisEngine(stagnation_llm, stagnation_cfg)
@@ -1498,66 +1639,6 @@ class ProcessParallelController:
             )
         else:
             logger.info("Stagnation diagnosis disabled")
-
-        # Phase 3: pattern memory / agentic KB.
-        # - KB load is cheap and happens even when extraction is OFF, because
-        #   mutation-time retrieval only needs read access.
-        # - Extractor uses evaluator_models and is gated separately by
-        #   memory.extraction_enabled.
-        self.pattern_kb = None
-        self.pattern_matcher = None
-        self.pattern_extractor = None
-        mem_cfg = getattr(config, "memory", None)
-        if mem_cfg and mem_cfg.enabled:
-            from fhe_evolve.memory import PatternKB, PatternMatcher
-
-            try:
-                self.pattern_kb = PatternKB(Path(mem_cfg.kb_path))
-            except Exception as exc:
-                logger.warning(
-                    "Pattern KB load failed | path=%s err=%s (pattern memory disabled)",
-                    mem_cfg.kb_path, exc,
-                )
-                self.pattern_kb = None
-
-            if self.pattern_kb is not None:
-                self.pattern_matcher = PatternMatcher(
-                    kb=self.pattern_kb,
-                    top_k=mem_cfg.match_top_k,
-                    threshold=mem_cfg.match_threshold,
-                    keyword_weight=mem_cfg.match_keyword_weight,
-                    regex_weight=mem_cfg.match_regex_weight,
-                )
-                logger.info(
-                    "Pattern memory enabled | patterns=%d top_k=%d threshold=%.2f",
-                    len(self.pattern_kb), mem_cfg.match_top_k, mem_cfg.match_threshold,
-                )
-
-            if (
-                self.pattern_kb is not None
-                and mem_cfg.extraction_enabled
-                and config.llm.evaluator_models
-            ):
-                from fhe_evolve.memory import PatternExtractor, PatternExtractorConfig
-                from fhe_evolve.llm.ensemble import LLMEnsemble
-
-                extractor_cfg = PatternExtractorConfig(
-                    enabled=True,
-                    timeout=mem_cfg.extraction_timeout,
-                    max_tokens=mem_cfg.extraction_max_tokens,
-                    min_moqd_delta_for_extraction=mem_cfg.extraction_min_moqd_delta,
-                    max_extractions_per_window=mem_cfg.extraction_max_per_window,
-                )
-                self.pattern_extractor = PatternExtractor(
-                    LLMEnsemble(config.llm.evaluator_models), extractor_cfg
-                )
-                logger.info(
-                    "Pattern extraction enabled | min_moqd_delta=%.4f max_per_window=%d",
-                    extractor_cfg.min_moqd_delta_for_extraction,
-                    extractor_cfg.max_extractions_per_window,
-                )
-        else:
-            logger.info("Pattern memory disabled")
 
         # Initialize LLM reflection engine (uses evaluator_models for cheap analysis)
         if (
@@ -2185,7 +2266,7 @@ class ProcessParallelController:
                                             "response_chars": result.response_chars,
                                             "parent_code_len": len(parent_program.code) if parent_program.code else 0,
                                             "child_code_len": len(child_program.code) if child_program.code else 0,
-                                            "exploration_intensity": iteration_ctx.get("exploration_intensity"),
+                                            "alpha": iteration_ctx.get("alpha"),
                                             "temperature": iteration_ctx.get("temperature"),
                                             "mode_context": iteration_ctx.get("mode_context"),
                                             "target_island": result.target_island,
@@ -2215,10 +2296,36 @@ class ProcessParallelController:
                             # Check migration — periodic cross-island gene
                             # flow. The decision logic is owned by the
                             # database; we just trigger when it says yes.
+                            # ``migrate_programs`` returns the per-migrant
+                            # AddProgramResults so the adaptive controller
+                            # can take credit for any HV gain a migrant
+                            # produced on the receiving island. Without
+                            # this loop the controller would treat
+                            # migration's MOQD jump as silent stagnation.
                             if self.database.should_migrate():
                                 logger.info(f"Performing migration at iteration {completed_iteration}")
-                                self.database.migrate_programs()
+                                migrant_results = self.database.migrate_programs()
                                 self.database.log_island_status()
+                                if self.adaptive_controller:
+                                    for mr in migrant_results:
+                                        if not mr.accepted:
+                                            continue
+                                        # Receiving-island bookkeeping:
+                                        # update G_t / R_t / V_t / n_k
+                                        # AND reset
+                                        # ``iterations_since_improvement``
+                                        # if the migrant grew the score.
+                                        # No parent_id / partner_id is
+                                        # passed: migration shouldn't
+                                        # charge offspring counters
+                                        # (the original parent on the
+                                        # source island didn't "produce"
+                                        # the migrant via the LLM).
+                                        self.adaptive_controller.update_state(
+                                            mr.island_idx,
+                                            mr.moqd_before,
+                                            mr.moqd_after,
+                                        )
 
                             # Log progress
                             queue_wait = 0.0
@@ -2279,9 +2386,11 @@ class ProcessParallelController:
                                     self.adaptive_controller.config.epsilon
                                     if self.adaptive_controller else 1e-8
                                 )
-                                _moqd_delta = (
-                                    add_result.moqd_after - add_result.moqd_before
-                                ) / (abs(add_result.moqd_before) + _eps)
+                                _moqd_delta = relative_moqd_delta(
+                                    add_result.moqd_before,
+                                    add_result.moqd_after,
+                                    _eps,
+                                )
                                 self._record_mutation_for_diagnosis(
                                     effective_island,
                                     parent_id=result.parent_id,
@@ -2296,6 +2405,12 @@ class ProcessParallelController:
                                     add_result.moqd_after,
                                     parent_id=result.parent_id,
                                     partner_id=result.crossover_partner_id,
+                                    # Mode + donor passthrough for the
+                                    # donor-accounting branch. Only
+                                    # ``crossover_explore`` results trip
+                                    # the donor's R_donor/n_donor update.
+                                    mode=result.mode_name,
+                                    donor_island_idx=result.crossover_donor_island,
                                 )
 
                                 # Phase 2: record island-best trajectory + tick
@@ -2356,34 +2471,6 @@ class ProcessParallelController:
                                     f"{child_program.id}"
                                 )
 
-                            # Phase 3: extraction trigger. Fires only when the child
-                            # produced a notable MOQD-score gain AND the extractor
-                            # is enabled. Never fails the loop on LLM / save errors.
-                            if (
-                                self.pattern_extractor is not None
-                                and self.pattern_kb is not None
-                                and child_program.metrics
-                            ):
-                                if self.pattern_extractor.should_extract(delta):
-                                    try:
-                                        pattern = self.pattern_extractor.extract_sync(
-                                            code=child_program.code,
-                                            metrics=child_program.metrics,
-                                            benchmark=os.environ.get(
-                                                "REFERENCE_EXPRESSION_PATH", ""
-                                            ),
-                                        )
-                                    except Exception as exc:
-                                        logger.warning("Pattern extraction threw: %s", exc)
-                                        pattern = None
-                                    if pattern is not None:
-                                        try:
-                                            self.pattern_kb.save_extraction(pattern)
-                                        except Exception as exc:
-                                            logger.warning(
-                                                "Pattern extraction save failed: %s", exc
-                                            )
-
                             # Reset reflection window periodically
                             if (
                                 self.reflection_engine
@@ -2392,18 +2479,6 @@ class ProcessParallelController:
                                 and completed_iteration % self.adaptive_controller.config.meta_pattern_window == 0
                             ):
                                 self.reflection_engine.reset_window(completed_iteration)
-
-                            # Phase 3: align extractor rate-limit window with the
-                            # same meta-pattern cadence used for reflection. Prevents
-                            # either engine from monopolising evaluator LLM budget
-                            # inside a single window.
-                            if (
-                                self.pattern_extractor
-                                and self.adaptive_controller
-                                and completed_iteration > 0
-                                and completed_iteration % self.adaptive_controller.config.meta_pattern_window == 0
-                            ):
-                                self.pattern_extractor.reset_window(completed_iteration)
 
                             # Checkpoint callback
                             # Don't checkpoint at iteration 0 (that's just the initial program)
@@ -2421,20 +2496,32 @@ class ProcessParallelController:
                             # Check early stopping — MOQD plateau. We use the
                             # bracketing snapshot already attached to add_result
                             # so the signal is exactly the one the controller
-                            # consumes. Diagnostic-only / dominated / duplicate
-                            # inserts contribute moqd_delta == 0 and increment
-                            # the plateau counter. ``self.early_stopping_triggered``
-                            # is checked by the outer ``while`` loop, so we just
-                            # set the flag here and let the next loop iteration
-                            # exit naturally — no need to break out of the
+                            # consumes.
+                            #
+                            # IMPORTANT: this block is nested inside
+                            # ``if add_result.accepted:`` so it ONLY runs on
+                            # correct children that reached the evolutionary
+                            # pool. Diagnostic-only failures and
+                            # duplicate-hash rejects never touch the plateau
+                            # counter — they are not "tried and failed to
+                            # improve", they are "didn't get to try".
+                            #
+                            # ``self.early_stopping_triggered`` is checked by
+                            # the outer ``while`` loop, so we just set the
+                            # flag here and let the next loop iteration exit
+                            # naturally — no need to break out of the
                             # per-candidate ``for`` loop.
                             if early_stopping_enabled:
-                                moqd_before = add_result.moqd_before
-                                moqd_after = add_result.moqd_after
-                                moqd_delta = (moqd_after - moqd_before) / (
-                                    abs(moqd_before) + self.adaptive_controller.config.epsilon
-                                    if self.adaptive_controller
-                                    else (abs(moqd_before) + 1e-8)
+                                # Same helper as the adaptive update so
+                                # both signals stay in lock-step.
+                                _eps_es = (
+                                    self.adaptive_controller.config.epsilon
+                                    if self.adaptive_controller else 1e-8
+                                )
+                                moqd_delta = relative_moqd_delta(
+                                    add_result.moqd_before,
+                                    add_result.moqd_after,
+                                    _eps_es,
                                 )
                                 if abs(moqd_delta) < self.config.convergence_threshold:
                                     iterations_below_eps += 1
@@ -2513,6 +2600,7 @@ class ProcessParallelController:
                             self.database.islands.append(set())
                             self.database.island_feature_maps.append({})
                             self.database.island_cell_objectives.append({})
+                            self.database.island_cell_hvs.append({})
                             self.database.island_best_programs.append(None)
                             self.database.island_generations.append(0)
                             self.database._expression_hashes.append(set())
@@ -3087,8 +3175,10 @@ class ProcessParallelController:
             if self.adaptive_controller:
                 ac = self.adaptive_controller
 
-                # Compute exploration intensity for this island
-                exploration_intensity = ac.compute_exploration_intensity(target_island)
+                # ``compute_adaptive_temperature`` and ``compute_alpha``
+                # both internally refresh I_t from g_t before reading it,
+                # so no separate ``compute_exploration_intensity`` call
+                # is needed here — the values are always current.
                 temperature = ac.compute_adaptive_temperature(target_island)
 
                 # Phase 2: break_basin suppresses the crossover coin-flip. We want
@@ -3133,26 +3223,6 @@ class ProcessParallelController:
                 if ac.check_global_stagnation():
                     guidance_text = self._generate_breakthrough_guidance(iteration) or ""
 
-                # Phase 3: pattern-memory retrieval. Match against the CURRENT
-                # island-best expression (the thing the LLM is about to
-                # mutate). We pre-render the applicable_patterns section here
-                # so the worker just sees a string — avoids shipping the full
-                # Pattern / PatternMatch objects across the process boundary.
-                applicable_patterns_text = ""
-                if self.pattern_matcher is not None:
-                    best_id = (
-                        self.database.island_best_programs[target_island]
-                        if target_island < len(self.database.island_best_programs)
-                        else None
-                    )
-                    if best_id and best_id in self.database.programs:
-                        from fhe_evolve.prompt.sampler import format_applicable_patterns
-
-                        matches = self.pattern_matcher.match(
-                            self.database.programs[best_id].code
-                        )
-                        applicable_patterns_text = format_applicable_patterns(matches)
-
                 # N-candidates fan-out — exploit-leaning islands collapse to
                 # 1, explore-leaning fan out toward ``n_candidates_max``.
                 n_candidates = ac.compute_n_candidates(target_island)
@@ -3165,7 +3235,6 @@ class ProcessParallelController:
                     "max_retries": ac.config.max_retries_on_parse_fail,
                     "mode_name": mode_name,
                     "guidance_text": guidance_text,
-                    "applicable_patterns": applicable_patterns_text,
                     "n_candidates": n_candidates,
                 }
 
@@ -3191,7 +3260,6 @@ class ProcessParallelController:
                             ac.config.stagnation_threshold
                         )
             else:
-                exploration_intensity = None
                 mode_name = None
                 in_break_basin = False
 
@@ -3200,34 +3268,77 @@ class ProcessParallelController:
             # already provides structural diversity in the prompt.
             # Both branches eventually populate ``parent`` and
             # ``inspirations``; only the crossover branch additionally
-            # samples a second parent.
+            # samples a second parent. Alpha is the single control
+            # signal — read by the database via the wired-in adaptive
+            # controller.
             if is_crossover:
                 base_n = self.config.prompt.num_top_programs
                 num_inspirations = min(base_n, 2)
                 parent, inspirations = self.database.sample_from_island(
                     island_id=target_island,
                     num_inspirations=num_inspirations,
-                    exploration_intensity=exploration_intensity,
                     adaptive_controller=self.adaptive_controller,
                 )
                 alpha = self.adaptive_controller.compute_alpha(target_island)
                 basin = [
                     p for p in inspirations if p.id != parent.id
                 ]
-                crossover_parent2 = self.database.sample_crossover_partner(
+                # ``sample_crossover_partner`` now returns
+                # ``(P2, donor_island_idx)`` or ``None``. ``donor_island_idx``
+                # equals ``target_island`` for crossover_exploit (P2 is on
+                # the same island as P1) and an actual donor for
+                # crossover_explore. Captured here so it can flow through
+                # the snapshot to the worker AND back into ``update_state``
+                # at result-handling time for donor accounting.
+                crossover_partner_result = self.database.sample_crossover_partner(
                     island_idx=target_island,
                     parent1=parent,
                     alpha=alpha,
                     basin=basin,
                 )
+                if crossover_partner_result is None:
+                    # Defensive downgrade: ``select_mode``'s availability
+                    # gating should have prevented this branch, but if a
+                    # future bug lets it slip through we want a loud,
+                    # actionable error rather than silent telemetry rot.
+                    # Without this fix, ``mode_name`` would still flow
+                    # through as ``crossover_*`` even with no P2,
+                    # mislabelling traces and checkpoints.
+                    if mode_name == "crossover_exploit":
+                        logger.error(
+                            "crossover_exploit selected but no partner available "
+                            "on island %d; downgrading this iteration to exploit "
+                            "(select_mode availability gating may be stale).",
+                            target_island,
+                        )
+                        mode_name = "exploit"
+                    elif mode_name == "crossover_explore":
+                        logger.error(
+                            "crossover_explore selected but no donor available "
+                            "for island %d; downgrading this iteration to explore "
+                            "(select_mode availability gating may be stale).",
+                            target_island,
+                        )
+                        mode_name = "explore"
+                    is_crossover = False
+                    crossover_parent2 = None
+                    crossover_donor_island = None
+                    # Update params so the worker also sees the downgrade
+                    # — without this the worker still sees
+                    # ``is_crossover=True`` from earlier and may build a
+                    # crossover-flavoured prompt with no P2 attached.
+                    adaptive_params["is_crossover"] = False
+                    adaptive_params["mode_name"] = mode_name
+                else:
+                    crossover_parent2, crossover_donor_island = crossover_partner_result
                 adaptive_params["crossover_parent_id"] = (
                     crossover_parent2.id if crossover_parent2 else None
                 )
+                adaptive_params["crossover_donor_island"] = crossover_donor_island
             else:
                 parent, inspirations = self.database.sample_from_island(
                     island_id=target_island,
                     num_inspirations=self.config.prompt.num_top_programs,
-                    exploration_intensity=exploration_intensity,
                     adaptive_controller=self.adaptive_controller,
                 )
 
@@ -3288,7 +3399,10 @@ class ProcessParallelController:
                 "worker_hint": "process-pool",
                 "mutation_type": mutation_type,
                 # Adaptive params for per-iteration trace logging
-                "exploration_intensity": exploration_intensity,
+                "alpha": (
+                    self.adaptive_controller.compute_alpha(target_island)
+                    if self.adaptive_controller else None
+                ),
                 "temperature": adaptive_params.get("temperature_override") if adaptive_params else None,
                 "mode_context": mode_name if self.adaptive_controller else None,
             }

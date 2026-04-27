@@ -25,7 +25,13 @@ class TestIslandMigration(unittest.TestCase):
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score, "correctness": 1.0},
+            metrics={
+                "score": score,
+                "combined_score": score,
+                "correctness": 1.0,
+                "raw_mul_depth": score,
+                "raw_weighted_cost": score,
+            },
             metadata={"island": island},
         )
         return program
@@ -66,16 +72,26 @@ class TestIslandMigration(unittest.TestCase):
         self.assertEqual(self.db.programs["test3"].metadata["island"], 2)
 
     def test_should_migrate_logic(self):
-        """Test the migration timing logic"""
-        # Initially should not migrate (no generations passed)
+        """Test the migration timing logic.
+
+        Cadence is now driven by ``min(island_generations)`` filtered
+        to non-empty islands — so the test populates every island
+        first, otherwise the empty-island filter returns False.
+        """
+        # Initially should not migrate (every island empty -> no programs).
         self.assertFalse(self.db.should_migrate())
 
-        # Advance island generations
-        self.db.island_generations = [5, 6, 7]  # Max is 7, last migration was 0, so 7-0=7 >= 5
+        # Populate every island so the empty-island filter doesn't kick
+        # in. Generations are then advanced manually below.
+        for i in range(3):
+            self.db.add(self._create_test_program(f"seed_{i}", 0.5, i), target_island=i)
+
+        # Min(generations) = 5, last_migration = 0, 5 >= migration_interval=5.
+        self.db.island_generations = [5, 6, 7]
         self.assertTrue(self.db.should_migrate())
 
-        # Test with mixed generations below threshold
-        self.db.island_generations = [3, 4, 2]  # Max is 4, 4-0=4 < 5
+        # Min(generations) = 2, last_migration = 0, 2 < 5.
+        self.db.island_generations = [3, 4, 2]
         self.assertFalse(self.db.should_migrate())
 
     def test_migration_ring_topology(self):
@@ -181,19 +197,21 @@ class TestIslandMigration(unittest.TestCase):
         self.assertGreaterEqual(total_programs_after, 3, "Should have at least the original programs")
 
     def test_migration_updates_generations(self):
-        """Test that migration updates the last migration generation"""
-        # Add a program and set up for migration
+        """Test that migration updates the last migration generation.
+
+        Migration cadence is now driven by ``min(island_generations)``
+        (slowest island gates the next sweep), so the watermark resets
+        to the minimum rather than the maximum.
+        """
         program = self._create_test_program("test1", 0.5, 0)
         self.db.add(program, target_island=0)
 
         self.db.island_generations = [6, 7, 8]
         initial_migration_gen = self.db.last_migration_generation
 
-        # Perform migration
         self.db.migrate_programs()
 
-        # Should update to max of island generations
-        self.assertEqual(self.db.last_migration_generation, 8)
+        self.assertEqual(self.db.last_migration_generation, 6)
         self.assertGreater(self.db.last_migration_generation, initial_migration_gen)
 
     def test_migration_with_empty_islands(self):

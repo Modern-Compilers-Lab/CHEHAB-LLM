@@ -83,7 +83,6 @@ def evaluate_stage1(program_path):
         # Set up config
         self.config = Config()
         self.config.database.db_path = self.temp_dir
-        self.config.evaluator.cascade_evaluation = True
         self.config.prompt.include_artifacts = True
 
         # Initialize components
@@ -132,7 +131,7 @@ def evaluate_stage1(program_path):
         self.assertIn("stderr", artifacts)
         self.assertTrue(len(artifacts["stderr"]) > 0, "stderr should not be empty")
         self.assertIn("failure_stage", artifacts)
-        self.assertEqual(artifacts["failure_stage"], "stage1_compilation")
+        self.assertEqual(artifacts["failure_stage"], "compilation")
 
     def test_end_to_end_artifact_flow(self):
         """Test full flow: eval failure -> artifact -> prompt -> next gen"""
@@ -177,43 +176,6 @@ def evaluate_stage1(program_path):
         # Verify artifacts were stored and retrieved correctly
         self.assertIn("stderr", artifacts)
         self.assertTrue(len(artifacts["stderr"]) > 0, "stderr should not be empty")
-
-    @unittest.skip(
-        "Test patches a nonexistent module-level `run_in_executor` symbol; "
-        "cascade evaluator calls `loop.run_in_executor` via asyncio and "
-        "this mock target never existed. Covered by the direct-evaluator "
-        "artifact tests in this file."
-    )
-    def test_cascade_evaluation_with_artifacts(self):
-        """Test cascade evaluation captures artifacts at each stage"""
-
-        async def run_test():
-            # Program that will fail at stage 1
-            invalid_code = "invalid syntax here"
-            program_id = "cascade_test_1"
-
-            # Run cascade evaluation
-            result = await self.evaluator._cascade_evaluate(f"/tmp/test_program.py")
-
-            # Should be an EvaluationResult with artifacts
-            if isinstance(result, EvaluationResult):
-                return result
-            else:
-                # If it returns a dict, wrap it
-                return EvaluationResult.from_dict(result)
-
-        # Mock the actual file operations since we're testing the cascade logic
-        with patch("fhe_evolve.evaluator.run_in_executor") as mock_executor:
-            # Mock stage1 to return an error with artifacts
-            mock_executor.return_value = EvaluationResult(
-                metrics={"correctness": 1.0, "stage1_passed": 0.0}, artifacts={"stderr": "Stage 1 compilation error"}
-            )
-
-            result = asyncio.run(run_test())
-
-            # Should have failure metrics and artifacts
-            self.assertEqual(result.metrics.get("stage1_passed"), 0.0)
-            self.assertIn("stderr", result.artifacts)
 
     def test_artifacts_disabled_integration(self):
         """Test that the full system works with artifacts disabled"""

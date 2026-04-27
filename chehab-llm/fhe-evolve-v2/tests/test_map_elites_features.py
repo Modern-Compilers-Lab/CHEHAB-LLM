@@ -27,13 +27,13 @@ class TestMapElitesFeatures(unittest.TestCase):
                 id=f"ref_{i}",
                 code=f"def func_{i}():\n    return {i} * 2",
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5 + i * 0.1},
             )
             self.db.add(program)
 
         # Create a test program
         test_program = Program(
-            id="test", code="def test():\n    return 42", language="python", metrics={"correctness": 1.0, "score": 0.7}
+            id="test", code="def test():\n    return 42", language="python", metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.7}
         )
 
         # First call should compute diversity
@@ -61,7 +61,7 @@ class TestMapElitesFeatures(unittest.TestCase):
                 id=f"prog_{i}",
                 code=f"def func_{i}():\n    " + "x = 1\n" * i,  # Varying complexity
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5},
             )
             self.db.add(program)
 
@@ -81,7 +81,7 @@ class TestMapElitesFeatures(unittest.TestCase):
         complexities = [100, 300, 500, 700, 900]
         for i, complexity in enumerate(complexities):
             program = Program(
-                id=f"scale_{i}", code="x" * complexity, language="python", metrics={"correctness": 1.0, "score": 0.5}
+                id=f"scale_{i}", code="x" * complexity, language="python", metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5}
             )
             self.db.add(program)
 
@@ -134,7 +134,7 @@ class TestMapElitesFeatures(unittest.TestCase):
             id="test_bins",
             code="def test():\n    return 42",
             language="python",
-            metrics={"correctness": 1.0, "score": 0.8},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.8},
         )
         db.add(program)
 
@@ -162,7 +162,7 @@ class TestMapElitesFeatures(unittest.TestCase):
                 id=f"ref_{i}",
                 code=f"def func_{i}(): pass",
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5},
             )
             self.db.add(program)
 
@@ -173,7 +173,7 @@ class TestMapElitesFeatures(unittest.TestCase):
                 id=f"cache_test_{i}",
                 code=f"def test_{i}(): return {i}",
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5},
             )
             programs.append(program)
             self.db._get_cached_diversity(program)
@@ -198,7 +198,7 @@ class TestMapElitesFeatures(unittest.TestCase):
                 id=f"same_{i}",
                 code="x" * 100,  # Same length
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5},
             )
             self.db.add(program)
 
@@ -222,7 +222,7 @@ class TestMapElitesFeatures(unittest.TestCase):
                 id=f"default_test_{i}",
                 code=f"def func_{i}():\n    " + "pass\n" * i,
                 language="python",
-                metrics={"correctness": 1.0, "score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5 + i * 0.1},
             )
             db.add(program)
 
@@ -231,7 +231,7 @@ class TestMapElitesFeatures(unittest.TestCase):
             id="test_defaults",
             code="def test():\n    return 42",
             language="python",
-            metrics={"correctness": 1.0, "score": 0.7},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.7},
         )
 
         coords = db._calculate_feature_coords(test_program)
@@ -258,7 +258,7 @@ class TestMapElitesFeatures(unittest.TestCase):
             id="test_error",
             code="def test(): pass",
             language="python",
-            metrics={"correctness": 1.0, "score": 0.5},  # Missing 'nonexistent_metric'
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5},  # Missing 'nonexistent_metric'
         )
 
         # Should warn (not raise) when a feature dimension is missing
@@ -285,7 +285,7 @@ class TestMapElitesFeatures(unittest.TestCase):
             code="x" * 1000,  # 1000 chars - built-in would use this
             language="python",
             metrics={
-                "correctness": 1.0,
+                "correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0,
                 "complexity": 42.5,  # Custom complexity from evaluator (NOT code length)
                 "diversity": 99.9,   # Custom diversity from evaluator (NOT code structure)
                 "score": 0.8,
@@ -328,7 +328,7 @@ class TestMapElitesFeatures(unittest.TestCase):
             code="y" * 500,  # Different code length
             language="python",
             metrics={
-                "correctness": 1.0,
+                "correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0,
                 "complexity": 10.0,  # Much lower than code length
                 "diversity": 5.0,    # Custom diversity
                 "score": 0.6,

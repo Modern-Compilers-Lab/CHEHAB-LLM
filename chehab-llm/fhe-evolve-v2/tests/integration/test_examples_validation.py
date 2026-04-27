@@ -159,28 +159,11 @@ class TestEvaluatorIntegration(unittest.TestCase):
             self.skipTest("function_minimization evaluator not found")
 
         from fhe_evolve.config import EvaluatorConfig
-        config = EvaluatorConfig(timeout=30, cascade_evaluation=True)
+        config = EvaluatorConfig(timeout=30)
 
         evaluator = Evaluator(config, str(evaluator_path))
         self.assertIsNotNone(evaluator.evaluate_function)
         self.assertTrue(callable(evaluator.evaluate_function))
-
-    def test_evaluator_module_has_cascade_functions(self):
-        """Test that function_minimization evaluator has cascade functions"""
-        evaluator_path = PROJECT_ROOT / "examples" / "function_minimization" / "evaluator.py"
-        if not evaluator_path.exists():
-            self.skipTest("function_minimization evaluator not found")
-
-        # Load the module directly to check for cascade functions
-        spec = importlib.util.spec_from_file_location("evaluator", evaluator_path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-
-        # function_minimization has evaluate_stage1 and evaluate_stage2
-        self.assertTrue(hasattr(module, "evaluate_stage1"))
-        self.assertTrue(hasattr(module, "evaluate_stage2"))
-        self.assertTrue(callable(module.evaluate_stage1))
-        self.assertTrue(callable(module.evaluate_stage2))
 
 
 class TestConfigIntegration(unittest.TestCase):

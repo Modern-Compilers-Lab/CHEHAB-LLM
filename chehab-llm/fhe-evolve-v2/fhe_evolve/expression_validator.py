@@ -39,7 +39,6 @@ from __future__ import annotations
 
 import importlib.util
 import logging
-import re
 import sys
 from pathlib import Path
 from typing import Callable, Optional, Tuple
@@ -51,13 +50,6 @@ logger = logging.getLogger(__name__)
 # raw expression text and return (is_valid, error_message). On success
 # the second element is the empty string.
 ValidateExpressionFn = Callable[[str], Tuple[bool, str]]
-
-# Allowed characters in a veclang expression (conservative default).
-# Letters, digits, whitespace, parentheses, brackets, braces,
-# arithmetic ops, commas, semicolons, dots, underscores, hyphens, quotes.
-# NOTE: this regex is currently unused by the default validator below
-# (kept for future tightening / for custom validators that import it).
-_ALLOWED_CHARS = re.compile(r"^[\w\s()\[\]{}<>+\-*/^%&|~!@#$:;,.'\"=\n\r\t\\]+$", re.UNICODE)
 
 
 def default_validate_expression(expression: str) -> Tuple[bool, str]:

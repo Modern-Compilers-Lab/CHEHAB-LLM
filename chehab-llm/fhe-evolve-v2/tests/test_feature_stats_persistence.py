@@ -19,10 +19,18 @@ class TestFeatureStatsPersistence(unittest.TestCase):
     def setUp(self):
         """Set up test environment"""
         self.test_dir = tempfile.mkdtemp()
+        # Pareto-MOQD requires every admitted program to carry a valid
+        # objective vector for the configured ``objectives`` keys. The
+        # fixtures below provide ``custom_metric1`` / ``custom_metric2``
+        # for the feature-dimension axes; we re-use them as the Pareto
+        # objectives so admission succeeds without injecting unrelated
+        # ``raw_mul_depth`` / ``raw_weighted_cost`` fields into every
+        # fixture.
         self.config = DatabaseConfig(
             db_path=self.test_dir,
             feature_dimensions=["custom_metric1", "custom_metric2"],
             feature_bins=10,
+            objectives=["custom_metric1", "custom_metric2"],
         )
 
     def tearDown(self):

@@ -471,6 +471,36 @@ def moqd_score(
     return total
 
 
+def relative_moqd_delta(
+    moqd_before: float, moqd_after: float, epsilon: float = 1e-8,
+) -> float:
+    """Relative MOQD-score change between two snapshots.
+
+    Single source of truth for the formula
+
+        delta = (moqd_after - moqd_before) / (abs(moqd_before) + epsilon)
+
+    used by both the adaptive update path
+    (:meth:`fhe_evolve.adaptive.AdaptiveController.update_state`) and the
+    early-stopping plateau check in
+    :class:`fhe_evolve.process_parallel.ProcessParallelController`.
+    Centralising the math prevents the silent-divergence failure mode
+    where one site changes and the other doesn't, leaving early
+    stopping consuming a different signal than the controller.
+
+    Non-negative in normal operation — archive insertion is monotone
+    so ``moqd_after >= moqd_before``.
+
+    Args:
+        moqd_before: MOQD score before the candidate insert.
+        moqd_after: MOQD score after the candidate insert.
+        epsilon: Numerical floor for the denominator (typically
+            ``adaptive_controller.config.epsilon``; default ``1e-8``
+            matches the controller's default).
+    """
+    return (moqd_after - moqd_before) / (abs(moqd_before) + epsilon)
+
+
 def global_hypervolume(
     cell_fronts: Dict[str, List[List[float]]],
     ref: List[float],

@@ -47,8 +47,7 @@ Called by (top-level)
   * ``fhe_evolve.controller``       (instantiates the ensemble at startup)
   * ``fhe_evolve.process_parallel`` (re-creates per-worker ensembles)
   * ``fhe_evolve.reflection``,
-    ``fhe_evolve.reflection_stagnation``,
-    ``fhe_evolve.memory.extractor``
+    ``fhe_evolve.reflection_stagnation``
     (auxiliary LLM-driven reasoning passes)
 
 This module imports nothing from other ``fhe_evolve`` packages, so it has
@@ -253,8 +252,6 @@ class LLMInterface(ABC):
         Called by:
             - ``fhe_evolve.llm.ensemble.LLMEnsemble.generate``
               (which forwards to a sampled underlying model).
-            - ``fhe_evolve.llm.ensemble.LLMEnsemble.generate_multiple`` /
-              ``parallel_generate`` (parallel fan-out).
 
         Calls:
             - In concrete subclasses: typically
@@ -312,8 +309,8 @@ class LLMInterface(ABC):
             - ``fhe_evolve.process_parallel`` worker loops (mutation
               calls).
             - ``fhe_evolve.reflection.*``,
-              ``fhe_evolve.reflection_stagnation.*``,
-              ``fhe_evolve.memory.extractor`` — auxiliary LLM passes.
+              ``fhe_evolve.reflection_stagnation.*`` — auxiliary LLM
+              passes.
 
         Calls:
             - In concrete subclasses: the OpenAI Chat Completions API

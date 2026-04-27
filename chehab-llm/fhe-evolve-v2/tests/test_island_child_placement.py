@@ -28,7 +28,7 @@ class TestIslandChildPlacement(unittest.TestCase):
             id="parent_0",
             code="def parent(): pass",
             generation=0,
-            metrics={"correctness": 1.0, "combined_score": 0.5},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5},
         )
         self.db.add(parent, target_island=0)
 
@@ -38,7 +38,7 @@ class TestIslandChildPlacement(unittest.TestCase):
             code="def child(): pass",
             generation=1,
             parent_id="parent_0",
-            metrics={"correctness": 1.0, "combined_score": 0.6},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.6},
         )
         self.db.add(child)  # No target_island specified
 
@@ -53,7 +53,7 @@ class TestIslandChildPlacement(unittest.TestCase):
             id="parent_1",
             code="def parent(): pass",
             generation=0,
-            metrics={"correctness": 1.0, "combined_score": 0.5},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5},
         )
         self.db.add(parent, target_island=0)
 
@@ -63,7 +63,7 @@ class TestIslandChildPlacement(unittest.TestCase):
             code="def child(): pass",
             generation=1,
             parent_id="parent_1",
-            metrics={"correctness": 1.0, "combined_score": 0.6},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.6},
         )
         self.db.add(child, target_island=2)
 
@@ -92,7 +92,7 @@ class TestEmptyIslandChildPlacement(unittest.TestCase):
                 id=f"island0_prog_{i}",
                 code=f"def func_{i}(): pass",
                 generation=0,
-                metrics={"correctness": 1.0, "combined_score": 0.5 + i * 0.1},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5 + i * 0.1},
             )
             self.db.add(program, target_island=0)
 
@@ -135,7 +135,7 @@ class TestEmptyIslandChildPlacement(unittest.TestCase):
             code="def evolved(): pass",
             generation=1,
             parent_id=parent.id,
-            metrics={"correctness": 1.0, "combined_score": 0.8},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.8},
         )
 
         # FIX: Pass target_island explicitly (this is what process_parallel.py now does)
@@ -162,7 +162,7 @@ class TestEmptyIslandChildPlacement(unittest.TestCase):
             code="def evolved(): pass",
             generation=1,
             parent_id=parent.id,
-            metrics={"correctness": 1.0, "combined_score": 0.8},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.8},
         )
 
         # With explicit target_island, child should go to island 2
@@ -198,7 +198,7 @@ class TestIslandPopulationGrowth(unittest.TestCase):
             id="initial",
             code="def initial(): pass",
             generation=0,
-            metrics={"correctness": 1.0, "combined_score": 0.5},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5},
         )
         self.db.add(initial, target_island=0)
 
@@ -215,7 +215,7 @@ class TestIslandPopulationGrowth(unittest.TestCase):
                 code=f"def child_{i}(): pass",
                 generation=1,
                 parent_id=parent.id,
-                metrics={"correctness": 1.0, "combined_score": 0.5 + i * 0.05},
+                metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5 + i * 0.05},
             )
 
             # FIX: Pass target_island explicitly (this is what process_parallel.py now does)
@@ -265,7 +265,7 @@ class TestRegressionOldBehavior(unittest.TestCase):
             id="parent",
             code="def parent(): pass",
             generation=0,
-            metrics={"correctness": 1.0, "combined_score": 0.5},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5},
         )
         self.db.add(parent, target_island=0)
 
@@ -279,7 +279,7 @@ class TestRegressionOldBehavior(unittest.TestCase):
             code="def child(): pass",
             generation=1,
             parent_id=sampled_parent.id,
-            metrics={"correctness": 1.0, "combined_score": 0.6},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.6},
         )
         self.db.add(child)  # No target_island!
 
@@ -300,7 +300,7 @@ class TestRegressionOldBehavior(unittest.TestCase):
             id="parent2",
             code="def parent(): pass",
             generation=0,
-            metrics={"correctness": 1.0, "combined_score": 0.5},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.5},
         )
         self.db.add(parent, target_island=0)
 
@@ -314,7 +314,7 @@ class TestRegressionOldBehavior(unittest.TestCase):
             code="def child(): pass",
             generation=1,
             parent_id=sampled_parent.id,
-            metrics={"correctness": 1.0, "combined_score": 0.6},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "combined_score": 0.6},
         )
         self.db.add(child, target_island=2)  # Explicit target!
 

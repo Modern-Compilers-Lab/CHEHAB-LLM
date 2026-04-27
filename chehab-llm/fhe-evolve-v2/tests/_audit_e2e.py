@@ -35,28 +35,7 @@ adaptive:
   stagnation_threshold: 25
   break_basin_window: 15
   stagnation_diagnosis_cooldown: 30
-memory:
-  enabled: true
-  extraction_enabled: true
-  kb_path: "kb"
-  match_top_k: 2
-  match_threshold: 0.4
-  extraction_min_moqd_delta: 0.02
 """,
-        encoding="utf-8",
-    )
-    (tmp / "kb" / "patterns").mkdir(parents=True)
-    (tmp / "kb" / "patterns" / "sample.md").write_text(
-        "---\n"
-        "pattern_name: sample\n"
-        "description: a sample\n"
-        "detection:\n"
-        "  keywords: ['+']\n"
-        "---\n\n"
-        "## Optimal structure template\n\n"
-        "```veclang\n"
-        "(+ a b)\n"
-        "```\n",
         encoding="utf-8",
     )
 
@@ -67,11 +46,7 @@ memory:
     assert cfg.adaptive.stagnation_diagnosis_enabled is True
     assert cfg.adaptive.stagnation_threshold == 25
     assert cfg.adaptive.break_basin_window == 15
-    assert cfg.memory.enabled is True
-    assert cfg.memory.extraction_enabled is True
-    assert Path(cfg.memory.kb_path).is_absolute()
-    assert cfg.memory.kb_path.endswith("kb")
-    print("  OK config fields + kb_path resolution")
+    print("  OK config fields")
 
     print("== 2. Engine instantiation (all gates ON) ==")
     from fhe_evolve.adaptive import AdaptiveConfig, AdaptiveController
@@ -103,18 +78,6 @@ memory:
         _DiagLLM(), StagnationDiagnosisConfig(enabled=True, timeout=5)
     )
     print("  OK StagnationDiagnosisEngine")
-
-    from fhe_evolve.memory import (
-        PatternExtractor,
-        PatternExtractorConfig,
-        PatternKB,
-        PatternMatcher,
-    )
-
-    kb = PatternKB(Path(cfg.memory.kb_path))
-    assert len(kb) == 1
-    matcher = PatternMatcher(kb)
-    print("  OK PatternKB / PatternMatcher")
 
     print("== 3. Phase 2 end-to-end: diagnose_sync with mocked LLM ==")
     diag = sde.diagnose_sync(
@@ -169,49 +132,6 @@ memory:
     assert "+: -100" in prompt["user"]
     print("  OK break_basin prompt carries diagnosis + donor + anti-anchoring")
 
-    print("== 4. Phase 3 end-to-end: match + format + extract ==")
-    matches = matcher.match("(+ (Vec a) (Vec b))")
-    assert matches and matches[0].pattern.pattern_name == "sample"
-    print(
-        f"  matcher returned {len(matches)} match: "
-        f"{matches[0].pattern.pattern_name} (score={matches[0].score:.2f})"
-    )
-
-    from fhe_evolve.prompt.sampler import format_applicable_patterns
-
-    rendered = format_applicable_patterns(matches)
-    assert "Applicable patterns" in rendered
-    assert "sample" in rendered
-    print("  OK format_applicable_patterns emits prompt section")
-
-    class _ExtractLLM:
-        async def generate_with_context(self, **kw):
-            return (
-                "pattern_name: horner\n"
-                "description: polynomial in Horner form\n"
-                "detection:\n  keywords: ['*','+']\n"
-                "example_benchmark: lin_reg_3\n"
-                "example_score: 96.0\n"
-                "applies_when: polynomials\n"
-                "does_not_apply_when: multivariate\n"
-                "tags: [polynomial]\n"
-            )
-
-    extractor = PatternExtractor(
-        _ExtractLLM(),
-        PatternExtractorConfig(enabled=True, min_moqd_delta_for_extraction=0.05),
-    )
-    assert extractor.should_extract(0.10)
-    pat = extractor.extract_sync(
-        code="(+ (* x c1) c0)",
-        metrics={"raw_mul_depth": 2.0, "raw_weighted_cost": 80.0},
-        benchmark="lin_reg_3",
-    )
-    assert pat is not None and pat.pattern_name == "horner"
-    saved = kb.save_extraction(pat)
-    assert saved.exists()
-    print(f"  OK extraction parsed + saved to {saved.relative_to(tmp)}")
-
     print("== 6. Phase 1 invariant: max-min reaches far cluster ==")
     from fhe_evolve.utils.code_utils import max_min_structural_selection
 
@@ -242,23 +162,6 @@ memory:
     assert ac2.islands[1].break_basin_remaining == 0
     assert ac2.islands[1].diagnosis_cooldown == ac_cfg.stagnation_diagnosis_cooldown
     print("  OK AdaptiveController.to_dict / load_dict preserves Phase 2 fields")
-
-    print("== 8. PromptSampler.build_prompt with applicable_patterns kwarg ==")
-    # Build a full mutation prompt with all the phase-3 pattern hints folded in.
-    full_prompt = sampler.build_prompt(
-        current_program="(+ (Vec a) (Vec b))",
-        parent_program="(+ (Vec a) (Vec b))",
-        program_metrics={"combined_score": 55.0},
-        previous_programs=[],
-        top_programs=[{"code": "(+ a b)", "metrics": {"combined_score": 40}}],
-        inspirations=[],
-        language="veclang",
-        feature_dimensions=["vectorization_ratio", "rotation_share"],
-        applicable_patterns=rendered,
-    )
-    assert "Applicable patterns" in full_prompt["user"]
-    assert "sample" in full_prompt["user"]
-    print("  OK applicable_patterns folds into full_rewrite_user prompt")
 
     print()
     print("=" * 58)

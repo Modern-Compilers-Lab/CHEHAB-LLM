@@ -4,7 +4,7 @@ This module is the single source of truth for every tunable knob exposed to
 users of the FHE-Evolve evolutionary compiler.  It defines a layered set of
 ``@dataclass`` containers (``Config`` at the root, with nested ``LLMConfig``,
 ``PromptConfig``, ``DatabaseConfig``, ``EvaluatorConfig``,
-``EvolutionTraceConfig``, ``AdaptiveEvolutionConfig`` and ``MemoryConfig``)
+``EvolutionTraceConfig`` and ``AdaptiveEvolutionConfig``)
 and the YAML/dict loaders that hydrate them.
 
 Design contracts honoured by this module:
@@ -26,9 +26,9 @@ Loaders perform two pieces of magic worth flagging:
 
 1. ``${VAR}`` environment-variable substitution for ``api_key`` (and any
    future opt-in field that calls :func:`_resolve_env_var`).
-2. Path normalisation for ``prompt.template_dir``,
-   ``expression_validator_module`` and ``memory.kb_path`` so YAML configs
-   can use short relative paths.
+2. Path normalisation for ``prompt.template_dir`` and
+   ``expression_validator_module`` so YAML configs can use short
+   relative paths.
 
 Called by:
     * ``fhe_evolve.cli`` — entry point parses CLI args then calls
@@ -170,6 +170,15 @@ class LLMToolsConfig:
             safety tool.
         random_semantics_tool_enabled: Toggle for randomized equivalence
             testing.
+        max_n_for_tools: Tool-calling is reserved for low-fanout
+            iterations (``n_candidates ≤ max_n_for_tools``). When the
+            adaptive controller asks for more candidates than this
+            threshold, the worker drops the ``tools`` parameter and uses
+            the batched ``n=N`` API path instead — trading per-candidate
+            self-verification for one cheap LLM call. Post-generation
+            validation (syntax + evaluator) still runs on every
+            candidate. Default 2 means ``N=1, 2`` get tools; ``N=3, 4``
+            do not.
         random_semantics: Nested config controlling the random-semantics
             tool's sampling parameters.
     """
@@ -180,6 +189,9 @@ class LLMToolsConfig:
     fail_open: bool = False  # If True, retry without tools on tool-related failure
     syntax_tool_enabled: bool = True
     random_semantics_tool_enabled: bool = True
+    # Threshold above which tools are dropped in favour of batched n=N.
+    # Default 2 — tools available for N=1,2; disabled for N=3,4.
+    max_n_for_tools: int = 2
     random_semantics: LLMRandomSemanticsToolConfig = field(
         default_factory=LLMRandomSemanticsToolConfig
     )
@@ -531,23 +543,26 @@ class PromptConfig:
     # slots. Mode names match the four-way dispatch from
     # :meth:`AdaptiveController.select_mode` (``exploit`` /
     # ``crossover_exploit`` / ``explore`` / ``crossover_explore``).
-    # When the worker supplies ``mode=...`` to the rendering layer the
-    # slot counts here override ``num_top_programs`` /
-    # ``num_diverse_programs`` for that render.
     #
-    # Defaults reflect the explore/exploit dial:
-    #   * exploit  → top-heavy, very little diverse, many failed children
-    #     (the LLM is refining, so it needs detailed avoidance signal)
-    #   * explore  → diverse-heavy, fewer top, fewer failed children
-    #     (the LLM should jump basins, not patch the current one)
+    # Hard cap: at most 3 full code blocks per prompt (parent + 2 others).
+    # The ``failed`` count drives the truncated-code section which does
+    # NOT count toward the full-code cap (each failure is hard-capped at
+    # 800 chars in :func:`_format_failed_children_section`).
     #
-    # Crossover variants share the slot table of their base mode but the
-    # rendering path collapses ``inspirations`` to at most 2 since the
-    # second parent already provides structural diversity in the prompt.
+    # Defaults reflect the explore/exploit dial within that 3-code budget:
+    #   * exploit  → 2 elite anchors + 3 truncated failures (refinement
+    #     needs structural anchors plus avoidance signal).
+    #   * explore  → 1 diverse + 1 inspiration + 1 truncated failure
+    #     (synthesis from a structurally distant pair, minimal noise).
+    #
+    # Crossover variants share the base mode's slot table but the
+    # rendering path additionally clamps ``inspirations`` to ≤2 and
+    # zeroes ``diverse`` / ``failed`` for explore-crossover, since P2
+    # already provides structural diversity.
     mode_slot_counts: Dict[str, Dict[str, int]] = field(
         default_factory=lambda: {
-            "exploit": {"top": 5, "diverse": 1, "inspirations": 2, "failed": 3},
-            "explore": {"top": 2, "diverse": 3, "inspirations": 4, "failed": 1},
+            "exploit": {"top": 2, "diverse": 0, "inspirations": 0, "failed": 3},
+            "explore": {"top": 0, "diverse": 1, "inspirations": 1, "failed": 1},
         }
     )
 
@@ -593,12 +608,8 @@ class DatabaseConfig:
             archive.
         num_islands: Number of parallel sub-populations (island model).
             Higher = more diversity, slower convergence.
-        elite_selection_ratio: Fraction of selections drawn from elites
-            (top archive cells).
-        exploration_ratio: Fraction of selections drawn at random
-            (exploration tier).
-        exploitation_ratio: Fraction of selections drawn from current
-            top-performers within an island.
+        elite_selection_ratio: Fraction of inspirations drawn from elites
+            (top archive cells) inside :meth:`_sample_inspirations`.
         diversity_metric: Metric for diversity ranking; fixed to
             ``"edit_distance"`` in v2.
     """
@@ -610,8 +621,6 @@ class DatabaseConfig:
     archive_size: int = 100
     num_islands: int = 5
     elite_selection_ratio: float = 0.1
-    exploration_ratio: float = 0.2
-    exploitation_ratio: float = 0.7
     diversity_metric: str = "edit_distance"
 
     # --- MOQD: objectives (minimised, Pareto-compared within each cell) ---
@@ -637,6 +646,20 @@ class DatabaseConfig:
     # Should be worse than any expected solution on each objective.
     # [max_expected_mul_depth, max_expected_weighted_cost]
     hypervolume_ref: List[float] = field(default_factory=lambda: [20.0, 100000.0])
+
+    # When True, replace ``hypervolume_ref`` at startup with a value
+    # derived from the reference program's metrics:
+    #   ref = [raw_mul_depth * factors[0], raw_weighted_cost * factors[1]]
+    # This rescales the HV nadir to the actual benchmark, so hypervolume
+    # numbers remain comparable across runs with very different cost
+    # ranges (otherwise the static [20, 100000] either saturates HV or
+    # leaves all programs cramped near zero).  The override only happens
+    # once, before the seed is added; downstream code keeps reading
+    # ``self.config.hypervolume_ref`` exactly as before.
+    hypervolume_ref_auto: bool = False
+    hypervolume_ref_auto_factors: List[float] = field(
+        default_factory=lambda: [1.5, 2.0]
+    )
 
     # --- Post-hoc deployment-time filters (empty for now) ---
     post_filters: Dict[str, Any] = field(default_factory=dict)
@@ -697,15 +720,7 @@ class EvaluatorConfig:
         timeout: Per-program evaluation timeout in seconds.
         max_retries: Number of retries on transient evaluator errors
             (e.g. flaky subprocess crashes).
-        memory_limit_mb: Optional RSS cap per evaluation worker.
-        cpu_limit: Optional fractional CPU cap (e.g. ``1.5`` cores).
-        cascade_evaluation: Enable progressive (cheap-first) evaluation
-            stages with early-exit on threshold failures.
-        cascade_thresholds: Per-stage pass thresholds; programs scoring
-            below the threshold for stage *i* are dropped before stage
-            *i+1*.
         parallel_evaluations: Number of evaluator workers (process pool).
-        distributed: Reserved — multi-host evaluation.  Currently a no-op.
         enable_artifacts: Whether to persist evaluator artifacts (IR
             dumps, traces) to disk.
         max_artifact_storage: Total disk budget (bytes) for evaluator
@@ -714,30 +729,9 @@ class EvaluatorConfig:
 
     timeout: int = 300
     max_retries: int = 3
-    memory_limit_mb: Optional[int] = None
-    cpu_limit: Optional[float] = None
-    cascade_evaluation: bool = True
-    cascade_thresholds: List[float] = field(default_factory=lambda: [0.5, 0.75, 0.9])
     parallel_evaluations: int = 1
-    distributed: bool = False
     enable_artifacts: bool = True
     max_artifact_storage: int = 100 * 1024 * 1024
-
-    def __post_init__(self) -> None:
-        # Surface incoherent cascade configs at config-load time rather
-        # than waiting until the evaluator module is loaded inside a
-        # worker process. The deeper check (whether the evaluator file
-        # actually defines ``evaluate_stage1/2/3``) still happens in
-        # :meth:`Evaluator._validate_evaluator_module` — that one needs
-        # the live module — but the field-level mismatch can be caught
-        # earlier here.
-        if self.cascade_evaluation and not self.cascade_thresholds:
-            logger.warning(
-                "EvaluatorConfig: cascade_evaluation=True but "
-                "cascade_thresholds is empty. The cascade will degenerate "
-                "to a single direct evaluation. Set cascade_evaluation=False "
-                "or supply at least one threshold."
-            )
 
 
 @dataclass
@@ -815,11 +809,20 @@ class AdaptiveEvolutionConfig:
         temp_min: Lower bound of adaptive temperature.
         temp_max: Upper bound of adaptive temperature.
         offspring_penalty_enabled: Toggle ShinkaEvolve penalty (1/(1+offspring_count)).
-        beta_base: Base coefficient for the quality-distribution sharpness
-            and time-score weighting. Effective β = ``beta_base * alpha``,
-            so exploit (α≈1) sharpens preference for high-quality programs
-            and explore (α≈0) flattens it. Also drives the time-score
-            penalty ``exp(-beta_base * alpha * log_t_norm)``.
+        beta_q_base: Base coefficient for the quality-distribution
+            sharpness only. Effective β_q = ``beta_q_base * alpha`` —
+            multiplies an IQR-normalized HV-contribution deviation
+            ``(s − q_med) / q_spread`` whose typical range is
+            ``[-2.5, 2.5]``. Exploit (α≈1) sharpens preference for high-HV
+            programs; explore (α≈0) flattens it.
+        beta_time_base: Base coefficient for the log-time penalty only.
+            Effective β_time = ``beta_time_base * alpha`` — multiplies a
+            raw log-time deviation ``log(t) - median_log`` whose magnitude
+            depends on the timing distribution (~``±3.5`` for FHE
+            programs spanning 3 orders of magnitude). Independent of
+            ``beta_q_base`` because the operands have different magnitudes;
+            with a single shared base the time penalty was ~3× more
+            aggressive than the quality term.
         n_candidates_max: Upper bound on the number of children generated
             per iteration. Effective N = ``round(1 + (1 - alpha) * (n_candidates_max - 1))``,
             so exploit (α≈1) collapses to a single focused candidate and
@@ -872,9 +875,13 @@ class AdaptiveEvolutionConfig:
     # ShinkaEvolve offspring penalty
     offspring_penalty_enabled: bool = True
 
-    # Quality-scoring sharpness coefficient and N-candidates ceiling.
-    # See class docstring for the alpha-coupling formulas.
-    beta_base: float = 0.5
+    # Quality / time sharpness — independent bases (see class docstring
+    # for the rationale). β_q multiplies an IQR-normalised quantity;
+    # β_time multiplies a raw log-time deviation. Tune each independently
+    # rather than sharing a global knob; defaults are equal here so the
+    # initial behaviour matches the symmetric calibration.
+    beta_q_base: float = 0.5
+    beta_time_base: float = 0.5
     n_candidates_max: int = 4
 
     # LLM-based reflection on improvements (uses evaluator_models)
@@ -902,64 +909,41 @@ class AdaptiveEvolutionConfig:
     stagnation_diagnosis_cooldown: int = 40
     stagnation_diagnosis_timeout: float = 30.0
     stagnation_diagnosis_max_tokens: int = 600
+    # Window sizes for the diagnosis prompt's metrics-only context.
+    # ``stagnation_top_archive_window`` is how many top archive programs
+    # get folded into the per-op mean/stdev. ``stagnation_mutation_window``
+    # is how many recent (parent_ops, child_ops, delta) triples are shown.
+    # ``stagnation_trajectory_window`` is how many best-score points are
+    # included.
+    stagnation_top_archive_window: int = 20
+    stagnation_mutation_window: int = 20
+    stagnation_trajectory_window: int = 30
 
-
-@dataclass
-class MemoryConfig:
-    """Configuration for the pattern memory / agentic KB (Phase 3, v2).
-
-    Gated OFF by default. When ``enabled``, the search loop:
-      1. Loads curated patterns from ``kb_path/patterns/`` at controller init.
-      2. Matches patterns against the reference expression at run start and
-         against each mutation's parent at mutation time.
-      3. Injects matched patterns into the mutation prompt via the
-         ``applicable_patterns`` section.
-      4. Extracts candidate new patterns from children producing notable
-         MOQD-score gains (relative HV delta ``>= extraction_min_moqd_delta``)
-         and writes them to ``kb_path/extractions/`` for manual review
-         before promotion.
-
-    Attributes:
-        enabled: Master switch for the pattern-memory subsystem.
-        kb_path: Directory containing ``patterns/`` + ``extractions/`` +
-            ``index.json``.  Relative paths resolved against the YAML
-            file's directory.
-        match_top_k: Number of top matched patterns to inject into prompts.
-        match_threshold: Minimum match score (``0.0``-``1.0``) to count
-            as a hit.
-        match_keyword_weight: Weight assigned to keyword-overlap signals
-            in the composite match score.
-        match_regex_weight: Weight assigned to regex-pattern signals
-            in the composite match score (``+ keyword_weight = 1.0``).
-        extraction_enabled: Toggle LLM-based pattern extraction from
-            successful children.
-        extraction_min_moqd_delta: Relative HV improvement threshold for
-            triggering an extraction call.
-        extraction_max_per_window: Rate limit on extraction calls per
-            meta-pattern window (avoids LLM cost blow-ups).
-        extraction_timeout: Per-call extraction timeout (seconds).
-        extraction_max_tokens: Token cap on extraction response.
-        seed_initial_population: When ``True``, seed the initial
-            population with pattern templates from the KB.
-    """
-
-    enabled: bool = False
-    # Directory rooted at the repo containing patterns/ + extractions/ + index.json.
-    # Relative paths are resolved against the config file's directory (or CWD).
-    kb_path: str = "pattern_memory"
-    # Mutation-time retrieval
-    match_top_k: int = 3
-    match_threshold: float = 0.5
-    match_keyword_weight: float = 0.6
-    match_regex_weight: float = 0.4
-    # Extraction (LLM-based, writes to extractions/ pending review)
-    extraction_enabled: bool = False
-    extraction_min_moqd_delta: float = 0.02
-    extraction_max_per_window: int = 3
-    extraction_timeout: float = 45.0
-    extraction_max_tokens: int = 1200
-    # Pre-search analysis — seed initial population with pattern templates.
-    seed_initial_population: bool = True
+    # --- Crossover probability signal (independent of alpha) ---
+    # Drives ``compute_p_crossover`` which combines three orthogonal
+    # signals via a sigmoid:
+    #   p_cross = σ(w1*(1 - D_k) + w2*Δ_norm + w3*plateau_norm - bias)
+    # where ``D_k`` = raw internal-island diversity in [0, 1] (low pushes
+    # toward crossover), ``Δ_norm = Δ_k / (Δ_max + ε)`` = self-calibrated
+    # inter-island divergence (high pushes toward crossover),
+    # ``plateau_norm`` = single-parent plateau length (long pushes toward
+    # crossover).
+    #
+    # The default ``p_crossover_bias=3.3`` is calibrated against a
+    # representative neutral state on the *raw D_k* signal. Mid-run
+    # typical values: D_k ≈ 0.3, Δ_norm ≈ 0.6, plateau_norm ≈ 0.5 —
+    # unbiased argument ≈ 1.55. Targeting p_cross ≈ 0.15 at neutral
+    # (sigmoid arg ≈ -1.74) yields bias ≈ 1.55 + 1.74 ≈ 3.3 — crossover
+    # is a triggered escape mode, not the default.
+    plateau_threshold: int = 30        # iters before plateau signal saturates
+    p_crossover_w1: float = 1.0        # weight: internal diversity
+    p_crossover_w2: float = 1.0        # weight: inter-island divergence
+    p_crossover_w3: float = 0.5        # weight: plateau
+    p_crossover_bias: float = 3.3      # sigmoid offset (neutral p_cross ≈ 0.15)
+    # Donor reward discount. Used to update the donor island's separate
+    # ``R_donor`` accumulator on every ``crossover_explore`` win; never
+    # touches UCB ``R_t``/``V_t``/``n_k``.
+    gamma_donor: float = 0.3
 
 
 @dataclass
@@ -994,7 +978,6 @@ class Config:
         evaluator: Nested evaluator configuration.
         evolution_trace: Nested trace-logging configuration.
         adaptive: Nested adaptive-evolution configuration.
-        memory: Nested pattern-memory configuration.
         max_expression_length: Hard cap on expression character length;
             longer mutations are rejected outright.
         expression_validator_module: Optional Python file path supplying
@@ -1023,7 +1006,6 @@ class Config:
     evaluator: EvaluatorConfig = field(default_factory=EvaluatorConfig)
     evolution_trace: EvolutionTraceConfig = field(default_factory=EvolutionTraceConfig)
     adaptive: AdaptiveEvolutionConfig = field(default_factory=AdaptiveEvolutionConfig)
-    memory: MemoryConfig = field(default_factory=MemoryConfig)
 
     # Expression length limit
     max_expression_length: int = 50000
@@ -1053,7 +1035,6 @@ class Config:
         Path fields normalised here:
             * ``prompt.template_dir``
             * ``expression_validator_module``
-            * ``memory.kb_path``
 
         Args:
             path: Filesystem path to the YAML configuration.
@@ -1101,12 +1082,6 @@ class Config:
                 if not p.is_absolute():
                     setattr(config, attr, str((config_path.parent / p).resolve()))
 
-        # Resolve MemoryConfig.kb_path relative to the YAML file's directory so
-        # configs can reference the KB with a short relative path.
-        if config.memory.kb_path:
-            kb_path = Path(config.memory.kb_path)
-            if not kb_path.is_absolute():
-                config.memory.kb_path = str((config_path.parent / kb_path).resolve())
         logger.info(
             "Loaded config from YAML | template_dir=%s validator_module=%s",
             config.prompt.template_dir,
@@ -1179,6 +1154,51 @@ class Config:
             if legacy_db in db:
                 removed_legacy_fields.append(f"database.{legacy_db}")
                 db.pop(legacy_db, None)
+        # Cascade evaluation was removed in 2026-04: the production
+        # VecLang evaluator already runs parse + type + cost + HE in a
+        # single pass, so the multi-stage cascade was unused. Strip the
+        # keys silently so older YAMLs still load.
+        ev = config_dict.get("evaluator", {})
+        for legacy_ev in (
+            "cascade_evaluation",
+            "cascade_thresholds",
+            # YAML orphans — these have NO corresponding dataclass field
+            # in EvaluatorConfig but historically slipped through dacite
+            # without effect. Strip with a deprecation note so users
+            # who set them and expected behaviour are warned.
+            "cascade_stages",
+            "evaluation_budget",
+            "llm_feedback",
+        ):
+            if legacy_ev in ev:
+                removed_legacy_fields.append(f"evaluator.{legacy_ev}")
+                ev.pop(legacy_ev, None)
+        # YAML orphan in PromptConfig: ``code_length_threshold`` was
+        # never wired to a dataclass field. Strip with a deprecation
+        # note. The actual code-length nudge is driven by
+        # ``prompt.suggest_simplification_after_chars``.
+        pr = config_dict.get("prompt", {})
+        if "code_length_threshold" in pr:
+            removed_legacy_fields.append("prompt.code_length_threshold")
+            pr.pop("code_length_threshold", None)
+        # ``adaptive.beta_base`` was split into ``beta_q_base`` (quality
+        # softmax) and ``beta_time_base`` (log-time penalty) so the two
+        # terms can be tuned independently — the operands have different
+        # magnitudes (IQR-normalised vs raw log-time). Strip the legacy
+        # key silently; if it was the only ``adaptive`` knob set, the
+        # split defaults (0.5 / 0.3) take over.
+        ad = config_dict.get("adaptive", {})
+        if "beta_base" in ad:
+            removed_legacy_fields.append("adaptive.beta_base")
+            ad.pop("beta_base", None)
+        # ``memory`` (the pattern-memory subsystem) was removed entirely.
+        # Strip the whole top-level block silently so legacy YAMLs that
+        # carry a ``memory:`` section still load. The runtime no longer
+        # has any pattern-memory plumbing, so the old fields would have
+        # had no effect anyway.
+        if "memory" in config_dict:
+            removed_legacy_fields.append("memory")
+            config_dict.pop("memory", None)
 
         # ``dacite`` walks the nested type annotations and constructs the
         # full dataclass tree.  ``cast=[List, Union]`` lets it coerce

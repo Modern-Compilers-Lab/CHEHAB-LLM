@@ -3,7 +3,7 @@ OpenAI API interface for LLMs.
 
 Supports:
 - Standard chat completions with retry logic
-- Tool-calling loop for mutation-time verification (verify_syntax, verify_random_semantics)
+- Tool-calling loop for mutation-time verification (merged verify_candidate tool)
 - Manual mode (human-in-the-loop) via task queue directory
 - OpenAI reasoning models (o1, o3, gpt-5) with max_completion_tokens
 
@@ -471,9 +471,7 @@ class OpenAILLM(LLMInterface):
             Whatever :meth:`generate_with_context` raises.
 
         Called by:
-            - :meth:`LLMEnsemble.generate` and
-              :meth:`LLMEnsemble.generate_multiple` /
-              ``parallel_generate``.
+            - :meth:`LLMEnsemble.generate`.
 
         Calls:
             - :meth:`generate_with_context`.
@@ -602,6 +600,77 @@ class OpenAILLM(LLMInterface):
         params = self._build_api_params(formatted_messages, kwargs, tools=None)
         response = await self._call_api_with_retries(params, timeout, retries, retry_delay)
         return self._extract_response_text(response)
+
+    async def generate_n_with_context(
+        self,
+        system_message: str,
+        messages: List[Dict[str, str]],
+        n: int,
+        **kwargs,
+    ) -> List[str]:
+        """Single API call that returns ``n`` completions for one prompt.
+
+        Uses the OpenAI Chat Completions ``n=N`` parameter so the prompt
+        tokens are paid once and only the output tokens scale with N.
+        For N candidates this is roughly ``1×prompt + N×output`` instead
+        of the ``N×prompt + N×output`` cost of N separate calls.
+
+        Tools and manual mode are not supported in this path — the worker
+        falls back to per-candidate :meth:`generate_with_context` when
+        either is in play.
+
+        Args:
+            system_message: System-role instruction.
+            messages: Pre-built ``[{"role", "content"}, ...]`` user turns.
+            n: Number of completions to draw. ``n <= 1`` returns a list
+                of length ``max(0, n)`` (degenerate cases handled).
+            **kwargs: Same sampling overrides as :meth:`generate_with_context`
+                (``temperature``, ``top_p``, ``max_tokens``, ``seed``, ...).
+                ``tools`` are explicitly rejected.
+
+        Returns:
+            ``List[str]`` of length ``n`` (or 1 when ``n <= 1``).
+
+        Raises:
+            ValueError: If ``tools`` is provided or manual mode is on —
+                the caller must use the per-candidate path instead.
+            openai.* errors: Bubbled from the SDK on terminal failures.
+        """
+        if kwargs.get("tools"):
+            raise ValueError(
+                "generate_n_with_context does not support tools — "
+                "use per-candidate generate_with_context loops when tools are enabled"
+            )
+        if self.manual_mode:
+            raise ValueError(
+                "generate_n_with_context does not support manual mode"
+            )
+
+        n = max(1, int(n))
+
+        formatted_messages: List[Dict[str, Any]] = [
+            {"role": "system", "content": system_message}
+        ]
+        formatted_messages.extend(messages)
+
+        retries = int(kwargs.get("retries", self.retries) or 0)
+        retry_delay = float(kwargs.get("retry_delay", self.retry_delay) or 0.0)
+        timeout = kwargs.get("timeout", self.timeout)
+
+        params = self._build_api_params(formatted_messages, kwargs, tools=None)
+        if n > 1:
+            params["n"] = n
+        response = await self._call_api_with_retries(params, timeout, retries, retry_delay)
+
+        choices = getattr(response, "choices", None) or []
+        if not choices:
+            return []
+        out: List[str] = []
+        for choice in choices[:n]:
+            message = getattr(choice, "message", None)
+            content = getattr(message, "content", None) if message is not None else None
+            out.append(_normalize_content_text(content))
+        return out
 
     # ------- API params & helpers -------
 

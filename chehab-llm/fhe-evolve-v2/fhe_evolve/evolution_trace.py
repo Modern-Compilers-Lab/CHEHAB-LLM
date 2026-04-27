@@ -56,12 +56,14 @@ Producers and consumers
 Producers:
     * ``EvolutionTracer.log_trace`` -- live, called from
       ``fhe_evolve.process_parallel`` per child evaluation
-      (process_parallel.py:~1276).
-    * ``extract_evolution_trace_from_checkpoint`` -- post-hoc, builds
-      flat parent->child traces from a checkpoint's program JSONs.
-    * ``extract_full_lineage_traces`` -- post-hoc, builds hierarchical
-      lineage chains with full prompt/action data for each leaf
-      program.
+      (process_parallel.py:~1276). This is the ONLY producer the
+      evolutionary loop uses.
+    * ``extract_evolution_trace_from_checkpoint`` -- **offline-only**,
+      invoked by external analysis scripts and tests against a
+      finished run's checkpoint. NOT used by the live loop.
+    * ``extract_full_lineage_traces`` -- **offline-only**, same as
+      above but produces hierarchical lineage chains. NOT used by
+      the live loop.
 
 Consumers:
     * The trace files are read back with
@@ -855,7 +857,10 @@ def extract_evolution_trace_from_checkpoint(
     include_changes_description: bool = True,
 ) -> List[EvolutionTrace]:
     """
-    Extract evolution traces from an existing checkpoint directory.
+    **Offline-only.** Extract evolution traces from an existing
+    checkpoint directory. The live evolutionary loop never calls this —
+    it is invoked exclusively by external analysis scripts and tests
+    that operate on a *finished* run's checkpoint.
 
     Post-hoc reconstruction path: walks the per-program JSON files
     under ``<checkpoint_dir>/programs/`` and builds **flat**
@@ -1045,7 +1050,10 @@ def extract_full_lineage_traces(
     checkpoint_dir: Union[str, Path], output_path: Optional[str] = None, format: str = "json"
 ) -> List[Dict[str, Any]]:
     """
-    Extract complete evolution traces with full lineage chains and prompts/actions.
+    **Offline-only.** Extract complete evolution traces with full
+    lineage chains and prompts/actions. The live evolutionary loop
+    never calls this — it is invoked exclusively by external analysis
+    scripts and tests that operate on a *finished* run's checkpoint.
 
     This function builds the complete evolution history for each program,
     tracing back through all ancestors to create full lineage chains.

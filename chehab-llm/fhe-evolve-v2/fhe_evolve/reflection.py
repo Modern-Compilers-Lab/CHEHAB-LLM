@@ -139,16 +139,21 @@ class Reflection:
         return " ".join(parts)
 
     def to_dict(self) -> Dict[str, str]:
-        """Serialise the parsed fields as a plain dict.
+        """Serialise the parsed fields as a plain dict, including raw response.
 
         Returns:
-            Dict with the three semantic fields. ``raw_response`` is
-            intentionally omitted — it's a debug artefact, not a
-            serialisable payload.
+            Dict with the three semantic fields PLUS ``raw_response``.
+            The raw response is preserved here so checkpoint serialisation
+            (``AdaptiveController.to_dict``) round-trips the full LLM
+            output, not just the parsed projection — invaluable for
+            post-mortem prompt-engineering work and for re-parsing if the
+            schema changes.
 
         Called by:
-            External logging / checkpoint code (no live caller in this
-            workspace at present).
+            ``AdaptiveController.record_improvement`` — stores the full
+            dict on each ``_recent_improvements`` entry under the
+            ``llm_reflection_full`` key so checkpoint restore preserves
+            it.
         Calls:
             None.
         """
@@ -156,6 +161,7 @@ class Reflection:
             "transformation": self.transformation,
             "why_it_helped": self.why_it_helped,
             "next_opportunity": self.next_opportunity,
+            "raw_response": self.raw_response,
         }
 
 

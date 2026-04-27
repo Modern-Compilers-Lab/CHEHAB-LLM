@@ -89,7 +89,6 @@ import numpy as np
 
 from fhe_evolve.config import DatabaseConfig
 from fhe_evolve.utils.code_utils import (
-    calculate_edit_distance,
     expression_hash,
     max_min_structural_selection,
 )
@@ -109,59 +108,6 @@ from fhe_evolve.utils.moqd import (
 logger = logging.getLogger(__name__)
 
 
-def _safe_sum_metrics(metrics: Dict[str, Any]) -> float:
-    """Sum every numeric value in a metrics dict, ignoring non-numeric and bool entries.
-
-    Used as a defensive scalar reduction for legacy callers that need a
-    single number out of a heterogeneous metrics dict (which may contain
-    strings, dicts of operation counts, error tags, or booleans). Booleans
-    are explicitly excluded because Python treats ``bool`` as a subclass of
-    ``int`` and we do not want ``True`` to be silently counted as ``1``.
-
-    Args:
-        metrics: A program's metrics dict.
-
-    Returns:
-        Float sum of all numeric (non-bool) values, or ``0.0`` if none.
-
-    Called by:
-        Module-private helper. No live callers in the current codebase
-        — kept for symmetry with ``_safe_avg_metrics`` and for backwards
-        compatibility with older fitness fall-back paths.
-    """
-    # Filter to only int/float, deliberately rejecting bool — see docstring.
-    numeric_values = [
-        v for v in metrics.values() if isinstance(v, (int, float)) and not isinstance(v, bool)
-    ]
-    return sum(numeric_values) if numeric_values else 0.0
-
-
-def _safe_avg_metrics(metrics: Dict[str, Any]) -> float:
-    """Average every numeric value in a metrics dict, ignoring non-numeric and bool entries.
-
-    Same filtering rules as :func:`_safe_sum_metrics` — booleans are
-    excluded so they do not contaminate the mean. Uses ``max(1, len(...))``
-    in the denominator so an all-non-numeric dict yields ``0.0`` instead of
-    raising ``ZeroDivisionError``.
-
-    Args:
-        metrics: A program's metrics dict.
-
-    Returns:
-        Float arithmetic mean of all numeric (non-bool) values, or ``0.0``
-        when no numeric values are present.
-
-    Called by:
-        Module-private helper. No live callers in the current codebase
-        — retained as a safe reducer for diagnostic and fall-back code
-        paths.
-    """
-    # Filter to only int/float, deliberately rejecting bool.
-    numeric_values = [
-        v for v in metrics.values() if isinstance(v, (int, float)) and not isinstance(v, bool)
-    ]
-    # ``max(1, len(...))`` guards against division by zero on empty input.
-    return sum(numeric_values) / max(1, len(numeric_values)) if numeric_values else 0.0
 
 
 @dataclass
@@ -403,13 +349,30 @@ class ProgramDatabase:
         self.island_cell_objectives: List[Dict[str, List[List[float]]]] = [
             {} for _ in range(config.num_islands)
         ]
+        # Per-cell hypervolume cache parallel to ``island_cell_objectives``.
+        # ``island_cell_hvs[island_idx][cell_key] = float`` is the cached
+        # ``hypervolume_2d(cell_objs, hypervolume_ref)`` for that cell's
+        # current Pareto front. Maintained incrementally:
+        # :meth:`add_with_status` updates the single touched cell's entry
+        # and :meth:`_enforce_population_limit` updates each cell that
+        # loses a front member. ``self.moqd_score`` is the running sum
+        # over this cache; both are re-derived from
+        # ``island_cell_objectives`` on warm restart via
+        # :meth:`_rebuild_moqd_cache`.
+        self.island_cell_hvs: List[Dict[str, float]] = [
+            {} for _ in range(config.num_islands)
+        ]
 
-        # MOQD score (Σ HV(cell) across all islands' cells) — recomputed on
-        # every archive insertion. The Pareto-MOQD pipeline uses
-        # ``(moqd_after - moqd_before) / (|moqd_before| + ε)`` as the canonical
-        # reward / control signal in place of scalar fitness deltas. This
-        # rewards quality (better fronts within a cell) and coverage (more
-        # cells filled) jointly. Initial value is 0 (empty archive).
+        # MOQD score (Σ HV(cell) across all islands' cells) maintained
+        # incrementally via the ``island_cell_hvs`` cache: every cell
+        # mutation adds the delta to ``self.moqd_score`` directly so a
+        # full O(total_cells × front_size × log front_size) recompute
+        # only happens on warm restart. The Pareto-MOQD pipeline uses
+        # ``(moqd_after - moqd_before) / (|moqd_before| + ε)`` as the
+        # canonical reward / control signal in place of scalar fitness
+        # deltas. This rewards quality (better fronts within a cell) and
+        # coverage (more cells filled) jointly. Initial value is 0
+        # (empty archive).
         self.moqd_score: float = 0.0
 
         # Resolve scalar bin count. ``config.feature_bins`` may be an int
@@ -592,11 +555,12 @@ class ProgramDatabase:
            key. Anything else is "diagnostic_only".
         5. **MAP-Elites cell update (correct only).** Compute feature
            coordinates, derive a cell key, and either (a) start a new
-           cell with this program, (b) call ``update_pareto_front`` to
-           merge it into the existing cell front (possibly evicting
-           dominated members), or (c) when no objective vector is
-           available, fall back to scalar :meth:`_is_better` comparison
-           against the cell's current head.
+           cell with this program, or (b) call ``update_pareto_front``
+           to merge it into the existing cell front (possibly evicting
+           dominated members). Strict Pareto admission only — a
+           correct program lacking an objective vector is demoted to
+           diagnostic-only via the second gate above; there is no
+           scalar ``_is_better`` fallback at the cell level.
         6. **Archive / best-program updates** (correct only).
         7. **Population cap.** :meth:`_enforce_population_limit` prunes
            NSGA-II-worst programs, protecting the global best and the
@@ -692,6 +656,28 @@ class ProgramDatabase:
 
         # Register the hash for future dedup checks — only when dedup is
         # enabled, to keep the set size bounded otherwise.
+        #
+        # DESIGN DECISION (intentional): the hash is registered BEFORE the
+        # correctness gate runs below. A program that fails semantic
+        # equivalence permanently blocks its normalised expression on
+        # this island — the same expression cannot be retried even if
+        # the evaluator's verdict would now change (e.g. after a
+        # reference-program swap or a non-deterministic verifier flip).
+        # We accept this asymmetry because:
+        #   1. Re-trying a known-failed expression burns evaluator
+        #      budget on a candidate the LLM has already produced and
+        #      that the database already has the diagnostic for.
+        #   2. The failed expression is still in ``self.programs`` so
+        #      it shows up in the prompt's failed-children section,
+        #      which is the channel for "stop generating this".
+        #   3. Cross-island migration uses a fresh UUID per copy, so a
+        #      failure on island A does not block the same expression
+        #      from being explored on island B.
+        # Caveat: warm restart re-derives the per-island hash sets from
+        # live (correct) island members only — see
+        # :meth:`_rebuild_expression_hashes_with_failures` (called by
+        # :meth:`load`), which re-replays failed-program hashes back
+        # into the dedup sets so the live and restart behaviour match.
         if self.config.dedup_enabled:
             self._expression_hashes[island_idx].add(expr_hash)
 
@@ -739,6 +725,25 @@ class ProgramDatabase:
                 is_correct = False
 
         if is_correct:
+            # Pareto-only admission: every correct program MUST carry a
+            # valid 2-D objective vector for the configured objectives.
+            # No scalar fallback exists — production always uses two
+            # objectives and the database refuses to admit anything that
+            # doesn't. Programs missing the objectives are demoted to
+            # diagnostic-only so they remain visible to the prompt
+            # builder but never enter islands / archive / cells.
+            obj_vec = get_objective_vector(program.metrics, self.config.objectives)
+            if obj_vec is None:
+                logger.warning(
+                    "Program %s passed the correctness gate but has no "
+                    "objective vector for keys=%s — demoting to "
+                    "diagnostic-only. (Pareto-MOQD requires every "
+                    "configured objective; check your evaluator's metrics dict.)",
+                    program.id, list(self.config.objectives),
+                )
+                is_correct = False
+
+        if is_correct:
             # Layer 1: correct program → full evolutionary participation.
             # Map the program into a discrete cell in the MAP-Elites grid.
             feature_coords = self._calculate_feature_coords(program)
@@ -747,24 +752,31 @@ class ProgramDatabase:
             # --- MOQD: Pareto-based cell update ---
             # Multi-objective MAP-Elites: each cell holds a Pareto front
             # rather than a single elite. ``update_pareto_front`` enforces
-            # non-domination + an optional cap.
-            obj_vec = get_objective_vector(program.metrics, self.config.objectives)
+            # non-domination + an optional cap. ``obj_vec`` is guaranteed
+            # non-None by the demotion guard above.
             island_feature_map = self.island_feature_maps[island_idx]
             island_cell_objs = self.island_cell_objectives[island_idx]
+            island_cell_hvs = self.island_cell_hvs[island_idx]
+            ref = list(self.config.hypervolume_ref)
+            # Snapshot the pre-mutation HV for the touched cell (0.0 for
+            # a never-seen cell). The incremental MOQD update at the end
+            # of this branch reads ``old_hv`` and the freshly recomputed
+            # ``new_hv`` to apply ``moqd_score += new_hv - old_hv``.
+            old_hv = island_cell_hvs.get(feature_key, 0.0)
 
             if feature_key not in island_feature_map:
-                # New cell — initialise with this program. This is a pure
-                # *coverage* gain for MOQD (the per-cell HV is now ≥ 0
-                # where it was previously absent from the merged dict).
+                # New cell — initialise with this program. Pure coverage
+                # gain for MOQD: the cell's HV jumps from 0 to its full
+                # value. ``old_hv`` is already 0.0 above.
                 island_feature_map[feature_key] = [program.id]
-                island_cell_objs[feature_key] = [list(obj_vec)] if obj_vec else []
+                island_cell_objs[feature_key] = [list(obj_vec)]
                 coords_dict = {
                     self.config.feature_dimensions[i]: feature_coords[i]
                     for i in range(len(feature_coords))
                 }
                 logger.info("New MAP-Elites cell occupied in island %d: %s", island_idx, coords_dict)
-            elif obj_vec is not None:
-                # Existing cell — try to insert into Pareto front.
+            else:
+                # Existing cell — Pareto-front insertion.
                 front_ids = island_feature_map[feature_key]
                 front_objs = island_cell_objs.get(feature_key, [])
 
@@ -795,25 +807,22 @@ class ProgramDatabase:
                 # in self.programs for diagnostic purposes).
                 for eid in evicted:
                     self.islands[island_idx].discard(eid)
+
+            # --- Incremental MOQD update for the touched cell ---
+            # We re-derive the cell's HV exactly once here (a single
+            # ``hypervolume_2d`` call on the post-mutation front) instead
+            # of summing over every island×cell. ``new_hv`` collapses to
+            # 0.0 for empty fronts (evicted-empty cell) so the math
+            # degrades gracefully.
+            post_objs = island_cell_objs.get(feature_key) or []
+            new_hv = hypervolume_2d(post_objs, ref) if post_objs else 0.0
+            if new_hv > 0.0:
+                island_cell_hvs[feature_key] = new_hv
             else:
-                # No objective vector available — fall back to scalar
-                # comparison. This branch is a safety net for programs
-                # whose metrics dict lacks the configured objectives but
-                # still passed the correctness gate.
-                front_ids = island_feature_map[feature_key]
-                if not front_ids or not any(pid in self.programs for pid in front_ids):
-                    # Cell is logically empty (everything in the list was
-                    # already evicted from self.programs) → seed it.
-                    island_feature_map[feature_key] = [program.id]
-                    island_cell_objs[feature_key] = []
-                elif self._is_better(program, self.programs[front_ids[0]]):
-                    # Replace the head if strictly better by Pareto
-                    # comparison. We deliberately collapse to a single-
-                    # element front here because we have no obj_vec to
-                    # maintain a real front.
-                    self.islands[island_idx].discard(front_ids[0])
-                    island_feature_map[feature_key] = [program.id]
-                    island_cell_objs[feature_key] = []
+                # Empty / collapsed-to-zero cell — drop the cache entry
+                # so ``moqd_score`` stays consistent with the cell map.
+                island_cell_hvs.pop(feature_key, None)
+            self.moqd_score += new_hv - old_hv
 
             # Island membership and bookkeeping for the (now-correct)
             # program. Order matters: archive update reads
@@ -823,6 +832,17 @@ class ProgramDatabase:
             self._update_archive(program)
             self._update_best_program(program)
             self._update_island_best_program(program, island_idx)
+
+            # Crossover-signal cache invalidation. ``D_k`` depends on
+            # the island's correct-program set, which just changed.
+            # ``_update_island_best_program`` handles ``Δ_k`` / ``Δ_max``
+            # invalidation when the best actually moves.
+            ac = getattr(self, "adaptive_controller", None)
+            if ac is not None and hasattr(ac, "mark_island_population_dirty"):
+                try:
+                    ac.mark_island_population_dirty(island_idx)
+                except Exception:
+                    pass
         else:
             # Layer 2 only: incorrect program stored for diagnostic context
             # but excluded from islands, archive, MAP-Elites, and parent selection.
@@ -839,11 +859,10 @@ class ProgramDatabase:
         if self.config.db_path:
             self._save_program(program)
 
-        # Recompute MOQD score only when the archive could have changed
-        # (a correct program reached a cell). Diagnostic-only inserts never
-        # touch ``island_cell_objectives``, so the score is stable.
-        if is_correct:
-            self.moqd_score = self._compute_moqd_score()
+        # ``self.moqd_score`` was already updated incrementally inside
+        # the ``is_correct`` branch above (per-cell HV delta added once).
+        # Diagnostic-only inserts never touch ``island_cell_objectives``,
+        # so the running total is correct without any further work here.
         moqd_after = self.moqd_score
 
         logger.debug(f"Added program {program.id} to island {island_idx}")
@@ -913,100 +932,73 @@ class ProgramDatabase:
 
     def sample_from_island(
         self, island_id: int, num_inspirations: Optional[int] = None,
-        exploration_intensity: Optional[float] = None,
         adaptive_controller: Optional[Any] = None,
         alpha: float = 1.0,
     ) -> Tuple[Program, List[Program]]:
         """Draw one parent + a list of inspiration programs from an island.
 
-        This is the primary parent-selection entry point used by the
-        process_parallel driver every iteration. The sampling distribution
-        is a mixture controlled by an exploration probability:
-
-        * **With probability ``explore_prob``** (= ``exploration_intensity``
-          if given, else ``config.exploration_ratio``): pick a parent
-          uniformly at random from the island via
-          :meth:`_sample_from_island_random`.
-        * **Else, if ``adaptive_controller`` is given**: use
-          :meth:`_sample_adaptive_weighted` — alias for the MOQD weighted
-          sampler with ``alpha = controller.compute_alpha(island_id)``,
-          so quality (HV contribution × log-time penalty) and diversity
-          (structural distance to the island anchor cloud) are
-          α-blended in log-space and scaled by the offspring penalty.
-        * **Else, with probability ``exploitation_ratio`` (within the
-          remaining mass)**: pick from the *island-local* archive via
-          :meth:`_sample_from_archive_for_island`.
-        * **Else**: use :meth:`_sample_from_island_weighted` —
-          MOQD-first cell pick (HV-weighted) followed by a within-cell
-          quality-diverse weighting (HV-contribution × time × structural
-          distance, log-space α-blended, offspring-penalised).
+        Single α-driven parent path: the parent is always sampled via
+        :meth:`_sample_from_island_weighted` (HV-weighted cell pick + the
+        log-space α-blended quality/diversity within-cell weighting).
+        There is no coin-flip mixture, no static archive branch, and no
+        uniform-random branch — every "exploration vs exploitation"
+        behaviour is encoded in α via the log-blend, scaled by the
+        offspring penalty inside :meth:`_quality_diverse_weights`.
 
         Inspirations are drawn uniformly at random from the rest of the
-        island (fallback path; the more sophisticated diverse-inspirations
-        selection lives in :meth:`_sample_inspirations`, used by the
-        empty-island fallback).
+        island (the empty-island fallback uses
+        :meth:`_sample_inspirations` for the structurally-diverse picks).
 
         Args:
             island_id: Target island. Wrapped modulo island count.
             num_inspirations: Inspiration count. Defaults to 5.
-            exploration_intensity: Override for ``config.exploration_ratio``;
-                produced by the adaptive controller in 3d.
             adaptive_controller: Optional controller exposing
-                ``compute_alpha(island_id)``; its ``alpha`` overrides the
-                ``alpha`` argument when this branch is taken so the same
-                exploit-axis controls both branch selection and
-                within-pool weighting. Its offspring-count tracker is
-                consulted via the database's controller handle.
+                ``compute_alpha(island_id)``. When supplied, its alpha
+                overrides the ``alpha`` argument so a single per-island
+                exploit-axis drives the pipeline.
             alpha: Within-cell quality/structural blend factor in [0, 1].
-                ``1`` = pure quality (HV contribution × log-time).
+                Used when no adaptive controller is wired in (tests,
+                static-mode runs). ``1`` = pure quality (HV × log-time);
                 ``0`` = pure structural distance to the anchor cloud.
 
         Returns:
-            A tuple ``(parent, inspirations)``. ``parent`` is a single
-            ``Program``. ``inspirations`` is a list of length up to
-            ``num_inspirations``, possibly empty for tiny islands.
+            ``(parent, inspirations)``.
 
         Called by:
-            ``process_parallel.py`` (the inner sampling loop, multiple
-            call sites for crossover and standard mutation).
+            ``process_parallel.py`` (single sampling site).
         Calls:
             :meth:`_sample_random_parent`, :meth:`_sample_inspirations`,
-            :meth:`_sample_from_island_random`,
-            :meth:`_sample_adaptive_weighted`,
-            :meth:`_sample_from_archive_for_island`,
-            :meth:`_sample_from_island_weighted`.
+            :meth:`_sample_from_island_weighted`,
+            ``adaptive_controller.compute_alpha`` when supplied.
         """
         island_id = island_id % len(self.islands)
         island_programs = list(self.islands[island_id])
 
         if not island_programs:
-            # Island is genuinely empty — fall back to a global sample.
-            # Callers that require strict island-locality should check
-            # ``self.islands[island_id]`` themselves before calling.
+            # Island is genuinely empty — fall back to a global random
+            # sample for the parent and structural inspirations for the
+            # context list. Callers that require strict island-locality
+            # should check ``self.islands[island_id]`` themselves before
+            # calling.
             parent = self._sample_random_parent()
             insp_count = num_inspirations if num_inspirations is not None else 5
             return parent, self._sample_inspirations(parent, n=insp_count)
 
-        # Determine exploration probability: adaptive override or static.
-        if exploration_intensity is not None:
-            explore_prob = exploration_intensity
-        else:
-            explore_prob = self.config.exploration_ratio
-
-        # One uniform draw decides which branch of the mixture we take.
-        rand_val = random.random()
-        if rand_val < explore_prob:
-            # Exploration branch: uniform random parent from island.
-            parent = self._sample_from_island_random(island_id)
-        elif adaptive_controller is not None:
-            # Adaptive exploitation: rank-score sigmoid × offspring penalty.
-            parent = self._sample_adaptive_weighted(island_id, adaptive_controller)
-        elif rand_val < self.config.exploration_ratio + self.config.exploitation_ratio:
-            # Static exploitation: island-local archive pick.
-            parent = self._sample_from_archive_for_island(island_id)
-        else:
-            # Default exploit branch: MOQD HV-weighted cell pick + α-blend.
-            parent = self._sample_from_island_weighted(island_id, alpha=alpha)
+        # Single α-driven parent path. No coin flip, no static archive
+        # branch, no uniform-random branch — the log-space blend inside
+        # ``_quality_diverse_weights`` (called via
+        # ``_sample_from_island_weighted``) handles the entire
+        # exploit/explore spectrum: α→1 collapses to pure HV-quality,
+        # α→0 collapses to pure structural diversity to the basin.
+        if adaptive_controller is not None:
+            try:
+                alpha = float(adaptive_controller.compute_alpha(island_id))
+            except Exception:
+                # Fall through to the explicit ``alpha`` arg when the
+                # controller doesn't expose ``compute_alpha`` (legacy /
+                # test-double cases). Never a hard error.
+                pass
+        parent = self._sample_from_island_weighted(island_id, alpha=alpha)
 
         if num_inspirations is None:
             num_inspirations = 5
@@ -1028,51 +1020,55 @@ class ProgramDatabase:
         parent1: Program,
         alpha: float,
         basin: Optional[Sequence[Program]] = None,
-    ) -> Optional[Program]:
+    ) -> Optional[Tuple[Program, int]]:
         """Pick the second parent for a crossover mutation.
 
-        Branching is driven by *alpha* (the same exploit/explore knob that
-        controls cell-internal weighting in
-        :meth:`_sample_from_island_weighted`):
+        Branches on ``alpha``:
 
         * **α > 0.5 (crossover_exploit)** — same island, quality-weighted
-          via the existing rank-score helper, deduped against *parent1*.
-          Goal: combine two refinements of the local basin.
+          via :meth:`_sample_quality_weighted_from`, deduped against
+          *parent1*. The donor index returned is ``island_idx`` itself
+          (P2 lives on the same island as P1).
 
-        * **α ≤ 0.5 (crossover_explore)** — pick the *other* island whose
-          tracked best is structurally most distant from the
-          ``[parent1] ∪ basin`` anchor set, then run
-          :func:`max_min_structural_selection` on that island's correct
-          programs to surface the candidate furthest from the anchor.
-          Falls back to same-island α=0 diversity-weighted sampling when
-          no cross-island option exists.
-
-        Returns ``None`` when the island is empty or only contains
-        *parent1*; callers handle that as "skip crossover this iter".
+        * **α ≤ 0.5 (crossover_explore)** — pick the donor island via the
+          adaptive controller's :meth:`select_donor_island` (combines
+          structural distance to the basin with the donor island's
+          ``R_donor`` history). Then run
+          :func:`max_min_structural_selection` on that donor island's
+          correct programs to surface the candidate structurally furthest
+          from ``[parent1] ∪ basin``. Returns ``None`` when no donor
+          island has a viable candidate (caller is expected to have
+          gated on ``AdaptiveController._can_crossover_explore`` before
+          this call).
 
         Args:
-            island_idx: The island parent1 was drawn from. Wrapped modulo.
+            island_idx: Island ``parent1`` was drawn from. Wrapped modulo.
             parent1: The first parent — its id is excluded from candidates.
-            alpha: Exploit/explore knob in [0, 1]; >0.5 picks exploit branch.
-            basin: Optional list of recently-explored programs whose
-                metrics are added to the structural-distance anchor set
-                in the explore branch.
+            alpha: Exploit/explore knob in ``[0, 1]``; > 0.5 picks the
+                exploit branch.
+            basin: Optional list of recently-explored programs added to
+                the structural-distance anchor set on the explore branch.
 
         Returns:
-            A second-parent ``Program`` or ``None`` if no valid candidate
-            exists.
+            ``(P2, donor_island_idx)`` tuple on success.
+            ``None`` when no viable partner exists.
 
         Called by:
             ``process_parallel.py`` crossover-mutation path.
         Calls:
             :meth:`_sample_quality_weighted_from`,
-            :func:`fhe_evolve.utils.metrics_utils.structural_signature_distance`,
-            :func:`fhe_evolve.utils.code_utils.max_min_structural_selection`,
-            :meth:`_sample_from_island_weighted_excluding`.
+            :meth:`AdaptiveController.select_donor_island`,
+            :func:`fhe_evolve.utils.code_utils.max_min_structural_selection`.
         """
         island_idx = island_idx % len(self.islands)
         basin = list(basin or [])
 
+        # Boundary convention: ``α == 0.5`` is treated as crossover_explore
+        # (cross-island), not as a tie or as crossover_exploit. The strict
+        # ``>`` is intentional — when α has been driven to exactly the
+        # mid-point (e.g. via the controller's degenerate-range fallback
+        # in :meth:`AdaptiveController.compute_alpha`) we prefer to mix in
+        # foreign material rather than re-sample within the same island.
         if alpha > 0.5:
             # Exploit branch: same island, quality-diverse weighted.
             # Basin = parent1 + caller-supplied basin metrics so the
@@ -1089,85 +1085,85 @@ class ProgramDatabase:
             for b in basin:
                 if isinstance(b, Program) and b.metrics:
                     basin_metrics.append(b.metrics)
-            return self._sample_quality_weighted_from(
+            partner = self._sample_quality_weighted_from(
                 candidates,
                 island_idx=island_idx,
                 alpha=alpha,
                 basin_metrics=basin_metrics,
             )
+            if partner is None:
+                return None
+            return (partner, island_idx)
 
-        # α ≤ 0.5 → cross-island structural-max-min.
-        # Eligible islands = those other than the parent's that contain at
-        # least one live program.
-        other_islands = [
-            k for k in range(len(self.islands))
-            if k != island_idx
-            and any(pid in self.programs for pid in self.islands[k])
-        ]
-
-        # Anchor set for the structural-distance maximisation: the
-        # parent's metrics + every basin member's metrics. We want a
-        # crossover partner whose op-count signature is *far* from this
-        # anchor cloud.
+        # α ≤ 0.5 → cross-island structural-max-min via the adaptive
+        # controller's donor-island scorer. Falls back to a local
+        # max-min selection when no controller is wired.
         anchor_metrics: List[Dict[str, Any]] = [parent1.metrics or {}]
         for b in basin:
             if isinstance(b, Program) and b.metrics:
                 anchor_metrics.append(b.metrics)
 
-        if other_islands:
-            # Pick the foreign island whose best is structurally MOST
-            # different from the anchor cloud (max-of-min: the island
-            # whose best has the largest minimum-distance to any anchor).
-            # This is a coarse first cut — refined by max_min_structural
-            # below.
-            best_island = max(
-                other_islands,
-                key=lambda k: min(
-                    (
-                        structural_signature_distance(
-                            (self.programs[self.island_best_programs[k]].metrics
-                             if 0 <= k < len(self.island_best_programs)
-                                and self.island_best_programs[k]
-                                and self.island_best_programs[k] in self.programs
-                             else {}),
-                            b,
-                        )
-                        for b in anchor_metrics
-                    ),
-                    default=0.0,
-                ),
-            )
-            # Within the chosen foreign island, do a fine-grained max-min
-            # selection to surface the program structurally furthest from
-            # the anchor cloud.
-            candidates_meta = [
-                (self.programs[pid], self.programs[pid].metrics or {})
-                for pid in self.islands[best_island]
-                if pid in self.programs and pid != parent1.id
-            ]
-            if candidates_meta:
-                picked = max_min_structural_selection(
-                    candidates_meta, n=1, anchors=anchor_metrics,
-                )
-                if picked:
-                    return picked[0]
+        donor_idx: Optional[int] = None
+        ac = getattr(self, "adaptive_controller", None)
+        if ac is not None and hasattr(ac, "select_donor_island"):
+            donor_idx = ac.select_donor_island(island_idx, anchor_metrics)
 
-        # Explicit fallback — log once per call so callers can audit.
-        logger.info(
-            "crossover_explore: no cross-island candidate available for "
-            "island %d (parent1=%s); falling back to same-island α=0 sampling",
-            island_idx, parent1.id,
-        )
-        same_island = [
-            self.programs[pid]
-            for pid in self.islands[island_idx]
+        # Fallback: pick the foreign island whose best is structurally
+        # most distant from the anchor cloud. Used when no adaptive
+        # controller is wired (e.g. unit tests instantiating the
+        # database stand-alone).
+        if donor_idx is None:
+            other_islands = [
+                k for k in range(len(self.islands))
+                if k != island_idx
+                and any(pid in self.programs for pid in self.islands[k])
+            ]
+            if other_islands:
+                donor_idx = max(
+                    other_islands,
+                    key=lambda k: min(
+                        (
+                            structural_signature_distance(
+                                (self.programs[self.island_best_programs[k]].metrics
+                                 if 0 <= k < len(self.island_best_programs)
+                                    and self.island_best_programs[k]
+                                    and self.island_best_programs[k] in self.programs
+                                 else {}),
+                                b,
+                            )
+                            for b in anchor_metrics
+                        ),
+                        default=0.0,
+                    ),
+                )
+
+        if donor_idx is None:
+            # Genuine no-cross-island situation — caller should have
+            # gated this. Log once per call so any stray gating bug is
+            # auditable.
+            logger.info(
+                "crossover_explore: no donor island available for island %d "
+                "(parent1=%s); returning None.",
+                island_idx, parent1.id,
+            )
+            return None
+
+        # Within the chosen foreign island, run a fine-grained max-min
+        # selection to surface the program structurally furthest from
+        # the anchor cloud.
+        candidates_meta = [
+            (self.programs[pid], self.programs[pid].metrics or {})
+            for pid in self.islands[donor_idx]
             if pid in self.programs and pid != parent1.id
         ]
-        if not same_island:
+        if not candidates_meta:
             return None
-        return self._sample_from_island_weighted_excluding(
-            island_idx, exclude_id=parent1.id, alpha=0.0,
+        picked = max_min_structural_selection(
+            candidates_meta, n=1, anchors=anchor_metrics,
         )
+        if not picked:
+            return None
+        return (picked[0], donor_idx)
 
     def _sample_quality_weighted_from(
         self,
@@ -1544,18 +1540,44 @@ class ProgramDatabase:
         if len(self.island_best_programs) != len(self.islands):
             self.island_best_programs = [None] * len(self.islands)
 
-        # Rebuild hash sets from active island members only.
-        # This avoids treating stale/unassigned programs as live novelty blockers.
+        # Rebuild hash sets so warm-restart dedup matches the live run.
+        #
+        # Stage 1 — replay every island's *correct* member hashes.
+        # Stage 2 — replay *failed* programs' hashes too, keyed by
+        # ``program.metadata["island"]`` (set by :meth:`add_with_status`
+        # before the gate runs). Without stage 2 the live run's failure
+        # blockers vanish on restart and the same broken expression can
+        # be re-tried by the LLM, wasting evaluator budget. Stage 2
+        # restores the live/restart symmetry that the in-memory dedup
+        # set provides.
         self._expression_hashes = [set() for _ in range(len(self.islands))]
+        live_member_ids = set()
         for island_idx, island in enumerate(self.islands):
             for program_id in island:
                 program = self.programs.get(program_id)
                 if program is not None:
                     self._expression_hashes[island_idx].add(self._get_expression_hash(program.code))
+                    live_member_ids.add(program_id)
+        # Stage 2: failed-program hashes (programs in ``self.programs``
+        # that did not land on any island) keyed by their recorded
+        # attempt island. ``metadata.get("island")`` falls back to 0
+        # for ancient checkpoints that pre-date the metadata field.
+        for program_id, program in self.programs.items():
+            if program_id in live_member_ids:
+                continue
+            attempted_island = program.metadata.get("island", 0)
+            if not isinstance(attempted_island, int):
+                continue
+            if 0 <= attempted_island < len(self._expression_hashes):
+                self._expression_hashes[attempted_island].add(
+                    self._get_expression_hash(program.code)
+                )
 
-        # Reseed MOQD score from the restored Pareto fronts so the adaptive
-        # controller / UCB rewards see continuity across resume.
-        self.moqd_score = self._compute_moqd_score()
+        # Reseed the per-cell HV cache + MOQD score from the restored
+        # Pareto fronts so the adaptive controller / UCB rewards see
+        # continuity across resume. After this, every cell mutation is
+        # incremental.
+        self._rebuild_moqd_cache()
 
         logger.info(f"Loaded database with {len(self.programs)} programs from {path}")
         self.log_island_status()
@@ -1594,6 +1616,8 @@ class ProgramDatabase:
             self.island_feature_maps.append({})
         while len(self.island_cell_objectives) < num_islands:
             self.island_cell_objectives.append({})
+        while len(self.island_cell_hvs) < num_islands:
+            self.island_cell_hvs.append({})
         # Repopulate each island from disk; tag programs with their island
         # so future routing inherits correctly.
         for island_idx, program_ids in enumerate(saved_islands):
@@ -1697,12 +1721,18 @@ class ProgramDatabase:
         the score by that cell's HV from scratch, which matches the
         MAP-Elites/MOQD philosophy. Reference point is ``config.hypervolume_ref``.
 
+        Hot-path callers (``add_with_status``, ``_enforce_population_limit``)
+        no longer use this — they update ``self.moqd_score`` and
+        ``self.island_cell_hvs`` incrementally per touched cell. This
+        method is retained for warm restart (``load``) and as a
+        verification path; it does NOT mutate the cache.
+
         Returns:
             Float Σ HV(cell). ``0.0`` when the archive is entirely empty.
 
         Called by:
-            :meth:`add_with_status` (after a correct insertion),
-            :meth:`load` (reseed after warm restart).
+            :meth:`_rebuild_moqd_cache` (which folds the per-cell HVs
+            into ``self.island_cell_hvs`` while computing the total).
         Calls:
             :func:`fhe_evolve.utils.moqd.moqd_score`.
         """
@@ -1717,6 +1747,39 @@ class ProgramDatabase:
         if not merged:
             return 0.0
         return compute_moqd_score(merged, list(self.config.hypervolume_ref))
+
+    def _rebuild_moqd_cache(self) -> None:
+        """Recompute the per-cell HV cache + ``self.moqd_score`` from scratch.
+
+        Called only on warm restart (``load``) and after subsystem state
+        changes that bypass the incremental hooks (e.g. island spawning,
+        manual archive surgery in tests). The hot path mutates the cache
+        in place via the per-cell deltas inside :meth:`add_with_status`
+        and :meth:`_enforce_population_limit`.
+
+        Side effects:
+            * Resizes ``self.island_cell_hvs`` to match
+              ``self.island_cell_objectives``.
+            * Overwrites every entry with the freshly computed
+              ``hypervolume_2d(front, ref)``.
+            * Sets ``self.moqd_score`` to the sum.
+        """
+        ref = list(self.config.hypervolume_ref)
+        # Resize the cache list to match the current number of islands
+        # (warm restart can grow the topology vs. the saved snapshot).
+        while len(self.island_cell_hvs) < len(self.island_cell_objectives):
+            self.island_cell_hvs.append({})
+        total = 0.0
+        for island_idx, island_objs in enumerate(self.island_cell_objectives):
+            cache = self.island_cell_hvs[island_idx]
+            cache.clear()
+            for cell_key, front in island_objs.items():
+                if not front:
+                    continue
+                hv = hypervolume_2d(front, ref)
+                cache[cell_key] = hv
+                total += hv
+        self.moqd_score = total
 
     def _calculate_feature_coords(self, program: Program) -> List[int]:
         """Compute the integer cell coordinate vector for *program*.
@@ -1964,11 +2027,24 @@ class ProgramDatabase:
         if island_idx >= len(self.island_best_programs):
             return
         cur = self.island_best_programs[island_idx]
+        replaced = False
         if cur is None or cur not in self.programs:
             self.island_best_programs[island_idx] = program.id
-            return
-        if self._is_better(program, self.programs[cur]):
+            replaced = True
+        elif self._is_better(program, self.programs[cur]):
             self.island_best_programs[island_idx] = program.id
+            replaced = True
+
+        # Best actually moved → invalidate Δ_k for every island and the
+        # global Δ_max. Done here so any path that promotes an island's
+        # best (admission, migration, restore) gets the same treatment.
+        if replaced:
+            ac = getattr(self, "adaptive_controller", None)
+            if ac is not None and hasattr(ac, "mark_island_best_dirty"):
+                try:
+                    ac.mark_island_best_dirty(island_idx)
+                except Exception:
+                    pass
 
     # --- Sampling ---
     def _sample_random_parent(self):
@@ -1989,9 +2065,7 @@ class ProgramDatabase:
 
         Called by:
             :meth:`sample_from_island` (empty-island fallback),
-            :meth:`_sample_adaptive_weighted`,
-            :meth:`_sample_from_island_random`,
-            :meth:`_sample_from_island_weighted`.
+            :meth:`_sample_from_island_weighted` (no-cell fallback).
         """
         if not self.programs:
             raise ValueError("No programs available")
@@ -2007,42 +2081,6 @@ class ProgramDatabase:
 
         # Ultimate fallback — pick from raw self.programs (may pick a failure).
         return self.programs[random.choice(list(self.programs.keys()))]
-
-    def _sample_adaptive_weighted(self, island_id, adaptive_controller):
-        """Adaptive parent sampling — alias for the MOQD weighted sampler.
-
-        Routes through :meth:`_sample_from_island_weighted` with
-        ``alpha = adaptive_controller.compute_alpha(island_id)`` so the
-        same quality-diverse pipeline (HV-contribution × time-score for
-        quality, structural distance for diversity, log-space α-blend,
-        offspring penalty) is used whether or not an adaptive controller
-        is plugged in. Defaults to ``alpha = 0.5`` if the controller does
-        not expose ``compute_alpha``.
-
-        Args:
-            island_id: Island to sample from (wrapped modulo).
-            adaptive_controller: Controller exposing ``compute_alpha``;
-                its offspring-count tracker is consulted via the
-                database's controller handle.
-
-        Returns:
-            One sampled ``Program``.
-
-        Called by:
-            :meth:`sample_from_island` (when an adaptive controller is
-            provided and the exploration coin lands on exploit).
-        Calls:
-            :meth:`_sample_from_island_weighted`,
-            :meth:`_sample_random_parent`.
-        """
-        wrapped = island_id % len(self.islands)
-        if not self.islands[wrapped]:
-            return self._sample_random_parent()
-        try:
-            alpha = float(adaptive_controller.compute_alpha(wrapped))
-        except Exception:
-            alpha = 0.5
-        return self._sample_from_island_weighted(island_id, alpha=alpha)
 
     def _sample_from_island_weighted(self, island_id, alpha: float = 1.0):
         """MOQD-first parent sampling from per-cell Pareto fronts.
@@ -2079,7 +2117,7 @@ class ProgramDatabase:
         Called by:
             :meth:`sample_from_island` (default exploit branch),
             :meth:`_sample_from_island_weighted_excluding`,
-            :meth:`_sample_from_archive_for_island` (island-empty fallback).
+            :meth:`sample_from_island` (the only caller).
         Calls:
             :func:`fhe_evolve.utils.moqd.hypervolume_2d`,
             :meth:`_quality_diverse_weights`,
@@ -2150,12 +2188,14 @@ class ProgramDatabase:
     # log-space with structural diversity, scaled by offspring penalty).
     # ------------------------------------------------------------------
 
-    def _offspring_count_for(self, program_id: str) -> int:
-        """Look up ``program_id``'s offspring count from the adaptive controller.
+    def _offspring_count_for(self, program_id: str, island_idx: int) -> int:
+        """Look up ``program_id``'s offspring count on a specific island.
 
-        Returns 0 when no controller is wired in or the offspring penalty
-        is disabled in config — keeps the sampler agnostic of whether the
-        run is adaptive or static.
+        Reads the per-island counter on the wired-in
+        :class:`AdaptiveController`. Returns 0 when no controller is
+        attached, when the offspring penalty is disabled in config, or
+        when ``island_idx`` is out of range — keeps the sampler agnostic
+        of whether the run is adaptive or static.
         """
         ac = self.adaptive_controller
         if ac is None:
@@ -2163,16 +2203,36 @@ class ProgramDatabase:
         if not getattr(ac.config, "offspring_penalty_enabled", True):
             return 0
         try:
-            return int(ac.offspring_count(program_id))
+            return int(ac.offspring_count(program_id, island_idx))
         except Exception:
             return 0
 
-    def _hv_beta_base(self) -> float:
-        """Per-iteration sharpness coefficient sourced from the controller."""
+    def _beta_q_base(self) -> float:
+        """Quality-softmax sharpness base, sourced from the controller.
+
+        Multiplied by α to give the per-iteration ``β_q`` that scales the
+        IQR-normalised HV-contribution deviation in
+        :meth:`_quality_diverse_weights`. Defaults to ``0.5`` when no
+        controller is wired.
+        """
         ac = self.adaptive_controller
         if ac is None:
             return 0.5
-        return float(getattr(ac.config, "beta_base", 0.5))
+        return float(getattr(ac.config, "beta_q_base", 0.5))
+
+    def _beta_time_base(self) -> float:
+        """Log-time-penalty sharpness base, sourced from the controller.
+
+        Multiplied by α to give the per-iteration ``β_time`` that scales
+        the raw log-time deviation in :meth:`_compute_time_scores`.
+        Smaller than ``β_q`` by default (``0.3``) because log-time
+        deviations are not IQR-normalised — keeping the same magnitude
+        of selection pressure across both axes.
+        """
+        ac = self.adaptive_controller
+        if ac is None:
+            return 0.3
+        return float(getattr(ac.config, "beta_time_base", 0.5))
 
     def _default_basin_metrics(
         self, island_idx: int, k: int = 3,
@@ -2238,17 +2298,20 @@ class ProgramDatabase:
         return out
 
     def _compute_time_scores(
-        self, candidates: List[Program], alpha: float, beta_base: float,
+        self, candidates: List[Program], alpha: float, beta_time_base: float,
     ) -> List[float]:
         """Log-space island-median-relative time-score (Step 2 of the spec).
 
         ``time_score_i = exp(-beta_time * (log(t_i + ε) - median_log))``
-        with ``beta_time = beta_base * alpha``. Programs without a measured
-        execution time get a neutral score of ``1.0`` (so the lack of
-        timing data does not penalise or boost them).
+        with ``beta_time = beta_time_base * alpha``. ``beta_time_base`` is
+        independent of the quality-softmax sharpness ``beta_q_base`` —
+        the two terms operate on different magnitudes so they need
+        independent calibration. Programs without a measured execution
+        time get a neutral score of ``1.0`` (so the lack of timing data
+        does not penalise or boost them).
         """
         EPS_T = 1e-8
-        beta_time = max(0.0, float(beta_base) * float(alpha))
+        beta_time = max(0.0, float(beta_time_base) * float(alpha))
         log_times: List[Optional[float]] = []
         for p in candidates:
             metrics = p.metrics or {}
@@ -2335,7 +2398,9 @@ class ProgramDatabase:
             A normalised weight per program in ``candidates`` (sums to
             1.0). Falls back to uniform when every component degenerates.
         """
-        del island_idx  # used implicitly via offspring lookup below
+        # ``island_idx`` is now used explicitly by the per-island
+        # offspring lookup below — previously the comment claimed it
+        # was unused, which was true under the global offspring map.
         n = len(candidates)
         if n == 0:
             return []
@@ -2343,16 +2408,23 @@ class ProgramDatabase:
             return [1.0]
 
         a = max(0.0, min(1.0, float(alpha)))
-        beta_base = self._hv_beta_base()
+        # Independent sharpness bases for the two terms — see the
+        # AdaptiveConfig docstring. β_q multiplies an IQR-normalised
+        # quantity (range ~[-2.5, 2.5]); β_time multiplies a raw
+        # log-time deviation (range ~[-3.5, 3.5] for FHE programs). A
+        # single shared base produced ~3× more aggressive time
+        # selection than quality selection.
+        beta_q_base = self._beta_q_base()
+        beta_time_base = self._beta_time_base()
         ref = list(self.config.hypervolume_ref)
 
         # Quality term: HV contribution × log-time penalty.
         hv_contribs = self._compute_hv_contributions(candidates, ref)
-        time_scores = self._compute_time_scores(candidates, a, beta_base)
+        time_scores = self._compute_time_scores(candidates, a, beta_time_base)
         q_scores = [hv * ts for hv, ts in zip(hv_contribs, time_scores)]
         q_med = float(np.median(q_scores))
         q_spread = self._spread_with_floor(q_scores)
-        beta_q = max(0.0, beta_base * a)
+        beta_q = max(0.0, beta_q_base * a)
         q_logits = [beta_q * (s - q_med) / q_spread for s in q_scores]
         p_quality = self._softmax(q_logits)
 
@@ -2383,9 +2455,12 @@ class ProgramDatabase:
         ]
         p_blend = self._softmax(log_p)
 
-        # Offspring penalty: 1 / (1 + n_offspring(p_i)).
+        # Offspring penalty: 1 / (1 + n_offspring(p_i, island_idx)).
+        # The per-island offspring count means a parent that has been
+        # heavily reproduced on island A is *not* penalised when sampled
+        # on island B (e.g. via crossover_explore donation).
         weights = [
-            pi / (1.0 + max(0, self._offspring_count_for(p.id)))
+            pi / (1.0 + max(0, self._offspring_count_for(p.id, island_idx)))
             for p, pi in zip(candidates, p_blend)
         ]
         total = sum(weights)
@@ -2471,66 +2546,6 @@ class ProgramDatabase:
             key=lambda p: (-(p.iteration_found or 0), p.id),
         )
         return candidates[:limit]
-
-    def _sample_from_island_random(self, island_id):
-        """Uniform-random pick from one island's correct programs.
-
-        Distribution: uniform over ``self.islands[island_id]`` filtered
-        to live ids. Falls back to :meth:`_sample_random_parent` if the
-        island ends up empty after filtering.
-
-        Args:
-            island_id: Target island (wrapped modulo).
-
-        Returns:
-            One ``Program``.
-
-        Called by:
-            :meth:`sample_from_island` (exploration branch).
-        """
-        island_id = island_id % len(self.islands)
-        valid = [pid for pid in self.islands[island_id] if pid in self.programs]
-        if not valid:
-            return self._sample_random_parent()
-        return self.programs[random.choice(valid)]
-
-    def _sample_from_archive_for_island(self, island_id):
-        """Sample an archive parent **restricted to the requested island**.
-
-        Distribution: uniform over the intersection of ``self.archive``
-        and ``self.islands[island_id]`` (programs in the global elite
-        archive that also belong to the requested island). Falls back
-        to :meth:`_sample_from_island_weighted` when the island-local
-        archive subset is empty.
-
-        Previously this fell back to any global archive member when the
-        island-local archive was empty — a request for island 0 could
-        return a parent living in island 1 or 2. That violates island
-        isolation and skews migration/diversity invariants. We now fall
-        back to the island-local weighted sampler instead, so cross-island
-        parents are never returned from an island-tagged call.
-
-        Args:
-            island_id: Target island.
-
-        Returns:
-            One ``Program``.
-
-        Called by:
-            :meth:`sample_from_island` (static archive-exploit branch).
-        Calls:
-            :meth:`_sample_from_island_weighted`.
-        """
-        if not self.archive:
-            return self._sample_from_island_weighted(island_id)
-        in_island = [
-            pid for pid in self.archive
-            if pid in self.programs
-            and self.programs[pid].metadata.get("island") == island_id
-        ]
-        if not in_island:
-            return self._sample_from_island_weighted(island_id)
-        return self.programs[random.choice(in_island)]
 
     def _sample_inspirations(self, parent, n=5):
         """Pick *n* inspiration programs to accompany a parent in the LLM prompt.
@@ -2714,24 +2729,41 @@ class ProgramDatabase:
         ))
         protected = {self.best_program_id, exclude_program_id} - {None}
         to_remove = [p for p in sorted_prgs if p.id not in protected][:num_to_remove]
+        ref = list(self.config.hypervolume_ref)
         for p in to_remove:
             del self.programs[p.id]
             # Index-aligned removal from each cell front: pop the same
             # index in both ``id_list`` and ``cell_objs[k]`` so the two
-            # parallel structures stay in sync.
+            # parallel structures stay in sync. ``island_cell_hvs`` is
+            # updated in lockstep so ``self.moqd_score`` stays accurate
+            # without a full recompute.
             for island_idx, im in enumerate(self.island_feature_maps):
                 cell_objs = self.island_cell_objectives[island_idx]
+                cell_hvs = self.island_cell_hvs[island_idx]
                 for k, id_list in list(im.items()):
                     if p.id in id_list:
                         idx = id_list.index(p.id)
                         id_list.pop(idx)
                         if k in cell_objs and idx < len(cell_objs[k]):
                             cell_objs[k].pop(idx)
+                        old_hv = cell_hvs.get(k, 0.0)
                         # Clean up empty cells so they don't pollute
                         # MOQD scores or sampling distributions.
                         if not id_list:
                             del im[k]
                             cell_objs.pop(k, None)
+                            cell_hvs.pop(k, None)
+                            self.moqd_score -= old_hv
+                        else:
+                            new_hv = (
+                                hypervolume_2d(cell_objs.get(k, []), ref)
+                                if cell_objs.get(k) else 0.0
+                            )
+                            if new_hv > 0.0:
+                                cell_hvs[k] = new_hv
+                            else:
+                                cell_hvs.pop(k, None)
+                            self.moqd_score += new_hv - old_hv
             for island in self.islands:
                 island.discard(p.id)
             self.archive.discard(p.id)
@@ -2785,21 +2817,47 @@ class ProgramDatabase:
     def should_migrate(self):
         """Decide whether a migration sweep is due.
 
-        Returns ``True`` iff the *most-advanced* island's generation
-        counter is at least ``migration_interval`` ahead of the last
-        completed migration generation. Using ``max`` rather than ``min``
-        means migration fires as soon as any island has caught up enough
-        progress; this keeps the ring topology lively even when one
-        island stalls.
+        Returns ``True`` iff the *least-advanced non-empty* island's
+        generation counter is at least ``migration_interval`` ahead of
+        the last completed migration. Using ``min`` (not ``max``) over
+        non-empty islands ties the cadence to the slowest island that's
+        actually producing children — a single productive island cannot
+        trigger migration on its own AND a permanently empty island
+        cannot deadlock cadence forever. ``False`` if every island is
+        empty (no programs to migrate) or if no non-empty island has
+        caught up enough generations.
+
+        Known limitation — accepted-child requirement:
+            ``increment_island_generation`` is called by the controller
+            ONLY after an accepted child (per
+            ``process_parallel.py``). A run where every child fails
+            correctness for an entire ``migration_interval`` window
+            therefore never advances any island generation and never
+            triggers migration. This is the deliberate trade-off: we'd
+            rather pause migration than migrate stale state from
+            non-productive islands.
+
+        Known limitation — slow-island watermark:
+            The watermark resets to ``min(active_gens)``. A single
+            permanently-slow island (e.g. its workers wedge, its
+            sampler keeps drawing duplicates) drags the watermark
+            forever. We accept this because adding a failsafe (e.g.
+            "migrate anyway after 3× the interval has elapsed on the
+            fast islands") would let stale state from a stuck island
+            pollute its neighbours, which is worse than no migration.
 
         Returns:
-            Boolean: ``True`` when the controller should call
-            :meth:`migrate_programs`.
+            Boolean.
 
         Called by:
             ``process_parallel.py`` on every accepted child.
         """
-        return (max(self.island_generations) - self.last_migration_generation) >= self.migration_interval
+        active_gens = [
+            g for g, island in zip(self.island_generations, self.islands) if island
+        ]
+        if not active_gens:
+            return False
+        return (min(active_gens) - self.last_migration_generation) >= self.migration_interval
 
     def migrate_programs(self):
         """Migrate non-elite programs between neighboring islands.
@@ -2812,8 +2870,10 @@ class ProgramDatabase:
 
         * Topology: ring (each island migrates to ``i+1`` and ``i-1``,
           modular). With <2 islands migration is a no-op.
-        * Per-island migrant pool: take the top ``ceil(len(eligible) *
-          migration_rate)`` programs by Pareto-crowding rank, *excluding*
+        * Per-island migrant pool: take the top
+          ``max(1, floor(len(eligible) * migration_rate))`` programs by
+          Pareto-crowding rank (``int()`` is floor; ``max(1, ...)``
+          lifts the degenerate ``0 < count < 1`` case to 1), *excluding*
           the island's elite (unless the island has ≤1 resident, in
           which case the elite is migrated too — otherwise the island
           could never participate in migration).
@@ -2827,17 +2887,27 @@ class ProgramDatabase:
           admission gate, so a duplicate hash on the target is also
           caught at insertion time.
         * Bookkeeping: ``last_migration_generation`` is reset to the
-          *max* of all island generations so the next interval check
-          starts from the highest watermark.
+          *min* of all island generations so the next interval check
+          fires only when the slowest island has caught up.
+
+        Returns:
+            ``List[AddProgramResult]`` — one entry per migrant insert
+            attempt (across all islands × ring neighbours). The
+            controller iterates this list and feeds each accepted
+            insert into ``AdaptiveController.update_state`` so the
+            receiving island gets credit for any HV gain the migrant
+            produced. Entries for duplicate-hash / dominated migrants
+            still appear (with ``accepted=False``); callers filter.
 
         Called by:
             ``process_parallel.py`` (when :meth:`should_migrate` returns).
         Calls:
             :func:`fhe_evolve.utils.metrics_utils.pareto_crowding_sort`,
-            :meth:`add`.
+            :meth:`add_with_status`.
         """
+        migrant_results: List[AddProgramResult] = []
         if len(self.islands) < 2:
-            return
+            return migrant_results
         for i, island in enumerate(self.islands):
             if not island:
                 continue
@@ -2889,8 +2959,23 @@ class ProgramDatabase:
                         generation=m.generation, metrics=m.metrics.copy(),
                         metadata={**m.metadata, "island": t, "migrant": True},
                     )
-                    self.add(copy, target_island=t)
-        self.last_migration_generation = max(self.island_generations)
+                    add_result = self.add_with_status(copy, target_island=t)
+                    # Surface every migrant insert so the controller can
+                    # feed accepted ones into ``AdaptiveController.update_state``
+                    # and credit the receiving island for any HV gain.
+                    migrant_results.append(add_result)
+        # Reset the migration watermark to the slowest *non-empty*
+        # island's generation so the next ``should_migrate`` test starts
+        # counting from "the slowest active island after this sweep".
+        # Mirrors the same filter in :meth:`should_migrate` so an
+        # empty island cannot deadlock cadence. If every island is empty
+        # we leave the watermark untouched.
+        active_gens = [
+            g for g, island in zip(self.island_generations, self.islands) if island
+        ]
+        if active_gens:
+            self.last_migration_generation = min(active_gens)
+        return migrant_results
 
     def _cleanup_stale_island_bests(self):
         """Heal ``island_best_programs`` after eviction wipes pointers.

@@ -18,7 +18,7 @@ class TestIslandParentConsistency(unittest.TestCase):
 
         # Create initial program on island 0
         initial_program = Program(
-            id="initial", code="def initial(): pass", metrics={"correctness": 1.0, "score": 0.5}, iteration_found=0
+            id="initial", code="def initial(): pass", metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5}, iteration_found=0
         )
         database.add(initial_program)  # Should go to island 0 (current_island)
 
@@ -35,7 +35,7 @@ class TestIslandParentConsistency(unittest.TestCase):
             id="child1",
             code="def child1(): pass",
             parent_id="initial",  # Parent is on island 0
-            metrics={"correctness": 1.0, "score": 0.6},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.6},
             iteration_found=1,
         )
 
@@ -78,7 +78,7 @@ class TestIslandParentConsistency(unittest.TestCase):
                 prog = Program(
                     id=f"prog_{i}",
                     code=f"def prog_{i}():\n{padding}    return {i * 100}",
-                    metrics={"correctness": 1.0, "score": 0.1 * i},
+                    metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.1 * i},
                     iteration_found=i,
                 )
             else:
@@ -87,7 +87,7 @@ class TestIslandParentConsistency(unittest.TestCase):
                     id=f"prog_{i}",
                     code=f"def prog_{i}():\n{padding}    return {i * 100}",
                     parent_id=f"prog_{i-1}",
-                    metrics={"correctness": 1.0, "score": 0.1 * i},
+                    metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.1 * i},
                     iteration_found=i,
                 )
 
@@ -135,7 +135,7 @@ class TestIslandParentConsistency(unittest.TestCase):
 
         # Create parent on island 0
         parent = Program(
-            id="parent", code="def parent(): pass", metrics={"correctness": 1.0, "score": 0.5}, iteration_found=0
+            id="parent", code="def parent(): pass", metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.5}, iteration_found=0
         )
         database.add(parent)  # Goes to island 0
         self.assertIn("parent", database.islands[0])
@@ -145,7 +145,7 @@ class TestIslandParentConsistency(unittest.TestCase):
             id="migrant",
             code="def migrant(): pass",
             parent_id="parent",
-            metrics={"correctness": 1.0, "score": 0.7},
+            metrics={"correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0, "score": 0.7},
             iteration_found=1,
         )
         database.add(migrant_child, target_island=2)  # Explicit migration

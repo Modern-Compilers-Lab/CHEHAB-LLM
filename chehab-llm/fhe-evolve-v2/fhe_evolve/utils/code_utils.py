@@ -15,25 +15,22 @@ provides:
   semantically identical expressions hash to the same key.
 * **Structural-distance metrics** used by parent / inspiration sampling to
   pick *diverse* programs as references for the next mutation.
-* **Edit distance** for diff-style telemetry.
 
 Algorithmic role
 ----------------
 The evolutionary loop deduplicates candidates (so we do not waste evaluator
 budget on repeats) using :func:`expression_hash`, and the prompt sampler
 picks structurally distinct inspirations using
-:func:`max_min_structural_selection` over op-count signatures via
-:func:`op_count_distance`. These are cheap, metrics-only proxies — no AST
-walk, no compilation — chosen for sub-millisecond latency in the inner loop.
+:func:`max_min_structural_selection` over min-max-normalised op-count
+signatures. These are cheap, metrics-only proxies — no AST walk, no
+compilation — chosen for sub-millisecond latency in the inner loop.
 
 Public API
 ----------
 * :func:`parse_full_expression`         — LLM-output → expression string.
 * :func:`normalize_expression`          — canonical form.
 * :func:`expression_hash`               — SHA-256 of canonical form.
-* :func:`op_count_distance`             — Euclidean distance over op counts.
 * :func:`max_min_structural_selection`  — greedy diverse subset selection.
-* :func:`calculate_edit_distance`       — Levenshtein over characters.
 
 Used by
 -------
@@ -348,75 +345,91 @@ def expression_hash(expression: str) -> str:
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
-def op_count_distance(metrics_a: Dict[str, Any], metrics_b: Dict[str, Any]) -> float:
-    """Structural distance between two programs' operation-count signatures.
+def _compute_op_ranges(
+    metrics_iter: Sequence[Dict[str, Any]],
+) -> Dict[str, Tuple[float, float]]:
+    """Compute per-op (min, max) ranges across a metrics population.
 
-    Uses a relative-normalized Euclidean distance over the union of op-types
-    present in either program. For each op-type, the per-dimension contribution
-    is ``((c_a - c_b) / max(c_a, c_b, 1)) ** 2``, yielding per-op-type values
-    in ``[0, 1]``. The returned distance is the square root of their sum.
-
-    Mathematical formula (per dimension ``op``):
-
-        d_op = ((c_a - c_b) / max(|c_a|, |c_b|, 1))^2
-
-    Total:
-
-        D = sqrt( Σ_{op ∈ ops_a ∪ ops_b} d_op )
-
-    Properties:
-    - Returns 0.0 iff both programs have identical operation_counts.
-    - Symmetric: ``op_count_distance(a, b) == op_count_distance(b, a)``.
-    - Programs with entirely disjoint op-types are maximally far apart
-      (distance = sqrt(|union|)).
-    - Robust to missing ``operation_counts`` keys — returns 0.0 if both are
-      absent/empty, and treats absence as zero count.
+    Used by :func:`max_min_structural_selection` to scale every op-count
+    dimension to ``[0, 1]`` by global range. Min-max scaling keeps the
+    distance comparable across the full archive: a 1-rotation difference
+    in a low-rotation program no longer counts the same as a 10-rotation
+    difference in a heavy-rotation program — both are
+    expressed as a fraction of the global rotation spread.
 
     Args:
-        metrics_a: Program metrics dict; may contain ``operation_counts``
-            (a ``Dict[str, int]`` mapping op-name -> count).
-        metrics_b: Same.
+        metrics_iter: Sequence of metrics dicts. Only ``operation_counts``
+            sub-dicts are read; everything else is ignored.
 
     Returns:
-        A non-negative float; larger = more structurally different.
-
-    Called by:
-        * :func:`max_min_structural_selection` (this module).
-        * :class:`fhe_evolve.database.Database` (line 526 area, sampling).
-        * Tests in ``tests/test_structural_inspirations.py``.
-
-    Calls:
-        * :mod:`math` — :func:`math.sqrt`.
+        ``Dict[op_name, (min, max)]``. Ops absent from every program in
+        ``metrics_iter`` do not appear in the returned dict.
     """
-    # Defensive coercion: callers may pass ``None`` or non-dict; we degrade
-    # gracefully to "no signal" rather than raising.
+    ranges: Dict[str, List[float]] = {}
+    for m in metrics_iter:
+        if not isinstance(m, dict):
+            continue
+        ops = m.get("operation_counts") or {}
+        for op, count in ops.items():
+            try:
+                c = float(count)
+            except (TypeError, ValueError):
+                continue
+            cur = ranges.get(op)
+            if cur is None:
+                ranges[op] = [c, c]
+            else:
+                if c < cur[0]:
+                    cur[0] = c
+                if c > cur[1]:
+                    cur[1] = c
+    return {op: (lo, hi) for op, [lo, hi] in ranges.items()}
+
+
+def _op_count_distance_minmax(
+    metrics_a: Dict[str, Any],
+    metrics_b: Dict[str, Any],
+    ranges: Dict[str, Tuple[float, float]],
+) -> float:
+    """Min-max-normalised Manhattan distance over op counts.
+
+    Each op dimension is scaled by its global ``(max - min)`` range from
+    ``ranges`` so dimensions are commensurable. Manhattan (L1) is used
+    instead of Euclidean (L2) so a single dominant dimension can't drown
+    out the others — a difference on every op contributes linearly. Ops
+    with zero range (constant across the population) contribute nothing.
+
+    Formula (per dimension ``op``):
+
+        d_op = |c_a - c_b| / (max_op - min_op)            if max_op > min_op
+                 0                                         otherwise
+
+        D    = Σ_{op ∈ keys(ranges)} d_op
+
+    Args:
+        metrics_a: Program metrics dict; reads ``operation_counts``.
+        metrics_b: Same.
+        ranges: Per-op ``(min, max)`` from :func:`_compute_op_ranges`.
+
+    Returns:
+        Non-negative float; larger = more structurally different. Bounded
+        above by ``len(ranges)`` (each dim contributes at most 1.0).
+    """
+    if not ranges:
+        return 0.0
     ops_a = metrics_a.get("operation_counts") if isinstance(metrics_a, dict) else None
     ops_b = metrics_b.get("operation_counts") if isinstance(metrics_b, dict) else None
     ops_a = ops_a or {}
     ops_b = ops_b or {}
-
-    # No data on either side → distance is 0 (no structural signal).
-    if not ops_a and not ops_b:
-        return 0.0
-
-    # Union of op-types — any op present in EITHER program contributes a
-    # dimension. Missing ops on the other side default to 0.
-    all_ops = set(ops_a) | set(ops_b)
-    squared = 0.0
-    for op in all_ops:
-        # Treat missing/None as 0 — robust to partially-populated metrics.
+    total = 0.0
+    for op, (lo, hi) in ranges.items():
+        spread = hi - lo
+        if spread <= 0.0:
+            continue
         c_a = ops_a.get(op, 0) or 0
         c_b = ops_b.get(op, 0) or 0
-        # Relative normalisation: divide by the larger side's magnitude so
-        # a "5 vs 0" gap counts the same as a "50 vs 0" gap (both score 1.0
-        # on this dimension). The "or 1" prevents division-by-zero when
-        # both counts happen to be 0 for an op present in the union (rare
-        # but possible after future refactors).
-        denom = max(abs(c_a), abs(c_b), 1)
-        squared += ((c_a - c_b) / denom) ** 2
-
-    # Euclidean: sqrt(Σ per-dim contributions).
-    return math.sqrt(squared)
+        total += abs(float(c_a) - float(c_b)) / spread
+    return total
 
 
 def max_min_structural_selection(
@@ -427,52 +440,37 @@ def max_min_structural_selection(
     """Greedy max-min structural-distance selection.
 
     Picks up to ``n`` candidates from ``candidates`` that maximise the minimum
-    ``op_count_distance`` to (``anchors`` ∪ already-selected candidates).
+    op-count distance to (``anchors`` ∪ already-selected candidates).
+
+    Distance metric: **min-max-normalised Manhattan** over op counts.
+    Per-op (min, max) is computed once from the union of ``anchors`` and
+    ``candidates`` so every dimension contributes on the same [0, 1]
+    scale. This replaces the older pair-relative Euclidean distance,
+    which made low-volume ops dominate when paired against high-volume
+    ones.
 
     Algorithm (k-centre style greedy diversity):
         On each round, evaluate every remaining candidate ``c``:
 
-            score(c) = min_{r ∈ anchors ∪ selected} op_count_distance(c, r)
+            score(c) = min_{r ∈ anchors ∪ selected} d_minmax(c, r)
 
-        The candidate with the *largest* score is picked (it is the one whose
-        nearest reference is the farthest away — i.e. the most "novel"
-        relative to the current reference set). Ties are broken by first
-        index encountered (we keep the first ``best_score`` strict-greater).
+        The candidate with the *largest* score is picked. Ties broken by
+        first-seen order (strict-greater).
 
     First-pick bootstrap: when ``anchors`` is empty AND nothing has been
-    selected yet, ``min(...)`` over an empty reference set is undefined; we
-    fall back to picking the candidate with the *largest total op count*
-    (sum of values in ``operation_counts``). This is a deterministic seed
-    that prefers the most "distinctive by volume" candidate so that the
-    next round's max-min has a meaningful anchor.
+    selected yet, the max-min over an empty reference set is undefined;
+    we fall back to picking the candidate with the *largest total op
+    count* (sum of values in ``operation_counts``).
 
-    Complexity: O(n · |candidates| · |reference|) per call, dominated by the
-    inner :func:`op_count_distance` loop. Acceptable for the inner-loop
-    sizes (≤ a few dozen) used in inspiration sampling.
+    Complexity: O(n · |candidates| · |reference|) per call.
 
     Args:
-        candidates: Iterable of ``(candidate_key, metrics_dict)`` pairs. The
-            ``candidate_key`` is returned verbatim (id, dict, Program, …).
+        candidates: Iterable of ``(candidate_key, metrics_dict)`` pairs.
         n: Maximum number of selections.
-        anchors: Reference points — selected candidates will be distant from
-            these. Typically: the parent's metrics, and/or already-selected
-            top programs.
+        anchors: Reference points the selections should be distant from.
 
     Returns:
-        A list of up to ``n`` candidate keys, in selection order (most to least
-        diverse given the anchor set). May be shorter than ``n`` if the
-        candidate pool is smaller.
-
-    Called by:
-        * :class:`fhe_evolve.database.Database` — line 545 (parent sampling)
-          and line 1327 (inspiration picks).
-        * :mod:`fhe_evolve.process_parallel` — line 1940 (Phase 1 selection).
-        * :mod:`fhe_evolve.prompt.sampler` — line 1147 (inspiration sampler).
-        * Tests in ``tests/test_structural_inspirations.py`` and
-          ``tests/_audit_e2e.py``.
-
-    Calls:
-        * :func:`op_count_distance`.
+        Up to ``n`` candidate keys in selection order.
     """
     # Trivial early exit: nothing requested, or empty pool.
     if n <= 0 or not candidates:
@@ -487,6 +485,14 @@ def max_min_structural_selection(
         (key, metrics if isinstance(metrics, dict) else {})
         for key, metrics in candidates
     ]
+
+    # Compute per-op ranges once over the full pool (anchors + candidates).
+    # Done once up front rather than per-pair so the distance scale stays
+    # stable across the greedy loop.
+    pool_metrics: List[Dict[str, Any]] = list(anchors_list) + [
+        m for _, m in remaining
+    ]
+    op_ranges = _compute_op_ranges(pool_metrics)
 
     selected_keys: List[Any] = []
     selected_metrics: List[Dict[str, Any]] = []
@@ -503,7 +509,10 @@ def max_min_structural_selection(
             if reference:
                 # Standard max-min: candidate's score is its distance to the
                 # *closest* reference, which we then maximise across cands.
-                score = min(op_count_distance(cand_metrics, ref) for ref in reference)
+                score = min(
+                    _op_count_distance_minmax(cand_metrics, ref, op_ranges)
+                    for ref in reference
+                )
             else:
                 # Bootstrap fallback: no anchors and no prior pick yet → use
                 # raw op-count volume to deterministically seed the first
@@ -527,66 +536,3 @@ def max_min_structural_selection(
         selected_metrics.append(metrics)
 
     return selected_keys
-
-
-def calculate_edit_distance(expr1: str, expr2: str) -> int:
-    """Calculate Levenshtein edit distance between two expressions.
-
-    Uses an optimized two-row DP approach for memory efficiency.
-
-    Standard Levenshtein:
-
-        d[i][j] = d[i-1][j-1]                  if s1[i-1] == s2[j-1]
-                = 1 + min(d[i-1][j],            (deletion)
-                          d[i][j-1],            (insertion)
-                          d[i-1][j-1])          (substitution)
-                                                otherwise
-
-    Memory optimisation: at any time we only need the *previous* row to
-    compute the current row, so we keep two rolling 1-D arrays
-    (``prev`` and ``curr``) instead of the full O(m·n) table — bringing
-    auxiliary memory from O(m·n) to O(min(m,n)+1).
-
-    Symmetry trick: we swap inputs so that ``m ≤ n``, ensuring the
-    two-row arrays sized at ``n+1`` use the smaller dimension as the
-    outer loop and the larger as the inner — this is faster on Python
-    (less work per outer iteration) and lets us bound the loop count.
-
-    Args:
-        expr1: First expression (any string).
-        expr2: Second expression (any string).
-
-    Returns:
-        Non-negative integer edit distance — 0 iff the strings are equal.
-
-    Called by:
-        * Tests in ``tests/test_fhe_evolve.py`` (line 117 onwards).
-        * Imported but not yet used by :class:`fhe_evolve.database.Database`
-          (line 24) — reserved for future telemetry.
-    """
-    # Equality short-circuit: avoids allocating arrays in the common dedup case.
-    if expr1 == expr2:
-        return 0
-
-    m, n = len(expr1), len(expr2)
-    # Ensure m ≤ n so the outer loop is the *shorter* string.
-    if m > n:
-        expr1, expr2, m, n = expr2, expr1, n, m
-
-    # Initial row 0: distance from empty prefix to prefix of expr2 = length.
-    prev = list(range(n + 1))
-    curr = [0] * (n + 1)
-
-    for i in range(1, m + 1):
-        # Distance from prefix of length i of expr1 to empty expr2 = i.
-        curr[0] = i
-        for j in range(1, n + 1):
-            # Substitution cost: 0 if chars match, 1 otherwise.
-            cost = 0 if expr1[i - 1] == expr2[j - 1] else 1
-            # Recurrence: deletion / insertion / substitution.
-            curr[j] = min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
-        # Swap rows for next iteration; reusing buffers avoids reallocation.
-        prev, curr = curr, prev
-
-    # Final answer is in `prev` because of the last swap.
-    return prev[n]

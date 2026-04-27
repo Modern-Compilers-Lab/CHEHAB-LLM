@@ -264,11 +264,12 @@ def _cosine_op_distance(ops_a: Dict[str, Any], ops_b: Dict[str, Any]) -> float:
     For non-negative count vectors, ``sim ∈ [0, 1]`` so ``d_cos ∈ [0, 1]``;
     we additionally clamp to that range to absorb floating-point drift.
 
-    Why cosine (vs. the relative-Euclidean ``op_count_distance`` in
-    :mod:`code_utils`)? Cosine is *scale-invariant* — two programs with the
-    same op-mix but different overall sizes (e.g. unrolling factor) read as
-    *similar*. That is the right notion of distance for the parent-sampling
-    explore signal where we want different *shapes*, not different sizes.
+    Why cosine (vs. the min-max-normalised Manhattan distance used by
+    :func:`fhe_evolve.utils.code_utils.max_min_structural_selection`)?
+    Cosine is *scale-invariant* — two programs with the same op-mix but
+    different overall sizes (e.g. unrolling factor) read as *similar*.
+    That is the right notion of distance for the parent-sampling explore
+    signal where we want different *shapes*, not different sizes.
 
     Args:
         ops_a: ``operation_counts`` dict for program A. May be empty.

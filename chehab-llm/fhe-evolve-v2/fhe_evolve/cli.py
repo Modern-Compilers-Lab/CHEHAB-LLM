@@ -161,15 +161,14 @@ async def main_async() -> int:
             output_dir=args.output,
         )
 
-        # Optional checkpoint resume — restores the program database
-        # (population, archive, iteration counter) into ``fhe_evolve``.
+        # Optional checkpoint resume — only validate the path here.
+        # The actual hydration happens inside ``fhe_evolve.run`` via
+        # :meth:`FHEEvolve._load_checkpoint`; calling ``database.load``
+        # here would re-hydrate the same state on top of itself.
         if args.checkpoint:
             if not os.path.exists(args.checkpoint):
                 logger.error("Checkpoint directory not found | path=%s", args.checkpoint)
                 return 1
-            logger.info("Loading checkpoint | path=%s", args.checkpoint)
-            fhe_evolve.database.load(args.checkpoint)
-            logger.info("Checkpoint loaded | iteration=%d", fhe_evolve.database.last_iteration)
 
         # ``--log-level`` overrides any level set by the config file
         # (config takes effect via ``ensure_console_logging`` defaults

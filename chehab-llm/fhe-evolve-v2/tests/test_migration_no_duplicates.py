@@ -32,7 +32,13 @@ class TestMigrationNoDuplicates(unittest.TestCase):
             id=program_id,
             code=f"def func_{program_id}(): return {score}",
             language="python",
-            metrics={"score": score, "combined_score": score, "correctness": 1.0},
+            metrics={
+                "score": score,
+                "combined_score": score,
+                "correctness": 1.0,
+                "raw_mul_depth": score,
+                "raw_weighted_cost": score,
+            },
             metadata={"island": island, "generation": generation},
         )
         program.features = features
@@ -355,7 +361,7 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 "diversity": 30.0,
                 "score": 0.8,
                 "combined_score": 0.8,
-                "correctness": 1.0,
+                "correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0,
             },
             metadata={"island": 0, "generation": 3},
         )
@@ -371,7 +377,7 @@ class TestMigrationNoDuplicates(unittest.TestCase):
                 "diversity": 30.0,
                 "score": 0.7,  # Different score, but same code
                 "combined_score": 0.7,
-                "correctness": 1.0,
+                "correctness": 1.0, "raw_mul_depth": 0.0, "raw_weighted_cost": 0.0,
             },
             metadata={"island": 1, "generation": 3},
         )

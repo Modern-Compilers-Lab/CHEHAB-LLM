@@ -12,11 +12,10 @@ Where it fits in the algorithm:
     mutate from, the sampler:
       1. Selects the "top" parent program for that island.
       2. Picks structural / Pareto-neighbour inspirations.
-      3. Optionally injects matched memory patterns and a fitness
-         reflection summary.
-      4. Renders the chosen template (full-rewrite, diff, crossover,
-         exploration, exploitation, random, ...) into a chat-style
-         prompt for the LLM.
+      3. Optionally injects meta-hints derived from recent improvements
+         and an evaluation-feedback summary.
+      4. Renders the chosen template (full-rewrite, crossover, break-
+         basin, ...) into a chat-style prompt for the LLM.
 
 Talks to:
     - ``fhe_evolve.prompt.sampler``: the live ``PromptSampler``.

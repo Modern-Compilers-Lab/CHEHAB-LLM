@@ -92,10 +92,7 @@ database:
     - "raw_mul_depth"
   # 10 bins x 2 dims = 100 cells, plenty for archive_size=40
   feature_bins: 10
-  # OpenEvolve: 0.2/0.7/0.1. CodeEvolve: 0.3 exploration (adaptive 0.2-0.5).
-  # Balanced consensus for FHE: enough exploration to escape local optima.
-  exploration_ratio: 0.25
-  exploitation_ratio: 0.60
+  # Inspirations-only: parent selection is alpha-driven (single path).
   elite_selection_ratio: 0.15
   # CodeEvolve: interval=40, rate=0.1. ShinkaEvolve: interval=10.
   migration_interval: 25
@@ -106,6 +103,10 @@ database:
   log_prompts: true
   cleanup_old_artifacts: true
   artifact_retention_days: 7
+  # Auto-derive HV reference from seed program metrics so hypervolume
+  # numbers stay comparable across benchmarks with different cost ranges.
+  hypervolume_ref_auto: true
+  hypervolume_ref_auto_factors: [1.5, 2.0]
 
 
 # Adaptive evolution (AdaEvolve + ShinkaEvolve mechanisms)
@@ -138,8 +139,6 @@ evaluator:
   # 4 parallel evals = one per island concurrently
   parallel_evaluations: 4
   timeout: 1500
-  # evaluate_veclang.py doesn't implement cascade stages — must be false
-  cascade_evaluation: false
   llm_feedback: false
 
 evolution_trace:

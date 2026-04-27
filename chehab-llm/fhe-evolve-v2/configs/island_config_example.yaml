@@ -53,14 +53,9 @@ database:
   migration_rate: 0.1               # Migrate 10% of top programs
 
   # Selection parameters
-  # Fraction of selections drawn from elite archive cells.
+  # Fraction of inspirations drawn from elite archive cells inside
+  # _sample_inspirations. Parent selection itself is alpha-driven only.
   elite_selection_ratio: 0.1
-  # Fraction drawn at random (full exploration).
-  exploration_ratio: 0.3
-  # Fraction drawn from current top-performers (exploitation).
-  # Ratios should sum to ~1.0 (here 0.1 + 0.3 + 0.7 = 1.1; the
-  # controller renormalises, but keep close to 1.0 for clarity).
-  exploitation_ratio: 0.7
   # Note: diversity_metric fixed to "edit_distance"
 
   # Feature map dimensions for MAP-Elites
@@ -93,8 +88,6 @@ evaluator:
   timeout: 300
   # Number of retries on transient evaluator errors.
   max_retries: 3
-  # Enable cascade (cheap-first) evaluation pipeline.
-  cascade_evaluation: true
   # Number of parallel evaluator workers.
   parallel_evaluations: 4
 

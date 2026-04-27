@@ -92,8 +92,6 @@ database:
     - "raw_weighted_cost"
     - "raw_mul_depth"
   feature_bins: 10
-  exploration_ratio: 0.25
-  exploitation_ratio: 0.60
   elite_selection_ratio: 0.15
   migration_interval: 25
   migration_rate: 0.1
@@ -103,6 +101,8 @@ database:
   log_prompts: true
   cleanup_old_artifacts: true
   artifact_retention_days: 7
+  hypervolume_ref_auto: true
+  hypervolume_ref_auto_factors: [1.5, 2.0]
 
 
 # Adaptive evolution — HARD CONFIG boosts i_max for more aggressive exploration
@@ -128,7 +128,6 @@ adaptive:
 evaluator:
   parallel_evaluations: 4
   timeout: 1500
-  cascade_evaluation: false
   llm_feedback: false
 
 evolution_trace:

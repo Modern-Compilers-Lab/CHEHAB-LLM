@@ -56,31 +56,53 @@ class TestAlphaAndModeSelection(unittest.TestCase):
         self.cfg = AdaptiveConfig()
         self.ac = AdaptiveController(self.cfg, num_islands=2)
 
+    # ``compute_alpha`` derives α from ``g_t`` via
+    # ``I_t = i_min + (i_max - i_min) / (1 + sqrt(g_t + ε))`` then
+    # ``α = 1 - (I_t - i_min) / (i_max - i_min)``. Inverting:
+    #   α = 0 (full explore) ⇔ g_t = 0
+    #   α = 1 (full exploit) ⇔ g_t → ∞   (1e9 sentinel here)
+    #   α = 0.5             ⇔ g_t = 1.0  (since 1 + sqrt(1) = 2)
+    _G_FULL_EXPLOIT = 1e9
+    _G_FULL_EXPLORE = 0.0
+    _G_MIDPOINT = 1.0
+
     def test_alpha_one_at_full_exploit(self):
-        self.ac.islands[0].last_i_t = self.cfg.i_min
-        self.assertAlmostEqual(self.ac.compute_alpha(0), 1.0, places=6)
+        self.ac.islands[0].g_t = self._G_FULL_EXPLOIT
+        self.assertAlmostEqual(self.ac.compute_alpha(0), 1.0, places=4)
 
     def test_alpha_zero_at_full_explore(self):
-        self.ac.islands[0].last_i_t = self.cfg.i_max
-        self.assertAlmostEqual(self.ac.compute_alpha(0), 0.0, places=6)
+        # ``g_t = 0`` lands α at ~1e-4 (not exactly 0) because the
+        # ``+epsilon`` under the sqrt in compute_exploration_intensity
+        # offsets the asymptote slightly. ``places=3`` is sufficient
+        # to confirm we're at the explore limit.
+        self.ac.islands[0].g_t = self._G_FULL_EXPLORE
+        self.assertAlmostEqual(self.ac.compute_alpha(0), 0.0, places=3)
 
     def test_alpha_midpoint(self):
-        mid = (self.cfg.i_min + self.cfg.i_max) / 2.0
-        self.ac.islands[0].last_i_t = mid
-        self.assertAlmostEqual(self.ac.compute_alpha(0), 0.5, places=6)
+        self.ac.islands[0].g_t = self._G_MIDPOINT
+        self.assertAlmostEqual(self.ac.compute_alpha(0), 0.5, places=4)
 
     def test_alpha_zero_range_is_safe(self):
         cfg = AdaptiveConfig(i_min=0.5, i_max=0.5)
         ac = AdaptiveController(cfg, num_islands=1)
         self.assertEqual(ac.compute_alpha(0), 0.5)
 
-    def test_select_mode_full_exploit_collapses_to_exploit(self):
-        self.ac.islands[0].last_i_t = self.cfg.i_min
-        for _ in range(50):
-            self.assertEqual(self.ac.select_mode(0), "exploit")
+    def test_select_mode_full_exploit_collapses_to_exploit_family(self):
+        # Under the new alpha × p_cross dispatch:
+        #   weights = [(1-p)·α, p·α, (1-p)·(1-α), p·(1-α)]
+        # At α=1, the (1-α) terms zero out, leaving only the exploit
+        # *family* (``exploit`` + ``crossover_exploit``). With no database
+        # wired the controller defaults to p_cross=0.5, so both members
+        # of the family appear with equal weight. We just assert that
+        # neither explore nor crossover_explore is ever picked.
+        self.ac.islands[0].g_t = self._G_FULL_EXPLOIT
+        seen = Counter(self.ac.select_mode(0) for _ in range(2000))
+        self.assertEqual(set(seen), {"exploit", "crossover_exploit"})
+        self.assertNotIn("explore", seen)
+        self.assertNotIn("crossover_explore", seen)
 
     def test_select_mode_full_explore_only_explore_modes(self):
-        self.ac.islands[0].last_i_t = self.cfg.i_max
+        self.ac.islands[0].g_t = self._G_FULL_EXPLORE
         seen = Counter(self.ac.select_mode(0) for _ in range(2000))
         self.assertEqual(set(seen), {"explore", "crossover_explore"})
         # Explore-mode crossover dominates by design (weight ratio
@@ -90,8 +112,7 @@ class TestAlphaAndModeSelection(unittest.TestCase):
         self.assertGreater(seen["explore"], 0)
 
     def test_select_mode_midpoint_covers_all_four_modes(self):
-        mid = (self.cfg.i_min + self.cfg.i_max) / 2.0
-        self.ac.islands[0].last_i_t = mid
+        self.ac.islands[0].g_t = self._G_MIDPOINT
         seen = set(self.ac.select_mode(0) for _ in range(4000))
         self.assertEqual(
             seen,
@@ -153,26 +174,37 @@ class TestSampleCrossoverPartner(unittest.TestCase):
         ), target_island=2)
 
     def test_alpha_high_keeps_partner_on_same_island(self):
+        # ``sample_crossover_partner`` now returns ``(P2, donor_idx)``.
+        # For exploit (α > 0.5), donor_idx == island_idx because the
+        # partner lives on the same island as P1.
         for _ in range(5):
-            partner = self.db.sample_crossover_partner(
+            result = self.db.sample_crossover_partner(
                 island_idx=0, parent1=self.p1, alpha=0.9,
             )
-            self.assertIsNotNone(partner)
+            self.assertIsNotNone(result)
+            partner, donor_idx = result
             self.assertEqual(partner.metadata["island"], 0)
+            self.assertEqual(donor_idx, 0)
             self.assertNotEqual(partner.id, self.p1.id)
 
     def test_alpha_low_pulls_partner_from_distant_island(self):
         # α=0 → cross-island structural-max-min. Island 2 is orthogonal
-        # in op-count signature so it should be the donor.
+        # in op-count signature so it should be the donor; the returned
+        # ``donor_idx`` should equal 2.
         for _ in range(5):
-            partner = self.db.sample_crossover_partner(
+            result = self.db.sample_crossover_partner(
                 island_idx=0, parent1=self.p1, alpha=0.0, basin=[],
             )
-            self.assertIsNotNone(partner)
+            self.assertIsNotNone(result)
+            partner, donor_idx = result
             self.assertEqual(partner.metadata["island"], 2)
+            self.assertEqual(donor_idx, 2)
             self.assertNotEqual(partner.id, self.p1.id)
 
-    def test_low_alpha_falls_back_when_no_other_island(self):
+    def test_low_alpha_returns_none_when_no_other_island(self):
+        # Single-island setup: crossover_explore has no donor available,
+        # so the new contract returns ``None`` (the caller is expected
+        # to have gated on ``_can_crossover_explore`` before calling).
         cfg = Config()
         cfg.database.num_islands = 1
         cfg.database.feature_dimensions = ["vectorization_ratio", "rotation_share"]
@@ -187,12 +219,10 @@ class TestSampleCrossoverPartner(unittest.TestCase):
                 ),
             ), target_island=0)
         anchor = small.programs["solo_0"]
-        partner = small.sample_crossover_partner(
+        result = small.sample_crossover_partner(
             island_idx=0, parent1=anchor, alpha=0.0,
         )
-        self.assertIsNotNone(partner)
-        self.assertEqual(partner.metadata["island"], 0)
-        self.assertNotEqual(partner.id, anchor.id)
+        self.assertIsNone(result)
 
     def test_returns_none_when_island_holds_only_parent1(self):
         cfg = Config()

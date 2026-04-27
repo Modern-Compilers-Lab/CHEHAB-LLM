@@ -1,18 +1,24 @@
 """
 Mutation-time tools exposed to LLMs for syntax and semantic self-repair.
 
-Two tools are available via OpenAI tool-calling protocol:
+A single merged tool is exposed via the OpenAI tool-calling protocol:
 
-1. verify_syntax — Validates VecLang syntax, type-correctness, and variable consistency.
-   Fast and deterministic. Catches parse errors, type errors, unknown variables,
-   and lane-extraction syntax misuse.
+``verify_candidate`` — Validates VecLang syntax, type-correctness, and
+variable consistency, AND (optionally, default on) compares the candidate
+against the parent via randomized equivalence testing with output adapters
+(identity / input_projection). One call covers both pre-evaluation checks
+so the LLM doesn't pay for two separate tool rounds.
 
-2. verify_random_semantics — Compares candidate against parent via randomized testing
-   with output adapters (identity / input_projection). Catches semantic regressions
-   before the expensive compiler evaluation.
+Internally the merged tool is composed of two reusable building blocks
+(``verify_syntax`` and ``verify_random_semantics``) that are no longer
+exposed as separate tools — they're called by ``verify_candidate`` and
+their results are returned in a unified envelope. Skipping the semantic
+half is opt-in via ``check_semantics: false`` (e.g. when the LLM only
+wants a quick syntax sanity check).
 
-These tools run inside the LLM generation loop (not post-generation), giving the LLM
-immediate feedback and the ability to self-correct within a single API call.
+This tool runs inside the LLM generation loop (not post-generation), giving
+the LLM immediate feedback and the ability to self-correct within a single
+API call.
 
 Where it sits in the call stack
 -------------------------------
@@ -33,11 +39,9 @@ network, no disk) and deterministic given a seed.
 
 Module-level constants
 ----------------------
-- ``VERIFY_SYNTAX_TOOL_NAME``, ``VERIFY_RANDOM_SEMANTICS_TOOL_NAME``:
-  the strings the LLM emits when it decides to call a tool. They're
-  exported as module-level constants so the executor and the spec
-  builder agree on the exact name (typos here would silently break the
-  tool loop).
+- ``VERIFY_CANDIDATE_TOOL_NAME``: the string the LLM emits when calling
+  the merged tool. Exported as a module-level constant so the executor
+  and spec builder agree on the exact name.
 - ``AdapterChoice`` / ``_ALLOWED_ADAPTERS``: the closed set of supported
   output adapters. ``identity`` returns the value unchanged;
   ``input_projection`` projects vector outputs onto a shape derived
@@ -85,10 +89,13 @@ from fhe_evolve.veclang_tools.semantics import (
     validate_chehab,
 )
 
-# Tool name constants. MUST match the ``name`` field on the
-# corresponding ``LLMToolSpec`` (see :func:`build_mutation_tool_specs`).
-VERIFY_SYNTAX_TOOL_NAME = "verify_syntax"
-VERIFY_RANDOM_SEMANTICS_TOOL_NAME = "verify_random_semantics"
+# Tool name constant. MUST match the ``name`` field on the merged
+# ``LLMToolSpec`` (see :func:`build_mutation_tool_specs`).
+VERIFY_CANDIDATE_TOOL_NAME = "verify_candidate"
+# Internal helper names — not exposed as tools, but used in result
+# envelopes so the LLM can tell which sub-check produced what data.
+_SYNTAX_CHECK_NAME = "syntax"
+_SEMANTICS_CHECK_NAME = "semantics"
 # Closed set of legal adapter strings the LLM may pass.
 AdapterChoice = Literal["identity", "input_projection"]
 _ALLOWED_ADAPTERS: Tuple[AdapterChoice, ...] = ("identity", "input_projection")
@@ -466,6 +473,8 @@ class MutationToolExecutor:
         parent_expression: str,
         runtime_cfg: MutationToolRuntimeConfig,
         seed: Optional[int] = None,
+        *,
+        random_semantics_enabled: bool = True,
     ):
         """Capture parent + config and pre-parse the parent for re-use.
 
@@ -481,6 +490,11 @@ class MutationToolExecutor:
             runtime_cfg: Knobs (trial count, value range, char limit, ...).
             seed: Optional deterministic seed for trial RNG. Non-int
                 values silently coerce to 0.
+            random_semantics_enabled: When False, the merged
+                ``verify_candidate`` tool ignores ``check_semantics=true``
+                requests from the LLM and only runs the syntax half.
+                Used by the spec builder to keep the tool surface
+                consistent with the per-config sub-flag toggles.
 
         Returns:
             None.
@@ -499,6 +513,10 @@ class MutationToolExecutor:
         # Coerce non-int seeds to 0 so the LLM tool calls can pass None
         # without breaking the RNG initialization.
         self.seed = seed if isinstance(seed, int) else 0
+        # Whether the LLM is allowed to request the semantic half of the
+        # merged tool. False forces a syntax-only path even when the LLM
+        # asks for ``check_semantics=true``.
+        self._random_semantics_enabled = bool(random_semantics_enabled)
 
         self._parent_expr: Optional[Expr] = None
         self._parent_type: Optional[TypeInfo] = None
@@ -522,13 +540,12 @@ class MutationToolExecutor:
 
         WHAT:
             Implements the :data:`LLMToolExecutor` signature. Routes to
-            ``verify_syntax`` or ``verify_random_semantics`` based on the
-            tool name. Unknown tools return a structured error.
+            :meth:`verify_candidate` for the merged tool. Unknown tool
+            names return a structured error.
 
         Args:
-            tool_name: Tool name from the LLM
-                (one of :data:`VERIFY_SYNTAX_TOOL_NAME`,
-                :data:`VERIFY_RANDOM_SEMANTICS_TOOL_NAME`).
+            tool_name: Tool name from the LLM (must be
+                :data:`VERIFY_CANDIDATE_TOOL_NAME`).
             args: JSON-decoded arguments dict (validated downstream).
             context: Optional :class:`LLMToolCallContext`. Currently
                 unused inside the executor — the parent expression and
@@ -548,17 +565,158 @@ class MutationToolExecutor:
               :data:`LLMToolExecutor` callable signature).
 
         Calls:
-            - :meth:`verify_syntax`,
-            - :meth:`verify_random_semantics`.
+            - :meth:`verify_candidate`.
         """
-        if tool_name == VERIFY_SYNTAX_TOOL_NAME:
-            return self.verify_syntax(args)
-        if tool_name == VERIFY_RANDOM_SEMANTICS_TOOL_NAME:
-            return self.verify_random_semantics(args)
+        if tool_name == VERIFY_CANDIDATE_TOOL_NAME:
+            return self.verify_candidate(args)
         # Unknown name — should never happen if specs and executor are
         # in sync, but we surface a structured error rather than raising
         # to keep the LLM's tool loop alive.
         return {"valid": False, "error": f"Unknown tool '{tool_name}'", "error_type": "unknown_tool"}
+
+    # ------- verify_candidate (merged) -------
+
+    def verify_candidate(self, args: Dict[str, Any]) -> Dict[str, Any]:
+        """Single-call syntax + (optional) semantic equivalence check.
+
+        WHAT:
+            Always runs the syntax / type / variable-scoping check on
+            ``candidate_expression`` first. If it passes AND the caller
+            wants semantics (``check_semantics=true``, default) AND the
+            executor was constructed with ``random_semantics_enabled=True``,
+            also runs the randomized equivalence trials against the
+            parent. Returns a unified envelope holding both sub-results.
+
+            Designed so the LLM can validate a candidate end-to-end in
+            one tool round instead of calling separate syntax / semantics
+            tools sequentially. Total token cost drops by roughly a third
+            on the common path because there's no extra round-trip
+            between the two checks.
+
+        Args:
+            args: Dict from the LLM. Required:
+              - ``candidate_expression: str``.
+              Optional (semantics-only):
+              - ``check_semantics: bool`` (default True; ignored / forced
+                False when ``random_semantics_enabled=False`` at construction)
+              - ``left_adapter``, ``right_adapter`` (each
+                ``"identity" | "input_projection"``; default ``"identity"``).
+                Both are *optional* in the merged tool — when omitted,
+                identity/identity is used. (The legacy split tool required
+                explicit adapters; the merged tool relaxes that to keep
+                the common path low-friction.)
+              - ``trials: int``, ``min_pass_rate: float``, ``seed: int``,
+                ``try_all_adapter_combinations: bool``.
+
+        Returns:
+            Dict[str, Any]: Unified envelope:
+
+                {
+                    "valid": bool,                    # overall pass
+                    "checks_performed": [...],        # subset of ["syntax", "semantics"]
+                    "syntax": {...},                  # always present
+                    "semantics": {...} or null,       # null if skipped
+                    "summary": "<short text>"
+                }
+
+        Raises:
+            None — every error path is structured into the envelope.
+
+        Called by:
+            - :meth:`__call__` (LLM tool dispatch).
+
+        Calls:
+            - :meth:`verify_syntax` (always),
+            - :meth:`verify_random_semantics` (when semantics requested).
+        """
+        candidate = args.get("candidate_expression")
+        # Step 1: syntax / type / variable scoping. Cheap precondition.
+        syntax_result = self.verify_syntax({"candidate_expression": candidate})
+
+        # If syntax fails, semantics is meaningless — short-circuit.
+        if not syntax_result.get("valid", False):
+            return {
+                "valid": False,
+                "checks_performed": [_SYNTAX_CHECK_NAME],
+                "syntax": syntax_result,
+                "semantics": None,
+                "summary": (
+                    "Syntax check failed; semantic check skipped. "
+                    f"error_type={syntax_result.get('error_type', 'unknown')}"
+                ),
+            }
+
+        # Decide whether to run the semantic half. Three gates:
+        # (a) the executor was constructed with semantics enabled,
+        # (b) the caller didn't explicitly opt out via check_semantics=False.
+        # When (a) is False we silently skip semantics regardless of (b),
+        # so a config that disables random_semantics is honoured.
+        check_semantics_arg = args.get("check_semantics", True)
+        run_semantics = (
+            self._random_semantics_enabled
+            and bool(check_semantics_arg)
+        )
+        if not run_semantics:
+            return {
+                "valid": True,
+                "checks_performed": [_SYNTAX_CHECK_NAME],
+                "syntax": syntax_result,
+                "semantics": None,
+                "summary": (
+                    "Syntax check passed; semantic check skipped "
+                    f"(check_semantics={bool(check_semantics_arg)}, "
+                    f"random_semantics_enabled={self._random_semantics_enabled})."
+                ),
+            }
+
+        # Step 2: semantic equivalence under adapters. The merged tool
+        # makes adapters optional (default identity/identity); the legacy
+        # split tool required them. Forward whatever we got — including
+        # any explicit ``left_adapter``/``right_adapter`` — to the
+        # underlying ``verify_random_semantics`` method.
+        semantic_args = dict(args)
+        # ``check_semantics`` is a merged-tool-only field; the underlying
+        # ``verify_random_semantics`` doesn't expect it.
+        semantic_args.pop("check_semantics", None)
+        # Default adapters when the LLM omits them. The legacy strict-mode
+        # behaviour was "both adapters required" — we relax it here so the
+        # default tool call ("just call verify_candidate with the code")
+        # still produces a useful semantic check.
+        semantic_args.setdefault("left_adapter", "identity")
+        semantic_args.setdefault("right_adapter", "identity")
+        semantic_result = self.verify_random_semantics(semantic_args)
+
+        # Roll up overall validity. The semantic check sets
+        # ``equivalent_on_samples`` for strict equivalence, or
+        # ``meets_min_pass_rate`` if the LLM asked for a softer threshold.
+        semantic_pass = bool(
+            semantic_result.get("valid", False)
+            and semantic_result.get("meets_min_pass_rate", False)
+        )
+        overall_valid = bool(syntax_result.get("valid", False) and semantic_pass)
+        if overall_valid:
+            summary = (
+                f"All checks passed. type={syntax_result.get('type')}, "
+                f"pass_rate={semantic_result.get('pass_rate')}, "
+                f"adapters={semantic_result.get('selected_adapter_combination')}"
+            )
+        elif not semantic_pass:
+            summary = (
+                "Syntax passed but semantic check did not meet threshold "
+                f"(pass_rate={semantic_result.get('pass_rate')}, "
+                f"min_pass_rate={semantic_result.get('min_pass_rate')}). "
+                "Inspect 'failures' for counter-examples."
+            )
+        else:
+            summary = "Mixed result; see 'syntax' and 'semantics' for details."
+
+        return {
+            "valid": overall_valid,
+            "checks_performed": [_SYNTAX_CHECK_NAME, _SEMANTICS_CHECK_NAME],
+            "syntax": syntax_result,
+            "semantics": semantic_result,
+            "summary": summary,
+        }
 
     # ------- verify_syntax -------
 
@@ -1014,48 +1172,41 @@ class MutationToolExecutor:
 def build_mutation_tool_specs(
     *, syntax_tool_enabled: bool, random_semantics_tool_enabled: bool,
 ) -> List[LLMToolSpec]:
-    """Build OpenAI-compatible tool specs for mutation-time verification.
+    """Build the OpenAI-compatible spec for the merged ``verify_candidate`` tool.
 
     WHAT:
-        Constructs zero, one, or two :class:`LLMToolSpec` instances based
-        on the two enable flags. Used by the controller / worker to
-        toggle individual tools on/off via config without touching
-        executor code.
+        Returns a single-element list containing the merged tool spec
+        when at least one sub-check (syntax or random_semantics) is
+        enabled, or an empty list when both are disabled. The spec's
+        parameter set scales with what's enabled:
 
-    Tool 1 — ``verify_syntax``:
-        Description tells the LLM "validate that candidate_expression is
-        syntactically and type-wise valid VecLang AND doesn't introduce
-        new variable names." Inputs:
-          - ``candidate_expression``: required string. Full VecLang.
-        ``additionalProperties=False`` so the LLM can't smuggle in
-        extra parameters that the executor would silently ignore.
+        - When *only* syntax is enabled, the spec exposes only
+          ``candidate_expression`` — there's no point letting the LLM
+          set ``check_semantics`` or adapter fields when semantics
+          can't run.
+        - When semantics is enabled (with or without an explicit syntax
+          flag — semantics implies syntax), the spec exposes the full
+          parameter surface: ``check_semantics`` (default true),
+          adapters (each defaulting to ``identity`` when omitted),
+          trials, min_pass_rate, seed, try_all_adapter_combinations.
 
-    Tool 2 — ``verify_random_semantics``:
-        Description tells the LLM "compare candidate_expression to the
-        parent under an adapter contract; returns pass_rate, failing
-        inputs, and diagnostics." Inputs:
-          - ``candidate_expression``: required string.
-          - ``trials``: int, 1..256 (clamped further server-side).
-          - ``min_pass_rate``: float, 0..1.
-          - ``seed``: int (optional; falls back to executor seed).
-          - ``left_adapter``: required enum
-            (``"identity"`` | ``"input_projection"``).
-            Adapter applied to the parent's output before comparison.
-          - ``right_adapter``: required enum (same enum).
-            Adapter applied to the candidate's output.
-          - ``try_all_adapter_combinations``: optional bool; expands
-            search space to cover identity/identity and
-            identity/input_projection in addition to the user's pair.
-
-        ``additionalProperties=False`` keeps the surface area pinned.
+        This is the "Round-3 merge": the previous design exposed
+        ``verify_syntax`` and ``verify_random_semantics`` as separate
+        tools, which led the LLM to call them sequentially across two
+        rounds. The merged tool covers both checks in one round and
+        roughly halves the average tool-round count, even though it
+        does not (and cannot) restore true ``n=N`` batching.
 
     Args:
-        syntax_tool_enabled: When False, the syntax tool is omitted.
-        random_semantics_tool_enabled: When False, the random-semantics
-            tool is omitted. (Either / both / neither may be enabled.)
+        syntax_tool_enabled: When False AND
+            ``random_semantics_tool_enabled`` is also False, no tool is
+            emitted.
+        random_semantics_tool_enabled: When False, the spec drops the
+            ``check_semantics`` / adapter / trials fields and behaves
+            as a syntax-only check.
 
     Returns:
-        List[LLMToolSpec]: 0..2 items, in syntax-then-semantics order.
+        List[LLMToolSpec]: Zero or one items.
 
     Raises:
         None.
@@ -1065,66 +1216,91 @@ def build_mutation_tool_specs(
         - ``fhe_evolve.process_parallel`` (indirectly through
           :func:`build_mutation_tools_and_executor`).
     """
-    specs: List[LLMToolSpec] = []
+    if not (syntax_tool_enabled or random_semantics_tool_enabled):
+        return []
 
-    if syntax_tool_enabled:
-        specs.append(LLMToolSpec(
-            name=VERIFY_SYNTAX_TOOL_NAME,
-            description=(
-                "Validate whether candidate_expression is syntactically and type-wise valid VecLang "
-                "and does not introduce new variable names beyond the parent expression. "
-                "Returns error details when invalid."
-            ),
-            parameters={
-                "type": "object",
-                "properties": {
-                    "candidate_expression": {"type": "string", "description": "Full candidate VecLang expression to validate."},
-                },
-                "required": ["candidate_expression"],
-                # additionalProperties=False ⇒ the LLM cannot pass
-                # undeclared fields. This matches OpenAI's strict-mode
-                # tool schema and prevents silent ignores.
-                "additionalProperties": False,
-            },
-        ))
+    properties: Dict[str, Any] = {
+        "candidate_expression": {
+            "type": "string",
+            "description": "Full candidate VecLang expression to validate.",
+        }
+    }
+    required = ["candidate_expression"]
 
     if random_semantics_tool_enabled:
-        specs.append(LLMToolSpec(
-            name=VERIFY_RANDOM_SEMANTICS_TOOL_NAME,
-            description=(
-                "Compare candidate_expression against the current parent expression on random samples "
-                "under an adapter contract. Allowed adapters: identity, input_projection. "
-                "Returns pass_rate, failing inputs, and adapter diagnostics."
-            ),
-            parameters={
-                "type": "object",
-                "properties": {
-                    # Required. The full source we're checking.
-                    "candidate_expression": {"type": "string", "description": "Full candidate VecLang expression."},
-                    # Trial count. Bounds [1, 256] mirror the server-side
-                    # clamp in :meth:`verify_random_semantics`.
-                    "trials": {"type": "integer", "minimum": 1, "maximum": 256, "description": "Number of random tests."},
-                    # Threshold the model can ask for. 1.0 = strict
-                    # equivalence on the sample, lower = "mostly equal".
-                    "min_pass_rate": {"type": "number", "minimum": 0.0, "maximum": 1.0, "description": "Threshold for semantic quality."},
-                    # Seed for reproducibility. Falls back to executor seed.
-                    "seed": {"type": "integer", "description": "Deterministic seed for random assignments."},
-                    # Two adapters: parent-side then candidate-side. Both
-                    # are required (see executor for rationale).
-                    "left_adapter": {"type": "string", "enum": ["identity", "input_projection"], "description": "Adapter for parent outputs."},
-                    "right_adapter": {"type": "string", "enum": ["identity", "input_projection"], "description": "Adapter for candidate outputs."},
-                    # Search-space expansion flag. Cheap escape hatch
-                    # when the model is unsure which adapter applies.
-                    "try_all_adapter_combinations": {"type": "boolean", "description": "If true, try multiple adapter combinations."},
-                },
-                # Both adapters required → forces the LLM to commit to a
-                # shape hypothesis.
-                "required": ["candidate_expression", "left_adapter", "right_adapter"],
-                "additionalProperties": False,
+        # Full surface: syntax (always run) + optional semantic trials.
+        properties.update({
+            "check_semantics": {
+                "type": "boolean",
+                "description": (
+                    "When true (default), additionally run randomized "
+                    "equivalence trials against the parent expression "
+                    "after the syntax check passes. Set to false to "
+                    "run a quick syntax-only sanity check."
+                ),
             },
-        ))
+            "left_adapter": {
+                "type": "string",
+                "enum": list(_ALLOWED_ADAPTERS),
+                "description": (
+                    "Adapter applied to the parent's output before "
+                    "comparison. Defaults to 'identity' when omitted."
+                ),
+            },
+            "right_adapter": {
+                "type": "string",
+                "enum": list(_ALLOWED_ADAPTERS),
+                "description": (
+                    "Adapter applied to the candidate's output before "
+                    "comparison. Defaults to 'identity' when omitted."
+                ),
+            },
+            "trials": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256,
+                "description": "Number of random equivalence tests (clamped server-side).",
+            },
+            "min_pass_rate": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0,
+                "description": "Threshold for semantic quality (1.0 = strict equivalence on samples).",
+            },
+            "seed": {
+                "type": "integer",
+                "description": "Deterministic seed for the random env. Falls back to the executor seed when omitted.",
+            },
+            "try_all_adapter_combinations": {
+                "type": "boolean",
+                "description": "If true, also probe (identity,identity) and (identity,input_projection) in addition to the supplied adapter pair.",
+            },
+        })
+        description = (
+            "Validate the candidate expression in one call: syntax + types + variable scoping (always), "
+            "and randomized semantic equivalence with the parent under adapter contracts (when "
+            "check_semantics is true, the default). Returns a unified envelope with both sub-results — "
+            "you do not need a second tool call to cover semantics. Use check_semantics=false for a "
+            "quick syntax-only sanity check."
+        )
+    else:
+        # Syntax-only surface: keep the schema minimal so the LLM can't
+        # ask for semantic fields that won't be honoured.
+        description = (
+            "Validate the candidate expression: syntax + types + variable scoping. "
+            "Returns error details when invalid. Semantic equivalence checking is disabled in this build."
+        )
 
-    return specs
+    return [LLMToolSpec(
+        name=VERIFY_CANDIDATE_TOOL_NAME,
+        description=description,
+        parameters={
+            "type": "object",
+            "properties": properties,
+            "required": required,
+            "additionalProperties": False,
+        },
+    )]
 
 
 def build_mutation_tools_and_executor(
@@ -1182,5 +1358,6 @@ def build_mutation_tools_and_executor(
         parent_expression=parent_expression,
         runtime_cfg=runtime_cfg,
         seed=seed,
+        random_semantics_enabled=random_semantics_tool_enabled,
     )
     return tool_specs, executor

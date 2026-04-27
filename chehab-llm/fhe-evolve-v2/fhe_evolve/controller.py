@@ -16,7 +16,6 @@ end-to-end algorithm has three layers:
        ``PromptSampler``, and the ``EvolutionTracer``. Responsible for:
          * one-time setup (logging, RNG seeding, manual-mode queue),
          * loading the initial program and seeding all islands,
-         * optional pattern-memory (Phase-3) seeding,
          * delegating the main loop to ``ProcessParallelController``,
          * checkpointing and final summary.
     2. ``ProcessParallelController`` (process_parallel.py) — multi-process
@@ -41,7 +40,7 @@ import signal
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Optional
 
 # Internal package imports — note we deliberately import the *classes*
 # rather than the modules so the controller's namespace stays small and
@@ -62,61 +61,6 @@ from fhe_evolve.utils.format_utils import format_metrics_safe
 # root configuration in ``_setup_logging`` will route messages here
 # through the package-wide handlers.
 logger = logging.getLogger(__name__)
-
-
-def _format_metrics(metrics: Dict[str, Any]) -> str:
-    """Safely format a metrics dict for human-readable logging.
-
-    Walks every (name, value) pair and renders it as ``name=value``. Numeric
-    values are formatted with four-decimal precision so logs line up
-    visually; non-numeric values (strings, booleans, dicts) are rendered
-    via their default ``str()`` representation. Booleans are intentionally
-    excluded from the numeric-formatting branch even though ``bool`` is a
-    subclass of ``int`` in Python — we want ``True`` printed as ``True``
-    rather than ``1.0000``.
-
-    Args:
-        metrics: Mapping of metric name to value. Values may be ``int``,
-            ``float``, ``bool``, ``str``, or any object with a sensible
-            ``__str__``. The mapping order is preserved in the output.
-
-    Returns:
-        A comma-separated string such as ``"correctness=1.0000, depth=3"``.
-        Returns an empty string when ``metrics`` is empty.
-
-    Raises:
-        Nothing — formatting failures are caught and degraded to ``str()``.
-
-    Called by:
-        Currently unused outside the module — kept as a fallback formatter
-        adjacent to ``format_metrics_safe`` (which is the actually-imported
-        helper). Retained because external scripts have historically
-        imported it.
-
-    Calls:
-        ``isinstance``, builtin string formatting only.
-    """
-    formatted_parts = []
-    # Iterate preserving insertion order so callers can rely on metric
-    # ordering when the dict is constructed deliberately.
-    for name, value in metrics.items():
-        # Treat numeric values specially — but exclude bool, which is a
-        # subclass of int in Python. ``True``/``False`` rendered as
-        # ``1.0000``/``0.0000`` would be confusing in logs.
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            try:
-                # Four-decimal precision keeps logs aligned and readable
-                # for typical scores in [0, 1] and small integer counts.
-                formatted_parts.append(f"{name}={value:.4f}")
-            except (ValueError, TypeError):
-                # Defensive fallback: certain numpy scalar types or
-                # NaN/Inf edge cases can occasionally raise during
-                # format. Degrade gracefully to default repr.
-                formatted_parts.append(f"{name}={value}")
-        else:
-            # Strings, bools, dicts, and unknown types fall through here.
-            formatted_parts.append(f"{name}={value}")
-    return ", ".join(formatted_parts)
 
 
 class FHEEvolve:
@@ -142,8 +86,7 @@ class FHEEvolve:
         ``EvolutionTracer``. NOTE: ``parallel_controller`` is *None* at
         end of ``__init__`` and only built inside ``run()``.
       * ``run()``    — seed island 0 with the initial program, copy it to
-        every other island so none start empty, optionally inject
-        pattern-memory seeds, then hand control to the
+        every other island so none start empty, then hand control to the
         ``ProcessParallelController``.
       * Shutdown    — stop the parallel controller, close the tracer,
         save the best program and the run summary JSON.
@@ -156,8 +99,8 @@ class FHEEvolve:
         initial_program_code (str): Cached contents of the seed program.
         file_extension (str): Extension used when writing best/checkpoint
             programs back to disk (typically ``.vec``).
-        expression_validator (callable): Pluggable validator used when
-            seeding pattern-memory templates.
+        expression_validator (callable): Pluggable syntax / structural
+            validator loaded from ``config.expression_validator_module``.
         llm_ensemble (LLMEnsemble): Pool of LLM clients used for mutation
             generation by the parallel controller.
         prompt_sampler (PromptSampler): Builds prompts from population
@@ -324,9 +267,9 @@ class FHEEvolve:
 
         # ----- Pluggable expression validator --------------------------
         # The validator is dotted-path-loaded so end-users can swap in
-        # custom syntax checks without modifying this package. Used during
-        # pattern-memory seeding to filter syntactically broken templates
-        # before paying for a full evaluation.
+        # custom syntax checks without modifying this package. Reserved
+        # as a pluggable hook for callers that want to short-circuit
+        # obviously broken candidates before paying full evaluation cost.
         self.expression_validator = load_expression_validator(self.config.expression_validator_module)
 
         # ----- LLM ensemble --------------------------------------------
@@ -356,7 +299,6 @@ class FHEEvolve:
         self.evaluator = Evaluator(
             self.config.evaluator,
             evaluation_file,
-            database=self.database,
             suffix=Path(self.initial_program_path).suffix,
         )
         self.evaluation_file = evaluation_file
@@ -520,6 +462,64 @@ class FHEEvolve:
         )
         return program
 
+    def _maybe_derive_hypervolume_ref(self, initial_metrics: dict) -> None:
+        """Optionally rescale ``database.hypervolume_ref`` from the seed.
+
+        When ``database.hypervolume_ref_auto`` is True, replace the static
+        nadir with ``[raw_mul_depth * f0, raw_weighted_cost * f1]`` where
+        the factors come from ``hypervolume_ref_auto_factors``. Mutates
+        ``self.config.database.hypervolume_ref`` in place; the database
+        holds a reference to the same config object, so subsequent HV
+        computations pick up the new value.
+
+        No-op when the flag is False.
+
+        Raises:
+            ValueError: When the flag is True but the seed metrics lack
+                valid ``raw_mul_depth`` / ``raw_weighted_cost``. A
+                reference program that can't be measured is a configuration
+                error (there is nothing to evolve toward), not a
+                recoverable state — falling back to the static nadir would
+                silently make HV numbers meaningless for the entire run.
+        """
+        db_cfg = self.config.database
+        if not getattr(db_cfg, "hypervolume_ref_auto", False):
+            return
+
+        depth = initial_metrics.get("raw_mul_depth")
+        cost = initial_metrics.get("raw_weighted_cost")
+        if (
+            depth is None or cost is None
+            or not isinstance(depth, (int, float))
+            or not isinstance(cost, (int, float))
+            or depth <= 0.0 or cost <= 0.0
+        ):
+            error_message = (
+                "hypervolume_ref_auto=True but the reference program did "
+                "not produce valid Pareto objectives "
+                f"(raw_mul_depth={depth!r}, raw_weighted_cost={cost!r}). "
+                "This is a configuration error: the reference must evaluate "
+                "successfully through Phase 4 (semantic equivalence) so the "
+                "HV nadir can be derived from its metrics. Either fix the "
+                "reference program, or set "
+                "database.hypervolume_ref_auto=false to use the static "
+                f"hypervolume_ref={db_cfg.hypervolume_ref}."
+            )
+            logger.error(error_message)
+            raise ValueError(error_message)
+
+        factors = list(getattr(db_cfg, "hypervolume_ref_auto_factors", []) or [])
+        if len(factors) != 2:
+            factors = [1.5, 2.0]
+        new_ref = [float(depth) * float(factors[0]), float(cost) * float(factors[1])]
+        old_ref = list(db_cfg.hypervolume_ref)
+        db_cfg.hypervolume_ref = new_ref
+        logger.info(
+            "Auto-derived hypervolume_ref=%s from reference program "
+            "(raw_mul_depth=%.4f raw_weighted_cost=%.4f, factors=%s); was %s",
+            new_ref, float(depth), float(cost), factors, old_ref,
+        )
+
     async def run(
         self,
         iterations: Optional[int] = None,
@@ -532,11 +532,9 @@ class FHEEvolve:
             2. Optionally restores from a checkpoint.
             3. Seeds island 0 with the initial program (and copies the
                seed to every other island) on a fresh run.
-            4. Optionally injects pattern-memory templates as additional
-               generation-0 individuals.
-            5. Spawns the ``ProcessParallelController`` and installs
+            4. Spawns the ``ProcessParallelController`` and installs
                SIGINT/SIGTERM handlers for graceful shutdown.
-            6. Awaits the inner loop, then writes the best program and
+            5. Awaits the inner loop, then writes the best program and
                run-level summary to disk.
 
         Async semantics:
@@ -576,7 +574,7 @@ class FHEEvolve:
 
         Calls:
             ``Evaluator.evaluate_program``, ``ProgramDatabase.add`` /
-            ``add_with_status``, ``_seed_initial_population_with_patterns``,
+            ``add_with_status``,
             ``ProcessParallelController.{start, run_evolution, stop}``,
             ``_run_evolution_with_checkpoints``, ``_save_best_program``,
             ``_save_evolution_summary``.
@@ -639,6 +637,12 @@ class FHEEvolve:
                 format_metrics_safe(initial_metrics),
             )
 
+            # If hypervolume_ref_auto=True, replace the static nadir with
+            # one scaled to the reference program's metrics. Must happen
+            # *before* any add() so the per-cell HV cache is populated
+            # against the final reference point.
+            self._maybe_derive_hypervolume_ref(initial_metrics)
+
             # Build the canonical seed Program and add it to island 0.
             # ``database.add`` (without ``add_with_status``) routes via
             # the default island-selection logic, which places the first
@@ -674,14 +678,6 @@ class FHEEvolve:
                     seed_program, iteration=start_iteration, target_island=island_idx
                 )
 
-            # Phase 3: pattern-memory pre-search seeding. If any patterns match
-            # the reference expression, their optimal_structure_template is
-            # added to the initial population as an additional generation-0
-            # program (one per matched pattern, evaluated through the normal
-            # evaluator so invalid templates are filtered out).
-            await self._seed_initial_population_with_patterns(
-                iteration=start_iteration
-            )
         else:
             logger.info(
                 f"Skipping initial expression (resuming from iteration {start_iteration} "
@@ -726,6 +722,24 @@ class FHEEvolve:
             signal.signal(signal.SIGTERM, signal_handler)
 
             self.parallel_controller.start()
+
+            # Restore adaptive controller state if we resumed from a
+            # checkpoint. Has to happen AFTER the parallel controller
+            # builds the live AdaptiveController instance — earlier
+            # versions tried to do this inside ``_load_checkpoint``
+            # (which runs before parallel_controller exists), which was
+            # silently a no-op.
+            if checkpoint_path and os.path.exists(checkpoint_path):
+                adaptive_state_path = os.path.join(
+                    checkpoint_path, "adaptive_state.json",
+                )
+                ac = getattr(self.parallel_controller, "adaptive_controller", None)
+                if os.path.exists(adaptive_state_path) and ac is not None:
+                    import json
+                    with open(adaptive_state_path, "r") as f:
+                        adaptive_data = json.load(f)
+                    ac.load_dict(adaptive_data)
+                    logger.info("Restored adaptive controller state from checkpoint")
 
             # When we just seeded iteration 0, the actual *evolution*
             # (i.e. mutation iterations) begins at 1. Without this offset
@@ -793,177 +807,6 @@ class FHEEvolve:
             # as a degenerate run.
             logger.warning("No valid programs found during evolution")
             return None
-
-    async def _seed_initial_population_with_patterns(self, iteration: int) -> None:
-        """Phase 3: seed generation-0 with pattern-template programs.
-
-        Disabled by default — activated by ``config.memory.enabled`` +
-        ``config.memory.seed_initial_population``. Templates that fail
-        evaluation (bad syntax, type errors) are silently dropped. Each
-        accepted template is added to island 0 marked with
-        ``metadata["seeded_from_pattern"] = pattern_name`` for downstream
-        analysis.
-
-        Algorithm:
-            1. Resolve memory config; bail if disabled.
-            2. Lazy-import the pattern-memory module so deployments
-               without it still work.
-            3. Load the pattern KB from disk; bail on empty or load
-               failure.
-            4. Score the initial program against every pattern via
-               keyword + regex weighted match; keep the top-k that pass
-               threshold.
-            5. For each match, validate the optimal-structure template,
-               evaluate it through the normal evaluator, and add it as a
-               new generation-0 program on island 0 with provenance
-               metadata.
-
-        Args:
-            iteration: The current iteration number (0 on a fresh run).
-                Stored on the seeded program as ``iteration_found`` so
-                later analyses can identify it as a generation-0 plant.
-
-        Returns:
-            None. Side-effect-only: programs are added to ``self.database``.
-
-        Raises:
-            Nothing — every error path is caught and converted to a
-            warning log; failed templates are silently dropped to avoid
-            killing the whole run.
-
-        Called by:
-            ``FHEEvolve.run`` (only when seeding initial population on a
-            fresh start).
-
-        Calls:
-            ``PatternKB``, ``PatternMatcher.match``,
-            ``default_validate_expression``,
-            ``Evaluator.evaluate_program``,
-            ``ProgramDatabase.add_with_status``.
-        """
-        # Memory subsystem is opt-in; both the master flag and the
-        # seeding sub-flag must be true. ``getattr`` with default ``None``
-        # tolerates older configs that lack the section entirely.
-        mem_cfg = getattr(self.config, "memory", None)
-        if not mem_cfg or not mem_cfg.enabled or not mem_cfg.seed_initial_population:
-            return
-
-        # Lazy-import: keeps the import graph small for deployments that
-        # don't compile the pattern-memory subpackage.
-        try:
-            from fhe_evolve.memory import PatternKB, PatternMatcher
-        except Exception as exc:
-            logger.warning(
-                "Pattern-memory module unavailable — skipping seeding: %s", exc
-            )
-            return
-
-        # Load the pattern knowledge-base. The KB is a JSON-on-disk file
-        # of mined patterns from prior runs; it may be missing in
-        # cold-start setups.
-        try:
-            kb = PatternKB(Path(mem_cfg.kb_path))
-        except Exception as exc:
-            logger.warning(
-                "Pattern KB load failed at seeding | path=%s err=%s",
-                mem_cfg.kb_path, exc,
-            )
-            return
-
-        if kb.is_empty():
-            # Empty KB is the common case on a brand new project — log
-            # at INFO so users know seeding *was* attempted.
-            logger.info("Pattern-memory seeding skipped (KB empty)")
-            return
-
-        # Build the matcher with config-driven weights for keyword vs
-        # regex matching, and config-driven top-k / threshold cutoffs.
-        matcher = PatternMatcher(
-            kb=kb,
-            top_k=mem_cfg.match_top_k,
-            threshold=mem_cfg.match_threshold,
-            keyword_weight=mem_cfg.match_keyword_weight,
-            regex_weight=mem_cfg.match_regex_weight,
-        )
-        matches = matcher.match(self.initial_program_code)
-        if not matches:
-            logger.info("Pattern-memory seeding | no patterns matched reference")
-            return
-
-        # Log the matched patterns with their scores so users can debug
-        # surprising seeds.
-        logger.info(
-            "Pattern-memory seeding | matches=%s",
-            ", ".join(f"{m.pattern.pattern_name}({m.score:.2f})" for m in matches),
-        )
-
-        # Default validator is fine for the seeding path — we want to
-        # filter out anything that won't even parse, regardless of what
-        # the run-level pluggable validator says.
-        from fhe_evolve.expression_validator import default_validate_expression
-
-        seeded = 0
-        for match in matches:
-            template = match.pattern.optimal_structure_template.strip()
-            if not template:
-                # Skip patterns that don't ship a concrete template.
-                continue
-            # Templates with placeholder braces (`{input}`, `{rot}`, …) are
-            # illustrative — do NOT inject them as live programs.
-            if "{" in template and "}" in template:
-                logger.info(
-                    "Skipping placeholder template for pattern %s "
-                    "(needs manual instantiation)",
-                    match.pattern.pattern_name,
-                )
-                continue
-
-            # Cheap syntax validation before paying for full evaluation.
-            valid, err = default_validate_expression(template)
-            if not valid:
-                logger.info(
-                    "Pattern template failed validation | pattern=%s err=%s",
-                    match.pattern.pattern_name, err,
-                )
-                continue
-
-            pattern_id = str(uuid.uuid4())
-            try:
-                # Evaluate through the same path as any other program so
-                # metrics are directly comparable to non-seeded ones.
-                metrics = await self.evaluator.evaluate_program(template, pattern_id)
-            except Exception as exc:
-                # Evaluator should normally trap its own exceptions, but
-                # we belt-and-brace here because seeding failure must
-                # never fail the whole run.
-                logger.warning(
-                    "Pattern template evaluation threw | pattern=%s err=%s",
-                    match.pattern.pattern_name, exc,
-                )
-                continue
-
-            # Construct the Program with provenance metadata so later
-            # analyses can attribute success back to specific patterns.
-            prog = Program(
-                id=pattern_id,
-                code=template,
-                language=self.config.language,
-                metrics=metrics,
-                iteration_found=iteration,
-                metadata={
-                    "island": 0,
-                    "seeded_from_pattern": match.pattern.pattern_name,
-                    "pattern_match_score": match.score,
-                },
-            )
-            # Pin to island 0 — seed-quality programs go to the "main"
-            # island where the bulk of evolution happens.
-            self.database.add_with_status(
-                prog, iteration=iteration, target_island=0
-            )
-            seeded += 1
-
-        logger.info("Pattern-memory seeding complete | seeded=%d", seeded)
 
     def _save_checkpoint(self, iteration: int) -> None:
         """Persist the full database + adaptive state at a given iteration.
@@ -1058,14 +901,12 @@ class FHEEvolve:
         logger.info(f"Saved checkpoint at iteration {iteration} to {checkpoint_path}")
 
     def _load_checkpoint(self, checkpoint_path: str) -> None:
-        """Restore database (and adaptive state) from a checkpoint dir.
+        """Restore the database from a checkpoint directory.
 
-        Note: the parallel controller is created *after* this method
-        runs in ``run()``, so the ``parallel_controller`` adaptive-restore
-        branch below is normally a no-op on first resume. The parallel
-        controller has its own restore path that runs once it's built.
-        We keep this branch as a defensive safety net for callers that
-        construct the parallel controller before calling resume.
+        Adaptive-controller state restore is handled separately in
+        :meth:`run` AFTER the parallel controller is built (the
+        ``AdaptiveController`` instance does not exist yet at the point
+        this method runs).
 
         Args:
             checkpoint_path: Directory previously written by
@@ -1082,26 +923,12 @@ class FHEEvolve:
             argument is provided).
 
         Calls:
-            ``ProgramDatabase.load``,
-            ``AdaptiveController.load_dict``.
+            ``ProgramDatabase.load``.
         """
         if not os.path.exists(checkpoint_path):
             raise FileNotFoundError(f"Checkpoint directory {checkpoint_path} not found")
         logger.info(f"Loading checkpoint from {checkpoint_path}")
         self.database.load(checkpoint_path)
-
-        # Restore adaptive controller state if available.
-        # Defensive guard: parallel_controller may be None at this point
-        # in the typical run() ordering — only restore if it actually
-        # exists.
-        adaptive_state_path = os.path.join(checkpoint_path, "adaptive_state.json")
-        if os.path.exists(adaptive_state_path) and hasattr(self, "parallel_controller") and self.parallel_controller.adaptive_controller:
-            import json
-            with open(adaptive_state_path, "r") as f:
-                adaptive_data = json.load(f)
-            self.parallel_controller.adaptive_controller.load_dict(adaptive_data)
-            logger.info("Restored adaptive controller state from checkpoint")
-
         logger.info(f"Checkpoint loaded (iteration {self.database.last_iteration})")
 
     async def _run_evolution_with_checkpoints(

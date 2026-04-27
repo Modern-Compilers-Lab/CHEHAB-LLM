@@ -83,8 +83,7 @@ What goes into the prompt and where it comes from
   the current expression. Adds regime-specific extras (per-metric delta and
   cell flag for exploit; op-count diff and cross-cell context for explore).
 * **Guidance section** — composed bottom-up from: caller ``guidance_section``
-  + ``meta_hints`` (post-stagnation hints) + ``applicable_patterns`` (rendered
-  cross-benchmark pattern memory matches) + crossover guidance suffix.
+  + ``meta_hints`` (post-stagnation hints) + crossover guidance suffix.
 * **Mode context** — caller-supplied prelude string drawn from
   ``mode_context_exploit.txt`` / ``mode_context_explore.txt``; plumbed
   through unchanged.
@@ -96,10 +95,15 @@ Mode-aware slot table
 =====================
 
 ``PromptConfig.mode_slot_counts`` controls how many of each slot type are
-shown for each named mode. Defaults::
+shown for each named mode. Real defaults (see
+:class:`fhe_evolve.config.PromptConfig`)::
 
-    exploit  : top=5  diverse=1  inspirations=2  failed=3
-    explore  : top=2  diverse=3  inspirations=4  failed=1
+    exploit  : top=2  diverse=0  inspirations=0  failed=3
+    explore  : top=0  diverse=1  inspirations=1  failed=1
+
+Hard cap of 3 full code blocks per prompt (parent + 2 others) — the
+``failed`` count drives the truncated-code section, which does NOT count
+toward the full-code cap (each failure is hard-capped at ~800 chars).
 
 Crossover overrides on top of the base mode:
 
@@ -925,85 +929,6 @@ def _cross_cell_descriptor(
     return "Cross-cell donor (" + ", ".join(diffs) + ")"
 
 
-def format_applicable_patterns(matches) -> str:
-    """Render a list of :class:`PatternMatch` objects as a prompt section.
-
-    Cross-benchmark "memory" patterns are reusable VecLang transforms
-    extracted from previous successful runs by the pattern-memory
-    subsystem. When the worker classifies the current parent and finds
-    matching patterns it passes the matches here; this function turns
-    them into a Markdown block that gets concatenated into the prompt's
-    ``guidance_section``. Each rendered pattern carries:
-
-    * its ``pattern_name`` and a relevance score,
-    * a free-form ``description``,
-    * positive/negative applicability conditions,
-    * an optional VecLang ``optimal_structure_template`` shown in a
-      fenced code block (template, not a literal copy target),
-    * a reference benchmark + score when available.
-
-    Placed at module scope (not on PromptSampler) so the process-parallel
-    worker can call it without instantiating the sampler. Returns an empty
-    string when ``matches`` is empty so callers can pass the output to
-    ``build_prompt(applicable_patterns=...)`` unconditionally.
-
-    Args:
-        matches: Iterable of :class:`PatternMatch` objects (each has a
-            ``.pattern`` attribute and a ``.score`` float). Type left
-            unannotated to avoid a circular import on the pattern-memory
-            module.
-
-    Returns:
-        Markdown section starting with ``## Applicable patterns ...`` or
-        ``""``.
-
-    Called by:
-        * :class:`fhe_evolve.process_parallel.ParallelController` —
-          ``applicable_patterns_text = format_applicable_patterns(matches)``
-          right before each iteration's prompt build.
-        * Tests in ``tests/test_pattern_memory.py``.
-    """
-    if not matches:
-        return ""
-    lines = ["## Applicable patterns (from cross-benchmark memory)"]
-    for match in matches:
-        # ``match`` is a PatternMatch dataclass (defined in
-        # fhe_evolve.memory.*); pulling .pattern + .score directly so we
-        # don't need to import the type here.
-        pat = match.pattern
-        header = f"### Pattern: `{pat.pattern_name}` (relevance={match.score:.2f})"
-        lines.append("")
-        lines.append(header)
-        if pat.description:
-            lines.append(pat.description.strip())
-        # Positive applicability: the *guard* the LLM should check before
-        # using the pattern. Phrased as a precondition.
-        if pat.applies_when:
-            lines.append(f"- Applies when: {pat.applies_when.strip()}")
-        # Negative applicability: explicit non-conditions to avoid
-        # over-application — patterns that look right but break in some
-        # regime.
-        if pat.does_not_apply_when:
-            lines.append(f"- Does NOT apply when: {pat.does_not_apply_when.strip()}")
-        if pat.optimal_structure_template:
-            # Hard-coded "veclang" fence: pattern memory currently only
-            # covers VecLang. If a non-VecLang language is ever added
-            # this hard-code should move into the caller.
-            lines.append("")
-            lines.append("Optimal structure template:")
-            lines.append("```veclang")
-            lines.append(pat.optimal_structure_template.strip())
-            lines.append("```")
-        if pat.example_benchmark:
-            example_line = f"- Reference: {pat.example_benchmark}"
-            if pat.example_score is not None:
-                example_line += f" (score={pat.example_score:.2f})"
-            lines.append(example_line)
-    # ``strip()`` shaves any trailing blank from the last pattern's
-    # spacing so the section interpolates cleanly.
-    return "\n".join(lines).strip()
-
-
 class PromptSampler:
     """Builds the ``{system, user}`` prompt pairs for one evolution iteration.
 
@@ -1295,9 +1220,9 @@ class PromptSampler:
            ``self.user_template_override`` override (in that order).
         5. **Format individual slots** — see numbered subsections in
            the implementation comments.
-        6. **Inject memory hints.** ``evaluation_feedback`` appends to
-           ``improvement_areas``; ``meta_hints`` and
-           ``applicable_patterns`` append to ``guidance_section``.
+        6. **Inject feedback / hints.** ``evaluation_feedback`` appends
+           to ``improvement_areas``; ``meta_hints`` appends to
+           ``guidance_section``.
         7. **Build crossover blocks** when ``is_crossover`` —
            regime-specific partner panel + guidance suffix.
         8. **Render** the user template via ``str.format`` with all the
@@ -1355,8 +1280,6 @@ class PromptSampler:
                   (appended to ``improvement_areas``).
                 * ``meta_hints``: stagnation/meta-guidance LLM output
                   (appended to ``guidance_section``).
-                * ``applicable_patterns``: pre-rendered cross-benchmark
-                  patterns (also appended to ``guidance_section``).
                 * ``failed_children``: list of recent failed mutations.
 
                 Anything else falls through into the user template's
@@ -1391,19 +1314,34 @@ class PromptSampler:
         slot_counts = self._slot_counts_for_mode(mode)
 
         # ----- (1) Crossover overrides on slot truncation -------------------
-        # The second parent is already in the prompt, so the inspiration
-        # budget shrinks; the other knobs depend on the regime. We copy
-        # the dict before mutating so we don't tamper with
+        # Hard cap: at most 3 full code blocks per prompt. In single-parent
+        # mode that's parent + 2 elite/diverse/inspiration codes. In
+        # crossover mode the partner panel is the +1, so the slot budget
+        # for top/diverse/inspirations must shrink by one to keep the
+        # cap. ``failed`` is the truncated section and doesn't count.
+        # We copy the dict before mutating so we don't tamper with
         # ``config.mode_slot_counts`` (which is shared across iterations).
         if is_crossover and slot_counts is not None:
             slot_counts = dict(slot_counts)
-            slot_counts["inspirations"] = min(slot_counts["inspirations"], 2)
             if mode == "explore":
-                # Explore-crossover: diversity reference and failure
-                # context both get suppressed — focus is synthesis, and
-                # the partner already provides structural variety.
+                # Explore-crossover: synthesis from {P1, P2}. Suppress
+                # diverse + failed (P2 already provides structural
+                # variety, no avoidance signal needed). Suppress
+                # inspirations entirely — total full codes = parent +
+                # partner = 2 (room for the partner block stays under
+                # the 3-code cap).
+                slot_counts["top"] = 0
                 slot_counts["diverse"] = 0
+                slot_counts["inspirations"] = 0
                 slot_counts["failed"] = 0
+            else:
+                # Exploit-crossover: parent + partner + 1 top elite = 3
+                # full codes. ``diverse`` / ``inspirations`` are
+                # suppressed; ``failed`` (truncated) is preserved as
+                # avoidance signal.
+                slot_counts["top"] = min(slot_counts["top"], 1)
+                slot_counts["diverse"] = 0
+                slot_counts["inspirations"] = 0
 
         # ----- (2) Truncate inspirations; keep top_programs full -----------
         # ``top_programs`` is left untruncated here because the
@@ -1519,7 +1457,7 @@ class PromptSampler:
         # mode_context_exploit.txt / mode_context_explore.txt or
         # caller-rendered for break-basin).
         # ``guidance_section`` collects strategy hints; we'll keep
-        # appending to it below (meta hints, patterns, crossover guidance).
+        # appending to it below (meta hints, then crossover guidance).
         mode_context = str(kwargs.pop("mode_context", ""))
         guidance_section = str(kwargs.pop("guidance_section", ""))
 
@@ -1531,16 +1469,6 @@ class PromptSampler:
         # detected); it's appended to guidance_section.
         evaluation_feedback = str(kwargs.pop("evaluation_feedback", ""))
         meta_hints = str(kwargs.pop("meta_hints", ""))
-
-        # ----- (6b) Pattern-memory hints -----------------------------------
-        # Phase 3: pattern-memory-driven hints. ``applicable_patterns`` is a
-        # pre-rendered string produced by the main loop via
-        # :func:`format_applicable_patterns` (no-op when memory is disabled or
-        # no matches). We attach it to the guidance section so it sits next to
-        # other strategy hints rather than in the evolution history. Doing
-        # the rendering caller-side keeps the heavy pattern-match logic out
-        # of the per-iteration hot path of the worker.
-        applicable_patterns = str(kwargs.pop("applicable_patterns", ""))
 
         # ----- (6c) Failed children slot -----------------------------------
         # 3c: failed-children slot. The caller (process_parallel) supplies
@@ -1566,14 +1494,6 @@ class PromptSampler:
         # hints are typically a paragraph, not a structured block).
         if meta_hints:
             guidance_section = (guidance_section + "\n" + meta_hints).strip() if guidance_section else meta_hints
-
-        # applicable_patterns is a multi-block markdown section, so use
-        # a paragraph break instead of a single newline.
-        if applicable_patterns:
-            guidance_section = (
-                (guidance_section + "\n\n" + applicable_patterns).strip()
-                if guidance_section else applicable_patterns
-            )
 
         # ----- (7) Crossover-specific blocks ------------------------------
         # Crossover-specific content: a P2 section + regime-specific
@@ -1697,8 +1617,36 @@ class PromptSampler:
         # "non-dominated" / "dominated" meaningful relative to P1.
         comparison = [parent_metrics, partner_metrics]
         partner_block = _format_metrics_block(partner_metrics, comparison)
+        # Provenance line: tell the LLM *why* P2 is here. Without this,
+        # the model treats both regimes' partner identically and may
+        # default to template-matching the closer parent.
+        if regime == "explore":
+            provenance = (
+                "_Parent 2 was imported from a structurally distant island "
+                "(cross-island crossover) — treat it as foreign genetic "
+                "material, not a sibling._"
+            )
+        else:
+            provenance = (
+                "_Parent 2 is a high-quality sibling sampled from the same "
+                "island (exploit crossover) — both parents are good "
+                "neighbours of the current basin._"
+            )
+        # Crossover-context prelude: overrides the single-parent framing
+        # that mode_context_{exploit,explore}.txt sits at the top of the
+        # user prompt with. Two parents are in play; say so explicitly.
+        crossover_prelude = (
+            "## Crossover context\n"
+            "This task has TWO parents. The mode_context block above is "
+            "written in single-parent terms — read it as describing the "
+            "evolutionary regime, not the input cardinality."
+        )
         lines: List[str] = [
+            crossover_prelude,
+            "",
             "## Crossover Partner (Parent 2)",
+            "",
+            provenance,
             "",
             partner_block,
             f"```{language}",
@@ -1723,7 +1671,8 @@ class PromptSampler:
             # template-matching the closer parent.
             guidance_suffix = (
                 "Synthesise a novel structure from these two approaches. "
-                "Preserve neither parent's structure. Avoid the basin shown above."
+                "Preserve neither parent's structure. Avoid the basin shown above. "
+                "This is a synthesis of two parents, not a mutation of one."
             )
         else:  # exploit (default)
             # Exploit-crossover: precise per-metric delta + one-line
@@ -1739,10 +1688,23 @@ class PromptSampler:
                 lines.append("")
                 lines.append(cell_flag)
             # Conservative-merge framing: keep what works on both sides.
-            guidance_suffix = (
-                "Combine the best features of both parents. "
-                "Stay structurally conservative."
-            )
+            # When the cell flag fires, parents straddle a structural
+            # boundary — soften the "stay conservative" line so the LLM
+            # is allowed to bridge that boundary.
+            if cell_flag:
+                guidance_suffix = (
+                    "Combine the best features of both parents. "
+                    "The cell flag above indicates the parents straddle a "
+                    "structural boundary — you may bridge that boundary "
+                    "rather than staying strictly inside either parent's region. "
+                    "This is a synthesis of two parents, not a mutation of one."
+                )
+            else:
+                guidance_suffix = (
+                    "Combine the best features of both parents. "
+                    "Stay structurally conservative. "
+                    "This is a synthesis of two parents, not a mutation of one."
+                )
 
         return "\n".join(lines), guidance_suffix
 
@@ -2107,30 +2069,32 @@ class PromptSampler:
                     performance_parts.append(f"{name}: {value}")
             performance_str = ", ".join(performance_parts)
 
-            # Verdict computation: compare each numeric metric of the
-            # attempt to the attempt's own snapshot of its parent. NOTE:
-            # the comparison direction here is unusual — `pv > pp` flags
-            # "improved" because the metrics that get compared this way
-            # are the *normalised* (higher-is-better) ones, not the raw
-            # Pareto objectives. The vs-previous summary in
-            # ``_objective_comparison_against_previous`` uses the
-            # opposite direction because it operates on raw_*  values
-            # where lower is better.
+            # Verdict computation: compare the two Pareto objectives
+            # (``raw_mul_depth``, ``raw_weighted_cost``) — both
+            # MINIMISED, so ``attempt_value < parent_value`` means
+            # the attempt improved on that axis. We restrict the
+            # comparison to the Pareto objectives because they are
+            # the only metrics with a well-defined optimisation
+            # direction at this layer (other fields are diagnostic
+            # or scale-dependent).
             parent_metrics = program.get("metadata", {}).get("parent_metrics", {})
             outcome = self.template_manager.get_fragment("attempt_mixed_metrics")
 
             program_metrics = program.get("metrics", {})
-            improved_flags = []
-            regressed_flags = []
-            for m in program_metrics:
-                pv = program_metrics.get(m, 0)
-                pp = parent_metrics.get(m, 0)
-                if isinstance(pv, (int, float)) and isinstance(pp, (int, float)):
-                    improved_flags.append(pv > pp)
-                    regressed_flags.append(pv < pp)
+            improved_flags: List[bool] = []
+            regressed_flags: List[bool] = []
+            for key in _PARETO_OBJECTIVES:
+                pv = program_metrics.get(key)
+                pp = parent_metrics.get(key)
+                if not (isinstance(pv, (int, float)) and isinstance(pp, (int, float))):
+                    continue
+                # Lower-is-better: attempt < parent ⇒ improved.
+                improved_flags.append(pv < pp)
+                regressed_flags.append(pv > pp)
 
             # All-improved / all-regressed are the unambiguous verdicts;
-            # anything mixed falls back to the default "mixed" fragment.
+            # anything mixed (incl. one-axis-improved-one-axis-regressed)
+            # falls back to the default "mixed" fragment.
             if improved_flags and all(improved_flags):
                 outcome = self.template_manager.get_fragment("attempt_all_metrics_improved")
             elif regressed_flags and all(regressed_flags):

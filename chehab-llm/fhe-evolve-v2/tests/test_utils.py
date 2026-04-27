@@ -118,10 +118,7 @@ def get_integration_config(port: int = DEFAULT_PORT) -> Config:
     config.database.in_memory = True
     config.evaluator.parallel_evaluations = 2
     config.evaluator.timeout = 10  # Short timeout for CI
-    
-    # Disable cascade evaluation to avoid warnings in simple test evaluators
-    config.evaluator.cascade_evaluation = False
-    
+
     # Set long timeout with no retries for integration tests
     config.llm.retries = 0  # No retries to fail fast
     config.llm.timeout = 120  # Long timeout to allow model to respond

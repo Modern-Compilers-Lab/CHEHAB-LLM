@@ -150,6 +150,16 @@ ERROR_CATEGORY_NOISE = "noise"
 # ---------------------------------------------------------------------------
 SKIP_COMPILER = os.environ.get("VECLANG_SKIP_COMPILER", "0") == "1"
 
+# Surface the mode at module load so log files always carry the answer.
+# When SKIP_COMPILER is on, ``execution_time_ms`` / ``remaining_noise_budget``
+# are absent from the success result and the ``time_score`` term in
+# parent selection collapses to 1.0 (i.e. time drops out of the ranking).
+logger.info(
+    "VecLang evaluator mode | SKIP_COMPILER=%s (time metrics %s)",
+    SKIP_COMPILER,
+    "DISABLED — set VECLANG_SKIP_COMPILER=0 to re-enable" if SKIP_COMPILER else "enabled",
+)
+
 # ---------------------------------------------------------------------------
 # Reference expression (loaded once)
 #

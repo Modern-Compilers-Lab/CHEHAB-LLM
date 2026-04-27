@@ -83,6 +83,12 @@ llm:
     fail_open: false             # If true, retry without tools on failure
     syntax_tool_enabled: true    # verify_syntax: parse + type-check + variable safety
     random_semantics_tool_enabled: true  # verify_random_semantics: randomized equivalence testing
+    # Tools are reserved for low-fanout iterations: when the adaptive
+    # controller asks for n_candidates > max_n_for_tools the worker
+    # drops the ``tools`` parameter and uses the batched ``n=N`` API
+    # path instead. Cost saving on the explore wing (high fanout).
+    # Post-generation validation (parser + evaluator) still runs.
+    max_n_for_tools: 2           # tools for N≤2; N=3,4 use batched n=N without tools
     # Random-semantics tool: substitutes random integers into both
     # parent and child expressions and checks numerical equivalence.
     random_semantics:
@@ -133,8 +139,6 @@ prompt:
   max_artifact_bytes: 32768
   # Strip secrets / absolute paths from artifacts before insertion.
   artifact_security_filter: true
-  # Legacy threshold retained for backwards-compat (informational tag).
-  code_length_threshold: 10000
   # When parent expression exceeds this many chars, the prompt nudges
   # the LLM toward simplification.  ``null`` disables.
   suggest_simplification_after_chars: 10000
@@ -175,13 +179,8 @@ database:
   # Bins per dimension for archive discretisation.  Single int = same
   # bins for every dim; can also be a per-dimension dict.
   feature_bins: 10
-  # Fraction of selections drawn at random (full exploration tier).
-  exploration_ratio: 0.3
-  # Fraction drawn from current top-performers within an island
-  # (intermediate exploitation tier).
-  exploitation_ratio: 0.4
-  # Fraction drawn from elite archive cells (strong exploitation).
-  # The three ratios should sum to ~1.0 in practice.
+  # Fraction of inspirations drawn from elite archive cells inside
+  # _sample_inspirations (parent selection itself is alpha-driven only).
   elite_selection_ratio: 0.3
   # Generations between island migration events.  Lower = more
   # cross-pollination; higher = more independent evolution.
@@ -193,13 +192,20 @@ database:
   # Filesystem path for persistent SQLite storage.  ``null`` = in-memory
   # only (faster but no checkpoint resume).
   db_path: null
-  # Whether to record every LLM prompt/response to disk.  Disable for
-  # cheap runs to save GiB.
-  log_prompts: false
+  # Whether to record every LLM prompt/response to disk.  Default ON in
+  # this config so prompts survive in checkpoints — flip to false to save
+  # disk on production runs that don't need post-mortem inspection.
+  log_prompts: true
   # Whether the checkpoint loop garbage-collects old artifacts.
   cleanup_old_artifacts: true
   # Days an artifact survives before becoming GC-eligible.
   artifact_retention_days: 7
+  # Auto-derive the hypervolume reference (nadir) from the seed program
+  # at startup as ``[raw_mul_depth*factors[0], raw_weighted_cost*factors[1]]``.
+  # Keeps HV numbers comparable across benchmarks with different cost
+  # ranges instead of using the static ``[20, 100000]`` default.
+  hypervolume_ref_auto: true
+  hypervolume_ref_auto_factors: [1.5, 2.0]
 
 # ----------------------------------------------------------------------
 # Evaluator configuration — resource budgets for program scoring
@@ -210,14 +216,6 @@ evaluator:
   # Per-program evaluation timeout in seconds.  300s = 5 min ceiling
   # before a program is marked failed.
   timeout: 300
-  # Number of cascade stages (cheap-first pipeline).  Currently always
-  # 1 stage in v2; reserved for future cascade re-introduction.
-  cascade_stages: 1
-  # Optional total evaluation budget (e.g. wall-clock seconds).
-  # ``null`` = unlimited.
-  evaluation_budget: null
-  # Reserved — not used; feedback comes from adaptive.reflection.
-  llm_feedback: false
 
 # ----------------------------------------------------------------------
 # Adaptive evolution (AdaEvolve + ShinkaEvolve mechanisms)
@@ -253,9 +251,17 @@ adaptive:
   # When enabled, programs that have already produced many offspring
   # are down-weighted in parent selection to prevent dominance.
   offspring_penalty_enabled: true
-  # Quality-softmax sharpness coefficient: effective beta = beta_base * alpha,
-  # so exploit-leaning islands sharpen the preference for high-HV programs.
-  beta_base: 0.5
+  # Quality / time sharpness — independent bases.
+  #
+  #   β_q    = beta_q_base    * alpha   — quality softmax (IQR-normalised)
+  #   β_time = beta_time_base * alpha   — log-time penalty (raw deviation)
+  #
+  # The two terms operate on different magnitudes; tune each independently
+  # rather than sharing a single ``beta_base`` knob. Defaults are equal
+  # here so the initial behaviour matches a symmetric calibration; lower
+  # ``beta_time_base`` to soften runtime preference.
+  beta_q_base: 0.5
+  beta_time_base: 0.5
   # Per-iteration N-candidate ceiling: N = round(1 + (1 - alpha) * (n_candidates_max - 1)).
   # Exploit collapses to N=1; explore fans out to up to n_candidates_max children.
   n_candidates_max: 4
@@ -265,18 +271,60 @@ adaptive:
   reflection_min_delta: 0.5       # Only reflect on improvements > this threshold
   reflection_max_per_window: 10   # Rate limit per meta_pattern_window
 
+  # --- Stagnation diagnosis (Phase 2) — gated off by default ---
+  # When enabled, an island that goes stagnation_threshold iterations
+  # without an MOQD improvement triggers a metrics-only LLM diagnosis call;
+  # the response opens a break_basin_window during which the prompt hides
+  # the parent and uses a structurally distant donor. After the window
+  # closes, stagnation_diagnosis_cooldown iterations must pass before
+  # another diagnosis can fire.
+  stagnation_diagnosis_enabled: true
+  stagnation_threshold: 30
+  break_basin_window: 20
+  stagnation_diagnosis_cooldown: 40
+  stagnation_diagnosis_timeout: 30.0
+  stagnation_diagnosis_max_tokens: 600
+  # Window sizes for the metrics-only diagnosis prompt context.
+  stagnation_top_archive_window: 20    # top-K archive members folded into op stats
+  stagnation_mutation_window: 20       # recent (parent_ops, child_ops, dMOQD) triples shown
+  stagnation_trajectory_window: 30     # best-score trajectory points shown
+
+  # --- Crossover probability (independent of alpha) ---
+  # Sigmoid combination of three signals — see AdaptiveConfig docstring:
+  #   p_cross = sigmoid(w1*(1 - D_k) + w2*delta_norm + w3*plateau_norm - bias)
+  # ``D_k`` is the raw internal-island diversity in [0, 1] (low pushes
+  # toward crossover); ``delta_norm = delta_k / (delta_max + eps)`` is the
+  # self-calibrated inter-island divergence (high pushes toward crossover);
+  # ``plateau_norm`` is the normalised iters-since-improvement plateau.
+  #
+  # ``p_crossover_bias=3.3`` is calibrated against a neutral state with
+  # the raw D_k signal: D_k≈0.3, delta_norm≈0.6, plateau_norm≈0.5
+  # ⇒ unbiased arg ≈ 1.55; targeting neutral p_cross ≈ 0.15 gives
+  # bias ≈ 3.3. Lower the bias to make crossover more likely at neutral;
+  # raise it to keep single-parent the default longer.
+  plateau_threshold: 30           # iters before plateau signal saturates
+  p_crossover_w1: 1.0             # weight: internal diversity term
+  p_crossover_w2: 1.0             # weight: inter-island divergence term
+  p_crossover_w3: 0.5             # weight: plateau term
+  p_crossover_bias: 3.3           # sigmoid offset (neutral p_cross ≈ 0.15)
+  # Donor reward discount used by crossover_explore. Updates a separate
+  # R_donor accumulator on the donor island's IslandState; never touches
+  # the donor's UCB R_t / V_t / n_k.
+  gamma_donor: 0.3
+
 # ----------------------------------------------------------------------
 # Evolution trace — structured per-iteration JSONL log for analysis
 # ----------------------------------------------------------------------
 evolution_trace:
-  # Master switch.  Disable to skip writing any trace records.
-  enabled: false
+  # Master switch. Default ON so post-hoc analysis / RL replay always
+  # has a trace; flip to false on cheap runs that don't need one.
+  enabled: true
   # Output format; only "jsonl" is currently supported.
   format: "jsonl"
   # File path for the trace stream.  ``null`` = derive from log_dir.
   output_path: null
   # When true, embed full parent + child VecLang expressions in each
-  # record (significantly larger files; useful for replay / debugging).
+  # record (larger files but enables replay/debugging). Default ON.
   include_code: true
   # When true, embed the full LLM prompt that produced each child.
   include_prompts: false
@@ -285,3 +333,4 @@ evolution_trace:
   buffer_size: 100
   # When true, gzip the resulting file.
   compress: false
+

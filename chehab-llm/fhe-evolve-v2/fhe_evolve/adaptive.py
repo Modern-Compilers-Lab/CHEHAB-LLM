@@ -61,6 +61,12 @@ import random
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
+# Composite structural distance over (op-count cosine, expression depth,
+# rotation share). Used by the crossover-related signal helpers below
+# to score island diversity / inter-island divergence / donor distance.
+from fhe_evolve.utils.metrics_utils import structural_signature_distance
+from fhe_evolve.utils.moqd import relative_moqd_delta
+
 logger = logging.getLogger(__name__)
 
 
@@ -170,7 +176,20 @@ class AdaptiveConfig:
     offspring_penalty_enabled: bool = True
 
     # Quality / N-candidates coupling — see class docstring above.
-    beta_base: float = 0.5
+    #
+    # Effective sharpness coefficients are α-scaled:
+    #   β_q    = beta_q_base    · α      (quality softmax)
+    #   β_time = beta_time_base · α      (log-time penalty)
+    #
+    # The two terms operate on different magnitudes and therefore need
+    # independent bases. β_q multiplies an IQR-normalized fitness
+    # deviation ``(s − q_med) / q_spread`` whose typical range is
+    # ``[-2.5, 2.5]``; β_time multiplies a raw log-time deviation
+    # ``log(t) - median_log`` whose magnitude depends on the timing
+    # distribution. The two bases are tuned independently — adjust each
+    # to its own selection pressure rather than sharing a global knob.
+    beta_q_base: float = 0.5
+    beta_time_base: float = 0.5
     n_candidates_max: int = 4
 
     # Phase 2: stagnation diagnosis + break-basin mutation mode
@@ -178,6 +197,31 @@ class AdaptiveConfig:
     stagnation_threshold: int = 30       # iters with no improvement -> trigger
     break_basin_window: int = 20          # iters of break_basin mutation mode per trigger
     stagnation_diagnosis_cooldown: int = 40  # iters after break_basin before re-trigger
+
+    # Crossover probability signal (independent of alpha).
+    # Drives ``compute_p_crossover`` which combines three sources:
+    #   1. internal-island diversity D_k (raw, in [0,1]; low → crossover)
+    #   2. inter-island divergence   Δ_norm = Δ_k / (Δ_max + ε)  (high → crossover)
+    #   3. single-parent plateau     plateau_norm  (long → crossover)
+    # Final p_cross = sigmoid(w1*(1-D_k) + w2*Δ_norm + w3*plateau_norm - bias).
+    #
+    # ``p_crossover_bias`` is calibrated against a representative neutral
+    # state on the *raw D_k* signal (since D_k is no longer divided by a
+    # global D_max). At a typical neutral mid-run state:
+    #   D_k ≈ 0.3   → (1 - D_k) ≈ 0.7
+    #   Δ_norm ≈ 0.6  (self-calibrated, moderate divergence)
+    #   plateau_norm ≈ 0.5
+    # the unbiased argument is w1*0.7 + w2*0.6 + w3*0.5 = 1.0 + 0.6 + 0.25 = 1.55.
+    # Targeting p_cross ≈ 0.15 at neutral (sigmoid arg ≈ ln(0.15/0.85) ≈ -1.74)
+    # gives bias ≈ 1.55 + 1.74 ≈ 3.3.
+    plateau_threshold: int = 30           # iters before plateau signal saturates
+    p_crossover_w1: float = 1.0           # weight: internal diversity
+    p_crossover_w2: float = 1.0           # weight: inter-island divergence
+    p_crossover_w3: float = 0.5           # weight: plateau
+    p_crossover_bias: float = 3.3         # sigmoid offset (see docstring above)
+    # Donor reward discount. Only applied to the donor island's
+    # ``R_donor`` accumulator; never affects UCB.
+    gamma_donor: float = 0.3
 
 
 @dataclass
@@ -203,9 +247,11 @@ class IslandState:
         n_k: Raw (un-decayed) visit count. Used by the UCB1 exploration
             term ``sqrt(ln(N) / n_k)`` because that bound assumes
             integer pulls.
-        last_i_t: Most recently computed ``I_t`` for this island; cached
-            so ``compute_adaptive_temperature`` and ``compute_alpha`` do
-            not have to re-derive it.
+        (Note: a ``last_i_t`` cache field used to live here. It was
+        deleted because every downstream consumer
+        (``compute_adaptive_temperature``, ``compute_alpha``) recomputes
+        from ``g_t`` directly via :meth:`compute_exploration_intensity`.
+        The cache was effectively write-only.)
         iterations_since_improvement: Counter incremented every
             completed iteration on this island, reset to 0 when a child
             from this island grows the global hypervolume
@@ -233,9 +279,6 @@ class IslandState:
     V_t: float = 0.0  # Decayed visit count
     n_k: int = 0  # Raw visit count
 
-    # Exploration intensity (computed, not stored permanently)
-    last_i_t: float = 0.5
-
     # Phase 2: stagnation tracking (HV-based after PR 2).
     # - iterations_since_improvement: incremented every completed iteration on
     #   this island, reset when a child from this island grows the global
@@ -253,6 +296,40 @@ class IslandState:
     break_basin_remaining: int = 0
     diagnosis_cooldown: int = 0
     active_diagnosis: Optional[Dict[str, Any]] = None
+
+    # Donor accounting for crossover_explore. ``R_donor`` is a decayed
+    # reward stream of children produced *via* this island as a donor
+    # (their P2 came from here); ``n_donor`` counts donations decayed by
+    # the same ``rho`` so ``donor_quality = R_donor / (n_donor + 1)``
+    # remains a stable EMA ratio rather than collapsing toward zero on
+    # long runs. Both feed ``select_donor_island``'s scoring but are
+    # intentionally NEVER mixed into the UCB ``R_t/V_t/n_k`` of this
+    # island — donating genetic material is not the same as being chosen
+    # for mutation.
+    R_donor: float = 0.0
+    n_donor: float = 0.0
+
+    # ----- Crossover-signal caches -----
+    # ``D_k`` (mean pairwise structural distance among correct programs
+    # on this island) and ``Δ_k`` (max structural distance from this
+    # island's best to any other island's best) are pure functions of
+    # database state. Recomputing them every iteration is wasteful: the
+    # island's population only changes on accepted inserts, and the
+    # island's best only changes on Pareto-improving inserts. We cache
+    # the values and invalidate via dirty flags set by the database.
+    #
+    # ``_d_k_program_ids`` is the frozen set of program ids that were
+    # present when the cached ``D_k`` was computed. A defensive guard:
+    # if the dirty flag was somehow missed but the population diverged,
+    # we still recompute. ``Δ_k`` is invalidated whenever this island's
+    # best changes OR when any *other* island's best changes (handled
+    # via the controller-level Δ_max dirty flag, which sets every
+    # island's Δ_k dirty bit on best-change events).
+    _d_k_cache: float = 0.0
+    _d_k_dirty: bool = True
+    _d_k_program_ids: Optional[frozenset] = None
+    _delta_k_cache: float = 0.0
+    _delta_k_dirty: bool = True
 
 
 class AdaptiveController:
@@ -292,11 +369,6 @@ class AdaptiveController:
             ``select_island`` call.
         _recent_improvements: Bounded ring of successful mutations
             for meta-guidance.
-        _meta_hints: Cached hints (currently only repopulated on
-            checkpoint restore — live hints flow through
-            ``get_meta_hints``).
-        _last_meta_iteration: Reserved for periodic meta-window logic
-            (currently unused beyond serialisation parity).
         _offspring_count: ``program_id -> n_children`` for the
             ShinkaEvolve novelty penalty.
     """
@@ -329,13 +401,43 @@ class AdaptiveController:
         # meta_pattern_window) so we always have at least one full window
         # of history available even mid-trim.
         self._recent_improvements: List[Dict[str, Any]] = []
-        self._meta_hints: List[str] = []
-        self._last_meta_iteration: int = 0
 
-        # Offspring tracking (ShinkaEvolve Idea 1)
-        # Both parent and crossover-partner get credited per child so the
-        # diversity penalty applies symmetrically. See update_state.
-        self._offspring_count: Dict[str, int] = {}
+        # Offspring tracking (ShinkaEvolve Idea 1) — *per island*.
+        # ``self._offspring_count_per_island[k][program_id]`` is the number
+        # of children that ``program_id`` has produced *while living on
+        # island k*. Both the primary parent (P1, on the iteration's
+        # receiving island) AND the crossover partner (P2, on its own
+        # home island — same as P1 for ``crossover_exploit``, the donor
+        # island for ``crossover_explore``) are credited in their
+        # respective island's dict.
+        # The penalty is therefore scoped: a parent that has been
+        # over-reproduced on island 0 is NOT down-weighted when the same
+        # program is sampled on a different island (post-migration with
+        # a fresh id, or via crossover_explore donation). Counters are
+        # never decayed or trimmed.
+        self._offspring_count_per_island: List[Dict[str, int]] = [
+            {} for _ in range(num_islands)
+        ]
+
+        # Optional database backref. Set by ``ProcessParallelController``
+        # right after it constructs the controller (the database wires
+        # itself onto ``self.adaptive_controller`` and we mirror the link
+        # the other way). Required by ``compute_p_crossover`` and
+        # ``select_donor_island`` because they need population stats; left
+        # as ``None`` for stand-alone use (tests construct the controller
+        # without a database, in which case p_crossover falls back to a
+        # neutral default). Type kept as ``Any`` to avoid a circular
+        # import with :mod:`fhe_evolve.database`.
+        self.database: Any = None
+
+        # ``Δ_max`` is the maximum pairwise structural distance between
+        # any two islands' bests. Used as the denominator for
+        # ``delta_norm`` (and ``dist_norm`` in ``select_donor_island``).
+        # Pure function of every island's tracked best — cache it and
+        # invalidate when ANY island's best changes. The dirty flag is
+        # set by ``database._update_island_best_program``.
+        self._delta_max_cache: float = 0.0
+        self._delta_max_dirty: bool = True
 
         logger.info(
             "AdaptiveController initialized | islands=%d rho=%.3f i_range=[%.2f, %.2f] ucb_c=%.3f",
@@ -349,8 +451,9 @@ class AdaptiveController:
     def compute_exploration_intensity(self, island_idx: int) -> float:
         """Compute the exploration intensity ``I_t`` for an island.
 
-        Implements AdaEvolve Eq. 3:
-            ``I_t = I_min + (I_max - I_min) / (1 + sqrt(G_{t-1} + eps))``
+        Formula:
+            ``I_t = I_min + (I_max - I_min) / (1 + sqrt(G_t + eps))``
+            ``alpha = 1 - normalize(I_t)``  (computed by :meth:`compute_alpha`)
 
         Heuristic:
             High ``g_t`` (productive island) -> small denominator
@@ -364,12 +467,6 @@ class AdaptiveController:
 
         Returns:
             ``I_t`` in ``[i_min, i_max]``.
-
-        Side effects:
-            Caches the computed value in
-            ``self.islands[island_idx].last_i_t`` so downstream callers
-            (``compute_adaptive_temperature``, ``compute_alpha``) do not
-            recompute it.
 
         Called by:
             ``ProcessParallelController`` indirectly via
@@ -387,10 +484,7 @@ class AdaptiveController:
         # would be exactly 1 there and any rounding noise could push it
         # below 1, mildly inflating I_t.
         denominator = 1.0 + math.sqrt(g + cfg.epsilon)
-        i_t = cfg.i_min + (cfg.i_max - cfg.i_min) / denominator
-
-        state.last_i_t = i_t
-        return i_t
+        return cfg.i_min + (cfg.i_max - cfg.i_min) / denominator
 
     def compute_adaptive_temperature(self, island_idx: int) -> float:
         """Map exploration intensity to an LLM sampling temperature.
@@ -400,8 +494,11 @@ class AdaptiveController:
         High exploitation (``I_t`` near ``i_min``) -> low temperature
         (more focused / deterministic samples).
 
+        Recomputes ``I_t`` from the current ``g_t`` on every call so the
+        result never depends on stale cached state.
+
         Args:
-            island_idx: Island whose cached ``last_i_t`` we consume.
+            island_idx: Island whose ``g_t`` drives the temperature.
 
         Returns:
             Temperature in ``[temp_min, temp_max]``, or
@@ -412,10 +509,12 @@ class AdaptiveController:
             ``ProcessParallelController`` when assembling the
             generation payload for the LLM sampler.
         Calls:
-            None (reads cached state populated by
-            ``compute_exploration_intensity``).
+            ``self.compute_exploration_intensity`` (refreshes the cache).
         """
-        i_t = self.islands[island_idx].last_i_t
+        # Always recompute I_t from g_t so the temperature reflects the
+        # current adaptive state — never a cached value left over from a
+        # prior iteration.
+        i_t = self.compute_exploration_intensity(island_idx)
         cfg = self.config
 
         # Linear interpolation: I_t range [i_min, i_max] → temp range [temp_min, temp_max]
@@ -426,7 +525,7 @@ class AdaptiveController:
         if i_range < cfg.epsilon:
             return cfg.base_temperature
 
-        normalized = (i_t - cfg.i_min) / i_range  # 0 = full exploit, 1 = full explore
+        normalized = (i_t - cfg.i_min) / i_range  
         return cfg.temp_min + normalized * (cfg.temp_max - cfg.temp_min)
 
     # ------------------------------------------------------------------
@@ -434,7 +533,21 @@ class AdaptiveController:
     # ------------------------------------------------------------------
 
     def select_island(self) -> int:
-        """Select the next island to mutate using UCB1.
+        """Select the *receiving* island for the next regular iteration via UCB1.
+
+        Scope:
+            This is the UCB1 dispatch decision: it picks the island that
+            will own the next regular mutation iteration (parent sample +
+            child evaluation + archive admission). It is invoked exactly
+            once per call to ``ProcessParallelController._submit_iteration``
+            on the dispatch loop.
+
+            Donor selection for ``crossover_explore`` is a *separate*
+            decision handled by :meth:`select_donor_island`, which does
+            NOT call this method, does NOT touch ``total_iterations``,
+            and does NOT touch UCB ``R_t``/``V_t``/``n_k``. Picking a
+            donor is "where does P2 come from", not "which island gets
+            the next iteration" — they are orthogonal events.
 
         Implements AdaEvolve Eq. 6:
             ``k* = argmax_k [ R_k / V_k + C * sqrt(ln(N) / n_k) ]``
@@ -452,6 +565,9 @@ class AdaptiveController:
 
         Side effects:
             Increments ``self.total_iterations`` (the global UCB ``N``).
+            Donor selection in crossover_explore does NOT increment
+            this counter — donor visits are tracked separately in
+            ``IslandState.n_donor`` / ``R_donor``.
 
         Called by:
             ``ProcessParallelController._submit_iteration`` (line 1593
@@ -521,6 +637,9 @@ class AdaptiveController:
         moqd_after: float,
         parent_id: Optional[str] = None,
         partner_id: Optional[str] = None,
+        *,
+        mode: Optional[str] = None,
+        donor_island_idx: Optional[int] = None,
     ) -> float:
         """Update all adaptive state after evaluating a child program.
 
@@ -542,6 +661,17 @@ class AdaptiveController:
                 offspring-count novelty penalty.
             partner_id: Database id of the crossover partner (if any).
                 Both parents are credited symmetrically.
+            mode: Optional iteration mode (``"exploit"`` /
+                ``"crossover_exploit"`` / ``"explore"`` /
+                ``"crossover_explore"``). Required to be
+                ``"crossover_explore"`` for donor accounting to fire.
+            donor_island_idx: Optional donor-island index for
+                ``crossover_explore``. When supplied alongside
+                ``mode="crossover_explore"``, the donor island's
+                ``R_donor`` (decayed by ``rho``) and ``n_donor`` (raw
+                count) are updated with ``gamma_donor·delta``. Donor
+                accounting NEVER touches the donor's UCB
+                ``R_t/V_t/n_k``.
 
         Returns:
             The relative MOQD delta (``(moqd_after - moqd_before) /
@@ -557,10 +687,11 @@ class AdaptiveController:
         rho = self.config.rho
         eps = self.config.epsilon
 
-        # Relative MOQD gain. The +epsilon in the denominator handles
-        # the initial state where moqd_before may be 0 (empty archive)
-        # or numerically tiny.
-        delta = (moqd_after - moqd_before) / (abs(moqd_before) + eps)
+        # Relative MOQD gain — single source of truth in
+        # ``utils.moqd.relative_moqd_delta``, shared with the early-
+        # stopping plateau check in ``process_parallel`` so the two
+        # signals stay in lock-step.
+        delta = relative_moqd_delta(moqd_before, moqd_after, eps)
         reward = delta  # UCB reward IS the relative MOQD gain
 
         if delta > 0:
@@ -598,12 +729,54 @@ class AdaptiveController:
         state.V_t = rho * state.V_t + 1
         state.n_k += 1
 
-        # Track offspring. Crossover credits both parents — they each
-        # contributed structural material to the child, so both should
-        # take the diversity penalty next time they're sampled.
-        for pid in (parent_id, partner_id):
-            if pid:
-                self._offspring_count[pid] = self._offspring_count.get(pid, 0) + 1
+        # Track offspring (per-island). Crossover credits both parents —
+        # they each contributed structural material to the child, so
+        # both should take the diversity penalty next time they're
+        # sampled. Each parent is credited on the island it was sampled
+        # *from*: the primary parent on the iteration's receiving island
+        # (``island_idx``), and the partner on its own home island
+        # (same as ``island_idx`` for crossover_exploit, ``donor_island_idx``
+        # for crossover_explore — defaults to ``island_idx`` when
+        # ``donor_island_idx`` is not supplied so non-crossover paths
+        # remain correct).
+        if 0 <= island_idx < len(self._offspring_count_per_island):
+            if parent_id:
+                bucket = self._offspring_count_per_island[island_idx]
+                bucket[parent_id] = bucket.get(parent_id, 0) + 1
+            if partner_id:
+                # Donor's island for crossover_explore; same island for
+                # crossover_exploit and other branches.
+                partner_island = (
+                    donor_island_idx
+                    if (
+                        mode == "crossover_explore"
+                        and donor_island_idx is not None
+                        and 0 <= donor_island_idx < len(self._offspring_count_per_island)
+                    )
+                    else island_idx
+                )
+                bucket = self._offspring_count_per_island[partner_island]
+                bucket[partner_id] = bucket.get(partner_id, 0) + 1
+
+        # Donor accounting for ``crossover_explore``. The donor island
+        # gets a separate decayed-reward stream and a raw donation
+        # counter; these feed :meth:`select_donor_island` but never
+        # enter the donor's UCB ``R_t/V_t/n_k``. Donating genetic
+        # material to a productive child is *not* the same as being
+        # picked for mutation, so the two budgets stay separate.
+        if (
+            mode == "crossover_explore"
+            and donor_island_idx is not None
+            and 0 <= donor_island_idx < len(self.islands)
+            and donor_island_idx != island_idx
+        ):
+            donor = self.islands[donor_island_idx]
+            donor.R_donor = rho * donor.R_donor + self.config.gamma_donor * delta
+            # Decay ``n_donor`` symmetrically with ``R_donor`` so the
+            # ratio ``donor_quality = R_donor / (n_donor + ε)`` stays a
+            # stable EMA rather than a lifetime average that collapses
+            # toward zero on long runs. Same ``rho`` as everything else.
+            donor.n_donor = rho * donor.n_donor + 1.0
 
         return delta
 
@@ -611,22 +784,30 @@ class AdaptiveController:
     # Offspring tracking + N-candidates coupling
     # ------------------------------------------------------------------
 
-    def offspring_count(self, program_id: str) -> int:
-        """Return the number of children attributed to ``program_id``.
+    def offspring_count(self, program_id: str, island_idx: int) -> int:
+        """Return the number of children attributed to ``program_id`` on ``island_idx``.
 
-        Reads the counter maintained by :meth:`update_state` (which
-        increments both the primary parent and the optional crossover
-        partner). The database's quality-weighted sampler multiplies each
-        candidate's weight by ``1 / (1 + offspring_count)`` so heavily
-        re-mined parents take a diminishing-returns penalty.
+        Reads the per-island counter maintained by :meth:`update_state`,
+        which increments BOTH the primary parent AND the optional crossover
+        partner — each on their respective home island.
+
+        The database's quality-weighted sampler multiplies each candidate's
+        weight by ``1 / (1 + offspring_count)`` so heavily re-mined parents
+        take a diminishing-returns penalty *scoped to the island they live
+        on*. A program migrated to a new island starts with a fresh
+        counter on that island.
 
         Args:
             program_id: Database id to look up.
+            island_idx: Island in whose context to read the counter.
 
         Returns:
-            Non-negative offspring count; ``0`` for unknown ids.
+            Non-negative offspring count; ``0`` for unknown ids or
+            out-of-range islands.
         """
-        return self._offspring_count.get(program_id, 0)
+        if not (0 <= island_idx < len(self._offspring_count_per_island)):
+            return 0
+        return self._offspring_count_per_island[island_idx].get(program_id, 0)
 
     def compute_n_candidates(self, island_idx: int) -> int:
         """Return how many children a worker should fan out to this iteration.
@@ -728,9 +909,18 @@ class AdaptiveController:
         # Layer 2: LLM structural reflection (when provided by ReflectionEngine).
         # We accept any duck-typed object that exposes to_hint(); fall back
         # to str() for anything else so the field is always populated.
+        # ``llm_reflection_full`` additionally captures the FULL parsed
+        # reflection (including ``raw_response``) so checkpoint restore
+        # round-trips the original LLM output, not just the rendered hint.
         llm_hint = ""
+        llm_reflection_full: Optional[Dict[str, Any]] = None
         if llm_reflection is not None:
             llm_hint = llm_reflection.to_hint() if hasattr(llm_reflection, "to_hint") else str(llm_reflection)
+            if hasattr(llm_reflection, "to_dict"):
+                try:
+                    llm_reflection_full = llm_reflection.to_dict()
+                except Exception:
+                    llm_reflection_full = None
 
         self._recent_improvements.append({
             "island": island_idx,
@@ -738,6 +928,9 @@ class AdaptiveController:
             "description": changes_description,
             "reflection": metric_reflection,
             "llm_reflection": llm_hint,
+            # Full parsed reflection (transformation/why/next/raw_response)
+            # — None when no LLM reflection was produced this iteration.
+            "llm_reflection_full": llm_reflection_full,
             "parent_len": len(parent_code),
             "child_len": len(child_code),
             "iteration": iteration,
@@ -1087,8 +1280,9 @@ class AdaptiveController:
             before island spawning.
 
         Called by:
-            (Currently unused by the controller; retained for
-            external diagnostic / future periodic-meta-guidance logic.)
+            ``ProcessParallelController._submit_iteration`` — gates the
+            breakthrough-guidance LLM call (``_generate_breakthrough_guidance``)
+            that adds a paragraph to the next prompt's ``guidance_section``.
         Calls:
             None.
         """
@@ -1158,6 +1352,11 @@ class AdaptiveController:
         """
         new_idx = self.num_islands
         self.islands.append(IslandState())
+        # Per-island offspring counter must grow alongside the island
+        # list — without this the new island has no offspring bucket and
+        # subsequent ``offspring_count(..., new_idx)`` lookups fall
+        # through to 0 (which is correct only by accident).
+        self._offspring_count_per_island.append({})
         self.num_islands += 1
         logger.info(
             "Spawned new island %d | total_islands=%d trigger=global_stagnation",
@@ -1517,75 +1716,455 @@ class AdaptiveController:
         Used by both the cell weighting in MAP-Elites parent sampling
         and the four-mode dispatch below.
 
+        Recomputes ``I_t`` from the current ``g_t`` on every call so the
+        result never depends on stale cached state.
+
         Returns 0.5 when the controller has no ``I_t`` range configured
         — keeps callers numerically safe rather than dividing by zero.
 
         Args:
-            island_idx: Island whose cached ``last_i_t`` we consume.
+            island_idx: Island whose ``g_t`` drives alpha.
 
         Returns:
             ``alpha`` in ``[0, 1]``.
 
         Called by:
             ``select_mode`` (this module),
-            ``ProcessParallelController`` at line 2079 of
-            ``process_parallel.py`` for cell weighting.
+            ``ProcessParallelController`` for cell weighting.
         Calls:
-            None (reads cached ``last_i_t``).
+            ``self.compute_exploration_intensity`` (refreshes the cache).
         """
-        state = self.islands[island_idx]
         cfg = self.config
         i_range = cfg.i_max - cfg.i_min
         if i_range < cfg.epsilon:
             return 0.5
+        # Always recompute I_t from g_t so alpha reflects the current
+        # adaptive state — never a cached value left over from a prior
+        # iteration.
+        i_t = self.compute_exploration_intensity(island_idx)
         # Normalise I_t into [0, 1] then flip — alpha is the *exploit*
         # axis whereas I_t is the *explore* axis.
-        normalized = (state.last_i_t - cfg.i_min) / i_range
-        # Defensive clamp in case last_i_t somehow drifted outside
-        # [i_min, i_max] (e.g. after a checkpoint restore with mismatched config).
+        normalized = (i_t - cfg.i_min) / i_range
+        # Defensive clamp in case I_t somehow drifted outside [i_min, i_max].
         normalized = max(0.0, min(1.0, normalized))
         return 1.0 - normalized
 
-    def select_mode(self, island_idx: int) -> str:
-        """Pick one of four iteration modes by alpha-weighted sample.
+    # ------------------------------------------------------------------
+    # Crossover probability — independent of alpha, drives mode dispatch
+    # ------------------------------------------------------------------
 
-        Modes and their weights:
-          * ``exploit``           : ``alpha``
-          * ``crossover_exploit`` : ``2 * alpha * (1 - alpha)``
-          * ``explore``           : ``1 - alpha``
-          * ``crossover_explore`` : ``(1 - alpha) ** 2``
+    def _correct_programs_on_island(self, island_idx: int) -> List[Any]:
+        """Return live ``Program`` objects on island ``island_idx``.
 
-        At ``alpha = 1`` only ``exploit`` survives; at ``alpha = 0`` only
-        ``explore`` and ``crossover_explore`` survive (with the latter
-        roughly 4x — crossover dominates the explore regime by design,
-        because it is the natural exploration operator: it can land in
-        regions neither parent occupies).
+        Reads ``self.database.islands[island_idx]`` (a set of program
+        ids) and dereferences each id via ``self.database.programs``.
+        Filters defensively: ids that no longer point at a live record
+        are skipped so the caller doesn't trip on a stale id from an
+        eviction that hasn't propagated.
+
+        Returns ``[]`` when the database is unavailable (stand-alone
+        controller) or the island is empty.
+        """
+        if self.database is None:
+            return []
+        if island_idx < 0 or island_idx >= len(self.database.islands):
+            return []
+        out: List[Any] = []
+        for pid in self.database.islands[island_idx]:
+            prog = self.database.programs.get(pid)
+            if prog is not None:
+                out.append(prog)
+        return out
+
+    def _island_best(self, island_idx: int) -> Optional[Any]:
+        """Return the tracked best ``Program`` for an island, or ``None``.
+
+        Reads ``self.database.island_best_programs[island_idx]`` and
+        dereferences. Skips when the database is unavailable or the
+        island has no tracked best yet.
+        """
+        if self.database is None:
+            return None
+        if island_idx < 0 or island_idx >= len(self.database.island_best_programs):
+            return None
+        pid = self.database.island_best_programs[island_idx]
+        if not pid:
+            return None
+        return self.database.programs.get(pid)
+
+    def _can_crossover_exploit(self, island_idx: int) -> bool:
+        """At least 2 correct programs needed on the same island.
+
+        When the controller has no database backref (stand-alone use,
+        unit tests), the gate is *permissive* — we cannot check
+        availability, so we let ``select_mode`` keep crossover_exploit
+        in the dispatch and rely on downstream graceful handling.
+        """
+        if self.database is None:
+            return True
+        return len(self._correct_programs_on_island(island_idx)) >= 2
+
+    def _can_crossover_explore(self, island_idx: int) -> bool:
+        """At least 1 correct on this island AND at least 1 on any other.
+
+        Same stand-alone permissiveness as :meth:`_can_crossover_exploit`.
+        """
+        if self.database is None:
+            return True
+        if len(self._correct_programs_on_island(island_idx)) < 1:
+            return False
+        for k in range(self.num_islands):
+            if k == island_idx:
+                continue
+            if len(self._correct_programs_on_island(k)) >= 1:
+                return True
+        return False
+
+    def mark_island_population_dirty(self, island_idx: int) -> None:
+        """Invalidate the per-island ``D_k`` cache.
+
+        Called by :meth:`database.ProgramDatabase.add_with_status`
+        immediately after a program is admitted to the island so the
+        next ``compute_p_crossover`` call recomputes the mean-pairwise
+        structural distance for that island.
+        """
+        if 0 <= island_idx < len(self.islands):
+            self.islands[island_idx]._d_k_dirty = True
+
+    def mark_island_best_dirty(self, island_idx: int) -> None:
+        """Invalidate the per-island ``Δ_k`` and the global ``Δ_max``.
+
+        Called by :meth:`database.ProgramDatabase._update_island_best_program`
+        whenever an island's tracked best is replaced. A best change on
+        island ``k`` invalidates:
+
+        * island ``k``'s own ``Δ_k`` (its anchor moved),
+        * every other island's ``Δ_k`` (the comparison target moved),
+        * the global ``Δ_max`` (one of the input pairs changed).
+        """
+        for s in self.islands:
+            s._delta_k_dirty = True
+        self._delta_max_dirty = True
+
+    def _compute_d_k(self, island_idx: int) -> float:
+        """Mean pairwise structural distance among correct programs.
+
+        Returns the raw distance value in ``[0, 1]`` (no normalisation
+        across islands — ``structural_signature_distance`` is already
+        bounded to ``[0, 1]`` by construction). Result is cached per
+        island and invalidated by ``mark_island_population_dirty`` or
+        on a population-set drift.
+        """
+        state = self.islands[island_idx]
+        programs = self._correct_programs_on_island(island_idx)
+        ids_now: frozenset = frozenset(getattr(p, "id", id(p)) for p in programs)
+        # Defensive freshness check: even if the dirty flag was missed,
+        # a divergent population set forces recomputation.
+        if (
+            not state._d_k_dirty
+            and state._d_k_program_ids is not None
+            and state._d_k_program_ids == ids_now
+        ):
+            return state._d_k_cache
+        if len(programs) < 2:
+            value = 0.0
+        else:
+            distances: List[float] = []
+            for i in range(len(programs)):
+                for j in range(i + 1, len(programs)):
+                    distances.append(
+                        structural_signature_distance(
+                            programs[i].metrics or {},
+                            programs[j].metrics or {},
+                        )
+                    )
+            value = sum(distances) / len(distances) if distances else 0.0
+        state._d_k_cache = value
+        state._d_k_program_ids = ids_now
+        state._d_k_dirty = False
+        return value
+
+    def _compute_delta_k(self, island_idx: int) -> float:
+        """Max structural distance from this island's best to any other.
+
+        Cached per island and invalidated by ``mark_island_best_dirty``.
+        Returns ``0.0`` when this island has no tracked best or every
+        other island is empty.
+        """
+        state = self.islands[island_idx]
+        if not state._delta_k_dirty:
+            return state._delta_k_cache
+        my_best = self._island_best(island_idx)
+        if my_best is None:
+            value = 0.0
+        else:
+            my_metrics = my_best.metrics or {}
+            deltas: List[float] = []
+            for k in range(self.num_islands):
+                if k == island_idx:
+                    continue
+                other_best = self._island_best(k)
+                if other_best is None:
+                    continue
+                deltas.append(
+                    structural_signature_distance(
+                        my_metrics, other_best.metrics or {},
+                    )
+                )
+            value = max(deltas) if deltas else 0.0
+        state._delta_k_cache = value
+        state._delta_k_dirty = False
+        return value
+
+    def _compute_delta_max(self) -> float:
+        """Largest pairwise distance between any two islands' bests.
+
+        Used as the denominator in ``delta_norm`` for
+        ``compute_p_crossover`` and ``dist_norm`` for
+        ``select_donor_island``. Cached on the controller and invalidated
+        by ``mark_island_best_dirty`` (any island's best change
+        invalidates the global max).
+        """
+        if not self._delta_max_dirty:
+            return self._delta_max_cache
+        bests: List[Any] = []
+        for k in range(self.num_islands):
+            best = self._island_best(k)
+            if best is not None:
+                bests.append(best)
+        if len(bests) < 2:
+            value = 0.0
+        else:
+            value = 0.0
+            for i in range(len(bests)):
+                for j in range(i + 1, len(bests)):
+                    d = structural_signature_distance(
+                        bests[i].metrics or {}, bests[j].metrics or {},
+                    )
+                    if d > value:
+                        value = d
+        self._delta_max_cache = value
+        self._delta_max_dirty = False
+        return value
+
+    # Backwards-compatible aliases — older call sites and tests reach
+    # for these names directly. They now route through the cached path.
+    def _global_max_internal_diversity(self) -> float:  # pragma: no cover
+        max_d = 0.0
+        for k in range(self.num_islands):
+            d = self._compute_d_k(k)
+            if d > max_d:
+                max_d = d
+        return max_d
+
+    def _global_max_interdivergence(self) -> float:  # pragma: no cover
+        return self._compute_delta_max()
+
+    def compute_p_crossover(self, island_idx: int) -> float:
+        """Crossover probability for an island, independent of alpha.
+
+        Combines three orthogonal signals via a sigmoid:
+
+            p_cross = σ(w1·(1 - D_k) + w2·Δ_norm + w3·plateau_norm - bias)
+
+        where:
+
+        * ``D_k`` — internal diversity of this island, mean pairwise
+          structural distance among its correct programs. ``D_k`` is
+          already in ``[0, 1]`` because
+          :func:`structural_signature_distance` returns a normalised
+          distance, so it is used **raw** (no division by a global max).
+          *Low* ``D_k`` (basin collapse) → ``(1 - D_k)`` is large →
+          push toward crossover to mix in fresh structure.
+
+        * ``Δ_norm = Δ_k / (Δ_max + ε)`` — inter-island divergence
+          self-calibrated against the largest island-best pair distance
+          in the system. Self-calibration matters because absolute
+          distances start tiny in early evolution and grow as the
+          archive diversifies; without normalisation the signal would
+          fail to fire early. *High* divergence → encourage
+          cross-pollination (other islands have something to offer).
+
+        * ``plateau_norm = min(iters_since_hv_improvement /
+          plateau_threshold, 1.0)`` — single-parent plateau signal.
+          The longer this island has produced no MOQD gain under
+          single-parent mutations, the higher the plateau term, and
+          crossover becomes more attractive.
+
+        Returns ``0.5`` when the database is unavailable (controller
+        used stand-alone in tests) — neutral default lets ``select_mode``
+        defer to alpha.
+
+        Implementation note:
+            ``D_k``, ``Δ_k`` and ``Δ_max`` are pure functions of
+            database state that change only on accepted inserts and
+            best-program replacements. They are cached on
+            :class:`IslandState` / the controller and recomputed lazily
+            when the corresponding dirty flag is set by the database.
 
         Args:
-            island_idx: Island whose alpha governs the sample.
+            island_idx: Island whose state drives the computation.
 
         Returns:
-            One of ``"exploit"``, ``"crossover_exploit"``, ``"explore"``,
-            ``"crossover_explore"``.
+            Float in ``(0, 1)``.
+        """
+        if self.database is None:
+            return 0.5
 
-        Called by:
-            ``ProcessParallelController`` during iteration submission to
-            decide whether to emit an exploit/explore/crossover prompt.
-        Calls:
-            ``self.compute_alpha``, ``random.choices``.
+        cfg = self.config
+        # --- Signal 1: internal diversity (raw D_k in [0, 1]) ------------
+        d_k = self._compute_d_k(island_idx)
+
+        # --- Signal 2: inter-island divergence (self-calibrated) ---------
+        delta_k = self._compute_delta_k(island_idx)
+        delta_max = self._compute_delta_max()
+        delta_norm = delta_k / (delta_max + cfg.epsilon)
+
+        # --- Signal 3: single-parent plateau ----------------------------
+        plateau = self.islands[island_idx].iterations_since_improvement
+        plateau_norm = min(
+            plateau / max(cfg.plateau_threshold, 1), 1.0
+        )
+
+        # --- Sigmoid combination ----------------------------------------
+        argument = (
+            cfg.p_crossover_w1 * (1.0 - d_k)
+            + cfg.p_crossover_w2 * delta_norm
+            + cfg.p_crossover_w3 * plateau_norm
+            - cfg.p_crossover_bias
+        )
+        # ``math.exp`` can overflow on huge negative arguments; clamp
+        # defensively to keep the numerical path stable.
+        argument = max(-50.0, min(50.0, argument))
+        return 1.0 / (1.0 + math.exp(-argument))
+
+    def select_donor_island(
+        self,
+        island_idx: int,
+        anchor_metrics: List[Dict[str, Any]],
+    ) -> Optional[int]:
+        """Pick the donor island for a crossover_explore iteration.
+
+        Score per candidate island:
+
+            score_k = 0.7 · dist_norm_k + 0.3 · donor_quality_k
+
+        where ``dist_norm_k`` is the minimum structural distance from
+        island k's best to the anchor cloud (``[P1] ∪ basin``)
+        normalised by the global max divergence, and ``donor_quality_k =
+        R_donor_k / (n_donor_k + 1)`` is the island's track record as a
+        donor (decayed reward divided by raw donation count, with a +1
+        smoothing so untouched islands don't explode the ratio).
+
+        Returns ``None`` when no island other than ``island_idx`` has a
+        correct program (caller should already have gated on
+        ``_can_crossover_explore``).
+
+        Args:
+            island_idx: Excluded from the donor search.
+            anchor_metrics: Anchor cloud — ``[P1.metrics] + basin metrics``.
+
+        Returns:
+            Donor island index, or ``None``.
+        """
+        if self.database is None:
+            return None
+        delta_max = self._compute_delta_max()
+        best_k: Optional[int] = None
+        best_score = -1.0
+        for k in range(self.num_islands):
+            if k == island_idx:
+                continue
+            programs = self._correct_programs_on_island(k)
+            if not programs:
+                continue
+            island_best = self._island_best(k)
+            if island_best is None:
+                # Fallback: pick the program with the smallest mul-depth
+                # if the cached best id is stale.
+                island_best = programs[0]
+            # Distance from current basin to this island's best.
+            best_metrics = island_best.metrics or {}
+            dist = min(
+                (
+                    structural_signature_distance(best_metrics, a)
+                    for a in anchor_metrics
+                ),
+                default=0.0,
+            )
+            dist_norm = dist / (delta_max + self.config.epsilon)
+
+            donor_state = self.islands[k]
+            # ``n_donor`` is decayed (EMA), so use a small epsilon floor
+            # rather than +1 — the ratio is now an EMA donor reward
+            # rather than a per-donation average.
+            donor_quality = donor_state.R_donor / (
+                donor_state.n_donor + self.config.epsilon
+            )
+
+            score = 0.7 * dist_norm + 0.3 * donor_quality
+            if score > best_score:
+                best_score = score
+                best_k = k
+        return best_k
+
+    # ------------------------------------------------------------------
+    # Mode selection (alpha × p_crossover dispatch)
+    # ------------------------------------------------------------------
+
+    def select_mode(self, island_idx: int) -> str:
+        """Pick one of four iteration modes from alpha and p_crossover.
+
+        Two independent decisions are combined into one weighted sample:
+
+        * ``alpha`` (returned by :meth:`compute_alpha`) — exploit vs.
+          explore flavour.
+        * ``p_cross`` (returned by :meth:`compute_p_crossover`) —
+          single-parent vs. crossover.
+
+        Weights:
+          * ``exploit``           : ``(1 - p_cross) · alpha``
+          * ``crossover_exploit`` : ``p_cross · alpha``
+          * ``explore``           : ``(1 - p_cross) · (1 - alpha)``
+          * ``crossover_explore`` : ``p_cross · (1 - alpha)``
+
+        These sum identically to 1: ``α + (1-α) = 1`` and ``p + (1-p) = 1``
+        give ``α·p + α·(1-p) + (1-α)·p + (1-α)·(1-p) = 1``.
+
+        Availability gating: when a crossover mode lacks viable
+        candidates (insufficient correct programs on this island for
+        ``crossover_exploit``, no other-island correct program for
+        ``crossover_explore``), the mode's mass is *redistributed* to its
+        single-parent peer before sampling — the unavailable mode never
+        gets picked.
+
+        Returns ``"exploit"`` if the entire weight vector sums to 0
+        (degenerate config; should not occur in normal use).
         """
         alpha = self.compute_alpha(island_idx)
-        weights = [
-            alpha,                      # exploit
-            2.0 * alpha * (1.0 - alpha),  # crossover_exploit
-            1.0 - alpha,                # explore
-            (1.0 - alpha) ** 2,         # crossover_explore
-        ]
+        p_cross = self.compute_p_crossover(island_idx)
+
+        w_exploit = (1.0 - p_cross) * alpha
+        w_crossover_exploit = p_cross * alpha
+        w_explore = (1.0 - p_cross) * (1.0 - alpha)
+        w_crossover_explore = p_cross * (1.0 - alpha)
+
+        # Availability gating: redirect unavailable crossover mass into
+        # the corresponding single-parent peer. We do this *before*
+        # ``random.choices`` so an unavailable mode is impossible to pick
+        # rather than relying on retry.
+        if not self._can_crossover_exploit(island_idx):
+            w_exploit += w_crossover_exploit
+            w_crossover_exploit = 0.0
+        if not self._can_crossover_explore(island_idx):
+            w_explore += w_crossover_explore
+            w_crossover_explore = 0.0
+
         modes = ["exploit", "crossover_exploit", "explore", "crossover_explore"]
+        weights = [w_exploit, w_crossover_exploit, w_explore, w_crossover_explore]
+
         total = sum(weights)
         if total <= 0:
-            # Pathological — only at α exactly 1 with weight rounding; fall
-            # through to deterministic exploit which matches that limit.
             return "exploit"
         return random.choices(modes, weights=weights, k=1)[0]
 
@@ -1614,17 +2193,23 @@ class AdaptiveController:
             "islands": [
                 {
                     "g_t": s.g_t, "R_t": s.R_t, "V_t": s.V_t,
-                    "n_k": s.n_k, "last_i_t": s.last_i_t,
+                    "n_k": s.n_k,
                     "iterations_since_improvement": s.iterations_since_improvement,
                     "break_basin_remaining": s.break_basin_remaining,
                     "diagnosis_cooldown": s.diagnosis_cooldown,
                     "active_diagnosis": s.active_diagnosis,
+                    "R_donor": s.R_donor,
+                    "n_donor": s.n_donor,
                 }
                 for s in self.islands
             ],
-            "offspring_count": dict(self._offspring_count),
+            # Per-island offspring counters (list, parallel to islands).
+            # Older checkpoints used a flat ``offspring_count`` dict; the
+            # restore path tolerates either shape — see ``load_dict``.
+            "offspring_count_per_island": [
+                dict(b) for b in self._offspring_count_per_island
+            ],
             "recent_improvements": self._recent_improvements[-self.config.meta_pattern_window:],
-            "meta_hints": self._meta_hints,
         }
 
     def load_dict(self, data: Dict[str, Any]):
@@ -1661,11 +2246,17 @@ class AdaptiveController:
                 s.R_t = sd.get("R_t", 0.0)
                 s.V_t = sd.get("V_t", 0.0)
                 s.n_k = sd.get("n_k", 0)
-                s.last_i_t = sd.get("last_i_t", 0.5)
+                # ``last_i_t`` was an unused cache field; legacy
+                # checkpoints may carry it. Silently ignore.
                 s.iterations_since_improvement = sd.get("iterations_since_improvement", 0)
                 s.break_basin_remaining = sd.get("break_basin_remaining", 0)
                 s.diagnosis_cooldown = sd.get("diagnosis_cooldown", 0)
                 s.active_diagnosis = sd.get("active_diagnosis")
+                # Donor accounting fields (post-crossover-redesign).
+                s.R_donor = sd.get("R_donor", 0.0)
+                # ``n_donor`` is now a decayed float; tolerate legacy
+                # checkpoints that stored it as int.
+                s.n_donor = float(sd.get("n_donor", 0.0))
 
         # Restore additional islands if saved state has more
         saved_count = data.get("num_islands", self.num_islands)
@@ -1673,9 +2264,31 @@ class AdaptiveController:
             self.islands.append(IslandState())
             self.num_islands = len(self.islands)
 
-        self._offspring_count = data.get("offspring_count", {})
+        # Per-island offspring counters. Tolerate three shapes:
+        #   1. New shape — list[dict] under ``offspring_count_per_island``.
+        #   2. Legacy flat ``offspring_count: Dict[str, int]`` from
+        #      pre-per-island checkpoints; we deposit the whole dict on
+        #      island 0 (best approximation when island provenance is
+        #      lost), other islands start empty.
+        #   3. Missing → all islands start empty.
+        per_island = data.get("offspring_count_per_island")
+        if isinstance(per_island, list):
+            self._offspring_count_per_island = [
+                dict(b) if isinstance(b, dict) else {} for b in per_island
+            ]
+            # Pad with empty dicts if checkpoint had fewer islands than
+            # we currently have (e.g. config grew the island count).
+            while len(self._offspring_count_per_island) < self.num_islands:
+                self._offspring_count_per_island.append({})
+        else:
+            legacy_flat = data.get("offspring_count")
+            self._offspring_count_per_island = [{} for _ in range(self.num_islands)]
+            if isinstance(legacy_flat, dict) and legacy_flat and self.num_islands > 0:
+                self._offspring_count_per_island[0] = dict(legacy_flat)
+
         self._recent_improvements = data.get("recent_improvements", [])
-        self._meta_hints = data.get("meta_hints", [])
+        # ``meta_hints`` was never populated by the live loop; legacy
+        # checkpoints may carry it. Silently ignore.
 
         logger.info(
             "Restored adaptive state | islands=%d total_iter=%d",
