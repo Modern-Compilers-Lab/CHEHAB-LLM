@@ -96,7 +96,12 @@ if [[ -z "$CHEHAB_ROOT" ]]; then
 fi
 CHEHAB_BUILD_DIR="$CHEHAB_ROOT/build"
 
+# Resolve RESULTS_DIR to absolute now, before any worker subshell cd's.
+# A relative path here breaks the per-cell ``> "$out_dir/run.log"`` redirect:
+# after the subshell ``cd "$out_dir"`` the same relative string resolves
+# to a doubly-nested path that doesn't exist.
 mkdir -p "$RESULTS_DIR"
+RESULTS_DIR="$(cd "$RESULTS_DIR" && pwd)"
 RUNLOG="$RESULTS_DIR/_runlog.tsv"
 [[ -f "$RUNLOG" ]] || printf "timestamp\tconfig\tbenchmark\texit_code\twall_seconds\n" > "$RUNLOG"
 
