@@ -86,6 +86,7 @@ llm:
     # OpenRouter, different prior from both Flash and Codex.
     - name: "moonshotai/kimi-k2-thinking"
       weight: 0.55
+      timeout: 300     # thinking model — needs up to 5 min per call
     # Throughput safety net — cheap, fast, absorbs rate-limit overflow.
     - name: "google/gemini-2.5-flash"
       weight: 0.30
