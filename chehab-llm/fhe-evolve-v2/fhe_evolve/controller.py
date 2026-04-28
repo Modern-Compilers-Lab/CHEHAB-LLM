@@ -539,25 +539,43 @@ class FHEEvolve:
 
         depth = initial_metrics.get("raw_mul_depth")
         cost = initial_metrics.get("raw_weighted_cost")
-        if (
+        missing_or_invalid = (
             depth is None or cost is None
             or not isinstance(depth, (int, float))
             or not isinstance(cost, (int, float))
-            or depth <= 0.0 or cost <= 0.0
-        ):
-            error_message = (
+            or cost <= 0.0
+        )
+        if missing_or_invalid:
+            logger.error(
                 "hypervolume_ref_auto=True but the reference program did "
                 "not produce valid Pareto objectives "
-                f"(raw_mul_depth={depth!r}, raw_weighted_cost={cost!r}). "
+                "(raw_mul_depth=%r, raw_weighted_cost=%r). "
                 "This is a configuration error: the reference must evaluate "
                 "successfully through Phase 4 (semantic equivalence) so the "
                 "HV nadir can be derived from its metrics. Either fix the "
                 "reference program, or set "
                 "database.hypervolume_ref_auto=false to use the static "
+                "hypervolume_ref=%s.",
+                depth, cost, db_cfg.hypervolume_ref,
+            )
+            raise ValueError(
+                f"hypervolume_ref_auto=True but the reference program did "
+                f"not produce valid Pareto objectives "
+                f"(raw_mul_depth={depth!r}, raw_weighted_cost={cost!r}). "
+                f"Set database.hypervolume_ref_auto=false to use the static "
                 f"hypervolume_ref={db_cfg.hypervolume_ref}."
             )
-            logger.error(error_message)
-            raise ValueError(error_message)
+        if depth <= 0.0:
+            # Benchmark has no multiplications (e.g. pure-addition box_blur).
+            # Auto-scaling from zero depth is meaningless; fall back to the
+            # static hypervolume_ref so HV tracking still works.
+            logger.warning(
+                "hypervolume_ref_auto=True but raw_mul_depth=0 for this "
+                "benchmark — depth axis cannot be auto-scaled. "
+                "Falling back to static hypervolume_ref=%s.",
+                db_cfg.hypervolume_ref,
+            )
+            return
 
         factors = list(getattr(db_cfg, "hypervolume_ref_auto_factors", []) or [])
         if len(factors) != 2:
