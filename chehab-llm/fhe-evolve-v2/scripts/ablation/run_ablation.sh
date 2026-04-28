@@ -116,9 +116,10 @@ resolve_overlay() {
 lookup_expression() {
     # Extract the expression for a named benchmark from the .txt file.
     # Lines are:  <expression>:<benchmark_name>
+    # Strip \r so the function works with CRLF files (Windows-edited txt).
     local name="$1"
     local expr
-    expr=$(grep -E ":${name}$" "$BENCHMARKS_FILE" | head -n1 | sed 's/:[^:]*$//')
+    expr=$(tr -d '\r' < "$BENCHMARKS_FILE" | grep -E ":${name}$" | head -n1 | sed 's/:[^:]*$//')
     if [[ -z "$expr" ]]; then
         echo "ERROR: benchmark '$name' not found in $BENCHMARKS_FILE" >&2
         return 1
