@@ -212,7 +212,7 @@ class AdaptiveConfig:
     beta_q_base: float = 0.5
     beta_time_base: float = 0.5
     beta_d_base: float = 0.5
-    n_candidates_max: int = 4
+    n_candidates_max: int = 2
 
     # Phase 2: stagnation diagnosis + break-basin mutation mode
     stagnation_diagnosis_enabled: bool = False

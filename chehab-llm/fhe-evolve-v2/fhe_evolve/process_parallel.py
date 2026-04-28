@@ -1564,7 +1564,7 @@ class ProcessParallelController:
                 beta_q_base=getattr(config.adaptive, "beta_q_base", 0.5),
                 beta_time_base=getattr(config.adaptive, "beta_time_base", 0.5),
                 beta_d_base=getattr(config.adaptive, "beta_d_base", 0.5),
-                n_candidates_max=getattr(config.adaptive, "n_candidates_max", 4),
+                n_candidates_max=getattr(config.adaptive, "n_candidates_max", 2),
                 # Crossover-probability sigmoid knobs and donor-reward
                 # discount — surfaced on AdaptiveEvolutionConfig so YAML
                 # overrides reach AdaptiveController.compute_p_crossover

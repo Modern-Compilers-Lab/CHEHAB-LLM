@@ -927,7 +927,7 @@ class AdaptiveEvolutionConfig:
     beta_q_base: float = 0.5
     beta_time_base: float = 0.5
     beta_d_base: float = 0.5
-    n_candidates_max: int = 4
+    n_candidates_max: int = 2
 
     # LLM-based reflection on improvements (uses evaluator_models)
     reflection_enabled: bool = True

@@ -327,7 +327,12 @@ adaptive:
   beta_d_base: 0.5
   # Per-iteration N-candidate ceiling: N = round(1 + (1 - alpha) * (n_candidates_max - 1)).
   # Exploit collapses to N=1; explore fans out to up to n_candidates_max children.
-  n_candidates_max: 4
+  # Reduced from 4 to 2 to bound per-iteration wall-clock cost. With N=2 ceiling
+  # the formula yields N=1 at full exploit (alpha=1) and N=2 at full explore
+  # (alpha=0); since max_n_for_tools=2, tool calling is always enabled.
+  # The original 4-fan-out caused 24-min stuck iterations because every
+  # explore iter waited on 4 sequential HE compile + 3-execute candidates.
+  n_candidates_max: 2
   # LLM reflection on improvements (uses evaluator_models)
   reflection_enabled: true        # Set false to use metric-delta only (no API cost)
   reflection_timeout: 15.0        # Max seconds per reflection call
