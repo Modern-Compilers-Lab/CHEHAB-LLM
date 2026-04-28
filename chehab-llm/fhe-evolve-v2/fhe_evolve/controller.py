@@ -565,23 +565,28 @@ class FHEEvolve:
                 f"Set database.hypervolume_ref_auto=false to use the static "
                 f"hypervolume_ref={db_cfg.hypervolume_ref}."
             )
-        if depth <= 0.0:
-            # Benchmark has no multiplications (e.g. pure-addition box_blur).
-            # Auto-scaling from zero depth is meaningless; fall back to the
-            # static hypervolume_ref so HV tracking still works.
-            logger.warning(
-                "hypervolume_ref_auto=True but raw_mul_depth=0 for this "
-                "benchmark — depth axis cannot be auto-scaled. "
-                "Falling back to static hypervolume_ref=%s.",
-                db_cfg.hypervolume_ref,
-            )
-            return
-
         factors = list(getattr(db_cfg, "hypervolume_ref_auto_factors", []) or [])
         if len(factors) != 2:
             factors = [1.5, 2.0]
-        new_ref = [float(depth) * float(factors[0]), float(cost) * float(factors[1])]
         old_ref = list(db_cfg.hypervolume_ref)
+
+        if depth <= 0.0:
+            # Addition-only benchmark (box_blur, lin_reg, dot_product, …).
+            # mul_depth is degenerate (always 0), so derive only the cost axis
+            # from the reference and use a fixed safe floor for the depth axis.
+            depth_nadir = float(old_ref[0])  # keep whatever static floor was set
+            cost_nadir = float(cost) * float(factors[1])
+            new_ref = [depth_nadir, cost_nadir]
+            db_cfg.hypervolume_ref = new_ref
+            logger.debug(
+                "Auto-derived hypervolume_ref=%s (depth axis fixed at %.1f, "
+                "cost axis derived: %.4f * %.2f); raw_mul_depth=0 for this "
+                "benchmark — expected for addition-only programs.",
+                new_ref, depth_nadir, float(cost), float(factors[1]),
+            )
+            return
+
+        new_ref = [float(depth) * float(factors[0]), float(cost) * float(factors[1])]
         db_cfg.hypervolume_ref = new_ref
         logger.info(
             "Auto-derived hypervolume_ref=%s from reference program "
