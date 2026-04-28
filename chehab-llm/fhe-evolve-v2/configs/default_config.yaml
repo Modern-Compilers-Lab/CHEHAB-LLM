@@ -82,21 +82,16 @@ llm:
   # expensive of the three — bulk volume goes to Kimi (best
   # quality-per-dollar on this task) with Flash absorbing overflow.
   models:
-    # Quality outlier — strong reasoning, but slow (2–5 min per call).
-    # Kept at a minority weight so its latency doesn't blow the per-cell
-    # wall-clock budget; we still get its different prior on ~20% of
-    # generations. Per-model timeout=600s covers 99% of valid responses.
-    - name: "moonshotai/kimi-k2-thinking"
-      weight: 0.20
-      timeout: 600
-    # Bulk workhorse — fastest of the three, absorbs the throughput load
-    # that we pulled off kimi. Cheap enough to dominate volume.
+    # DIAGNOSTIC ENSEMBLE — kimi-k2-thinking removed. The smoke run with
+    # kimi at 0.20 (timeout=600s) still hit a 24-minute stuck iteration
+    # at iter 30 because of retry cascades on the slow path. This config
+    # drops kimi entirely to prove the loop completes cleanly with only
+    # fast models; once we've validated baseline behaviour we can
+    # reintroduce kimi with retries=1 to bound its worst-case cost.
     - name: "google/gemini-2.5-flash"
-      weight: 0.50
-    # Code specialist — strong on structured veclang transformations,
-    # cost-effective. Used in fhe-evolve-v1 ensemble with good results.
+      weight: 0.65
     - name: "deepseek/deepseek-v3.2"
-      weight: 0.30
+      weight: 0.35
   # Default evaluator pool — used by any role-specific list below that
   # is left empty. Reflection / stagnation / guidance each have an
   # explicit override below; this default exists for old YAMLs that
