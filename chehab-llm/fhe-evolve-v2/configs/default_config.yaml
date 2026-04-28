@@ -82,16 +82,17 @@ llm:
   # expensive of the three — bulk volume goes to Kimi (best
   # quality-per-dollar on this task) with Flash absorbing overflow.
   models:
-    # DIAGNOSTIC ENSEMBLE — kimi-k2-thinking removed. The smoke run with
-    # kimi at 0.20 (timeout=600s) still hit a 24-minute stuck iteration
-    # at iter 30 because of retry cascades on the slow path. This config
-    # drops kimi entirely to prove the loop completes cleanly with only
-    # fast models; once we've validated baseline behaviour we can
-    # reintroduce kimi with retries=1 to bound its worst-case cost.
+    # Mutation/crossover ensemble — matches the fhe-evolve-v1 ensemble
+    # that empirically worked. All three are non-reasoning models, so
+    # there are no thinking-mode latency tails to worry about. Flash
+    # carries the bulk; Pro provides a higher-quality minority slice;
+    # DeepSeek brings a different prior from Google.
     - name: "google/gemini-2.5-flash"
-      weight: 0.65
+      weight: 0.70
     - name: "deepseek/deepseek-v3.2"
-      weight: 0.35
+      weight: 0.20
+    - name: "google/gemini-2.5-pro"
+      weight: 0.10
   # Default evaluator pool — used by any role-specific list below that
   # is left empty. Reflection / stagnation / guidance each have an
   # explicit override below; this default exists for old YAMLs that
