@@ -82,21 +82,21 @@ llm:
   # expensive of the three — bulk volume goes to Kimi (best
   # quality-per-dollar on this task) with Flash absorbing overflow.
   models:
-    # Bulk explorer — empirically strong on FHE-VecLang, mid-cost via
-    # OpenRouter, different prior from both Flash and Codex.
+    # Quality outlier — strong reasoning, but slow (2–5 min per call).
+    # Kept at a minority weight so its latency doesn't blow the per-cell
+    # wall-clock budget; we still get its different prior on ~20% of
+    # generations. Per-model timeout=600s covers 99% of valid responses.
     - name: "moonshotai/kimi-k2-thinking"
-      weight: 0.55
-      timeout: 300     # thinking model — needs up to 5 min per call
-    # Throughput safety net — cheap, fast, absorbs rate-limit overflow.
+      weight: 0.20
+      timeout: 600
+    # Bulk workhorse — fastest of the three, absorbs the throughput load
+    # that we pulled off kimi. Cheap enough to dominate volume.
     - name: "google/gemini-2.5-flash"
-      weight: 0.30
-    # Premium top-tier — empirically strongest LLM on this benchmark
-    # suite. Kept at 0.15 because per-call cost is the highest of the
-    # three. Codex is automatically capped at temperature 0.8 in
-    # ``OpenAILLM`` regardless of the adaptive temperature signal,
-    # because Codex models degrade on code generation above ~0.8.
+      weight: 0.50
+    # Code specialist — strong on structured veclang transformations,
+    # cost-effective. Used in fhe-evolve-v1 ensemble with good results.
     - name: "deepseek/deepseek-v3.2"
-      weight: 0.15
+      weight: 0.30
   # Default evaluator pool — used by any role-specific list below that
   # is left empty. Reflection / stagnation / guidance each have an
   # explicit override below; this default exists for old YAMLs that
