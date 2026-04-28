@@ -22,11 +22,11 @@
 # invoking python -m fhe_evolve.cli.
 #
 # Per-phase timeout override env vars (optional):
-#   SMOKE_TIMEOUT    default 3h
-#   PHASE1_TIMEOUT   default 3h
-#   PHASE2_TIMEOUT   default 3h
-#   PHASE3_TIMEOUT   default 3h
-#   PHASE4_TIMEOUT   default 3h
+#   SMOKE_TIMEOUT    default 4h
+#   PHASE1_TIMEOUT   default 4h
+#   PHASE2_TIMEOUT   default 4h
+#   PHASE3_TIMEOUT   default 4h
+#   PHASE4_TIMEOUT   default 4h
 #
 # All phases write under results/phaseN/ so re-runs are idempotent.
 
@@ -47,7 +47,7 @@ case "$PHASE" in
 
 smoke)
     SMOKE_BENCH="${SMOKE_BENCH:-box_blur_3}"
-    SMOKE_TIMEOUT="${SMOKE_TIMEOUT:-3h}"
+    SMOKE_TIMEOUT="${SMOKE_TIMEOUT:-4h}"
     bash "$RUNNER" \
         --configs c2 \
         --benchmarks "$SMOKE_BENCH" \
@@ -63,7 +63,7 @@ phase1)
     MEDIUM=(poly_reg_5 l2_distance_8 roberts_cross_5 hamming_dist_5)
     HARD=(max_5 sort_4 gy_kernel_5 box_blur_8)
     CORE=("${EASY[@]}" "${MEDIUM[@]}" "${HARD[@]}")
-    PHASE1_TIMEOUT="${PHASE1_TIMEOUT:-3h}"
+    PHASE1_TIMEOUT="${PHASE1_TIMEOUT:-4h}"
 
     bash "$RUNNER" \
         --configs c2 c3 c4 c5 c6 c7 \
@@ -76,7 +76,7 @@ phase1)
     ;;
 
 phase2)
-    PHASE2_TIMEOUT="${PHASE2_TIMEOUT:-3h}"
+    PHASE2_TIMEOUT="${PHASE2_TIMEOUT:-4h}"
 
     bash "$RUNNER" \
         --configs c4 \
@@ -104,7 +104,7 @@ phase2)
     ;;
 
 phase3)
-    PHASE3_TIMEOUT="${PHASE3_TIMEOUT:-3h}"
+    PHASE3_TIMEOUT="${PHASE3_TIMEOUT:-4h}"
     SIZES=(3 4 5 8 16)
     for fam in box_blur lin_reg dot_product; do
         SKILLS_DIR="$REPO_ROOT/results/phase3/$fam/skills"
@@ -125,7 +125,7 @@ phase3)
     ;;
 
 phase4)
-    PHASE4_TIMEOUT="${PHASE4_TIMEOUT:-3h}"
+    PHASE4_TIMEOUT="${PHASE4_TIMEOUT:-4h}"
     BENCHES=(
         max_3 max_4 max_5
         sort_3 sort_4
