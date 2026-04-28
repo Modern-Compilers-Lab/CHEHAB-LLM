@@ -72,6 +72,18 @@ def main() -> int:
 
     deep_merge(merged, overlay)
 
+    # Resolve prompt.template_dir to an absolute path relative to the base
+    # config so the resolved YAML is portable (the output lands in a results
+    # subdir far from the repo root, breaking any relative path).
+    try:
+        td = merged.get("prompt", {}).get("template_dir")
+        if td and not Path(td).is_absolute():
+            merged["prompt"]["template_dir"] = str(
+                (args.base.parent / td).resolve()
+            )
+    except Exception:
+        pass
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as f:
         yaml.safe_dump(merged, f, sort_keys=False, default_flow_style=False)
