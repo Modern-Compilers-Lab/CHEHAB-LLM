@@ -100,13 +100,18 @@ llm:
   evaluator_models:
     - name: "google/gemini-2.5-flash"
       weight: 1.0
-  # Reflection ensemble (per-promotion structural analysis).
-  # Bounded analytical task on already-summarised inputs — Flash-tier
-  # is the right pick. Kept explicit so this default is auditable.
-  # Empty list inherits ``evaluator_models``.
+  # Reflection ensemble — matched to the mutation ensemble so v2-vs-v1
+  # comparisons are purely algorithmic (same models per role, only the
+  # search machinery differs). The v1 system invoked the mutation
+  # ensemble for reflection too; aligning the role-pools here removes
+  # an axis of confounding when we benchmark.
   reflection_models:
     - name: "google/gemini-2.5-flash"
-      weight: 1.0
+      weight: 0.70
+    - name: "deepseek/deepseek-v3.2"
+      weight: 0.20
+    - name: "google/gemini-2.5-pro"
+      weight: 0.10
   # Stagnation diagnosis ensemble. Rare strategic call (every ~30 stuck
   # iterations, rate-limited). Opus-tier is the right pick because the
   # task is meta-strategic (read patterns across many programs, propose
