@@ -20,3 +20,13 @@ Summarize your reasoning concisely; do not inline tool transcripts, full
 candidate lists, or raw metric dumps. If the full JSON would exceed the output
 token budget, SHORTEN ``think`` — do NOT write the JSON to a file and reply
 with prose. The final assistant message itself must be the JSON object.
+
+NO TRUNCATION RULE (critical) — ``actual_expression`` and
+``optimized_expression`` MUST contain the COMPLETE S-expression verbatim. Do
+NOT abbreviate, ellipsize, or insert placeholder text. The following are all
+INVALID and will cause the run to be marked failed: ``...``, ``[truncated]``,
+``[N elements total]``, ``[remaining rows ...]``, ``SEE_FILE``, ``SNIP``,
+``Expression continues for ...``, ``[stored in /tmp/...]``, ``[identical to
+actual_expression]``, ``FULL EXPRESSION IN /path/...``. If the expression is
+large (tens of KB), output it anyway — readers handle large strings. To stay
+within the token budget, shorten ``think`` instead.

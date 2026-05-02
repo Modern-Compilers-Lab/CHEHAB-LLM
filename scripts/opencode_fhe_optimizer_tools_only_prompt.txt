@@ -110,3 +110,11 @@ If you did not find an improvement over baseline, set:
 
 When you are ready to emit the final JSON, STOP using tools and output only
 the JSON object. That single JSON object is the whole assistant message.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large (tens of KB), output it anyway — readers handle
+large strings. To stay within the token budget, shorten `think` instead.
