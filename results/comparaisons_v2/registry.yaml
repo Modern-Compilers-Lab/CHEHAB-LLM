@@ -1,0 +1,128 @@
+# Single source of truth for the v2 comparison merge.
+#
+# Each variant has:
+#   slug          - the value that ends up in the `variant` column. Use <model>__<mode>.
+#   kind          - which adapter handles this variant (see src/merge.py).
+#   source        - path to the per-method JSON / CSV (read-only input).
+#   metric_source - (optional) path to a CSV whose codegen-derived metric columns
+#                   override what the source can provide. Used when the agent JSON
+#                   alone has no compile_time / execution_time / noise_budget.
+#
+# Adding a new variant = one block here. No new folders, no rename dance.
+
+variants:
+
+  egraph:
+    kind: legacy_comparison_csv
+    source: ../comparaisons/fhe_evolve-claude_agentic-opencode_kimi_thinking_agentic-codex_agentic-rl-egraph/all_with_opencode_kimi2_and_codex_vs_egraph_rl_benchmarks.csv
+    legacy_variant: egraph
+    patches:
+      - label: tree_50_50_5_recovery
+        source: ./patches/tree_50-50-5_recovery.csv
+        variant: egraph
+
+  # RL pipeline's Vectorizer is broken across ~20 benchmarks (status 256).
+  # Re-running won't help; we accept those failures as "RL currently unrunnable
+  # on this set" so they don't pollute the agentic worklist.
+  rl:
+    kind: legacy_comparison_csv
+    source: ../comparaisons/fhe_evolve-claude_agentic-opencode_kimi_thinking_agentic-codex_agentic-rl-egraph/all_with_opencode_kimi2_and_codex_vs_egraph_rl_benchmarks.csv
+    legacy_variant: rl
+    accepted_failures: true
+
+  # NOTE: fhe_evolve and fhe_evolve__long_timeout were removed from this
+  # comparison on 2026-05-03. The pre-removal build is preserved at
+  # archive/2026-05-02-with-fhe-evolve/ for reference. To revive, re-add the
+  # variant blocks here (the source JSONs at results/fhe-evolve/ are intact).
+
+  claude_sonnet__without_execution:
+    kind: agentic_json
+    source: ../fhe-agentic/fhe-agentic-claude/fhe-agentic-claude-without-execution/agentic_fhe_optimizer_results.json
+    metric_source: ../comparaisons/fhe_evolve-claude_agentic-opencode_kimi_thinking_agentic-codex_agentic-rl-egraph/all_with_opencode_kimi2_and_codex_vs_egraph_rl_benchmarks.csv
+    metric_legacy_variant: agentic_without_execution
+    patches:
+      - label: merger_bug_recovery
+        source: ./patches/merger_bug_recovery.csv
+        variant: claude_sonnet__without_execution
+      - label: tree_50_50_5_recovery
+        source: ./patches/tree_50-50-5_recovery.csv
+        variant: claude_sonnet__without_execution
+
+  claude_sonnet__real_execution:
+    kind: agentic_json
+    source: ../fhe-agentic/fhe-agentic-claude/fhe-agentic-claude-real-execution/agentic_fhe_optimizer_tools_only_results.json
+    metric_source: ../comparaisons/fhe_evolve-claude_agentic-opencode_kimi_thinking_agentic-codex_agentic-rl-egraph/all_with_opencode_kimi2_and_codex_vs_egraph_rl_benchmarks.csv
+    metric_legacy_variant: agentic_real_execution
+    patches:
+      - label: merger_bug_recovery
+        source: ./patches/merger_bug_recovery.csv
+        variant: claude_sonnet__real_execution
+      - label: tree_50_50_5_recovery
+        source: ./patches/tree_50-50-5_recovery.csv
+        variant: claude_sonnet__real_execution
+      - label: timeout_recovery
+        source: ./patches/timeout_recovery.csv
+        variant: claude_sonnet__real_execution
+      - label: group4_merger_bug_recovery
+        source: ./patches/group4_merger_bug_recovery.csv
+        variant: claude_sonnet__real_execution
+
+  haiku__without_execution:
+    kind: agentic_json
+    source: ../fhe-agentic/fhe-agentic-haiku/agentic_fhe_optimizer_results_haiku.json
+    metric_source: ../comparaisons/fhe_evolve-claude_sonnet_haiku_agentic-opencode_kimi_thinking_agentic_codex_agentic-rl-egraph/all_vs_egraph_rl_benchmarks_haiku.csv
+    metric_legacy_variant: agentic_without_execution
+    # NOTE: the haiku CSV mislabels haiku rows as `agentic_without_execution`;
+    # we read them under that label and re-tag here.
+    patches:
+      - label: timeout_recovery
+        source: ./patches/timeout_recovery.csv
+        variant: haiku__without_execution
+      - label: group4_merger_bug_recovery
+        source: ./patches/group4_merger_bug_recovery.csv
+        variant: haiku__without_execution
+
+  # opencode_kimi: best-of merge across two seeds. Per-benchmark we pick the
+  # seed with a non-failing agent_status (preferring lower multiply count,
+  # then lower mult depth, then lower exec time on ties). The individual
+  # seed_a / seed_b variants are intentionally not exposed.
+  opencode_kimi:
+    kind: agentic_json_merged
+    seeds:
+      - label: seed_a
+        source: ../fhe-agentic/fhe-agentic-opencode/opencode_fhe_optimizer_tools_only_results__openrouter_moonshotai_kimi-k2-thinking_seed_a.json
+        metric_source: ../comparaisons/fhe_evolve-claude_agentic-opencode_kimi_thinking_agentic-codex_agentic-rl-egraph/all_with_opencode_kimi2_and_codex_vs_egraph_rl_benchmarks.csv
+        metric_legacy_variant: opencode_kimi2_real_execution
+      - label: seed_b
+        source: ../fhe-agentic/fhe-agentic-opencode/opencode_fhe_optimizer_tools_only_results__openrouter_moonshotai_kimi-k2-thinking_seed_b.json
+        metric_source: ../comparaisons/fhe_evolve-claude_agentic-opencode_kimi_thinking_agentic-rl-egraph/opencode_seed_b_vs_egraph_rl_benchmarks.csv
+        metric_legacy_variant: agentic_real_execution
+    patches:
+      - label: tree_50_50_5_recovery
+        source: ./patches/tree_50-50-5_recovery.csv
+        variant: opencode_kimi
+      - label: codegen_normalize_recovery
+        source: ./patches/codegen_normalize_recovery.csv
+        variant: opencode_kimi
+
+  codex__v3:
+    kind: agentic_json
+    source: ../fhe-agentic/fhe-agentic-codex/codex_fhe_optimizer_raw_v3/codex_fhe_optimizer_results_v3.json
+    metric_source: ../fhe-agentic/fhe-agentic-codex/codex_v3_vs_egraph_rl_benchmarks.csv
+    metric_legacy_variant: agentic_real_execution
+    patches:
+      - label: group5_codex_trees_recovery
+        source: ./patches/group5_codex_trees_recovery.csv
+        variant: codex__v3
+
+# Status taxonomy — values that may appear in `agent_status`:
+#   completed                - agent finished normally with an optimized expression.
+#   no_more_actions          - agent stopped without further moves. NOT a failure.
+#   success / ok / analyzed  - synonyms used by some adapters (will be normalized to `completed`).
+#   invalid_json_response    - real failure: model emitted unparseable JSON.
+#   invalid_expression       - real failure: model emitted an expression we can't process.
+#   unknown                  - real failure: status not set (treat as needs re-run).
+#   error                    - real failure: explicit error path.
+#
+# The `failures.csv` worklist excludes `completed`, `no_more_actions`, `success`,
+# `ok`, `analyzed` and includes everything else.
