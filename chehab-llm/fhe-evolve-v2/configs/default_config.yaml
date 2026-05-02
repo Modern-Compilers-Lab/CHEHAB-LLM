@@ -217,17 +217,18 @@ database:
   # diversity, slower convergence to global best.
   num_islands: 4
   # MAP-Elites behaviour descriptors.  Each program is hashed into a
-  # cell determined by these features (NOT used as fitness).  All four
-  # default features are FHE-relevant structural axes:
-  #   raw_weighted_cost     — calibrated execution cost proxy
-  #   raw_total_ops         — total operation count
-  #   raw_expression_depth  — AST depth
-  #   raw_mul_depth         — multiplicative chain length
+  # cell determined by these features (NOT used as fitness).  The two
+  # descriptors are deliberately *orthogonal to the Pareto objectives*
+  # (raw_weighted_cost, raw_mul_depth), so the archive partitions
+  # candidates by *how* they achieve their cost, not by the cost itself:
+  #   vectorization_ratio  — |vector ops| / |all ops|  (SIMD share)
+  #   rotation_share       — |rotation ops| / |all ops|
+  # Using objective-derived features (e.g. raw_weighted_cost) entangles
+  # descriptor with fitness; see docs/MOQD_ARCHITECTURE.md for why the
+  # MOQD design requires this separation.
   feature_dimensions:
-    - "raw_weighted_cost"
-    - "raw_total_ops"
-    - "raw_expression_depth"
-    - "raw_mul_depth"
+    - "vectorization_ratio"
+    - "rotation_share"
   # Bins per dimension for archive discretisation.  Single int = same
   # bins for every dim; can also be a per-dimension dict.
   feature_bins: 10

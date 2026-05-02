@@ -1,0 +1,19 @@
+# C3-DIAG — c3 + reflection threshold lowered to 0.1.
+#
+# DIAGNOSTIC ONLY. Not part of the published ablation matrix.
+# Same as c3_bare_reflection.yaml except reflection fires on any
+# improvement >= 10% relative MOQD gain (vs the default 50%). Used to
+# verify reflection is wired end-to-end and to observe whether reflection
+# insights actually shift mutation behaviour on benchmarks where
+# breakthroughs are uncommon.
+#
+# Do NOT include this overlay in Phase 1-4 runs; the lowered threshold
+# changes the mechanism's operating regime and would bias comparisons
+# with the other c3 cells.
+adaptive:
+  reflection_enabled: true
+  reflection_min_delta: 0.1
+  stagnation_diagnosis_enabled: false
+  guidance_enabled: false
+skill_memory:
+  enabled: false
