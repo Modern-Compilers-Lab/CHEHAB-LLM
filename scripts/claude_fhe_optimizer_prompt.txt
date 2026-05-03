@@ -17,16 +17,22 @@ optimized_expression equal to actual_expression.
 
 SIZE CAP — the ``think`` field must be at most {think_char_cap} characters.
 Summarize your reasoning concisely; do not inline tool transcripts, full
-candidate lists, or raw metric dumps. If the full JSON would exceed the output
-token budget, SHORTEN ``think`` — do NOT write the JSON to a file and reply
-with prose. The final assistant message itself must be the JSON object.
+candidate lists, or raw metric dumps.
 
-NO TRUNCATION RULE (critical) — ``actual_expression`` and
-``optimized_expression`` MUST contain the COMPLETE S-expression verbatim. Do
-NOT abbreviate, ellipsize, or insert placeholder text. The following are all
-INVALID and will cause the run to be marked failed: ``...``, ``[truncated]``,
+LARGE EXPRESSION RULE — if the optimized expression would exceed the output
+token budget when inlined:
+  1. Write the COMPLETE expression to /tmp/{benchmark_name}_result.json as:
+       {{"benchmark_name": "{benchmark_name}", "expressions": {{"actual_expression": "...", "optimized_expression": "..."}}}}
+  2. In the final JSON set optimized_expression to the file path:
+       "optimized_expression": "/tmp/{benchmark_name}_result.json#expressions.optimized_expression"
+  The runner resolves this reference automatically. Only use this escape hatch
+  when the expression genuinely does not fit; prefer inline for small outputs.
+
+NEVER reply with prose only — the final assistant message must still be a JSON
+object (with the file-reference pointer when needed).
+
+NO TRUNCATION RULE (critical) — NEVER abbreviate, ellipsize, or insert
+placeholder text inline. The following are all INVALID: ``...``, ``[truncated]``,
 ``[N elements total]``, ``[remaining rows ...]``, ``SEE_FILE``, ``SNIP``,
-``Expression continues for ...``, ``[stored in /tmp/...]``, ``[identical to
-actual_expression]``, ``FULL EXPRESSION IN /path/...``. If the expression is
-large (tens of KB), output it anyway — readers handle large strings. To stay
-within the token budget, shorten ``think`` instead.
+``Expression continues for ...``, ``FULL EXPRESSION IN /path/...``. Either
+inline the full expression or use the file-reference escape hatch above.

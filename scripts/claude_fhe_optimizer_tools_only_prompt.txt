@@ -21,6 +21,16 @@ optimized_expression equal to actual_expression.
 
 SIZE CAP — the ``think`` field must be at most {think_char_cap} characters.
 Summarize your reasoning concisely; do not inline tool transcripts, full
-candidate lists, or raw metric dumps. If the full JSON would exceed the output
-token budget, SHORTEN ``think`` — do NOT write the JSON to a file and reply
-with prose. The final assistant message itself must be the JSON object.
+candidate lists, or raw metric dumps.
+
+LARGE EXPRESSION RULE — if the optimized expression would exceed the output
+token budget when inlined:
+  1. Write the COMPLETE expression to /tmp/{benchmark_name}_result.json as:
+       {{"benchmark_name": "{benchmark_name}", "expressions": {{"actual_expression": "...", "optimized_expression": "..."}}}}
+  2. In the final JSON set optimized_expression to the file path:
+       "optimized_expression": "/tmp/{benchmark_name}_result.json#expressions.optimized_expression"
+  The runner resolves this reference automatically. Only use this escape hatch
+  when the expression genuinely does not fit; prefer inline for small outputs.
+
+NEVER write the JSON to a file and reply with prose only — the final assistant
+message must still be a JSON object (with the file-reference pointer when needed).

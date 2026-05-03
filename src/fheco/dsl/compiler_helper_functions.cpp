@@ -28,8 +28,8 @@ queue<string>split(const string &s)
 
 std::vector<std::string> process_vectorized_code(const string& content) {
     std::string cleaned_content = content;
-    replace_all(cleaned_content, "(", "( ");
-    replace_all(cleaned_content, ")", " )");
+    replace_all(cleaned_content, "(", " ( ");
+    replace_all(cleaned_content, ")", " ) ");
     replace_all(cleaned_content, "\n", " ");
     /********************************/
     istringstream iss(cleaned_content);

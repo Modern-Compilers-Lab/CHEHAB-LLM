@@ -47,6 +47,9 @@ variants:
       - label: tree_50_50_5_recovery
         source: ./patches/tree_50-50-5_recovery.csv
         variant: claude_sonnet__without_execution
+      - label: without_execution_rerun_recovery
+        source: ./patches/without_execution_rerun_recovery.csv
+        variant: claude_sonnet__without_execution
 
   claude_sonnet__real_execution:
     kind: agentic_json
@@ -66,6 +69,9 @@ variants:
       - label: group4_merger_bug_recovery
         source: ./patches/group4_merger_bug_recovery.csv
         variant: claude_sonnet__real_execution
+      - label: output_size_limit_recovery
+        source: ./patches/output_size_limit_recovery.csv
+        variant: claude_sonnet__real_execution
 
   haiku__without_execution:
     kind: agentic_json
@@ -80,6 +86,9 @@ variants:
         variant: haiku__without_execution
       - label: group4_merger_bug_recovery
         source: ./patches/group4_merger_bug_recovery.csv
+        variant: haiku__without_execution
+      - label: haiku_rerun_recovery
+        source: ./patches/haiku_rerun_recovery.csv
         variant: haiku__without_execution
 
   # opencode_kimi: best-of merge across two seeds. Per-benchmark we pick the
@@ -103,6 +112,9 @@ variants:
         variant: opencode_kimi
       - label: codegen_normalize_recovery
         source: ./patches/codegen_normalize_recovery.csv
+        variant: opencode_kimi
+      - label: issue3_hamming_dist_32
+        source: ./patches/issue3_hamming_dist_32.csv
         variant: opencode_kimi
 
   codex__v3:

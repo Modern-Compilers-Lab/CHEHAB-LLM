@@ -67,6 +67,75 @@ def parse_benchmark(name: str) -> tuple[str, int, str | None, int | None]:
     return (m.group(1), int(m.group(2)), None, None)
 
 
+def _rewrite_arity(expr: str) -> str:
+    """Rewrite agent-emitted arity-violating constructs into the binary form
+    fheco expects. Two patterns get fixed:
+
+      ( + x )        -> x                 (unary plus is a no-op; unwrap it)
+      ( + a b c )    -> ( + ( + a b ) c ) (left-associate to binary)
+      ( - a b c )    -> ( - ( - a b ) c )
+      ( * a b c )    -> ( * ( * a b ) c )
+
+    fheco's `decompose_vector_op` only handles 2-operand cases; on unary it
+    leaves vec_ops2 empty and process_composed_vectors then crashes with
+    SIGFPE (i % 0). This pre-rewrite sidesteps the bug entirely without
+    needing to patch fheco itself.
+    """
+    if not expr:
+        return expr
+
+    # Tokenize into ( ) and atoms
+    tokens = re.findall(r"\(|\)|[^\s()]+", expr)
+    if not tokens:
+        return expr
+
+    def parse(idx: int):
+        """Parse one s-expression starting at `idx`. Returns (tree, next_idx).
+        A tree is either a string (atom) or a list [op, arg1, arg2, ...].
+        """
+        if tokens[idx] != "(":
+            return tokens[idx], idx + 1
+        idx += 1  # consume (
+        op = tokens[idx]
+        idx += 1
+        args = []
+        while idx < len(tokens) and tokens[idx] != ")":
+            child, idx = parse(idx)
+            args.append(child)
+        if idx < len(tokens):
+            idx += 1  # consume )
+        return [op, *args], idx
+
+    def serialize(tree) -> str:
+        if isinstance(tree, str):
+            return tree
+        op = tree[0]
+        args = tree[1:]
+        return "( " + op + " " + " ".join(serialize(a) for a in args) + " )"
+
+    def rewrite(tree):
+        """Apply arity-fix rewrites bottom-up."""
+        if isinstance(tree, str):
+            return tree
+        op = tree[0]
+        # Recursively rewrite children first
+        children = [rewrite(c) for c in tree[1:]]
+        # Unary plus: (+ x) -> x
+        if op == "+" and len(children) == 1:
+            return children[0]
+        # 3+-ary +/-/* : left-associate to binary
+        if op in ("+", "-", "*") and len(children) > 2:
+            acc = children[0]
+            for child in children[1:]:
+                acc = [op, acc, child]
+            return acc
+        return [op, *children]
+
+    tree, _ = parse(0)
+    rewritten = rewrite(tree)
+    return serialize(rewritten)
+
+
 def normalize_expression(expr: str) -> str:
     """Clean up an agent-emitted S-expression before handing to veclang.
 
@@ -75,6 +144,9 @@ def normalize_expression(expr: str) -> str:
     - Collapse all real whitespace runs (newlines, tabs, multiple spaces) to
       single spaces. veclang's tokenizer splits on whitespace, but stray
       newlines in the expression have caused tokenization edge cases.
+    - Rewrite arity-violating +/-/* constructs (unary, ternary, n-ary) into
+      the binary form fheco expects. Without this, expressions like
+      `( + x )` and `( - a b c )` crash fheco with SIGFPE during codegen.
     """
     if not expr:
         return expr
@@ -83,6 +155,8 @@ def normalize_expression(expr: str) -> str:
         expr = expr.replace(esc, " ")
     # collapse real whitespace
     expr = re.sub(r"\s+", " ", expr).strip()
+    # arity normalization
+    expr = _rewrite_arity(expr)
     return expr
 
 

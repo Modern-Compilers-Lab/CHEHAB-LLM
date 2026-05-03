@@ -139,6 +139,332 @@ def extract_json_payload(text: str) -> tuple[dict[str, Any] | None, str | None]:
 
 
 # ---------------------------------------------------------------------------
+# Sidecar / expression backfill (mirrors run_codex_fhe_benchmarks.py)
+# Allows the agent to write expressions to a file and reference it, removing
+# the per-message reply cap that forces inline truncation.
+# ---------------------------------------------------------------------------
+
+_EXPRESSION_REF_RE = re.compile(r"^(?P<path>[/\\].+?\.json)#(?P<pointer>[A-Za-z0-9_.\[\]]+)$")
+
+_SIDECAR_NAME_SUFFIXES = (
+    "_result.json",
+    "_result_verified.json",
+    "_validated.json",
+    "_optimized.json",
+)
+
+_RAW_SEXP_OPS = ("Vec", "VecAdd", "VecMul", "VecMinus", "VecAddRot", "VecMulRot")
+_RAW_SEXP_HEAD_RE = re.compile(
+    r"^\s*\(\s*(?:" + "|".join(_RAW_SEXP_OPS) + r")\b",
+)
+
+_PLACEHOLDER_HINTS = ("same as provided", "stored in", "see ", "written to", "see /")
+
+_CHOSEN_EXPR_RE = re.compile(
+    r"Chosen\s+optimized\s+expression\s*:\s*(?P<expr>\(.+?\))\s*\n\s*(?:Verification|Metrics|$)",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def resolve_expression_reference(value: Any) -> tuple[str | None, bool]:
+    if not isinstance(value, str):
+        return None, False
+    m = _EXPRESSION_REF_RE.match(value.strip())
+    if not m:
+        return None, False
+    path = Path(m.group("path"))
+    pointer = m.group("pointer")
+    if not path.exists():
+        return None, True
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None, True
+    current: Any = data
+    for key in re.split(r"[.\[\]]+", pointer):
+        if not key:
+            continue
+        if isinstance(current, dict):
+            current = current.get(key)
+        elif isinstance(current, list):
+            try:
+                current = current[int(key)]
+            except (ValueError, IndexError):
+                return None, True
+        else:
+            return None, True
+    if isinstance(current, str):
+        return current, True
+    return None, True
+
+
+def _looks_like_placeholder(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    s = value.strip()
+    if s.startswith("(") and s.endswith(")"):
+        return False
+    return any(h in s.lower() for h in _PLACEHOLDER_HINTS)
+
+
+def _candidate_sidecar_paths(benchmark_name: str, search_dirs: list[Path]) -> list[Path]:
+    safe = sanitize_filename(benchmark_name)
+    name_roots = {benchmark_name, safe}
+    paths: list[Path] = []
+    seen: set[str] = set()
+
+    def add(p: Path) -> None:
+        s = p.as_posix()
+        if s not in seen:
+            seen.add(s)
+            paths.append(p)
+
+    for d in search_dirs:
+        try:
+            if not d.exists():
+                continue
+        except OSError:
+            continue
+        for root in name_roots:
+            for suffix in _SIDECAR_NAME_SUFFIXES:
+                add(d / f"{root}{suffix}")
+            subdir = d / f"{root}_vecopt"
+            if subdir.is_dir():
+                for suffix in _SIDECAR_NAME_SUFFIXES:
+                    add(subdir / f"{root}{suffix}")
+    return paths
+
+
+def _load_sidecar_file(path: Path, benchmark_name: str) -> tuple[dict[str, Any], float] | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    inner = data.get("benchmark_name") or data.get("benchmark_id")
+    if isinstance(inner, str) and inner.strip() and inner != benchmark_name:
+        return None
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    return data, mtime
+
+
+def _coerce_to_lite_payload(data: dict[str, Any], benchmark_name: str, source_dir: Path) -> dict[str, Any]:
+    if isinstance(data.get("expressions"), dict):
+        return data
+    if not (isinstance(data.get("baseline"), dict) and isinstance(data.get("optimized"), dict)):
+        return data
+    optimized = data["optimized"]
+    baseline = data["baseline"]
+    expr_path_str = optimized.get("expression_path")
+    optimized_expr = ""
+    if isinstance(expr_path_str, str) and expr_path_str:
+        candidate = Path(expr_path_str)
+        if not candidate.is_absolute():
+            candidate = source_dir / candidate
+        if candidate.exists():
+            try:
+                optimized_expr = candidate.read_text(encoding="utf-8").strip()
+            except Exception:
+                pass
+    metric_keys = ("multiplicative_depth", "expression_depth", "total_operations")
+    return {
+        "schema_version": "lite-1.0",
+        "benchmark_name": benchmark_name,
+        "status": _s(data.get("status"), "completed") or "completed",
+        "expressions": {"actual_expression": "", "optimized_expression": optimized_expr},
+        "metrics": {
+            "symbolic": {
+                "before": {k: baseline.get(k) for k in metric_keys if k in baseline},
+                "after": {k: optimized.get(k) for k in metric_keys if k in optimized},
+                "delta": {},
+            },
+            "execution": {
+                "before": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "after": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "delta": {"execution_time_ms": None, "remaining_noise_budget": None},
+            },
+        },
+        "think": _s(data.get("think")) or _s(data.get("strategy")),
+    }
+
+
+def find_sidecar_payload(benchmark_name: str, search_dirs: list[Path]) -> dict[str, Any] | None:
+    matches: list[tuple[float, dict[str, Any], Path]] = []
+    for path in _candidate_sidecar_paths(benchmark_name, search_dirs):
+        loaded = _load_sidecar_file(path, benchmark_name)
+        if loaded is None:
+            continue
+        data, mtime = loaded
+        matches.append((mtime, data, path))
+    if not matches:
+        return None
+    matches.sort(key=lambda x: x[0], reverse=True)
+    _, data, path = matches[0]
+    return _coerce_to_lite_payload(data, benchmark_name, path.parent)
+
+
+def _follow_artifact_reference(payload: dict[str, Any], search_dirs: list[Path]) -> dict[str, Any] | None:
+    for key in ("result_file", "artifact_path"):
+        ref = payload.get(key)
+        if not isinstance(ref, str) or not ref.strip():
+            continue
+        candidate = Path(ref)
+        candidates = [candidate] if candidate.is_absolute() else []
+        for d in search_dirs:
+            candidates.append(d / candidate)
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if isinstance(data, dict):
+                return data
+    return None
+
+
+def extract_largest_lite_json(text: str, prefer_benchmark_name: str | None = None) -> dict[str, Any] | None:
+    if not text:
+        return None
+    decoder = json.JSONDecoder()
+    best_match: dict[str, Any] | None = None
+    best_match_size = 0
+    best_any: dict[str, Any] | None = None
+    best_any_size = 0
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] != "{":
+            i += 1
+            continue
+        try:
+            obj, end = decoder.raw_decode(text, i)
+        except json.JSONDecodeError:
+            i += 1
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("expressions"), dict):
+            size = end - i
+            if size > best_any_size:
+                best_any = obj
+                best_any_size = size
+            if prefer_benchmark_name and obj.get("benchmark_name") == prefer_benchmark_name:
+                if size > best_match_size:
+                    best_match = obj
+                    best_match_size = size
+        i = max(i + 1, end)
+    if prefer_benchmark_name and best_match is not None:
+        return best_match
+    if prefer_benchmark_name and best_any is not None:
+        inner = best_any.get("benchmark_name")
+        if not isinstance(inner, str) or not inner.strip():
+            return best_any
+        return None
+    return best_any
+
+
+def is_raw_sexp(text: str) -> bool:
+    if not isinstance(text, str):
+        return False
+    head = text.strip()
+    if not head.startswith("(") or not head.endswith(")"):
+        return False
+    return bool(_RAW_SEXP_HEAD_RE.match(head))
+
+
+def build_lite_from_raw_sexp(benchmark_name: str, actual_expression: str, optimized_expression: str) -> dict[str, Any]:
+    return {
+        "schema_version": "lite-1.0",
+        "benchmark_name": benchmark_name,
+        "status": "completed",
+        "expressions": {
+            "actual_expression": actual_expression,
+            "optimized_expression": optimized_expression.strip(),
+        },
+        "think": "recovered from raw S-expression message",
+        "metrics": {
+            "symbolic": {"before": {}, "after": {}, "delta": {}},
+            "execution": {
+                "before": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "after": {"execution_time_ms": None, "remaining_noise_budget": None},
+                "delta": {"execution_time_ms": None, "remaining_noise_budget": None},
+            },
+        },
+    }
+
+
+def extract_chosen_optimized_expression(text: str) -> str | None:
+    if not isinstance(text, str) or not text:
+        return None
+    m = _CHOSEN_EXPR_RE.search(text)
+    return m.group("expr").strip() if m else None
+
+
+def backfill_expressions(
+    payload: dict[str, Any],
+    benchmark_name: str,
+    search_dirs: list[Path],
+    fallback_actual_expression: str | None = None,
+) -> list[str]:
+    exprs = payload.get("expressions")
+    if not isinstance(exprs, dict):
+        exprs = {}
+        payload["expressions"] = exprs
+
+    notes: list[str] = []
+    _cache: dict[str, dict[str, Any] | None] = {}
+
+    def get(name: str, loader: Any) -> dict[str, Any] | None:
+        if name not in _cache:
+            _cache[name] = loader()
+        return _cache[name]
+
+    def get_artifact() -> dict[str, Any] | None:
+        return get("artifact", lambda: _follow_artifact_reference(payload, search_dirs))
+
+    def get_sidecar() -> dict[str, Any] | None:
+        return get("sidecar", lambda: find_sidecar_payload(benchmark_name, search_dirs))
+
+    def expression_from(other: dict[str, Any] | None, key: str) -> str | None:
+        if not isinstance(other, dict):
+            return None
+        side_exprs = other.get("expressions")
+        if not isinstance(side_exprs, dict):
+            return None
+        v = side_exprs.get(key)
+        return v if isinstance(v, str) and v.strip() else None
+
+    for key in ("actual_expression", "optimized_expression"):
+        val = exprs.get(key)
+        resolved, was_ref = resolve_expression_reference(val)
+        if was_ref and resolved is not None:
+            exprs[key] = resolved
+            notes.append(f"resolved_ref:{key}")
+            continue
+        if was_ref or not isinstance(val, str) or not val.strip() or _looks_like_placeholder(val):
+            from_artifact = expression_from(get_artifact(), key)
+            if from_artifact is not None:
+                exprs[key] = from_artifact
+                notes.append(f"artifact:{key}")
+                continue
+            from_sidecar = expression_from(get_sidecar(), key)
+            if from_sidecar is not None:
+                exprs[key] = from_sidecar
+                notes.append(f"sidecar:{key}")
+                continue
+            if key == "actual_expression" and isinstance(fallback_actual_expression, str) and fallback_actual_expression.strip():
+                exprs[key] = fallback_actual_expression.strip()
+                notes.append("fallback:actual_expression")
+
+    return notes
+
+
+# ---------------------------------------------------------------------------
 # Normalization into lite-1.0 schema
 # ---------------------------------------------------------------------------
 
@@ -655,6 +981,56 @@ def main() -> int:
                 parse_error = None
             elif parse_error == "missing_or_empty_message_file":
                 parse_error = f"stdout_fallback_{fallback_err}"
+
+        search_dirs = [args.workdir, Path("/tmp")]
+
+        # Scan stderr/stdout for an embedded lite-1.0 result (agent may cat a sidecar).
+        if parsed_payload is None:
+            scanned = (
+                extract_largest_lite_json(last_stderr, prefer_benchmark_name=case.name)
+                or extract_largest_lite_json(last_stdout, prefer_benchmark_name=case.name)
+            )
+            if scanned is not None:
+                parsed_payload = scanned
+                parse_error = None
+
+        # Load a sidecar file written by the agent (<name>_result.json etc.).
+        if parsed_payload is None:
+            sidecar = find_sidecar_payload(case.name, search_dirs)
+            if sidecar is not None:
+                parsed_payload = sidecar
+                parse_error = None
+
+        # Extract 'Chosen optimized expression: (...)' from free-form prose.
+        if parsed_payload is None:
+            chosen = extract_chosen_optimized_expression(message_text) \
+                or extract_chosen_optimized_expression(last_stdout)
+            if chosen:
+                parsed_payload = build_lite_from_raw_sexp(
+                    benchmark_name=case.name,
+                    actual_expression=case.expression,
+                    optimized_expression=chosen,
+                )
+                parse_error = None
+
+        # Message is a bare S-expression with no JSON wrapper.
+        if parsed_payload is None and is_raw_sexp(message_text):
+            parsed_payload = build_lite_from_raw_sexp(
+                benchmark_name=case.name,
+                actual_expression=case.expression,
+                optimized_expression=message_text,
+            )
+            parse_error = None
+
+        # Resolve '<path>#<pointer>' refs, follow result_file/artifact_path,
+        # and backfill missing expression slots from sidecar or input.
+        if isinstance(parsed_payload, dict):
+            backfill_expressions(
+                payload=parsed_payload,
+                benchmark_name=case.name,
+                search_dirs=search_dirs,
+                fallback_actual_expression=case.expression,
+            )
 
         if parsed_payload is not None:
             json_path.write_text(

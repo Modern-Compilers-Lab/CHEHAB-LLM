@@ -11,6 +11,7 @@ by_variant/
     metric_source.csv
     patch__group4_merger_bug_recovery.csv
     patch__merger_bug_recovery.csv
+    patch__output_size_limit_recovery.csv
     patch__timeout_recovery.csv
     patch__tree_50_50_5_recovery.csv
   claude_sonnet__without_execution/
@@ -18,6 +19,7 @@ by_variant/
     metric_source.csv
     patch__merger_bug_recovery.csv
     patch__tree_50_50_5_recovery.csv
+    patch__without_execution_rerun_recovery.csv
   codex__v3/
     agent.json
     metric_source.csv
@@ -29,9 +31,11 @@ by_variant/
     agent.json
     metric_source.csv
     patch__group4_merger_bug_recovery.csv
+    patch__haiku_rerun_recovery.csv
     patch__timeout_recovery.csv
   opencode_kimi/
     patch__codegen_normalize_recovery.csv
+    patch__issue3_hamming_dist_32.csv
     patch__tree_50_50_5_recovery.csv
     seed_a/agent.json
     seed_a/metric_source.csv
