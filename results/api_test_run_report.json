@@ -1,0 +1,772 @@
+[
+  {
+    "url": "http://localhost:8000/api/health",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"status\": \"ok\", \"env_file\": \"not found\"}",
+    "elapsed_s": 0.11,
+    "is_json": true,
+    "folder": "00 Smoke (must pass before demo)",
+    "name": "Smoke 1 — Web health"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/status",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"workspace_root\": \"/app\", \"agent_installed\": true, \"mcp_server_installed\": true, \"pydantic_ai_available\": true, \"z3_available\": true, \"anthropic_key_set\": false, \"openai_key_set\": false, \"google_key_set\": false, \"openrouter_key_set\": true, \"benchmark_count\": 18, \"default_model\": \"openrouter:anthrop…",
+    "elapsed_s": 0.04,
+    "is_json": true,
+    "folder": "00 Smoke (must pass before demo)",
+    "name": "Smoke 2 — Agent status (all deps + keys)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/providers",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"providers\": [{\"name\": \"claude\", \"label\": \"Claude Code (claude CLI)\", \"default_model\": null, \"supports_mcp\": true, \"models\": [{\"id\": \"claude-opus-4-7\", \"label\": \"Opus 4.7\", \"notes\": \"strongest reasoning\"}, {\"id\": \"claude-sonnet-4-6\", \"label\": \"Sonnet 4.6\", \"notes\": \"balanced\"}, {\"id\": \"claude-haiku…",
+    "elapsed_s": 0.03,
+    "is_json": true,
+    "folder": "00 Smoke (must pass before demo)",
+    "name": "Smoke 3 — Providers (claude/codex/opencode/copilot)"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/status",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"backend_url\": \"http://host.docker.internal:8100\", \"reachable\": true, \"health\": {\"status\": \"ok\", \"version\": \"0.1.0\", \"cuda_available\": true, \"cuda_device_count\": 1, \"repo_root\": \"/scratch/ylm5958/chehab\"}, \"readiness\": {\"ready\": true, \"default_variant\": \"no_cot\", \"variants\": [{\"variant\": \"no_cot\", …",
+    "elapsed_s": 0.93,
+    "is_json": true,
+    "folder": "00 Smoke (must pass before demo)",
+    "name": "Smoke 4 — GRPO proxy status"
+  },
+  {
+    "url": "http://localhost:8000/api/benchmarks",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"3-agentic\":[{\"name\":\"box_blur\",\"status\":\"stub\",\"elapsed_seconds\":0,\"combined_score\":null,\"mul_depth_after\":null,\"mul_depth_before\":null,\"total_ops_after\":null,\"total_ops_before\":null,\"exec_ms_after\":null,\"exec_ms_before\":null,\"noise_after\":null,\"noise_before\":null},{\"name\":\"sort\",\"status\":\"stub\",\"",
+    "elapsed_s": 0.07,
+    "is_json": false,
+    "folder": "00 Smoke (must pass before demo)",
+    "name": "Smoke 5 — Benchmarks catalog populated"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"chehab.list_benchmarks\",\"description\":\"List available CHEHAB benchmark targets.\",\"inputSchema\":{\"additionalProperties\":false,\"properties\":{},\"title\":\"ListBenchmarksArgs\",\"type\":\"object\"},\"outputSchema\":{\"oneOf\":[{\"additionalProperties\":false,\"prope",
+    "elapsed_s": 1.0,
+    "is_json": false,
+    "folder": "00 Smoke (must pass before demo)",
+    "name": "Smoke 6 — MCP passthrough tools/list via backend proxy"
+  },
+  {
+    "url": "http://localhost:8000/api/health",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"status\": \"ok\", \"env_file\": \"not found\"}",
+    "elapsed_s": 0.01,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "Web — health"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/status",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"workspace_root\": \"/app\", \"agent_installed\": true, \"mcp_server_installed\": true, \"pydantic_ai_available\": true, \"z3_available\": true, \"anthropic_key_set\": false, \"openai_key_set\": false, \"google_key_set\": false, \"openrouter_key_set\": true, \"benchmark_count\": 18, \"default_model\": \"openrouter:anthrop…",
+    "elapsed_s": 0.01,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "Agent — status (deps, keys, default model)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/providers",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"providers\": [{\"name\": \"claude\", \"label\": \"Claude Code (claude CLI)\", \"default_model\": null, \"supports_mcp\": true, \"models\": [{\"id\": \"claude-opus-4-7\", \"label\": \"Opus 4.7\", \"notes\": \"strongest reasoning\"}, {\"id\": \"claude-sonnet-4-6\", \"label\": \"Sonnet 4.6\", \"notes\": \"balanced\"}, {\"id\": \"claude-haiku…",
+    "elapsed_s": 0.01,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "Agent streams — providers"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/status",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"active\": []}",
+    "elapsed_s": 0.01,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "Agent streams — active streams"
+  },
+  {
+    "url": "http://localhost:8000/api/evolve/active",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"active\": false, \"request_id\": null}",
+    "elapsed_s": 0.01,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "Evolve — active run"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/status",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"backend_url\": \"http://host.docker.internal:8100\", \"reachable\": true, \"health\": {\"status\": \"ok\", \"version\": \"0.1.0\", \"cuda_available\": true, \"cuda_device_count\": 1, \"repo_root\": \"/scratch/ylm5958/chehab\"}, \"readiness\": {\"ready\": true, \"default_variant\": \"no_cot\", \"variants\": [{\"variant\": \"no_cot\", …",
+    "elapsed_s": 1.04,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "GRPO proxy — status"
+  },
+  {
+    "url": "http://localhost:8100/health",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"status\": \"ok\", \"version\": \"0.1.0\", \"cuda_available\": true, \"cuda_device_count\": 1, \"repo_root\": \"/scratch/ylm5958/chehab\"}",
+    "elapsed_s": 0.58,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "GRPO direct — health"
+  },
+  {
+    "url": "http://localhost:8100/readiness",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"ready\": true, \"default_variant\": \"no_cot\", \"variants\": [{\"variant\": \"no_cot\", \"loaded\": true, \"model_dir\": \"/scratch/ylm5958/chehab/chehab-llm/sft-grpo/training/grpo/outputs_constrained_nocod_restrective_context_new_reward/final_model\"}], \"keepalive_running\": true, \"gpu_utilization_percent\": 0, \"g…",
+    "elapsed_s": 0.44,
+    "is_json": true,
+    "folder": "00 Health & status",
+    "name": "GRPO direct — readiness"
+  },
+  {
+    "url": "http://localhost:8100/metrics",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "# HELP python_gc_objects_collected_total Objects collected during gc\n# TYPE python_gc_objects_collected_total counter\npython_gc_objects_collected_total{generation=\"0\"} 6040.0\npython_gc_objects_collected_total{generation=\"1\"} 1846.0\npython_gc_objects_collected_total{generation=\"2\"} 781.0\n# HELP pytho",
+    "elapsed_s": 0.6,
+    "is_json": false,
+    "folder": "00 Health & status",
+    "name": "GRPO direct — metrics (Prometheus)"
+  },
+  {
+    "url": "http://localhost:8000/api/benchmarks",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"3-agentic\":[{\"name\":\"box_blur\",\"status\":\"stub\",\"elapsed_seconds\":0,\"combined_score\":null,\"mul_depth_after\":null,\"mul_depth_before\":null,\"total_ops_after\":null,\"total_ops_before\":null,\"exec_ms_after\":null,\"exec_ms_before\":null,\"noise_after\":null,\"noise_before\":null},{\"name\":\"sort\",\"status\":\"stub\",\"",
+    "elapsed_s": 0.12,
+    "is_json": false,
+    "folder": "01 Benchmarks & results",
+    "name": "List benchmarks (catalog, grouped by solution)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/list-benchmarks",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"benchmarks\": [\"box_blur\", \"cryptonets\", \"discrete_cosin_transform\", \"dot_product\", \"gx_kernel\", \"gy_kernel\", \"hamming_dist\", \"l2_distance\", \"lin_reg\", \"matrix_mul\", \"max\", \"poly_derivative\", \"poly_reg\", \"polynomials_coyote\", \"roberts_cross\", \"sobel\", \"sort\", \"veclang_runtime\"]}",
+    "elapsed_s": 0.03,
+    "is_json": true,
+    "folder": "01 Benchmarks & results",
+    "name": "List benchmarks (agent — raw names only)"
+  },
+  {
+    "url": "http://localhost:8000/api/results/3-agentic",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "[{\"benchmark_name\":\"box_blur\",\"status\":\"stub\",\"elapsed_seconds\":0,\"expressions\":{\"actual_expression\":\"\",\"optimized_expression\":\"\"},\"metrics\":{\"symbolic\":{\"before\":{\"multiplicative_depth\":null,\"expression_depth\":null,\"total_operations\":null,\"weighted_proxy_cost\":null},\"after\":{\"multiplicative_depth\":",
+    "elapsed_s": 0.05,
+    "is_json": false,
+    "folder": "01 Benchmarks & results",
+    "name": "Results — all for a solution"
+  },
+  {
+    "url": "http://localhost:8000/api/results/3-agentic/dot_product",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "{\"benchmark_name\": \"dot_product\", \"status\": \"stub\", \"elapsed_seconds\": 0, \"expressions\": {\"actual_expression\": \"\", \"optimized_expression\": \"\"}, \"metrics\": {\"symbolic\": {\"before\": {\"multiplicative_depth\": null, \"expression_depth\": null, \"total_operations\": null, \"weighted_proxy_cost\": null}, \"after\":…",
+    "elapsed_s": 0.04,
+    "is_json": true,
+    "folder": "01 Benchmarks & results",
+    "name": "Results — single benchmark"
+  },
+  {
+    "url": "http://localhost:8000/api/replay/3-agentic/dot_product?speed=10",
+    "method": "GET",
+    "status": 404,
+    "body_summary": "{\"detail\":\"No agentic trace for dot_product\"}",
+    "elapsed_s": 0.02,
+    "is_json": false,
+    "folder": "02 Replay (past runs)",
+    "name": "Replay — 3-agentic trace (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/replay/4-evolve/dot_product?speed=50",
+    "method": "GET",
+    "status": 404,
+    "body_summary": "{\"detail\":\"No evolve raw data for dot_product\"}",
+    "elapsed_s": 0.01,
+    "is_json": false,
+    "folder": "02 Replay (past runs)",
+    "name": "Replay — 4-evolve trace (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/replay/4-evolve/dot_product/summary",
+    "method": "GET",
+    "status": 404,
+    "body_summary": "{\"detail\":\"No evolve raw data for dot_product\"}",
+    "elapsed_s": 0.01,
+    "is_json": false,
+    "folder": "02 Replay (past runs)",
+    "name": "Replay — 4-evolve summary"
+  },
+  {
+    "url": "http://localhost:8000/api/replay/4-evolve/dot_product/checkpoint",
+    "method": "GET",
+    "status": 404,
+    "body_summary": "{\"detail\":\"No evolve raw data for dot_product\"}",
+    "elapsed_s": 0.04,
+    "is_json": false,
+    "folder": "02 Replay (past runs)",
+    "name": "Replay — 4-evolve latest checkpoint"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/classify",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.02,
+    "is_json": false,
+    "folder": "03 Agent — orchestrator & explainer",
+    "name": "Classify (one orchestrator turn)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/explain",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "03 Agent — orchestrator & explainer",
+    "name": "Explain (markdown answer, blocking)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/verify-veclang",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"expression\": \"(Vec (+ a b) (+ c d) (+ e f) (+ g h))\", \"ok\": true, \"stage\": \"local_parse\", \"head\": \"Vec\", \"arity\": 4, \"error\": null}",
+    "elapsed_s": 1.48,
+    "is_json": true,
+    "folder": "04 Agent — workflows (blocking)",
+    "name": "Verify VecLang — success"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/verify-veclang",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"expression\": \"(Vec a b\", \"ok\": false, \"stage\": \"local_parse\", \"head\": null, \"arity\": null, \"error\": \"Missing ')' for '(Vec ...' form\"}",
+    "elapsed_s": 1.21,
+    "is_json": true,
+    "folder": "04 Agent — workflows (blocking)",
+    "name": "Verify VecLang — malformed (expect error)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/generate-dsl",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"benchmark\": \"dot_product\", \"slot_count\": 4, \"status\": \"error\", \"compile_ok\": false, \"stdout_tail\": \"\", \"stderr_tail\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 9, in <module>\\n  File \\\"/usr/local/lib/python3.12/asyncio/runners.py\\\", line 195, in run\\n    return runner.run(main…",
+    "elapsed_s": 4.24,
+    "is_json": true,
+    "folder": "04 Agent — workflows (blocking)",
+    "name": "Generate DSL (compile check)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/optimize-config",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"status\": \"ok\", \"result\": {\"benchmark\": \"dot_product\", \"baseline\": {\"benchmark\": \"dot_product\", \"config\": {\"vectorize_code\": true, \"slot_count\": 4, \"optimization_method\": 0, \"window\": 0, \"call_quantifier\": true, \"cse\": true, \"const_folding\": true}, \"source\": \"baseline\", \"metrics\": null, \"compile_ti…",
+    "elapsed_s": 5.25,
+    "is_json": true,
+    "folder": "04 Agent — workflows (blocking)",
+    "name": "Optimize config (Loop 1)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/optimize-llm",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "04 Agent — workflows (blocking)",
+    "name": "Optimize LLM (Loop 2)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/run-agentic",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"status\": \"error\", \"result\": null, \"error\": \"Agentic pipeline exited with code 0 (no matching benchmark entry in results JSON)\", \"stderr_tail\": \"\", \"elapsed_seconds\": 0.988044023513794}",
+    "elapsed_s": 1.03,
+    "is_json": true,
+    "folder": "04 Agent — workflows (blocking)",
+    "name": "Run agentic pipeline (single benchmark)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/explain",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "event: start\ndata: {\"request_id\":\"postman-1776808745\",\"agent\":\"explainer\"}\n\nevent: tool_call\ndata: {\"id\":\"toolu_bdrk_01DEgVAfoXfbRYiZggMRTvRd\",\"tool\":\"chehab_project_details\",\"args\":null,\"partial\":true}\n\nevent: tool_call\ndata: {\"id\":\"toolu_bdrk_01DEgVAfoXfbRYiZggMRTvRd\",\"tool\":\"chehab_project_detail",
+    "elapsed_s": 16.55,
+    "is_json": false,
+    "folder": "05 Agent — streaming (SSE)",
+    "name": "Stream — explain (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/optimize-llm",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 8s — expected for SSE)",
+    "elapsed_s": 8.17,
+    "is_json": false,
+    "folder": "05 Agent — streaming (SSE)",
+    "name": "Stream — optimize-llm (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/run-agentic",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 8s — expected for SSE)",
+    "elapsed_s": 26.17,
+    "is_json": false,
+    "folder": "05 Agent — streaming (SSE)",
+    "name": "Stream — run-agentic (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/run-agentic",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "event: start\ndata: {\"request_id\":\"postman-1776808795\",\"agent\":\"agentic:does-not-exist\"}\n\nevent: error\ndata: {\"message\":\"Unknown provider 'does-not-exist'. Registered: ['claude', 'codex', 'copilot', 'opencode']\",\"kind\":\"unknown_provider\"}\n\nevent: done\ndata: {\"reason\":\"completed\"}\n\n",
+    "elapsed_s": 0.02,
+    "is_json": false,
+    "folder": "05 Agent — streaming (SSE)",
+    "name": "Stream — run-agentic (unknown provider, expect first-frame error)"
+  },
+  {
+    "url": "http://localhost:8000/api/agent/stream/cancel?request_id=postman-1776808796",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"cancelled\": false, \"request_id\": \"postman-1776808796\"}",
+    "elapsed_s": 0.02,
+    "is_json": true,
+    "folder": "05 Agent — streaming (SSE)",
+    "name": "Stream — cancel by request_id"
+  },
+  {
+    "url": "http://localhost:8000/api/evolve/stream",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "event: start\ndata: {\"request_id\":\"postman-1776808796\",\"agent\":\"fhe-evolve\"}\n\nevent: error\ndata: {\"message\":\"Benchmark not found: dot_product\",\"kind\":\"unknown_benchmark\"}\n\nevent: done\ndata: {\"reason\":\"completed\"}\n\n",
+    "elapsed_s": 0.05,
+    "is_json": false,
+    "folder": "06 FHE-Evolve (live)",
+    "name": "Evolve — stream (by benchmark, SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/evolve/stream",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 8s — expected for SSE)",
+    "elapsed_s": 10.01,
+    "is_json": false,
+    "folder": "06 FHE-Evolve (live)",
+    "name": "Evolve — stream (by raw expression, SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/variants",
+    "method": "GET",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — variants"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/models",
+    "method": "GET",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — list models"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/models/load",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — load model"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/predict",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.02,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — predict"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/predict/stream",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 8s — expected for SSE)",
+    "elapsed_s": 8.01,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — predict (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/optimize",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — optimize"
+  },
+  {
+    "url": "http://localhost:8000/api/grpo/optimize/stream",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 8s — expected for SSE)",
+    "elapsed_s": 8.35,
+    "is_json": false,
+    "folder": "07 GRPO (web proxy)",
+    "name": "GRPO proxy — optimize (SSE)"
+  },
+  {
+    "url": "http://localhost:8100/v1/models",
+    "method": "GET",
+    "status": 200,
+    "body_summary": "[{\"variant\": \"no_cot\", \"model_dir\": \"/scratch/ylm5958/chehab/chehab-llm/sft-grpo/training/grpo/outputs_constrained_nocod_restrective_context_new_reward/final_model\", \"base_model\": null, \"tokenizer_path\": null, \"is_adapter\": true, \"load_in_4bit\": true, \"torch_dtype\": null, \"device_map\": \"auto\", \"devi…",
+    "elapsed_s": 0.41,
+    "is_json": true,
+    "folder": "08 GRPO (direct backend)",
+    "name": "GRPO — list models"
+  },
+  {
+    "url": "http://localhost:8100/v1/models/load",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"variant\": \"no_cot\", \"model_dir\": \"/scratch/ylm5958/chehab/chehab-llm/sft-grpo/training/grpo/outputs_constrained_nocod_restrective_context_new_reward/final_model\", \"base_model\": null, \"tokenizer_path\": null, \"is_adapter\": true, \"load_in_4bit\": true, \"torch_dtype\": null, \"device_map\": \"auto\", \"devic…",
+    "elapsed_s": 0.41,
+    "is_json": true,
+    "folder": "08 GRPO (direct backend)",
+    "name": "GRPO — load model"
+  },
+  {
+    "url": "http://localhost:8100/v1/predict",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"variant\": \"no_cot\", \"expression\": \"(Vec <ID:0> (+ <ID:1> (a <ID:2>) (b <ID:3>)) (+ <ID:4> (c <ID:5>) (d <ID:6>)) (+ <ID:7> (e <ID:8>) (f <ID:9>)) (+ <ID:10> (g <ID:11>) (h <ID:12>)))\", \"prompt_action_mode\": \"indexed\", \"prompt_include_cot\": false, \"raw_output\": \"Action: 1\", \"parsed_action\": {\"rule\"…",
+    "elapsed_s": 1.36,
+    "is_json": true,
+    "folder": "08 GRPO (direct backend)",
+    "name": "GRPO — predict"
+  },
+  {
+    "url": "http://localhost:8100/v1/predict/stream",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "event: start\ndata: {\"expression\": \"(Vec (+ a b) (+ c d) (+ e f) (+ g h))\", \"variant\": \"no_cot\"}\n\nevent: result\ndata: {\"variant\": \"no_cot\", \"expression\": \"(Vec <ID:0> (+ <ID:1> (a <ID:2>) (b <ID:3>)) (+ <ID:4> (c <ID:5>) (d <ID:6>)) (+ <ID:7> (e <ID:8>) (f <ID:9>)) (+ <ID:10> (g <ID:11>) (h <ID:12>))",
+    "elapsed_s": 2.15,
+    "is_json": false,
+    "folder": "08 GRPO (direct backend)",
+    "name": "GRPO — predict (SSE)"
+  },
+  {
+    "url": "http://localhost:8100/v1/optimize",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 15s — expected for SSE)",
+    "elapsed_s": 15.01,
+    "is_json": false,
+    "folder": "08 GRPO (direct backend)",
+    "name": "GRPO — optimize"
+  },
+  {
+    "url": "http://localhost:8100/v1/optimize/stream",
+    "method": "POST",
+    "status": "TIMEOUT",
+    "body_summary": "(read timeout after 8s — expected for SSE)",
+    "elapsed_s": 8.4,
+    "is_json": false,
+    "folder": "08 GRPO (direct backend)",
+    "name": "GRPO — optimize (SSE)"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32600, \"message\": \"initialize already received.\"}}",
+    "elapsed_s": 0.05,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP — initialize"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"tools\":[{\"name\":\"chehab.list_benchmarks\",\"description\":\"List available CHEHAB benchmark targets.\",\"inputSchema\":{\"additionalProperties\":false,\"properties\":{},\"title\":\"ListBenchmarksArgs\",\"type\":\"object\"},\"outputSchema\":{\"oneOf\":[{\"additionalProperties\":false,\"prope",
+    "elapsed_s": 0.15,
+    "is_json": false,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP — tools/list"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"prompts\": [{\"name\": \"analyze_compile_failure\", \"description\": \"Generate a structured diagnosis for a CHEHAB compile failure.\", \"arguments\": [{\"name\": \"benchmark\", \"description\": \"Benchmark name.\", \"required\": true}, {\"name\": \"exit_code\", \"description\": \"Proces…",
+    "elapsed_s": 0.1,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP — prompts/list"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 4, \"result\": {\"resources\": [{\"uri\": \"chehab://benchmarks\", \"name\": \"Benchmarks\", \"description\": \"List of benchmarks and configuration paths.\", \"mimeType\": \"application/json\"}, {\"uri\": \"chehab://config\", \"name\": \"Server Config\", \"description\": \"CHEHAB MCP runtime configuratio…",
+    "elapsed_s": 0.05,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP — resources/list"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 10, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"benchmarks\\\": [\\n    \\\"box_blur\\\",\\n    \\\"sort\\\",\\n    \\\"max\\\",\\n    \\\"dot_product\\\",\\n    \\\"gx_kernel\\\",\\n    \\\"gy_kernel\\\",\\n    \\\"sobel\\\",\\n    \\\"roberts_cross\\\",\\n    \\\"hamming_dist\\\",\\n    \\\"l2_distance\\\",\\n   …",
+    "elapsed_s": 0.05,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.list_benchmarks"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 11, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"workspace_root\\\": \\\"/app\\\",\\n  \\\"build_dir\\\": \\\"/app/build\\\",\\n  \\\"egraphs_dir\\\": \\\"/app/egraphs\\\",\\n  \\\"benchmarks\\\": [\\n    \\\"box_blur\\\",\\n    \\\"sort\\\",\\n    \\\"max\\\",\\n    \\\"dot_product\\\",\\n    \\\"gx_kernel\\\",\\n   …",
+    "elapsed_s": 0.34,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.project_details"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 12, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"optimization_methods\\\": [\\n    0,\\n    1\\n  ],\\n  \\\"rulesets\\\": {\\n    \\\"min\\\": 0,\\n    \\\"max\\\": 256,\\n    \\\"default\\\": 2\\n  },\\n  \\\"vector_widths\\\": {\\n    \\\"min\\\": 1,\\n    \\\"max\\\": 2048,\\n    \\\"default\\\": 4\\n  },\\…",
+    "elapsed_s": 0.06,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.list_optimization_options"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\":\"2.0\",\"id\":13,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"benchmark\\\": \\\"dot_product\\\",\\n  \\\"source_root\\\": \\\"/app/benchmarks/dot_product\\\",\\n  \\\"files\\\": [\\n    {\\n      \\\"relative_path\\\": \\\"dot_product.cpp\\\",\\n      \\\"content\\\": \\\"#include \\\\\\\"fheco/fheco.hpp\\\\\\\"\\\\n\\\\nusing names",
+    "elapsed_s": 0.05,
+    "is_json": false,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.get_benchmark_source"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 20, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"build_dir\\\": \\\"/app/build\\\",\\n  \\\"result\\\": {\\n    \\\"command\\\": [\\n      \\\"cmake\\\",\\n      \\\"-S\\\",\\n      \\\"/app\\\",\\n      \\\"-B\\\",\\n      \\\"/app/build\\\"\\n    ],\\n    \\\"cwd\\\": \\\"/app\\\",\\n    \\\"exit_code\\\": 0,\\n    \\\"…",
+    "elapsed_s": 0.46,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.configure_build"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 21, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 1, \"errors\": [{\"loc\": [\"benchmark\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_forbidden\"}]}}}",
+    "elapsed_s": 0.05,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.build"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\":\"2.0\",\"id\":22,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"benchmark\\\": \\\"dot_product\\\",\\n  \\\"result\\\": {\\n    \\\"command\\\": [\\n      \\\"/app/build/benchmarks/dot_product/dot_product\\\",\\n      \\\"1\\\",\\n      \\\"4\\\",\\n      \\\"0\\\",\\n      \\\"0\\\",\\n      \\\"1\\\",\\n      \\\"1\\\",\\n      \\\"1\\\"\\n ",
+    "elapsed_s": 0.41,
+    "is_json": false,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.compile_benchmark"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 23, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 1, \"errors\": [{\"loc\": [\"slot_count\"], \"msg\": \"Field required\", \"type\": \"missing\"}]}}}",
+    "elapsed_s": 0.05,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.generate_io"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 24, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"benchmark\\\": \\\"dot_product\\\",\\n  \\\"results\\\": [\\n    {\\n      \\\"command\\\": [\\n        \\\"cmake\\\",\\n        \\\"-S\\\",\\n        \\\".\\\",\\n        \\\"-B\\\",\\n        \\\"build\\\"\\n      ],\\n      \\\"cwd\\\": \\\"/app/build/benchmarks…",
+    "elapsed_s": 12.4,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.build_he"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 25, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"benchmark\\\": \\\"dot_product\\\",\\n  \\\"result\\\": {\\n    \\\"command\\\": [\\n      \\\"/app/build/benchmarks/dot_product/he/build/main\\\"\\n    ],\\n    \\\"cwd\\\": \\\"/app/build/benchmarks/dot_product/he/build\\\",\\n    \\\"exit_code\\\":…",
+    "elapsed_s": 4.32,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.run_he"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 26, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 2, \"errors\": [{\"loc\": [\"vector_width\"], \"msg\": \"Field required\", \"type\": \"missing\"}, {\"loc\": [\"slot_count\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_forbidden\"}]}}}",
+    "elapsed_s": 0.06,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.egraph_optimize"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 27, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 1, \"errors\": [{\"loc\": [\"slot_count\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_forbidden\"}]}}}",
+    "elapsed_s": 0.07,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.rl_optimize"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 30, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"ok\\\": true,\\n  \\\"error\\\": null,\\n  \\\"head\\\": \\\"Vec\\\",\\n  \\\"top_arity\\\": 4\\n}\"}], \"structuredContent\": {\"ok\": true, \"error\": null, \"head\": \"Vec\", \"top_arity\": 4}, \"isError\": false}}",
+    "elapsed_s": 0.08,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.veclang_parse_check"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 31, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 1, \"errors\": [{\"loc\": [\"slot_count\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_forbidden\"}]}}}",
+    "elapsed_s": 0.08,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.run_veclang_expression"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 32, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 2, \"errors\": [{\"loc\": [\"slot_count\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_forbidden\"}, {\"loc\": [\"repeats\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_…",
+    "elapsed_s": 0.08,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.run_veclang_expression_repeated"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 40, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 2, \"errors\": [{\"loc\": [\"relative_path\"], \"msg\": \"Field required\", \"type\": \"missing\"}, {\"loc\": [\"path\"], \"msg\": \"Extra inputs are not permitted\", \"type\": \"extra_forbidden\"}]}}}",
+    "elapsed_s": 0.07,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.read_repo_file"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\":\"2.0\",\"id\":41,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"pattern\\\": \\\"dot_product\\\",\\n  \\\"path\\\": \\\"benchmarks\\\",\\n  \\\"case_sensitive\\\": true,\\n  \\\"limit\\\": 50,\\n  \\\"context_lines\\\": 0,\\n  \\\"include_glob\\\": null,\\n  \\\"has_more\\\": false,\\n  \\\"matches\\\": [\\n    {\\n      \\\"path\\\": \\\"",
+    "elapsed_s": 0.17,
+    "is_json": false,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.grep"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 42, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"symbol\\\": \\\"FHEEvolve\\\",\\n  \\\"limit\\\": 20,\\n  \\\"has_more\\\": false,\\n  \\\"matches\\\": []\\n}\"}], \"structuredContent\": {\"symbol\": \"FHEEvolve\", \"limit\": 20, \"has_more\": false, \"matches\": []}, \"isError\": false}}",
+    "elapsed_s": 0.24,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.symbol_lookup"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\":\"2.0\",\"id\":43,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"diagnostics\\\": [\\n    {\\n      \\\"severity\\\": \\\"info\\\",\\n      \\\"code\\\": \\\"missing_he_executable\\\",\\n      \\\"message\\\": \\\"HE executable has not been built yet.\\\",\\n      \\\"path\\\": \\\"/app/build/benchmarks/box_blur/he/build/mai",
+    "elapsed_s": 0.07,
+    "is_json": false,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.collect_diagnostics"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 50, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"error\\\": \\\"Unknown job id: REPLACE_ME\\\",\\n  \\\"tool\\\": \\\"chehab.job_status\\\"\\n}\"}], \"structuredContent\": {\"error\": \"Unknown job id: REPLACE_ME\", \"tool\": \"chehab.job_status\"}, \"isError\": true}}",
+    "elapsed_s": 0.05,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.job_status"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 51, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"error\\\": \\\"Unknown job id: REPLACE_ME\\\",\\n  \\\"tool\\\": \\\"chehab.cancel_job\\\"\\n}\"}], \"structuredContent\": {\"error\": \"Unknown job id: REPLACE_ME\", \"tool\": \"chehab.cancel_job\"}, \"isError\": true}}",
+    "elapsed_s": 0.12,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.cancel_job"
+  },
+  {
+    "url": "http://localhost:8000/api/mcp",
+    "method": "POST",
+    "status": 200,
+    "body_summary": "{\"jsonrpc\": \"2.0\", \"id\": 52, \"error\": {\"code\": -32602, \"message\": \"Invalid tool arguments\", \"data\": {\"error_count\": 3, \"errors\": [{\"loc\": [\"benchmark\"], \"msg\": \"Field required\", \"type\": \"missing\"}, {\"loc\": [\"artifact\"], \"msg\": \"Field required\", \"type\": \"missing\"}, {\"loc\": [\"artifact_id\"], \"msg\": \"Ex…",
+    "elapsed_s": 0.11,
+    "is_json": true,
+    "folder": "09 MCP passthrough (JSON-RPC)",
+    "name": "MCP tools/call — chehab.get_artifact"
+  }
+]

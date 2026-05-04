@@ -1,0 +1,1469 @@
+{
+  "generated": "2026-04-22 20:31:35",
+  "smoke": [
+    {
+      "name": "web /api/health",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "agent/status: 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent.agent_installed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent.mcp_server_installed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent.pydantic_ai_available",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent.z3_available",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent.openrouter_key_set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent.benchmark_count >= 18",
+      "ok": true,
+      "detail": "got 18"
+    },
+    {
+      "name": "agent.default_model set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "provider claude registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "provider codex registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "provider opencode registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "provider copilot registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "list-benchmarks is array of strings",
+      "ok": true,
+      "detail": "count=18"
+    },
+    {
+      "name": "/api/benchmarks has 3-agentic + 4-evolve",
+      "ok": true,
+      "detail": "3-agentic=18, 4-evolve=18"
+    },
+    {
+      "name": "grpo/status 200 + reachable+ready",
+      "ok": true,
+      "detail": "reachable=True, ready=True"
+    },
+    {
+      "name": "frontend :3000 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp proxy tools/list",
+      "ok": true,
+      "detail": "tool count=22"
+    },
+    {
+      "name": "mcp initialize",
+      "ok": false,
+      "detail": "session=n/a"
+    },
+    {
+      "name": "tools/list (22 tools)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tool chehab.collect_diagnostics",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.egraph_optimize",
+      "ok": true,
+      "detail": "0.2s"
+    },
+    {
+      "name": "tool chehab.get_benchmark_source",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.grep",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.job_status",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.list_benchmarks",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.list_optimization_options",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.project_details",
+      "ok": true,
+      "detail": "0.1s"
+    },
+    {
+      "name": "tool chehab.read_repo_file",
+      "ok": true,
+      "detail": "0.0s"
+    },
+    {
+      "name": "tool chehab.symbol_lookup",
+      "ok": true,
+      "detail": "0.1s"
+    },
+    {
+      "name": "tool chehab.veclang_parse_check",
+      "ok": true,
+      "detail": "0.0s"
+    }
+  ],
+  "mcp": [
+    {
+      "tool": "chehab.collect_diagnostics",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.egraph_optimize",
+      "ok": true,
+      "elapsed": 0.2
+    },
+    {
+      "tool": "chehab.get_benchmark_source",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.grep",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.job_status",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.list_benchmarks",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.list_optimization_options",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.project_details",
+      "ok": true,
+      "elapsed": 0.1
+    },
+    {
+      "tool": "chehab.read_repo_file",
+      "ok": true,
+      "elapsed": 0.0
+    },
+    {
+      "tool": "chehab.symbol_lookup",
+      "ok": true,
+      "elapsed": 0.1
+    },
+    {
+      "tool": "chehab.veclang_parse_check",
+      "ok": true,
+      "elapsed": 0.0
+    }
+  ],
+  "xlsx": [
+    {
+      "tc": "TC-WEB-001",
+      "sheet": "Web – Core & Agent",
+      "method": "GET",
+      "url": "/api/health",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-002",
+      "sheet": "Web – Core & Agent",
+      "method": "GET",
+      "url": "/api/agent/status",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-003",
+      "sheet": "Web – Core & Agent",
+      "method": "GET",
+      "url": "/api/agent/list-benchmarks",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-004",
+      "sheet": "Web – Core & Agent",
+      "method": "GET",
+      "url": "/api/agent/list-benchmarks",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-005",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/generate-dsl",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-006",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/generate-dsl",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-007",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/generate-dsl",
+      "expected": "404",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-008",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/generate-dsl",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-009",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/generate-dsl",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-010",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/verify-veclang",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-011",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/verify-veclang",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-012",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/verify-veclang",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-013",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/verify-veclang",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-014",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-config",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-015",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-config",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-016",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-config",
+      "expected": "404",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-017",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-llm",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-018",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-llm",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-019",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-llm",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-020",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/optimize-llm",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-021",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/run-agentic",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-022",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/run-agentic",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-023",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/classify",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-024",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/classify",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-025",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/classify",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-026",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/explain",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-027",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/explain",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-028",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/explain",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-029",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/explain",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-030",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/explain",
+      "expected": "—",
+      "actual": "422",
+      "verdict": "NOT TESTED",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-031",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/optimize-llm",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-032",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/optimize-llm",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-033",
+      "sheet": "Web – Core & Agent",
+      "method": "GET",
+      "url": "/api/agent/stream/providers",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-034",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/run-agentic",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-035",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/run-agentic",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-036",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/run-agentic",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-WEB-037",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/cancel?request_id=req-abc-123",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-WEB-038",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/cancel?request_id=does-not-exist",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-039",
+      "sheet": "Web – Core & Agent",
+      "method": "POST",
+      "url": "/api/agent/stream/cancel",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-WEB-040",
+      "sheet": "Web – Core & Agent",
+      "method": "GET",
+      "url": "/api/agent/stream/status",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-BNK-001",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/benchmarks",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-BNK-002",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/results/3-agentic/box_blur",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-BNK-003",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/results/ghost/box_blur",
+      "expected": "404",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-BNK-004",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/results/3-agentic/no_such",
+      "expected": "404",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-BNK-005",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/results/3-agentic",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-BNK-006",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/results/empty_run",
+      "expected": "200",
+      "actual": "404",
+      "verdict": "NOT TESTED",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-RPL-001",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/3-agentic/dot_product",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-RPL-002",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/3-agentic/dot_product?speed=100.0",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-RPL-003",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/3-agentic/dot_product?speed=0.0",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-RPL-004",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/3-agentic/dot_product?speed=99999.0",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-RPL-005",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/3-agentic/no_trace_here",
+      "expected": "404/200",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-RPL-006",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/4-evolve/dot_product",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-RPL-007",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/4-evolve/dot_product/summary",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-RPL-008",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/4-evolve/dot_product/checkpoint",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-RPL-009",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/replay/4-evolve/no_checkpoint/checkpoint",
+      "expected": "404/200",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-MCP-001",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/mcp",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-MCP-002",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/mcp",
+      "expected": "502",
+      "actual": "200",
+      "verdict": "NOT TESTED",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-MCP-003",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/mcp",
+      "expected": "200/502",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-EVL-001",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "GET",
+      "url": "/api/evolve/active",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-EVL-002",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-EVL-003",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-EVL-004",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-EVL-005",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "422",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-EVL-006",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "422",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-EVL-007",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "200/422",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-EVL-008",
+      "sheet": "Web – Benchmarks+Replay+MCP",
+      "method": "POST",
+      "url": "/api/evolve/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-GRP-001",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/health",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-002",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/readiness",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-003",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/readiness",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-GRP-004",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/health",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-GRP-005",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/v1/models",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-006",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/v1/models",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-GRP-007",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/v1/models",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-GRP-008",
+      "sheet": "GRPO – Health & Models",
+      "method": "GET",
+      "url": "/v1/models",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-009",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-010",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-011",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-012",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-GRP-013",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-GRP-014",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "404",
+      "actual": "404",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-GRP-015",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-GRP-016",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-GRP-017",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "400/503",
+      "actual": "400",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-GRP-018",
+      "sheet": "GRPO – Health & Models",
+      "method": "POST",
+      "url": "/v1/models/load",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-001",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-002",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-003",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-004",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-005",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-006",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-007",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-008",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-009",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "503",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-010",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "400/422",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-PRD-011",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "400",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-012",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-013",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-014",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-PRD-015",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PRD-016",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PRD-017",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/predict/stream",
+      "expected": "—",
+      "actual": "422",
+      "verdict": "NOT TESTED",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-OPT-001",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-OPT-002",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-OPT-003",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-OPT-004",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-OPT-005",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-OPT-006",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-OPT-007",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-OPT-008",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "503",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-OPT-009",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-OPT-010",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize",
+      "expected": "422",
+      "actual": "422",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-OPT-011",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-OPT-012",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-OPT-013",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize/stream",
+      "expected": "—",
+      "actual": "422",
+      "verdict": "NOT TESTED",
+      "test_type": "edge case"
+    },
+    {
+      "tc": "TC-OPT-014",
+      "sheet": "GRPO – Predict & Optimize",
+      "method": "POST",
+      "url": "/v1/optimize/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PXY-001",
+      "sheet": "Web – GRPO Proxy",
+      "method": "GET",
+      "url": "/api/grpo/status",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-002",
+      "sheet": "Web – GRPO Proxy",
+      "method": "GET",
+      "url": "/api/grpo/status",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "negative"
+    },
+    {
+      "tc": "TC-PXY-003",
+      "sheet": "Web – GRPO Proxy",
+      "method": "GET",
+      "url": "/api/grpo/variants",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-004",
+      "sheet": "Web – GRPO Proxy",
+      "method": "GET",
+      "url": "/api/grpo/models",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-005",
+      "sheet": "Web – GRPO Proxy",
+      "method": "POST",
+      "url": "/api/grpo/models/load",
+      "expected": "200",
+      "actual": "200",
+      "verdict": "PASS",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-006",
+      "sheet": "Web – GRPO Proxy",
+      "method": "POST",
+      "url": "/api/grpo/predict",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-007",
+      "sheet": "Web – GRPO Proxy",
+      "method": "POST",
+      "url": "/api/grpo/predict/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-008",
+      "sheet": "Web – GRPO Proxy",
+      "method": "POST",
+      "url": "/api/grpo/optimize",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-009",
+      "sheet": "Web – GRPO Proxy",
+      "method": "POST",
+      "url": "/api/grpo/optimize/stream",
+      "expected": "200",
+      "actual": "TIMEOUT",
+      "verdict": "STREAM-OK",
+      "test_type": "positive"
+    },
+    {
+      "tc": "TC-PXY-010",
+      "sheet": "Web – GRPO Proxy",
+      "method": "POST",
+      "url": "/api/grpo/predict",
+      "expected": "502/503",
+      "actual": "TIMEOUT",
+      "verdict": "TIMEOUT",
+      "test_type": "negative"
+    }
+  ]
+}

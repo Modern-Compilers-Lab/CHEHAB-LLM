@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_4",
+  "status": "no_more_actions",
+  "attempts": 3,
+  "elapsed_seconds": 0.0005116462707519531,
+  "expressions": {
+    "actual_expression": "(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_2 ( * in_1_3 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ( + in_2_2 ( * in_2_3 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ( + in_3_2 ( * in_3_3 2 ) ) ) ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) )",
+    "optimized_expression": "(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_2 ( * in_1_3 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ( + in_2_2 ( * in_2_3 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ( + in_3_2 ( * in_3_3 2 ) ) ) ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) )"
+  },
+  "think": "<think>Optimization analysis for gy_kernel_4 (16-lane vector kernel). Baseline metrics: multiplicative_depth=1 (optimal, all multiplications at leaf level), expression_depth=6, total_operations=87 (44 additions, 24 multiplications, 18 unary negations). Searched three candidate transformations: (1) conversion of unary negations (- x) to (* x -1) - no improvement, same proxy cost 21500. (2) Rearrangement of association to flatten nested additions - no improvement, increases expression_depth to 7. (3) Structural reorganization of deeply nested lanes - no improvement. The expression is already well-optimized: multiplicative_depth of 1 is the theoretical minimum for FHE (all multiplications at leaf level, enabling efficient batched multiplication). With binary operation constraints and no common subexpression elimination available, the 87-operation structure is minimal for this 16-lane computation. Further improvements blocked by algebraic constraints and FHE computation model requirements. No safe improvements found beyond baseline.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 87,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 44,
+          "*": 24,
+          "-": 18
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 87,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 44,
+          "*": 24,
+          "-": 18
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "input_path": "slurm_jobs/data/thinking_benchmarks_dataset_openrouter.jsonl",
+  "tokenizer_name": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+  "action_mode": "json",
+  "include_cot": true,
+  "max_context": 8192,
+  "processed_examples": 6546,
+  "skipped_examples": 0,
+  "included_examples": 222,
+  "omitted_examples": 6324,
+  "system_prompt_sha256": "8cec0ed47fe726340f24faa6c784826b63cd832a7bd0fbf3fc39d7cfbfcac69f",
+  "prompt_tokens": {
+    "count": 6546,
+    "sum": 2870546734,
+    "min": 1769,
+    "p50": 423322,
+    "p90": 943698,
+    "p95": 1013743,
+    "p99": 1068533,
+    "max": 1082655,
+    "mean": 438519.2077604644
+  },
+  "total_tokens": {
+    "count": 6546,
+    "sum": 2870527096,
+    "min": 1766,
+    "p50": 423319,
+    "p90": 943695,
+    "p95": 1013740,
+    "p99": 1068530,
+    "max": 1082652,
+    "mean": 438516.2077604644
+  },
+  "top_longest_prompts": [
+    {
+      "rank": 1,
+      "tokens": 1082655,
+      "source_line": 6527
+    },
+    {
+      "rank": 2,
+      "tokens": 1082348,
+      "source_line": 6520
+    },
+    {
+      "rank": 3,
+      "tokens": 1082270,
+      "source_line": 6526
+    },
+    {
+      "rank": 4,
+      "tokens": 1082072,
+      "source_line": 6519
+    },
+    {
+      "rank": 5,
+      "tokens": 1081885,
+      "source_line": 6525
+    }
+  ],
+  "top_longest_totals": [
+    {
+      "rank": 1,
+      "tokens": 1082652,
+      "source_line": 6527
+    },
+    {
+      "rank": 2,
+      "tokens": 1082345,
+      "source_line": 6520
+    },
+    {
+      "rank": 3,
+      "tokens": 1082267,
+      "source_line": 6526
+    },
+    {
+      "rank": 4,
+      "tokens": 1082069,
+      "source_line": 6519
+    },
+    {
+      "rank": 5,
+      "tokens": 1081882,
+      "source_line": 6525
+    }
+  ],
+  "benchmark_stats": {
+    "unknown": {
+      "total": 6546,
+      "included": 222,
+      "omitted": 6324
+    }
+  },
+  "system_prompt_text": "You are an FHE (Fully Homomorphic Encryption) expression optimization engine.\nApply exactly one rewrite rule by pattern matching and checking conditions.\n\nNode types:\n- `+` (Add), `*` (Mul), `-` (Minus / negation)\n- `Num`, `Symbol`\n- `Vec`, `VecAdd`, `VecMul`, `VecMinus`, `VecNeg`\n- `VecAddRot`, `VecMinusRot`, `VecMulRot`, `Rot`\n\nAllowed rule names (use exact strings):\n- Vectorize: `add-vectorize-N`, `mul-vectorize-N`, `sub-vectorize-N`, `neg-vectorize-N`\n  - N = number of matching ops inside the `Vec`\n  - add/sub: at least one operand across the N ops is not 0\n  - mul: at least one operand across the N ops is not 1\n  - neg: no condition\n- Rotation vectorize: `rot-add-vectorize-N`, `rot-mul-vectorize-N`, `rot-min-vectorize-N`\n  - Condition: all children of the N ops are composed (Add/Mul/Minus), not leaves\n- Scalar identity / canonicalization:\n  - `add-0-0+0`, `add-a-a+0`, `add-a*b-0+a*b`, `add-a-b-0+a-b`, `add--a-0+-a`\n  - `neg-0-0+0`, `sub-0-0-0`, `sub-a-a-0`\n  - `mul-0-0*0`, `mul-a-a*1`, `mul-a+b-1-a+b`, `mul-a-b-1-a-b`\n- Associativity/balancing (operands must be vector types):\n  - `assoc-balan-add-1..4`, `assoc-balan-mul-1..6`, `assoc-balan-min-1..4`\n  - `assoc-balan-add-mul-1..5`, `assoc-balan-add-min-1..3`, `assoc-balan-min-mul-1..3`\n- Simplification:\n  - `simplify-sub-negate`, `simplify-sub-negate-1`, `simplify-sub-negate-1-2`\n  - `simplify-add-mul-negate-1..4`, `simplify-sub-mul-negate-1..2`\n  - `simplify-add-negate-2-1`, `simplify-add-negate-2-2`\n  - `distribute-mul-over-add-1`\n- Commutativity: `exp-assoc-N`\n- Vector splitting: `exp-split-add-N`, `exp-split-mul-N`\n- Constant folding: `constant-fold`\n\nReasoning requirements:\n- Identify the target node and its structure (IDs from <ID:...>)\n- Match a rule pattern and state its condition\n- Evaluate the condition with PASS/FAIL\n- Describe the transformation and benefit (optimization or canonicalization)\n- End with Decision: Target, Rule, Direction\n- Use exact rule names and numeric IDs from the expression\n\nHard constraints:\n- Do not invent rules or node IDs.\n- Direction: `forward` means LHS -> RHS, `backward` means RHS -> LHS.\n"
+}

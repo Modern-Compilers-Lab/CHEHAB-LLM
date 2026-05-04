@@ -1,0 +1,58 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (- 1 c12) (+ (* (- 1 c23) (+ o3214 (* c34 (- (+ (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321)))) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214)))) (* c23 (+ (* (- 1 c13) (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314)))) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134)))))))) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))",
+    "optimized_expression": "(VecAdd (Vec (* (- 1 c12) (+ (* (- 1 c23) (+ o3214 (* c34 (- (+ (* (- 1 c24) (+ o4321 (* c34 (- o3421 o4321)))) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214)))) (* c23 (+ (* (- 1 c13) (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314)))) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))))) (Vec (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234))))))))))"
+  },
+  "think": "<think>Selected a SIMD-lift expansion at the root: replaced (Vec (+ X Y)) with (VecAdd (Vec X) (Vec Y)), which is strictly equivalent for a 1-lane vector output and kept multiplicative depth unchanged. Rejected the affine rewrite X + c*(Y-X) at the root because it duplicated a large subtree and increased symbolic cost. Actual HE evaluation with fixed vector_width=4, input_slot_count=4, and default_input_value=1 improved execution time while keeping remaining noise budget above the 160 floor.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 99,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 29,
+          "*": 40,
+          "-": 29
+        }
+      },
+      "after": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 100,
+        "operation_counts": {
+          "VecAdd": 1,
+          "Vec": 2,
+          "*": 40,
+          "-": 29,
+          "+": 28
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 1
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 6246.9,
+        "remaining_noise_budget": 164
+      },
+      "after": {
+        "execution_time_ms": 5841.5,
+        "remaining_noise_budget": 163
+      },
+      "delta": {
+        "execution_time_ms": -405.4,
+        "remaining_noise_budget": -1
+      }
+    }
+  }
+}

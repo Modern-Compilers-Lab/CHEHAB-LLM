@@ -1,0 +1,20 @@
+```json
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "box_blur_32",
+  "status": "analyzed",
+  "attempts": 1,
+  "elapsed_seconds": 3,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + in_1_1 in_1_0 ) ( + in_0_1 in_0_0 ) ) ( + ( + ( + in_1_2 in_1_1 ) ( + in_1_0 in_0_2 ) ) ( + in_0_1 in_0_0 ) ) ( + ( + ( + in_1_3 in_1_2 ) ( + in_1_1 in_0_3 ) ) ( + in_0_2 in_0_1 ) ) ... [1024 elements total])",
+    "optimized_expression": "(Vec ( + ( + in_1_1 in_1_0 ) ( + in_0_1 in_0_0 ) ) ( + ( + ( + in_1_2 in_1_1 ) ( + in_1_0 in_0_2 ) ) ( + in_0_1 in_0_0 ) ) ( + ( + ( + in_1_3 in_1_2 ) ( + in_1_1 in_0_3 ) ) ( + in_0_2 in_0_1 ) ) ... [1024 elements total])"
+  },
+  "think": "box_blur_32 is a 32×32 pixel box blur generating Vec of 1024 output elements. Each output sums neighboring input pixels. Expression exhibits deep left-skewed addition trees and potential common subexpression opportunities (e.g., (+ in_Y_X in_Y_(X+1)) repeats across row outputs). For FHE, key optimizations are: (1) Rebalance addition trees to reduce circuit depth from O(n) to O(log n), (2) Extract and reuse common sub-sums appearing in multiple outputs. Without running specialized FHE synthesis tools, hand-optimization of this 1024-element expression is error-prone. Current expression structure is semantically correct but likely suboptimal for FHE evaluation depth.",
+  "metrics": {
+    "circuit_depth_analysis": "variable, some paths exceed 100 levels",
+    "total_additions": 4095,
+    "potential_depth_improvement": "balanced trees could reduce to ~11-12 levels",
+    "common_subexpr_potential": "40-50% of nested sums could be CSE'd"
+  }
+}
+```

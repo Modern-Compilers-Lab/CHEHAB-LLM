@@ -1,0 +1,89 @@
+{
+  "num_islands": 4,
+  "f_global_best": 51.517714,
+  "total_iterations": 19,
+  "islands": [
+    {
+      "g_t": 0.0006552619707179013,
+      "R_t": 0.07986274424398256,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 51.517714,
+      "last_i_t": 0.6844034204013592
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 46.725515,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 46.725515,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 4.5326009136651504e-05,
+      "R_t": 0.017526525492449072,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 48.095492,
+      "last_i_t": 0.6950648535401787
+    }
+  ],
+  "offspring_count": {
+    "31e8200c-0990-4c38-b5ad-d9d331af99bf": 5,
+    "066eecb3-0c23-45ef-81eb-8d27511ed061": 3,
+    "3ccb6360-f542-4dcf-b89d-efb0846df06f": 3,
+    "4f774f36-b731-47bb-981b-bd200d7eaa4e": 7,
+    "f8ff1ae2-19ad-4119-8577-4a29ef91fe78": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 0,
+      "delta": 4.7921989999999965,
+      "description": "Full expression rewrite",
+      "reflection": "Score 46.73\u219251.52 (+4.79). Improved: weighted_cost 6030.0\u21924430.0 (-1600.0), total_ops 61.0\u219253.0 (-8.0), runtime 2795.6\u21922315.6 (-480.1). Expression shortened by 178 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 565,
+      "child_len": 387,
+      "child_fitness": 51.517714,
+      "iteration": 2,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -1600.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -8.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -480.0649999999996,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 3,
+      "delta": 1.3699769999999987,
+      "description": "Full expression rewrite",
+      "reflection": "Score 46.73\u219248.10 (+1.37). Improved: mul_depth 4.0\u21923.0 (-1.0), weighted_cost 6030.0\u21925226.0 (-804.0), total_ops 61.0\u219253.0 (-8.0), expr_depth 11.0\u219210.0 (-1.0), noise_budget 229\u2192262 (+33). Trade-offs: runtime 2795.6\u21924456.8 (+1661.1). Expression shortened by 178 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 565,
+      "child_len": 387,
+      "child_fitness": 48.095492,
+      "iteration": 8,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -804.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -8.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": 1661.1399999999999,
+        "remaining_noise_budget": 33
+      }
+    }
+  ],
+  "meta_hints": []
+}

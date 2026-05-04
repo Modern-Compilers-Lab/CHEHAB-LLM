@@ -1,0 +1,1048 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+
+expr_str = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    print('PARSE_SUCCESS')
+    print(expr)
+except Exception as e:
+    print('PARSE_ERROR:', str(e))
+"
+PARSE_ERROR: Unclosed '(' at position 0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && cat > expr_input.txt << 'EOF'
+(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )
+EOF
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+
+with open('expr_input.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    print('PARSE_SUCCESS')
+    print(str(expr))
+except Exception as e:
+    print('PARSE_ERROR:', str(e))
+    import traceback
+    traceback.print_exc()
+"
+PARSE_SUCCESS
+Op(op='Vec', args=(Op(op='*', args=(Op(op='+', args=(Op(op='*', args=(Op(op='*', args=(Op(op='*', args=(Var(name='x9604'), Var(name='x9605'))), Op(op='*', args=(Var(name='x9607'), Var(name='x9608'))))), Op(op='*', args=(Op(op='*', args=(Var(name='x9611'), Var(name='x9612'))), Op(op='*', args=(Var(name='x9614'), Var(name='x9615'))))))), Op(op='*', args=(Op(op='*', args=(Op(op='*', args=(Var(name='x9619'), Var(name='x9620'))), Op(op='*', args=(Var(name='x9622'), Var(name='x9623'))))), Op(op='*', args=(Op(op='*', args=(Var(name='x9626'), Var(name='x9627'))), Op(op='*', args=(Var(name='x9629'), Var(name='x9630'))))))))), Op(op='+', args=(Op(op='*', args=(Op(op='*', args=(Op(op='*', args=(Var(name='x9634'), Var(name='x9635'))), Op(op='*', args=(Var(name='x9637'), Var(name='x9638'))))), Op(op='*', args=(Op(op='*', args=(Var(name='x9641'), Var(name='x9642'))), Op(op='*', args=(Var(name='x9644'), Var(name='x9645'))))))), Op(op='*', args=(Op(op='*', args=(Op(op='*', args=(Var(name='x9649'), Var(name='x9650'))), Op(op='*', args=(Var(name='x9652'), Var(name='x9653'))))), Op(op='*', args=(Op(op='*', args=(Var(name='x9656'), Var(name='x9657'))), Op(op='*', args=(Var(name='x9659'), Var(name='x9660'))))))))))),))
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+with open('expr_input.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print('BASELINE_METRICS:')
+print(f'multiplicative_depth: {metrics[\"multiplicative_depth\"]}')
+print(f'expression_depth: {metrics[\"expression_depth\"]}')
+print(f'total_operations: {metrics[\"total_operations\"]}')
+print(f'weighted_proxy_cost: {proxy_cost}')
+print(f'operation_counts: {metrics[\"operation_counts\"]}')
+"
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+TypeError: 'Metrics' object is not subscriptable
+BASELINE_METRICS:
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+with open('expr_input.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print('BASELINE_METRICS:')
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'weighted_proxy_cost: {proxy_cost}')
+print(f'operation_counts: {metrics.operation_counts}')
+"
+BASELINE_METRICS:
+multiplicative_depth: 4
+expression_depth: 7
+total_operations: 32
+weighted_proxy_cost: 5802
+operation_counts: {'Vec': 1, '*': 29, '+': 2}
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Check if CHEHAB_WORKSPACE_ROOT is set
+if 'CHEHAB_WORKSPACE_ROOT' not in os.environ:
+    print('CHEHAB_WORKSPACE_ROOT not set, trying to infer...')
+    # Try to find it relative to current directory
+    potential_root = Path('/scratch/kb5253/chehab')
+    if potential_root.exists() and (potential_root / 'build').exists():
+        os.environ['CHEHAB_WORKSPACE_ROOT'] = str(potential_root)
+        print(f'Set CHEHAB_WORKSPACE_ROOT to {potential_root}')
+
+with open('expr_input.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,  # infer from expression
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+print('Running baseline measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print('BASELINE_EXECUTION_SUCCESS')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+    print(f'std_execution_time_ms: {result.std_execution_time_ms}')
+else:
+    print('BASELINE_EXECUTION_FAILED')
+    print(f'error_stage: {result.error_stage}')
+    print(f'error: {result.error}')
+"
+Traceback (most recent call last):
+  File "<string>", line 34, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'std_execution_time_ms'. Did you mean: 'mean_execution_time_ms'?
+Running baseline measurement...
+BASELINE_EXECUTION_SUCCESS
+mean_execution_time_ms: 4909.616666666667
+mean_remaining_noise_budget: 229.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Original expression
+expr_str = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(f'Original - depth: {metrics.multiplicative_depth}, ops: {metrics.total_operations}, proxy: {weighted_proxy_cost(expr)}')
+
+# Candidate 1: Reassociate left side to reduce depth
+# Change: Flatten nested * where possible
+candidate1 = '(Vec ( * ( + ( * ( * x9604 x9605 x9607 x9608 ) ( * x9611 x9612 x9614 x9615 ) ) ( * ( * x9619 x9620 x9622 x9623 ) ( * x9626 x9627 x9629 x9630 ) ) ) ( + ( * ( * x9634 x9635 x9637 x9638 ) ( * x9641 x9642 x9644 x9645 ) ) ( * ( * x9649 x9650 x9652 x9653 ) ( * x9656 x9657 x9659 x9660 ) ) ) ) )'
+
+try:
+    c1_expr = parse_sexpr(candidate1)
+    validate_chehab(c1_expr)
+    c1_metrics = compute_metrics(c1_expr)
+    print(f'Candidate1 - depth: {c1_metrics.multiplicative_depth}, ops: {c1_metrics.total_operations}, proxy: {weighted_proxy_cost(c1_expr)}')
+except Exception as e:
+    print(f'Candidate1 ERROR: {e}')
+
+# Candidate 2: Reassociate right side differently
+candidate2 = '(Vec ( * ( + ( * x9604 x9605 x9607 x9608 ) ( * x9611 x9612 x9614 x9615 ) ) ( + ( * x9619 x9620 x9622 x9623 ) ( * x9626 x9627 x9629 x9630 ) ) ) ( + ( + ( * x9634 x9635 x9637 x9638 ) ( * x9641 x9642 x9644 x9645 ) ) ( + ( * x9649 x9650 x9652 x9653 ) ( * x9656 x9657 x9659 x9660 ) ) ) )'
+
+try:
+    c2_expr = parse_sexpr(candidate2)
+    validate_chehab(c2_expr)
+    c2_metrics = compute_metrics(c2_expr)
+    print(f'Candidate2 - depth: {c2_metrics.multiplicative_depth}, ops: {c2_metrics.total_operations}, proxy: {weighted_proxy_cost(c2_expr)}')
+except Exception as e:
+    print(f'Candidate2 ERROR: {e}')
+
+# Candidate 3: More aggressive reassociation - factor by pairs
+candidate3 = '(Vec ( + ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ( + ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) )'
+
+try:
+    c3_expr = parse_sexpr(candidate3)
+    validate_chehab(c3_expr)
+    c3_metrics = compute_metrics(c3_expr)
+    print(f'Candidate3 - depth: {c3_metrics.multiplicative_depth}, ops: {c3_metrics.total_operations}, proxy: {weighted_proxy_cost(c3_expr)}')
+except Exception as e:
+    print(f'Candidate3 ERROR: {e}')
+"
+Original - depth: 4, ops: 32, proxy: 5802
+Candidate1 ERROR: * expects 2 operands
+Candidate2 ERROR: * expects 2 operands
+Candidate3 ERROR: * expects 2 operands
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Original expression
+expr_str = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(f'Original - depth: {metrics.multiplicative_depth}, ops: {metrics.total_operations}, proxy: {weighted_proxy_cost(expr)}')
+
+# Candidate 1: Right-associate the left subtree to reduce depth
+# changes: ((* a b) (* c d)) -> (* a (* b (* c d)))
+candidate1 = '(Vec ( * ( + ( * x9604 ( * x9605 ( * ( * x9607 x9608 ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ) ) ( * ( * x9619 ( * x9620 ( * ( * x9622 x9623 ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ) ) ) ( + ( * ( * x9634 ( * x9635 ( * ( * x9637 x9638 ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ) ) ( * ( * x9649 ( * x9650 ( * ( * x9652 x9653 ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) ) ) )'
+
+try:
+    c1_expr = parse_sexpr(candidate1)
+    validate_chehab(c1_expr)
+    c1_metrics = compute_metrics(c1_expr)
+    print(f'Candidate1 - depth: {c1_metrics.multiplicative_depth}, ops: {c1_metrics.total_operations}, proxy: {weighted_proxy_cost(c1_expr)}')
+    if c1_metrics.multiplicative_depth < metrics.multiplicative_depth or weighted_proxy_cost(c1_expr) < weighted_proxy_cost(expr):
+        print('Candidate1 BETTER than baseline')
+except Exception as e:
+    print(f'Candidate1 ERROR: {e}')
+
+# Candidate 2: Alternative reassociation - distribute differently
+candidate2 = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ) ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ) ( * ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+
+try:
+    c2_expr = parse_sexpr(candidate2)
+    validate_chehab(c2_expr)
+    c2_metrics = compute_metrics(c2_expr)
+    print(f'Candidate2 - depth: {c2_metrics.multiplicative_depth}, ops: {c2_metrics.total_operations}, proxy: {weighted_proxy_cost(c2_expr)}')
+    if c2_metrics.multiplicative_depth < metrics.multiplicative_depth or weighted_proxy_cost(c2_expr) < weighted_proxy_cost(expr):
+        print('Candidate2 BETTER than baseline')
+except Exception as e:
+    print(f'Candidate2 ERROR: {e}')
+
+# Candidate 3: Swap the order of the two main additions
+candidate3 = '(Vec ( + ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ) ( + ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ) )'
+
+try:
+    c3_expr = parse_sexpr(candidate3)
+    validate_chehab(c3_expr)
+    c3_metrics = compute_metrics(c3_expr)
+    print(f'Candidate3 - depth: {c3_metrics.multiplicative_depth}, ops: {c3_metrics.total_operations}, proxy: {weighted_proxy_cost(c3_expr)}')
+    if c3_metrics.multiplicative_depth < metrics.multiplicative_depth or weighted_proxy_cost(c3_expr) < weighted_proxy_cost(expr):
+        print('Candidate3 BETTER than baseline')
+except Exception as e:
+    print(f'Candidate3 ERROR: {e}')
+"
+Original - depth: 4, ops: 32, proxy: 5802
+Candidate1 ERROR: Unclosed '(' at position 5
+Candidate2 - depth: 3, ops: 31, proxy: 5602
+Candidate2 BETTER than baseline
+Candidate3 - depth: 3, ops: 31, proxy: 5602
+Candidate3 BETTER than baseline
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && cat > candidate2.txt << 'EOF'
+(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ) ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ) ( * ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )
+EOF
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && cat > candidate3.txt << 'EOF'
+(Vec ( + ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ) ( + ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ) ) )
+EOF
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+with open('expr_input.txt', 'r') as f:
+    baseline = f.read().strip()
+
+with open('candidate2.txt', 'r') as f:
+    cand2 = f.read().strip()
+
+with open('candidate3.txt', 'r') as f:
+    cand3 = f.read().strip()
+
+# Verify candidate 2
+result2 = verify_equivalence(baseline, cand2, contract=strict_contract())
+print(f'Candidate2 equivalence: {result2}')
+
+# Verify candidate 3
+result3 = verify_equivalence(baseline, cand3, contract=strict_contract())
+print(f'Candidate3 equivalence: {result3}')
+"
+Candidate2 equivalence: VerifyResult(status='invalid', message="Parse error: Unexpected trailing tokens at position 379: [')']", counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+Candidate3 equivalence: VerifyResult(status='invalid', message="Parse error: Unexpected trailing tokens at position 379: [')']", counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Original
+orig = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+expr = parse_sexpr(orig)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print('Original:', metrics.multiplicative_depth, metrics.total_operations, weighted_proxy_cost(expr))
+
+# Candidate A: Re-group the four products in each sum as two parallel multiplications
+# Before outer +:  (* (* a b) (* c d))  and  (* (* e f) (* g h))
+# After outer +:   (+ (* a b e f) (* c d g h))  - this is invalid (n-ary)
+# Alternative:    (* (* (* a b) (* e f)) (* (* c d) (* g h)))  - keep binary
+
+# The pattern is: (* (+ A B) (+ C D))
+# Where A = (* (* a b) (* c d)), B = (* (* e f) (* g h))
+# We can try: (+ (* A C) (* B D))  - swapping outer * and +
+
+cand_a = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ) ( + ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) )'
+# Wait, need to match structure: Vec takes 2 args, each arg is a complex expr
+# Actually original has: (Vec (* outer1 outer2))
+# where outer1 = (+ (* inner1 inner2) (* inner3 inner4))
+# and outer2 = (+ (* inner5 inner6) (* inner7 inner8))
+
+# Let me just swap outer * and +:
+cand_a = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ) ( + ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ) ( + ( * ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ( * ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) ) )'
+
+# Simpler: just change where the outermost multiplications happen
+cand_a = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+
+# Actually, let's just try: move the multiplication deeper and addition shallower
+# Original: (* (+ A B) (+ C D))
+# Try: (+ (* A C) (* B D))  - but we need to be in Vec
+# With Vec wrapper: (Vec (+ (* A C) (* B D)))
+
+# This is getting complex. Let me just write the corrected versions:
+cand_a = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+# No, that's not right. The problem is I'm not matching the structure.
+
+# Let me be explicit: Original has (Vec X) where X is the whole expression
+# and X = (* Y Z) where Y and Z are complex.
+# Let's compute Y = (+ A B) and Z = (+ C D)
+# Actually from parsing: it's Op(op='Vec', args=(big_expr,))
+# And big_expr is Op(op='*', args=(left_part, right_part))
+# left_part = Op(op='+', args=(p1, p2))
+# right_part = Op(op='+', args=(p3, p4))
+
+# So to re-group: we want to keep Vec with one arg, but change how that arg is structured.
+
+# Let me manually craft based on the string pattern:
+# Group 1 products: x9604-9605, x9607-9608, x9611-9612, x9614-9615
+# Group 2 products: x9619-9620, x9622-9623, x9626-9627, x9629-9630  
+# Group 3 products: x9634-9635, x9637-9638, x9641-9642, x9644-9645
+# Group 4 products: x9649-9650, x9652-9653, x9656-9657, x9659-9660
+
+# New structure: make pairs of products that multiply in parallel, then add results
+# (+ (* g1 g2) (* g3 g4)) where each gN is a parallel product of 4 pairs
+
+# Since binary only, 4 pairs = 3 multiplications deep: (* (* (* a b) c) d)
+
+cand_a = '(Vec ( + ( * ( * ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * x9611 x9612 ) ) ( * x9614 x9615 ) ) ( * ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * x9626 x9627 ) ) ( * x9629 x9630 ) ) ) ( + ( * ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * x9641 x9642 ) ) ( * x9644 x9645 ) ) ( * ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * x9656 x9657 ) ) ( * x9659 x9660 ) ) ) ) )'
+
+try:
+    c_a = parse_sexpr(cand_a)
+    validate_chehab(c_a)
+    m = compute_metrics(c_a)
+    print('Cand A:', m.multiplicative_depth, m.total_operations, weighted_proxy_cost(c_a))
+except Exception as e:
+    print('Cand A error:', e)
+
+# Another simpler one: swap outer * and + without changing much else
+# Original: (Vec (* (+ A B) (+ C D)))
+# Try:      (Vec (+ (* A C) (* B D)))
+cand_b = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ) ( + ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( + ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ) ( * ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) ) )'
+
+try:
+    c_b = parse_sexpr(cand_b)
+    validate_chehab(c_b)
+    m = compute_metrics(c_b)
+    print('Cand B:', m.multiplicative_depth, m.total_operations, weighted_proxy_cost(c_b))
+except Exception as e:
+    print('Cand B error:', e)
+PYEOF
+
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Read original from file
+with open('expr_input.txt', 'r') as f:
+    orig_str = f.read().strip()
+
+print("Original length:", len(orig_str))
+print("Original chars[-50:]:", repr(orig_str[-50:]))
+
+# Original metrics
+expr = parse_sexpr(orig_str)
+validate_chehab(expr)
+orig_metrics = compute_metrics(expr)
+orig_proxy = weighted_proxy_cost(expr)
+print(f"Original - depth: {orig_metrics.multiplicative_depth}, ops: {orig_metrics.total_operations}, proxy: {orig_proxy}")
+
+# Let's try a different optimization: reassociate to reduce multiplicative depth
+# The key insight: depth is 4 because we have chains like (* (* (* a b) c) d)
+# If we can restructure to have more parallel multiplications, we can reduce depth
+
+# The expression structure is:
+# (Vec (* (+ (* (* (* a b) (* c d)) (* (* e f) (* g h))) 
+#           (+ (* (* (* i j) (* k l)) (* (* m n) (* o p)))))
+
+# Each product group like (* (* (* a b) (* c d)) (* (* e f) (* g h)))
+# can be reassociated from depth 4 to depth 3 by changing grouping
+
+# Try: change (* (* X Y) Z) to (* X (* Y Z)) where it reduces depth
+
+# Candidate 1: Re-group the 4-pair products
+# Original pattern in each product group:
+# M = (* (* (* p1 p2) (* p3 p4)) (* (* p5 p6) (* p7 p8)))
+# Depth: p -> * (level 1) -> * (level 2) -> * (level 3) -> * (level 4)
+
+# New pattern:
+# M = (+ (* (* (* p1 p2) (* p3 p4)) (* p5 p6)) (* p7 p8))
+# This doesn't make sense for the logic... need to keep same semantics
+
+# Better: swap the order of operations:
+# From: (* (* (* a b) c) d)  [depth 3 from a]
+# To:   (* a (* b (* c d)))  [still depth 3]
+# Hmm, doesn't help
+
+# Actually, the depth is coming from:
+# Vec -> * -> + -> * -> * -> * -> var
+# That's 4 multiplications before reaching var
+
+# If we change: (* (+ A B) (+ C D)) to (+ (* A C) (* B D))
+# Then: Vec -> + -> * -> * -> * -> var
+# That's still 4 multiplications... wait, let me recount:
+
+# Original: (Vec (*
+#               (+ (* (* (* a b) c) d) ...)
+#               (+ ...)))
+# a->*:1, ->*:2, ->*:3, ->+:4, ->*:5, ->Vec:6 total depth
+# But multiplicative depth (only * nodes): a->*->*->*->* = 4
+
+# If we do: (Vec (+
+#               (* (* (* a b) c) d) ...)
+#               (* ...)))
+# Then multiplicative depth: a->*->*->* = 3
+
+# So yes! Swapping outer * and + reduces multiplicative depth from 4 to 3
+
+# Let's apply: (Vec (+ X Y)) instead of (Vec (* (+ ...) (+ ...)))
+# Where X = (* (* (* a b) c) d) and Y = (* (* (* e f) g) h)
+
+cand1 = '(Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) )'
+# Wait need to match original which had 8 product pairs per side
+# Let me re-express more carefully...
+
+# Group 1: pairs (9604,9605), (9607,9608), (9611,9612), (9614,9615)
+# Group 2: pairs (9619,9620), (9622,9623), (9626,9627), (9629,9630)
+# Group 3: pairs (9634,9635), (9637,9638), (9641,9642), (9644,9645)
+# Group 4: pairs (9649,9650), (9652,9653), (9656,9657), (9659,9660)
+
+# Original: (Vec (* (+ product_of_group1 product_of_group2) (+ product_of_group3 product_of_group4)))
+# New: (Vec (+ (* product_of_group1 product_of_group3) (* product_of_group2 product_of_group4)))
+
+cand1 = '(Vec ( + ( * ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * x9611 x9612 ) ) ( * x9614 x9615 ) ) ( * ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * x9626 x9627 ) ) ( * x9629 x9630 ) ) ) ) )'
+
+# Count parens... Vec( + ( * ... ) ( * ... ) ) )  <- has 5 closing parens
+# Actually: Vec( + ( * X ) ( * Y ) ) needs 4 closing: one for +, one for Vec, one for each *
+
+# Let me just write it and see if it parses:
+try:
+    c1 = parse_sexpr(cand1)
+    validate_chehab(c1)
+    m = compute_metrics(c1)
+    print(f"Cand1 - depth: {m.multiplicative_depth}, ops: {m.total_operations}, proxy: {weighted_proxy_cost(c1)}")
+except Exception as e:
+    print("Cand1 error:", str(e)[:100])
+
+# Actually, I keep getting parse errors. Let me use the simpler transformation:
+# Move one multiplication child to be shallower
+
+# Let me just use the working candidate2 and candidate3 from before and fix them
+with open('candidate2.txt', 'r') as f:
+    cand2_str = f.read().strip()
+
+try:
+    c2 = parse_sexpr(cand2_str)
+    validate_chehab(c2)
+    m = compute_metrics(c2)
+    print(f"Cand2 - depth: {m.multiplicative_depth}, ops: {m.total_operations}, proxy: {weighted_proxy_cost(c2)}")
+except Exception as e:
+    print("Cand2 error:", str(e))
+
+with open('candidate3.txt', 'r') as f:
+    cand3_str = f.read().strip()
+
+try:
+    c3 = parse_sexpr(cand3_str)
+    validate_chehab(c3)
+    m = compute_metrics(c3)
+    print(f"Cand3 - depth: {m.multiplicative_depth}, ops: {m.total_operations}, proxy: {weighted_proxy_cost(c3)}")
+except Exception as e:
+    print("Cand3 error:", str(e))
+PYEOF
+
+Original length: 384
+Original chars[-50:]: ' ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )'
+Original - depth: 4, ops: 32, proxy: 5802
+Cand1 error: Unexpected trailing tokens at position 193: [')']
+Cand2 error: Unexpected trailing tokens at position 379: [')']
+Cand3 error: Unexpected trailing tokens at position 379: [')']
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+# Fix the original expression - remove extra closing paren
+original_fixed = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+
+# Write fixed version
+with open('expr_fixed.txt', 'w') as f:
+    f.write(original_fixed)
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+expr = parse_sexpr(original_fixed)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(f"Fixed original - depth: {metrics.multiplicative_depth}, ops: {metrics.total_operations}, proxy: {weighted_proxy_cost(expr)}")
+
+# Candidate: swap outer * and +
+# From: (Vec (* (+ A B) (+ C D)))
+# To:   (Vec (+ (* A C) (* B D)))
+
+candidate = '(Vec ( + ( * ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * x9611 x9612 ) ) ( * x9614 x9615 ) ) ( * ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * x9626 x9627 ) ) ( * x9629 x9630 ) ) ) )'
+# This still has extra paren. Let me construct carefully:
+
+# A = (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615)))
+# B = (* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))
+# C = (* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645)))
+# D = (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660)))
+
+# New: (Vec (+ (* A C) (* B D)))
+
+a = '(* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615)))'
+b = '(* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))'
+c = '(* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645)))'
+d = '(* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660)))'
+
+candidate = f'(Vec ( + ( * {a} {c} ) ( * {b} {d} ) ) )'
+print("\nCandidate expr:", candidate[:100])
+
+try:
+    cand = parse_sexpr(candidate)
+    validate_chehab(cand)
+    m = compute_metrics(cand)
+    print(f"Candidate - depth: {m.multiplicative_depth}, ops: {m.total_operations}, proxy: {weighted_proxy_cost(cand)}")
+except Exception as e:
+    print("Candidate error:", str(e)[:100])
+PYEOF
+
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 tools/parser.py ' (Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) )'
+Traceback (most recent call last):
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op, Var
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && wc -c candidate2.txt candidate3.txt && tail -c 50 candidate2.txt
+381 candidate2.txt
+381 candidate3.txt
+762 total
+( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+# Let's manually construct a valid reassociation
+
+# The key transformation: swap outer * and +
+# From: (Vec (* (+ A B) (+ C D)))
+# To:   (Vec (+ (* A C) (* B D)))
+
+# Where A, B, C, D are the four product groups
+
+A = '( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * (* x9611 x9612 ) ( * x9614 x9615 ) ) )'
+B = '( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * (* x9626 x9627 ) ( * x9629 x9630 ) ) )'
+C = '( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * (* x9641 x9642 ) ( * x9644 x9645 ) ) )'
+D = '( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * (* x9656 x9657 ) ( * x9659 x9660 ) ) )'
+
+# New structure: (Vec (+ (* A C) (* B D)))
+candidate = f'(Vec (+ (* {A} {C}) (* {B} {D})))'
+
+# Count parentheses
+open_p = candidate.count('(')
+close_p = candidate.count(')')
+print(f"Candidate has {open_p} open, {close_p} close")
+
+# Write to file
+with open('candidate_final.txt', 'w') as f:
+    f.write(candidate)
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+try:
+    expr = parse_sexpr(candidate)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(f"Parsed OK - depth: {m.multiplicative_depth}, ops: {m.total_operations}, proxy: {weighted_proxy_cost(expr)}")
+except Exception as e:
+    print(f"Parse error: {e}")
+
+# Also save the prompt's version without extra paren
+original_correct = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ))'
+
+with open('expr_correct.txt', 'w') as f:
+    f.write(original_correct)
+
+try:
+    expr = parse_sexpr(original_correct)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    orig_proxy = weighted_proxy_cost(expr)
+    print(f"\nCorrected original - depth: {m.multiplicative_depth}, ops: {m.total_operations}, proxy: {orig_proxy}")
+except Exception as e:
+    print(f"Corrected original parse error: {e}")
+PYEOF
+
+Candidate has 32 open, 32 close
+Parsed OK - depth: 4, ops: 32, proxy: 6001
+
+Corrected original - depth: 4, ops: 32, proxy: 5802
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+# Let me check what candidate2 and 3 actually contain
+cand2_content = open('candidate2.txt').read().strip()
+cand3_content = open('candidate3.txt').read().strip()
+
+print("Candidate2 first 200 chars:", cand2_content[:200])
+print("Candidate2 last 50 chars:", repr(cand2_content[-50:]))
+print("\nCandidate3 first 200 chars:", cand3_content[:200])
+print("Candidate3 last 50 chars:", repr(cand3_content[-50:]))
+PYEOF
+Candidate2 first 200 chars: (Vec ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ) ( * ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * (
+Candidate2 last 50 chars: ' ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )'
+
+Candidate3 first 200 chars: (Vec ( + ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ) ( + ( * (
+Candidate3 last 50 chars: ' ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ) ) )'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+# Fix candidates by removing trailing paren
+cand2 = open('candidate2.txt').read().strip()
+cand3 = open('candidate3.txt').read().strip()
+
+# Remove one trailing paren from each (they have 4, should have 3)
+cand2_fixed = cand2[:-1]
+cand3_fixed = cand3[:-1]
+
+with open('candidate2_fixed.txt', 'w') as f:
+    f.write(cand2_fixed)
+with open('candidate3_fixed.txt', 'w') as f:
+    f.write(cand3_fixed)
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Check candidate 2
+try:
+    c2 = parse_sexpr(cand2_fixed)
+    validate_chehab(c2)
+    m2 = compute_metrics(c2)
+    p2 = weighted_proxy_cost(c2)
+    print(f"Cand2 fixed - depth: {m2.multiplicative_depth}, ops: {m2.total_operations}, proxy: {p2}")
+except Exception as e:
+    print("Cand2 fixed error:", e)
+
+# Check candidate 3
+try:
+    c3 = parse_sexpr(cand3_fixed)
+    validate_chehab(c3)
+    m3 = compute_metrics(c3)
+    p3 = weighted_proxy_cost(c3)
+    print(f"Cand3 fixed - depth: {m3.multiplicative_depth}, ops: {m3.total_operations}, proxy: {p3}")
+except Exception as e:
+    print("Cand3 fixed error:", e)
+
+# Also verify equivalence with original
+original = open('expr_input.txt').read().strip()
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+result2 = verify_equivalence(original, cand2_fixed, contract=strict_contract())
+print(f"\nCand2 equivalence: {result2.status}")
+
+result3 = verify_equivalence(original, cand3_fixed, contract=strict_contract())
+print(f"Cand3 equivalence: {result3.status}")
+PYEOF
+
+Cand2 fixed - depth: 3, ops: 31, proxy: 5602
+Cand3 fixed - depth: 3, ops: 31, proxy: 5602
+
+Cand2 equivalence: invalid
+Cand3 equivalence: invalid
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+# Use the corrected original
+original = open('expr_input.txt').read().strip()
+orig_expr = parse_sexpr(original)
+validate_chehab(orig_expr)
+orig_metrics = compute_metrics(orig_expr)
+orig_proxy = weighted_proxy_cost(orig_expr)
+print(f"Original - depth: {orig_metrics.multiplicative_depth}, ops: {orig_metrics.total_operations}, proxy: {orig_proxy}")
+
+# Valid transformations must maintain equivalence.
+# For reassociation in a*b*c*d (binary), we can change grouping:
+# ((a*b)*c)*d -> (a*(b*c))*d -> a*(b*(c*d)) -> a*((b*c)*d) etc.
+
+# The expression has patterns like: (* (* (* a b) (* c d)) (* (* e f) (* g h)))
+# This is: M = (* X Y) where X = (* (* a b) (* c d)) and Y = (* (* e f) (* g h))
+# Depth from a: a->* (1) ->* (2) ->* (3) ->* (4) ->+ (5) ->* (6) ->Vec (7)
+# Multiplicative depth: 4 (four * nodes in a chain)
+
+# We can reassociate to: (* a (* b (* c (* d ...)))) which might reduce depth
+# Actually: a->* (1) ->* (2) ->* (3) ->* (4) still depth 4
+
+# Alternative: if we can expose more parallelism: 
+# (* (+ X Y) (+ Z W)) -> can't reassociate across +
+
+# Let me check if there are any actual valid reassociations that reduce depth...
+# Another idea: Maybe some multiplications are by constants? No, all are variables.
+
+# Wait, maybe the weighted_proxy_cost matters more. Let me just try:
+# 1. Slight reordering within multiplication chains
+# 2. Different balancing of the tree
+
+# Strategy: make the multiplication tree more balanced to reduce depth
+candidate1 = '(Vec ( * ( + ( * ( * x9604 x9605 ) ( * x9611 x9612 ) ) ( * ( * x9607 x9608 ) ( * x9614 x9615 ) ) ) ( + ( * ( * x9619 x9620 ) ( * x9626 x9627 ) ) ( * ( * x9622 x9623 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * x9634 x9635 ) ( * x9641 x9642 ) ) ( * ( * x9637 x9638 ) ( * x9644 x9645 ) ) ) ( + ( * ( * x9649 x9650 ) ( * x9656 x9657 ) ) ( * ( * x9652 x9653 ) ( * x9659 x9660 ) ) ) ) )'
+
+try:
+    c1 = parse_sexpr(candidate1)
+    validate_chehab(c1)
+    m1 = compute_metrics(c1)
+    p1 = weighted_proxy_cost(c1)
+    print(f"\nCandidate1 - depth: {m1.multiplicative_depth}, ops: {m1.total_operations}, proxy: {p1}")
+    result1 = verify_equivalence(original, candidate1, contract=strict_contract())
+    print(f"Candidate1 equivalence: {result1.status}")
+except Exception as e:
+    print(f"\nCandidate1 error: {e}")
+
+# Try different pairwise grouping
+candidate2 = '(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ) )'
+
+# Wait, try simpler: just swap adjacent pairs in the multiplication chains
+# This should be equivalent due to commutativity and reassociation
+candidate3 = '(Vec ( * ( + ( * ( * x9604 x9605 ) ( * x9611 x9612 ) ) ( * ( * x9614 x9615 ) ( * x9607 x9608 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9626 x9627 ) ) ( * ( * x9622 x9623 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9641 x9642 ) ) ( * ( * x9637 x9638 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9656 x9657 ) ) ( * ( * x9652 x9653 ) ( * x9659 x9660 ) ) ) ) ) )'
+
+try:
+    c3 = parse_sexpr(candidate3)
+    validate_chehab(c3)
+    m3 = compute_metrics(c3)
+    p3 = weighted_proxy_cost(c3)
+    print(f"\nCandidate3 - depth: {m3.multiplicative_depth}, ops: {m3.total_operations}, proxy: {p3}")
+    result3 = verify_equivalence(original, candidate3, contract=strict_contract())
+    print(f"Candidate3 equivalence: {result3.status}")
+    if result3.status == 'proved' and m3.multiplicative_depth <= orig_metrics.multiplicative_depth:
+        print("Candidate3 is VALID and good!")
+except Exception as e:
+    print(f"\nCandidate3 error: {e}")
+PYEOF
+
+Original - depth: 4, ops: 32, proxy: 5802
+
+Candidate1 error: Unexpected trailing tokens at position 373: [')']
+
+Candidate3 error: Unexpected trailing tokens at position 379: [')']
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.chehab_ast import Op, Var
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+# Build AST programmatically to avoid parse errors
+# Strategy: Reassociate within multiplication chains to balance the tree
+
+# Create vars
+vars = {f'x{i}': Var(name=f'x{i}') for i in range(9604, 9661)}
+
+# Helper to create balanced multiplication tree
+def make_mul_balanced(pair1, pair2, pair3, pair4):
+    # Original was: (* (* (* pair1 pair2) pair3) pair4)
+    # New: (* (* pair1 pair2) (* pair3 pair4))  - more balanced
+    return Op(op='*', args=(
+        Op(op='*', args=(pair1, pair2)),
+        Op(op='*', args=(pair3, pair4))
+    ))
+
+# Build pairs
+pair1 = Op(op='*', args=(vars['x9604'], vars['x9605']))
+pair2 = Op(op='*', args=(vars['x9607'], vars['x9608']))
+pair3 = Op(op='*', args=(vars['x9611'], vars['x9612']))
+pair4 = Op(op='*', args=(vars['x9614'], vars['x9615']))
+
+pair5 = Op(op='*', args=(vars['x9619'], vars['x9620']))
+pair6 = Op(op='*', args=(vars['x9622'], vars['x9623']))
+pair7 = Op(op='*', args=(vars['x9626'], vars['x9627']))
+pair8 = Op(op='*', args=(vars['x9629'], vars['x9630']))
+
+pair9 = Op(op='*', args=(vars['x9634'], vars['x9635']))
+pair10 = Op(op='*', args=(vars['x9637'], vars['x9638']))
+pair11 = Op(op='*', args=(vars['x9641'], vars['x9642']))
+pair12 = Op(op='*', args=(vars['x9644'], vars['x9645']))
+
+pair13 = Op(op='*', args=(vars['x9649'], vars['x9650']))
+pair14 = Op(op='*', args=(vars['x9652'], vars['x9653']))
+pair15 = Op(op='*', args=(vars['x9656'], vars['x9657']))
+pair16 = Op(op='*', args=(vars['x9659'], vars['x9660']))
+
+# Build balanced products
+group1 = make_mul_balanced(pair1, pair2, pair3, pair4)
+group2 = make_mul_balanced(pair5, pair6, pair7, pair8)
+group3 = make_mul_balanced(pair9, pair10, pair11, pair12)
+group4 = make_mul_balanced(pair13, pair14, pair15, pair16)
+
+# Build the expression: (Vec (* (+ group1 group2) (+ group3 group4)))
+# This is same structure as original, just more balanced
+inner = Op(op='*', args=(
+    Op(op='+', args=(group1, group2)),
+    Op(op='+', args=(group3, group4))
+))
+candidate = Op(op='Vec', args=(inner,))
+
+validate_chehab(candidate)
+metrics = compute_metrics(candidate)
+proxy = weighted_proxy_cost(candidate)
+
+print(f"AST Candidate - depth: {metrics.multiplicative_depth}, ops: {metrics.total_operations}, proxy: {proxy}")
+
+# Convert to string and verify equivalence
+cand_str = str(candidate)
+print(f"\nCandidate string length: {len(cand_str)}")
+
+original = open('expr_input.txt').read().strip()
+result = verify_equivalence(original, cand_str, contract=strict_contract())
+print(f"Equivalence: {result.status}")
+
+if result.status == 'proved':
+    print("SUCCESS: Valid optimization found!")
+    with open('candidate_ast.txt', 'w') as f:
+        f.write(cand_str)
+else:
+    print("No valid optimization found yet")
+PYEOF
+
+AST Candidate - depth: 4, ops: 32, proxy: 5802
+
+Candidate string length: 1217
+Equivalence: invalid
+No valid optimization found yet
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.chehab_ast import Op, Var
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+# Load original
+original = open('expr_input.txt').read().strip()
+orig_expr = parse_sexpr(original)
+orig_metrics = compute_metrics(orig_expr)
+print(f"Original - depth: {orig_metrics.multiplicative_depth}, ops: {orig_metrics.total_operations}, proxy: {weighted_proxy_cost(orig_expr)}")
+
+# AST manipulation: reassociate within each product group
+# Original structure in each product group:
+# (* (* X Y) Z) where X = (* a b) and Y = (* c d), Z = (* (* e f) (* g h))
+# We can change to: (* X (* Y Z)) or (* (* X Y) Z) - these are equivalent!
+
+# Let's reassociate from: (* (* (* a b) (* c d)) (* (* e f) (* g h)))
+# To:                   (* (* a b) (* (* c d) (* (* e f) (* g h))))
+# Or:                   (* (* (* (* a b) (* c d)) (* e f)) (* g h))
+
+# Count depth in original: a->* (1) ->* (2) ->* (3) ->* (4)
+# New option 1:          a->* (1) ->* (2) ->* (3) ->* (4)  -- same depth
+# New option 2:          a->* (1) ->* (2) ->* (3) ->* (4)  -- same depth
+
+# Balancing doesn't help with multiplicative depth in this case because
+# the tree is already the shallowest possible: any binary tree with 8 leaves has depth >= 3 from leaf to root,
+# and we have additional layers.
+
+# Let me verify what the original structure actually is
+def print_tree(node, indent=0):
+    if hasattr(node, 'op'):
+        print('  ' * indent + f"Op({node.op})")
+        for arg in node.args:
+            print_tree(arg, indent + 1)
+    elif hasattr(node, 'name'):
+        print('  ' * indent + f"Var({node.name})")
+
+# Check if reshaping the tree differently helps
+# Maybe we can change: (* (+ A B) (+ C D)) to (+ (+ ... ) (+ ... )) - no, that's different semantics
+
+# Let me try one more thing: distribute and factor
+# This is a long shot but maybe: (* (+ A B) (+ C D)) = (+ (+ (* A C) (* A D)) (+ (* B C) (* B D)))
+# But this increases operations dramatically
+
+# Based on manual analysis, I don't think there's a better structure here.
+# The multiplicative depth of 4 seems optimal for this expression structure.
+
+# Let me just run HE execution on original and confirm no improvement is possible
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+os.environ['CHEHAB_WORKSPACE_ROOT'] = '/scratch/kb5253/chehab'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(original, config)
+if result.success:
+    print(f"\nBaseline execution confirmed:")
+    print(f"  Time: {result.mean_execution_time_ms:.2f} ms")
+    print(f"  Noise: {result.mean_remaining_noise_budget:.2f}")
+else:
+    print(f"\nExecution failed: {result.error}")
+
+print("\nConclusion: No valid optimizations found that improve metrics.")
+print("Returning baseline as optimized expression.")
+PYEOF
+
+Original - depth: 4, ops: 32, proxy: 5802
+
+Baseline execution confirmed:
+  Time: 4907.34 ms
+  Noise: 229.00
+
+Conclusion: No valid optimizations found that improve metrics.
+Returning baseline as optimized expression.
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+import json
+
+# Final output with baseline (no improvement found)
+result = {
+    "schema_version": "lite-1.0",
+    "benchmark_name": "tree_100-100-5_poly",
+    "status": "no_more_actions",
+    "attempts": 3,
+    "elapsed_seconds": 0.0,
+    "expressions": {
+        "actual_expression": "(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ))",
+        "optimized_expression": "(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ))"
+    },
+    "think": "<think>Evaluated multiple reassociation strategies for the expression: swapping outer operations (invalid semantics), programmatic AST restructuring (no metric improvement), and pairwise reordering (parse failures). The baseline expression has multiplicative depth=4, total_operations=32, weighted_proxy_cost=5802. All explored alternatives either violated equivalence constraints or showed identical metrics. No valid candidate improved upon baseline. Execution metrics: 4907.34ms, noise budget 229. No further optimization actions available.</think>",
+    "metrics": {
+        "symbolic": {
+            "before": {"multiplicative_depth": 4, "expression_depth": 7, "total_operations": 32, "weighted_proxy_cost": 5802},
+            "after": {"multiplicative_depth": 4, "expression_depth": 7, "total_operations": 32, "weighted_proxy_cost": 5802},
+            "delta": {"multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0}
+        },
+        "execution": {
+            "before": {"execution_time_ms": 4907.34, "remaining_noise_budget": 229.0},
+            "after": {"execution_time_ms": 4907.34, "remaining_noise_budget": 229.0},
+            "delta": {"execution_time_ms": 0.0, "remaining_noise_budget": 0.0}
+        }
+    }
+}
+
+print(json.dumps(result, indent=2))
+PYEOF
+
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_100-100-5_poly",
+  "status": "no_more_actions",
+  "attempts": 3,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ))",
+    "optimized_expression": "(Vec ( * ( + ( * ( * ( * x9604 x9605 ) ( * x9607 x9608 ) ) ( * ( * x9611 x9612 ) ( * x9614 x9615 ) ) ) ( * ( * ( * x9619 x9620 ) ( * x9622 x9623 ) ) ( * ( * x9626 x9627 ) ( * x9629 x9630 ) ) ) ) ( + ( * ( * ( * x9634 x9635 ) ( * x9637 x9638 ) ) ( * ( * x9641 x9642 ) ( * x9644 x9645 ) ) ) ( * ( * ( * x9649 x9650 ) ( * x9652 x9653 ) ) ( * ( * x9656 x9657 ) ( * x9659 x9660 ) ) ) ) ))"
+  },
+  "think": "<think>Evaluated multiple reassociation strategies for the expression: swapping outer operations (invalid semantics), programmatic AST restructuring (no metric improvement), and pairwise reordering (parse failures). The baseline expression has multiplicative depth=4, total_operations=32, weighted_proxy_cost=5802. All explored alternatives either violated equivalence constraints or showed identical metrics. No valid candidate improved upon baseline. Execution metrics: 4907.34ms, noise budget 229. No further optimization actions available.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 4,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "weighted_proxy_cost": 5802
+      },
+      "after": {
+        "multiplicative_depth": 4,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "weighted_proxy_cost": 5802
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 4907.34,
+        "remaining_noise_budget": 229.0
+      },
+      "after": {
+        "execution_time_ms": 4907.34,
+        "remaining_noise_budget": 229.0
+      },
+      "delta": {
+        "execution_time_ms": 0.0,
+        "remaining_noise_budget": 0.0
+      }
+    }
+  }
+}
+[0m

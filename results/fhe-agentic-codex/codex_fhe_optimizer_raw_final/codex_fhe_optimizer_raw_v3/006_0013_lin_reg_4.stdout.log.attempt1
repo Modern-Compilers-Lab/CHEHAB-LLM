@@ -1,0 +1,10 @@
+Benchmark ID: lin_reg_4
+
+Optimized expression:
+(VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec 5 5 5 5)) (Vec (+ 2 v2_0) (+ 2 v2_1) (+ 2 v2_2) (+ 2 v2_3)))
+
+Strict equivalence: proved.
+
+Proxy cost: 68 -> 20.
+
+Measured HE timing: baseline 46.1522 ms mean over 5 runs; selected expression 35.60582 ms mean in its side-by-side 5-run batch. Timing was somewhat noisy across later reruns, but this form remained one of the strongest actual performers.

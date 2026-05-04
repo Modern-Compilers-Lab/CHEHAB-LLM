@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_4",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 0.003801107406616211,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* a_0_0 b_0_0) (* a_0_1 b_1_0)) (+ (* a_0_2 b_2_0) (* a_0_3 b_3_0))) (+ (+ (* a_0_0 b_0_1) (* a_0_1 b_1_1)) (+ (* a_0_2 b_2_1) (* a_0_3 b_3_1))) (+ (+ (* a_0_0 b_0_2) (* a_0_1 b_1_2)) (+ (* a_0_2 b_2_2) (* a_0_3 b_3_2))) (+ (+ (* a_0_0 b_0_3) (* a_0_1 b_1_3)) (+ (* a_0_2 b_2_3) (* a_0_3 b_3_3))) (+ (+ (* a_1_0 b_0_0) (* a_1_1 b_1_0)) (+ (* a_1_2 b_2_0) (* a_1_3 b_3_0))) (+ (+ (* a_1_0 b_0_1) (* a_1_1 b_1_1)) (+ (* a_1_2 b_2_1) (* a_1_3 b_3_1))) (+ (+ (* a_1_0 b_0_2) (* a_1_1 b_1_2)) (+ (* a_1_2 b_2_2) (* a_1_3 b_3_2))) (+ (+ (* a_1_0 b_0_3) (* a_1_1 b_1_3)) (+ (* a_1_2 b_2_3) (* a_1_3 b_3_3))) (+ (+ (* a_2_0 b_0_0) (* a_2_1 b_1_0)) (+ (* a_2_2 b_2_0) (* a_2_3 b_3_0))) (+ (+ (* a_2_0 b_0_1) (* a_2_1 b_1_1)) (+ (* a_2_2 b_2_1) (* a_2_3 b_3_1))) (+ (+ (* a_2_0 b_0_2) (* a_2_1 b_1_2)) (+ (* a_2_2 b_2_2) (* a_2_3 b_3_2))) (+ (+ (* a_2_0 b_0_3) (* a_2_1 b_1_3)) (+ (* a_2_2 b_2_3) (* a_2_3 b_3_3))) (+ (+ (* a_3_0 b_0_0) (* a_3_1 b_1_0)) (+ (* a_3_2 b_2_0) (* a_3_3 b_3_0))) (+ (+ (* a_3_0 b_0_1) (* a_3_1 b_1_1)) (+ (* a_3_2 b_2_1) (* a_3_3 b_3_1))) (+ (+ (* a_3_0 b_0_2) (* a_3_1 b_1_2)) (+ (* a_3_2 b_2_2) (* a_3_3 b_3_2))) (+ (+ (* a_3_0 b_0_3) (* a_3_1 b_1_3)) (+ (* a_3_2 b_2_3) (* a_3_3 b_3_3))))",
+    "optimized_expression": "(Vec (+ (+ (* a_0_0 b_0_0) (* a_0_1 b_1_0)) (+ (* a_0_2 b_2_0) (* a_0_3 b_3_0))) (+ (+ (* a_0_0 b_0_1) (* a_0_1 b_1_1)) (+ (* a_0_2 b_2_1) (* a_0_3 b_3_1))) (+ (+ (* a_0_0 b_0_2) (* a_0_1 b_1_2)) (+ (* a_0_2 b_2_2) (* a_0_3 b_3_2))) (+ (+ (* a_0_0 b_0_3) (* a_0_1 b_1_3)) (+ (* a_0_2 b_2_3) (* a_0_3 b_3_3))) (+ (+ (* a_1_0 b_0_0) (* a_1_1 b_1_0)) (+ (* a_1_2 b_2_0) (* a_1_3 b_3_0))) (+ (+ (* a_1_0 b_0_1) (* a_1_1 b_1_1)) (+ (* a_1_2 b_2_1) (* a_1_3 b_3_1))) (+ (+ (* a_1_0 b_0_2) (* a_1_1 b_1_2)) (+ (* a_1_2 b_2_2) (* a_1_3 b_3_2))) (+ (+ (* a_1_0 b_0_3) (* a_1_1 b_1_3)) (+ (* a_1_2 b_2_3) (* a_1_3 b_3_3))) (+ (+ (* a_2_0 b_0_0) (* a_2_1 b_1_0)) (+ (* a_2_2 b_2_0) (* a_2_3 b_3_0))) (+ (+ (* a_2_0 b_0_1) (* a_2_1 b_1_1)) (+ (* a_2_2 b_2_1) (* a_2_3 b_3_1))) (+ (+ (* a_2_0 b_0_2) (* a_2_1 b_1_2)) (+ (* a_2_2 b_2_2) (* a_2_3 b_3_2))) (+ (+ (* a_2_0 b_0_3) (* a_2_1 b_1_3)) (+ (* a_2_2 b_2_3) (* a_2_3 b_3_3))) (+ (+ (* a_3_0 b_0_0) (* a_3_1 b_1_0)) (+ (* a_3_2 b_2_0) (* a_3_3 b_3_0))) (+ (+ (* a_3_0 b_0_1) (* a_3_1 b_1_1)) (+ (* a_3_2 b_2_1) (* a_3_3 b_3_1))) (+ (+ (* a_3_0 b_0_2) (* a_3_1 b_1_2)) (+ (* a_3_2 b_2_2) (* a_3_3 b_3_2))) (+ (+ (* a_3_0 b_0_3) (* a_3_1 b_1_3)) (+ (* a_3_2 b_2_3) (* a_3_3 b_3_3))))"
+  },
+  "think": "<think>Optimization objective: minimize multiplicative_depth and weighted_proxy_cost for a 4x4 matrix multiplication expression. Baseline analysis: The expression computes a vector of 16 dot products (one per matrix result element). Each dot product consists of 4 multiplications (a_i_k * b_k_j) summed together. Current structure: multiplicative_depth=1 (optimal, each multiply at top level), expression_depth=5, total_operations=113 (1 Vec + 48 additions + 64 multiplications), weighted_proxy_cost=12848. Each dot product is structured as a balanced addition tree: ( + ( + ( * a0 b0 ) ( * a1 b1 ) ) ( + ( * a2 b2 ) ( * a3 b3 ) ) ). This arrangement is theoretically optimal because: (1) multiplicative_depth cannot be reduced below 1 (each multiply must appear exactly once), (2) the addition tree is maximally balanced for 4 products (depth 3 instead of 4 for unbalanced), (3) no common subexpressions exist across different dot products without let bindings (which are disallowed), (4) changing layout/ordering preserves metrics since all operations are identical. Candidates explored: checked for commutative rewrites, associative rearrangement, and layout variants; all equivalent forms yield identical metrics. Verification: canonical expression matches input after parsing, confirming structural validity. Conclusion: baseline is already optimally structured; no improvements possible.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 113,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 48,
+          "*": 64
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 113,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 48,
+          "*": 64
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

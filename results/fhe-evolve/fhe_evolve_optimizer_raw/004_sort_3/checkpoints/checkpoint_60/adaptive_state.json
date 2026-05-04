@@ -1,0 +1,207 @@
+{
+  "num_islands": 8,
+  "f_global_best": 48.920359,
+  "total_iterations": 60,
+  "islands": [
+    {
+      "g_t": 0.0007362116271598136,
+      "R_t": 0.09062997150767108,
+      "V_t": 6.597982958918042,
+      "n_k": 9,
+      "f_best": 48.920359,
+      "last_i_t": 0.6993979400554293
+    },
+    {
+      "g_t": 0.00027570738475283016,
+      "R_t": 0.06289227628767392,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "f_best": 48.009769,
+      "last_i_t": 0.6970251014523093
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 44.482494,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.00026068999170784257,
+      "R_t": 0.06554545446557632,
+      "V_t": 6.08476408578048,
+      "n_k": 8,
+      "f_best": 48.282669,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 48.282669,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 3.5450880000000002,
+      "n_k": 4,
+      "f_best": 48.282669,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 4.26148096,
+      "n_k": 5,
+      "f_best": 48.920359,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 6.08476408578048,
+      "n_k": 8,
+      "f_best": 48.920359,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "59766418-ad93-4813-a4a2-cf02aaa03d33": 6,
+    "26b03aad-ecbf-48c0-aed9-7392eb9c4050": 3,
+    "262a5cb1-e17a-4c3e-a012-24b788db6406": 4,
+    "23f46cd0-4ec5-4ea9-b9f3-0aa60f0a8428": 8,
+    "c145cdab-e25f-492b-bf13-9cdea92bb12c": 3,
+    "f1474cad-2544-4009-817c-7a903d5cd32f": 5,
+    "175ca0c7-ab30-4f35-b97f-4f8d29b470f5": 4,
+    "11711fe8-edae-448c-86e7-8ba61a97a550": 5,
+    "fc37080d-db83-4e9d-9ca7-4bcb682378ee": 8,
+    "68504cf0-7b3c-4646-86df-2436c68cddec": 1,
+    "5db785fa-6108-4c64-93a8-3a8afb6ad036": 3
+  },
+  "recent_improvements": [
+    {
+      "island": 0,
+      "delta": 0.1571829999999963,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.48\u219244.64 (+0.16). Improved: runtime 1281.9\u21921156.9 (-125.0). Trade-offs: noise_budget 263\u2192262 (-1).",
+      "llm_reflection": "",
+      "parent_len": 207,
+      "child_len": 165,
+      "child_fitness": 44.639677,
+      "iteration": 1,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -124.97666666666669,
+        "remaining_noise_budget": -1
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.8516249999999985,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.48\u219245.33 (+0.85). Trade-offs: total_ops 21.0\u219224.0 (+3.0), runtime 1281.9\u21921653.9 (+372.0).",
+      "llm_reflection": "",
+      "parent_len": 207,
+      "child_len": 198,
+      "child_fitness": 45.334119,
+      "iteration": 3,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 3.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 372.0233333333333,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 3,
+      "delta": 2.774982999999999,
+      "description": "Crossover mutation",
+      "reflection": "Score 44.48\u219247.26 (+2.77). Trade-offs: weighted_cost 2010.0\u21922020.0 (+10.0), total_ops 21.0\u219231.0 (+10.0), expr_depth 9.0\u219211.0 (+2.0), runtime 1281.9\u21921598.3 (+316.4). Expression grew by 63 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "parent_len": 207,
+      "child_len": 270,
+      "child_fitness": 47.257477,
+      "iteration": 12,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 10.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 10.0,
+        "raw_expression_depth": 2.0,
+        "execution_time_ms": 316.37666666666655,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 3,
+      "delta": 3.800174999999996,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.48\u219248.28 (+3.80). Improved: weighted_cost 2010.0\u21921610.0 (-400.0), total_ops 21.0\u219219.0 (-2.0), runtime 1281.9\u21921258.2 (-23.7). Expression shortened by 52 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 207,
+      "child_len": 155,
+      "child_fitness": 48.282669,
+      "iteration": 14,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -400.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -2.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -23.746666666666897,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 4.280681999999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.64\u219248.92 (+4.28). Improved: weighted_cost 2010.0\u21921614.0 (-396.0), runtime 1156.9\u21921113.5 (-43.4), noise_budget 262\u2192263 (+1). Trade-offs: total_ops 21.0\u219223.0 (+2.0), expr_depth 9.0\u219210.0 (+1.0).",
+      "llm_reflection": "",
+      "parent_len": 165,
+      "child_len": 197,
+      "child_fitness": 48.920359,
+      "iteration": 20,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -396.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 2.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -43.40333333333342,
+        "remaining_noise_budget": 1
+      }
+    },
+    {
+      "island": 1,
+      "delta": 5.676707,
+      "description": "Full expression rewrite",
+      "reflection": "Score 42.33\u219248.01 (+5.68). Improved: weighted_cost 2020.0\u21921614.0 (-406.0), total_ops 31.0\u219226.0 (-5.0), expr_depth 11.0\u219210.0 (-1.0), runtime 1304.1\u21921078.9 (-225.2).",
+      "llm_reflection": "",
+      "parent_len": 270,
+      "child_len": 230,
+      "child_fitness": 48.009769,
+      "iteration": 63,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -406.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -5.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": -225.22333333333336,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}

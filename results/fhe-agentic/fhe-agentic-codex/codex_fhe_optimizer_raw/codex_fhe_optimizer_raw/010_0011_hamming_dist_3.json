@@ -1,0 +1,57 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 125.6,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2)))))",
+    "optimized_expression": "(Vec (- (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ v1_2 v2_2)) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)))))"
+  },
+  "think": "<think>I evaluated a 4-candidate frontier (baseline, depth-1 duplication rewrite, factored-products rewrite, reassociated weighted-products rewrite). The depth-1 candidate was rejected despite lower proxy multiplicative depth because actual HE runtime was much worse (1321.32 ms). The selected factored-products rewrite is SMT-equivalent, reduces total operations (15 to 13), keeps multiplicative depth unchanged, and produced the best measured runtime (632.381 ms vs 681.55 ms baseline) with the same remaining noise budget (327).</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 15,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "-": 3,
+          "*": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 13,
+        "operation_counts": {
+          "Vec": 1,
+          "-": 1,
+          "+": 7,
+          "*": 4
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": -2
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 681.55,
+        "remaining_noise_budget": 327
+      },
+      "after": {
+        "execution_time_ms": 632.381,
+        "remaining_noise_budget": 327
+      },
+      "delta": {
+        "execution_time_ms": -49.169,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

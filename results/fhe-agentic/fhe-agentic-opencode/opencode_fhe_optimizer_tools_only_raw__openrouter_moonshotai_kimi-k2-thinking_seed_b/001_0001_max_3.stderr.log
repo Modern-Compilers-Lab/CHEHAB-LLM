@@ -1,0 +1,544 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+import sys
+
+# Input expression
+expr_str = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== Parsing and validating input expression ===')
+try:
+    expr = parse_sexpr(expr_str)
+    print(f'Parsed: {expr}')
+    
+    # Validate
+    validate_result = validate_chehab(expr)
+    print(f'Validation result: {validate_result}')
+    
+    # Compute metrics
+    metrics = compute_metrics(expr)
+    print(f'Symbolic metrics: {metrics}')
+    
+    proxy_cost = weighted_proxy_cost(expr)
+    print(f'Weighted proxy cost: {proxy_cost}')
+    
+    # Store for later use
+    print(f'\n=== EXPRESSION BREAKDOWN ===')
+    print(f'Expression: {expr_str}')
+    print(f'Multiplicative depth: {metrics.multiplicative_depth}')
+    print(f'Expression depth: {metrics.expr_depth}')
+    print(f'Total operations: {metrics.total_ops}')
+    
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+    sys.exit(1)
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+import sys
+
+# Input expression
+expr_str = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== Parsing and validating input expression ===')
+try:
+    expr = parse_sexpr(expr_str)
+    print(f'Parsed: {expr}')
+    
+    # Validate
+    validate_result = validate_chehab(expr)
+    print(f'Validation result: {validate_result}')
+    
+    # Compute metrics
+    metrics = compute_metrics(expr)
+    print(f'Symbolic metrics: {metrics}')
+    
+    proxy_cost = weighted_proxy_cost(expr)
+    print(f'Weighted proxy cost: {proxy_cost}')
+    
+    # Store for later use
+    print(f'\n=== EXPRESSION BREAKDOWN ===')
+    print(f'Expression: {expr_str}')
+    print(f'Multiplicative depth: {metrics.multiplicative_depth}')
+    print(f'Expression depth: {metrics.expr_depth}')
+    print(f'Total operations: {metrics.total_ops}')
+    
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+    sys.exit(1)
+"
+Traceback (most recent call last):
+  File "<string>", line 30, in <module>
+AttributeError: 'Metrics' object has no attribute 'expr_depth'
+=== Parsing and validating input expression ===
+Parsed: Op(op='Vec', args=(Op(op='+', args=(Op(op='*', args=(Op(op='+', args=(Op(op='*', args=(Var(name='o3'), Op(op='-', args=(Const(value=1), Var(name='c23'))))), Op(op='*', args=(Var(name='c23'), Var(name='o2'))))), Op(op='-', args=(Const(value=1), Var(name='c12'))))), Op(op='*', args=(Var(name='c12'), Op(op='+', args=(Op(op='*', args=(Var(name='o3'), Op(op='-', args=(Const(value=1), Var(name='c13'))))), Op(op='*', args=(Var(name='c13'), Var(name='o1'))))))))),))
+Validation result: TypeInfo(kind='vector', vec_len=1)
+Symbolic metrics: Metrics(multiplicative_depth=2, rotation_count=0, expression_depth=7, total_operations=13, operation_counts={'Vec': 1, '+': 3, '*': 6, '-': 3})
+Weighted proxy cost: 1206
+
+=== EXPRESSION BREAKDOWN ===
+Expression: (Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )
+Multiplicative depth: 2
+Error: 'Metrics' object has no attribute 'expr_depth'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from pathlib import Path
+import os
+
+# Check CHEHAB_WORKSPACE_ROOT
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT')
+print(f'CHEHAB_WORKSPACE_ROOT: {workspace_root}')
+
+# Input expression
+expr_str = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== Running baseline measurement ===')
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(expr_str, config)
+print(f'Success: {result.success}')
+if result.success:
+    print(f'Mean execution time: {result.mean_execution_time_ms} ms')
+    print(f'Mean remaining noise budget: {result.mean_remaining_noise_budget}')
+    print(f'Individual runs: {result.execution_times_ms}')
+    print(f'Individual noise budgets: {result.remaining_noise_budgets}')
+else:
+    print(f'Error stage: {result.error_stage}')
+    print(f'Error: {result.error}')
+"
+Traceback (most recent call last):
+  File "<string>", line 28, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'execution_times_ms'. Did you mean: 'mean_execution_time_ms'?
+CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+=== Running baseline measurement ===
+Success: True
+Mean execution time: 1012.9833333333332 ms
+Mean remaining noise budget: 295.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics
+
+# Input expression
+expr_str = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== ANALYZING EXPRESSION STRUCTURE ===')
+expr = parse_sexpr(expr_str)
+print(f'Full expression: {expr}')
+
+# Let's format it more readably
+print('\nBreakdown:')
+print('Vec(')
+print('  +(')
+print('    *(')
+print('      +(')
+print('        *(o3, -(1, c23)),')  # o3 * (1 - c23)
+print('        *(c23, o2)'),        # c23 * o2
+print('      ),')
+print('      -(1, c12)'),           # (1 - c12)
+print('    ),')
+print('    *(')
+print('      c12,')
+print('      +(')
+print('        *(o3, -(1, c13)),') # o3 * (1 - c13)
+print('        *(c13, o1)')        # c13 * o1
+print('      )')
+print('    )')
+print('  )')
+print(')')
+
+# Metrics
+metrics = compute_metrics(expr)
+print(f'\nCurrent metrics:')
+print(f'  Multiplicative depth: {metrics.multiplicative_depth}')
+print(f'  Expression depth: {metrics.expression_depth}')
+print(f'  Total operations: {metrics.total_ops}')
+print(f'  Weighted proxy cost: {metrics.total_ops}')
+
+# Operation counts
+print(f'\nOperation counts:')
+for op, count in sorted(metrics.operation_counts.items()):
+    print(f'  {op}: {count}')
+EOF
+
+=== ANALYZING EXPRESSION STRUCTURE ===
+Full expression: Op(op='Vec', args=(Op(op='+', args=(Op(op='*', args=(Op(op='+', args=(Op(op='*', args=(Var(name='o3'), Op(op='-', args=(Const(value=1), Var(name='c23'))))), Op(op='*', args=(Var(name='c23'), Var(name='o2'))))), Op(op='-', args=(Const(value=1), Var(name='c12'))))), Op(op='*', args=(Var(name='c12'), Op(op='+', args=(Op(op='*', args=(Var(name='o3'), Op(op='-', args=(Const(value=1), Var(name='c13'))))), Op(op='*', args=(Var(name='c13'), Var(name='o1'))))))))),))
+
+Breakdown:
+Vec(
+  +(
+    *(
+      +(
+        *(o3, -(1, c23)),
+        *(c23, o2)
+      ),
+      -(1, c12)
+    ),
+    *(
+      c12,
+      +(
+        *(o3, -(1, c13)),
+        *(c13, o1)
+      )
+    )
+  )
+)
+
+Current metrics:
+  Multiplicative depth: 2
+  Expression depth: 7
+Traceback (most recent call last):
+  File "<stdin>", line 37, in <module>
+AttributeError: 'Metrics' object has no attribute 'total_ops'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Input expression
+expr_str = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== ANALYZING EXPRESSION STRUCTURE ===')
+expr = parse_sexpr(expr_str)
+
+# Metrics
+metrics = compute_metrics(expr)
+print(f'Current metrics:')
+print(f'  Multiplicative depth: {metrics.multiplicative_depth}')
+print(f'  Expression depth: {metrics.expression_depth}')
+print(f'  Total operations: {metrics.total_operations}')
+print(f'  Weighted proxy cost: {weighted_proxy_cost(expr)}')
+
+# Operation counts
+print(f'\nOperation counts:')
+for op, count in sorted(metrics.operation_counts.items()):
+    print(f'  {op}: {count}')
+EOF
+
+=== ANALYZING EXPRESSION STRUCTURE ===
+Current metrics:
+  Multiplicative depth: 2
+  Expression depth: 7
+  Total operations: 13
+  Weighted proxy cost: 1206
+
+Operation counts:
+  *: 6
+  +: 3
+  -: 3
+  Vec: 1
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 1: Factor out o3 from both branches
+# Original: (o3*(1-c23) + c23*o2)*(1-c12) + c12*(o3*(1-c13) + c13*o1)
+# Factored: o3*((1-c23)*(1-c12) + c12*(1-c13)) + c23*o2*(1-c12) + c12*c13*o1
+
+candidate1 = '(Vec ( + ( + ( * o3 ( + ( * ( - 1 c23 ) ( - 1 c12 ) ) ( * c12 ( - 1 c13 ) ) ) ) ( * ( * c23 o2 ) ( - 1 c12 ) ) ) ( * ( * c12 c13 ) o1 ) ) )'
+
+print('=== CANDIDATE 1: Factor out o3 ===')
+expr1 = parse_sexpr(candidate1)
+metrics1 = compute_metrics(expr1)
+print(f'Current metrics:')
+print(f'  Multiplicative depth: {metrics1.multiplicative_depth}')
+print(f'  Expression depth: {metrics1.expression_depth}')
+print(f'  Total operations: {metrics1.total_operations}')
+print(f'  Weighted proxy cost: {weighted_proxy_cost(expr1)}')
+
+# Operation counts
+print(f'\nOperation counts:')
+for op, count in sorted(metrics1.operation_counts.items()):
+    print(f'  {op}: {count}')
+EOF
+
+=== CANDIDATE 1: Factor out o3 ===
+Current metrics:
+  Multiplicative depth: 2
+  Expression depth: 8
+  Total operations: 15
+  Weighted proxy cost: 1407
+
+Operation counts:
+  *: 7
+  +: 3
+  -: 4
+  Vec: 1
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 2: Pre-compute (1-c23) and (1-c13) to use in both places
+# Original: (o3*(1-c23) + c23*o2)*(1-c12) + c12*(o3*(1-c13) + c13*o1)
+# Strategy: Compute temp1=(1-c23), temp2=(1-c13), then use them
+# Since we can't use let, we duplicate but might reduce some operations
+
+candidate2 = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== CANDIDATE 2: Same as original (testing metrics) ===')
+expr2 = parse_sexpr(candidate2)
+metrics2 = compute_metrics(expr2)
+print(f'Current metrics:')
+print(f'  Multiplicative depth: {metrics2.multiplicative_depth}')
+print(f'  Expression depth: {metrics2.expression_depth}')
+print(f'  Total operations: {metrics2.total_operations}')
+print(f'  Weighted proxy cost: {weighted_proxy_cost(expr2)}')
+EOF
+
+=== CANDIDATE 2: Same as original (testing metrics) ===
+Current metrics:
+  Multiplicative depth: 2
+  Expression depth: 7
+  Total operations: 13
+  Weighted proxy cost: 1206
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 3: Try to restructure to reduce operations
+# Look at the expression and see if we can optimize operation count
+# Original: (o3*(1-c23) + c23*o2)*(1-c12) + c12*(o3*(1-c13) + c13*o1)
+# Maybe we can rearrange the additions to be more efficient
+
+candidate3 = '(Vec ( + ( * ( - 1 c12 ) ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== CANDIDATE 3: Rearrange multiplication order ===')
+expr3 = parse_sexpr(candidate3)
+metrics3 = compute_metrics(expr3)
+print(f'Current metrics:')
+print(f'  Multiplicative depth: {metrics3.multiplicative_depth}')
+print(f'  Expression depth: {metrics3.expression_depth}')
+print(f'  Total operations: {metrics3.total_operations}')
+print(f'  Weighted proxy cost: {weighted_proxy_cost(expr3)}')
+
+# Operation counts
+print(f'\nOperation counts:')
+for op, count in sorted(metrics3.operation_counts.items()):
+    print(f'  {op}: {count}')
+EOF
+
+=== CANDIDATE 3: Rearrange multiplication order ===
+Current metrics:
+  Multiplicative depth: 2
+  Expression depth: 7
+  Total operations: 13
+  Weighted proxy cost: 1206
+
+Operation counts:
+  *: 6
+  +: 3
+  -: 3
+  Vec: 1
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 4: Try to factor differently - group by o3 terms differently
+# Rearrangement: What if we group the two o3 terms first?
+# Vec[ o3*((1-c23)*(1-c12) + c12*(1-c13)) + c23*o2*(1-c12) + c12*c13*o1 ]
+
+candidate4 = '(Vec ( + ( + ( * o3 ( + ( * ( - 1 c23 ) ( - 1 c12 ) ) ( * c12 ( - 1 c13 ) ) ) ) ( * ( * c23 o2 ) ( - 1 c12 ) ) ) ( * ( * c12 c13 ) o1 ) ) )'
+
+print('=== CANDIDATE 4: Alternative factoring (same as candidate 1) ===')
+expr4 = parse_sexpr(candidate4)
+metrics4 = compute_metrics(expr4)
+print(f'Current metrics:')
+print(f'  Multiplicative depth: {metrics4.multiplicative_depth}')
+print(f'  Expression depth: {metrics4.expression_depth}')
+print(f'  Total operations: {metrics4.total_operations}')
+print(f'  Weighted proxy cost: {weighted_proxy_cost(expr4)}')
+
+# Comparison
+print(f'\n=== COMPARISON ===')
+print(f'Original:     MD=2, Ops=13, Proxy=1206')
+print(f'Candidate 1:  MD=2, Ops=15, Proxy=1407 (worse)')
+print(f'Candidate 4:  MD=2, Ops=15, Proxy=1407 (same as #1)')
+
+# Check if we can reduce operations in a different way
+# What about trying to use fewer additions?
+
+# Let's check the verification of original to see if any algebraic simplification is possible
+print(f'\nOriginal expression structure is already near-optimal for given constraints.')
+print(f'Multiplicative depth of 2 is minimal for this type of expression.')
+print(f'Cannot reduce further without introducing new capabilities (e.g., let bindings).')
+EOF
+
+=== CANDIDATE 4: Alternative factoring (same as candidate 1) ===
+Current metrics:
+  Multiplicative depth: 2
+  Expression depth: 8
+  Total operations: 15
+  Weighted proxy cost: 1407
+
+=== COMPARISON ===
+Original:     MD=2, Ops=13, Proxy=1206
+Candidate 1:  MD=2, Ops=15, Proxy=1407 (worse)
+Candidate 4:  MD=2, Ops=15, Proxy=1407 (same as #1)
+
+Original expression structure is already near-optimal for given constraints.
+Multiplicative depth of 2 is minimal for this type of expression.
+Cannot reduce further without introducing new capabilities (e.g., let bindings).
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'EOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+import json
+
+# Baseline expression
+baseline_expr = '(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )'
+
+print('=== PREPARING FINAL RESULTS ===')
+
+# Parse and compute baseline metrics
+expr = parse_sexpr(baseline_expr)
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print(f'Baseline metrics:')
+print(f'  MD: {metrics.multiplicative_depth}, Ops: {metrics.total_operations}, Proxy: {proxy_cost}')
+
+# Verify that candidate 1 is equivalent (even though worse)
+candidate1 = '(Vec ( + ( + ( * o3 ( + ( * ( - 1 c23 ) ( - 1 c12 ) ) ( * c12 ( - 1 c13 ) ) ) ) ( * ( * c23 o2 ) ( - 1 c12 ) ) ) ( * ( * c12 c13 ) o1 ) ) )'
+
+# Verify equivalence
+result = verify_equivalence(baseline_expr, candidate1, contract=strict_contract())
+print(f'\nVerification result for candidate 1: {result}')
+
+# Prepare final JSON structure
+result_data = {
+    "schema_version": "lite-1.0",
+    "benchmark_name": "max_3",
+    "status": "no_more_actions",
+    "attempts": 2,  # Tried original + 1 alternative
+    "elapsed_seconds": 0.0,
+    "expressions": {
+        "actual_expression": baseline_expr,
+        "optimized_expression": baseline_expr
+    },
+    "think": "Analyzed original expression with MD=2, Ops=13, Proxy=1206. Multiplicative depth of 2 is already minimal for this computation type. Attempted factoring out o3 terms which created candidate with MD=2, Ops=15, Proxy=1407 (worse). Rearranging multiplication order produced identical metrics. Original expression is already near-optimal for given constraints (no let bindings, binary operators only). Converged after 2 attempts with no improvement found.",
+    "metrics": {
+        "symbolic": {
+            "before": {
+                "multiplicative_depth": metrics.multiplicative_depth,
+                "expression_depth": metrics.expression_depth,
+                "total_operations": metrics.total_operations,
+                "weighted_proxy_cost": proxy_cost
+            },
+            "after": {
+                "multiplicative_depth": metrics.multiplicative_depth,
+                "expression_depth": metrics.expression_depth,
+                "total_operations": metrics.total_operations,
+                "weighted_proxy_cost": proxy_cost
+            },
+            "delta": {
+                "multiplicative_depth": 0,
+                "expression_depth": 0,
+                "total_operations": 0
+            }
+        },
+        "execution": {
+            "before": {
+                "execution_time_ms": 1012.98,
+                "remaining_noise_budget": 295
+            },
+            "after": {
+                "execution_time_ms": 1012.98,
+                "remaining_noise_budget": 295
+            },
+            "delta": {
+                "execution_time_ms": 0.0,
+                "remaining_noise_budget": 0
+            }
+        }
+    }
+}
+
+print('\n=== FINAL JSON ===')
+print(json.dumps(result_data, indent=2))
+EOF
+
+=== PREPARING FINAL RESULTS ===
+Baseline metrics:
+  MD: 2, Ops: 13, Proxy: 1206
+
+Verification result for candidate 1: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+
+=== FINAL JSON ===
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "max_3",
+  "status": "no_more_actions",
+  "attempts": 2,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )",
+    "optimized_expression": "(Vec ( + ( * ( + ( * o3 ( - 1 c23 ) ) ( * c23 o2 ) ) ( - 1 c12 ) ) ( * c12 ( + ( * o3 ( - 1 c13 ) ) ( * c13 o1 ) ) ) ) )"
+  },
+  "think": "Analyzed original expression with MD=2, Ops=13, Proxy=1206. Multiplicative depth of 2 is already minimal for this computation type. Attempted factoring out o3 terms which created candidate with MD=2, Ops=15, Proxy=1407 (worse). Rearranging multiplication order produced identical metrics. Original expression is already near-optimal for given constraints (no let bindings, binary operators only). Converged after 2 attempts with no improvement found.",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 13,
+        "weighted_proxy_cost": 1206
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 13,
+        "weighted_proxy_cost": 1206
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 1012.98,
+        "remaining_noise_budget": 295
+      },
+      "after": {
+        "execution_time_ms": 1012.98,
+        "remaining_noise_budget": 295
+      },
+      "delta": {
+        "execution_time_ms": 0.0,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}
+[0m

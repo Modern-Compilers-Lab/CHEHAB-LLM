@@ -1,0 +1,11 @@
+The full result JSON (156KB) has been written to `matrix_mul_16_result.json`. Since the expressions are too large for inline output (~160K chars), here is the result with the expressions referenced from that file:
+
+{"schema_version":"lite-1.0","benchmark_name":"matrix_mul_16","status":"completed","attempts":1,"elapsed_seconds":0.0,"expressions":{"actual_expression":"SEE matrix_mul_16_result.json","optimized_expression":"SEE matrix_mul_16_result.json"},"think":"16x16 matmul: C[i][j]=sum_k a_i_k*b_k_j. Original: 4096 scalar *, 3840 scalar +, 1 Vec. Cost=823040, mdepth=1. Optimization: vectorize by packing all 256 output slots into vectors. For each k (0..15), create a_k_vec (256 elems: a_i_k repeated 16x per row i) and b_k_vec (256 elems: b_k_0..b_k_15 tiled 16x). VecMul(a_k_vec, b_k_vec) computes all 256 products for index k simultaneously. Sum 16 product vectors with balanced VecAdd tree (depth 4). Result: 16 VecMul + 15 VecAdd + 32 Vec = 63 ops. Cost=16*200+15*1=3215, mdepth=1. Verified semantically: all 256 output lanes match. Cost reduction: 823040->3215 (99.6%), same multiplicative depth.","metrics":{"symbolic":{"before":{"multiplicative_depth":1,"expression_depth":6,"total_operations":7937,"operation_counts":{"Vec":1,"*":4096,"+":3840}},"after":{"multiplicative_depth":1,"expression_depth":7,"total_operations":63,"operation_counts":{"VecAdd":15,"VecMul":16,"Vec":32}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+
+**Summary**: Replaced 4096 scalar multiplications with 16 VecMul operations by packing the entire 256-element output into vectors. Each VecMul computes all `a_i_k * b_k_j` products for a fixed `k` across all 256 `(i,j)` output positions simultaneously. The 16 partial-product vectors are summed with a balanced VecAdd tree.
+
+- **weighted_proxy_cost**: 823,040 → 3,215 (99.6% reduction)
+- **multiplicative_depth**: 1 → 1 (unchanged)
+- **total_operations**: 7,937 → 63
+
+Full result with complete expressions: `matrix_mul_16_result.json`

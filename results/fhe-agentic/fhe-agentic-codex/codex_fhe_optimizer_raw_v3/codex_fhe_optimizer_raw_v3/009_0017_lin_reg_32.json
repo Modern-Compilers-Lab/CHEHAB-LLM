@@ -1,0 +1,45 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.054447,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))) (+ v2_5 (+ 2 (* v1_5 5))) (+ v2_6 (+ 2 (* v1_6 5))) (+ v2_7 (+ 2 (* v1_7 5))) (+ v2_8 (+ 2 (* v1_8 5))) (+ v2_9 (+ 2 (* v1_9 5))) (+ v2_10 (+ 2 (* v1_10 5))) (+ v2_11 (+ 2 (* v1_11 5))) (+ v2_12 (+ 2 (* v1_12 5))) (+ v2_13 (+ 2 (* v1_13 5))) (+ v2_14 (+ 2 (* v1_14 5))) (+ v2_15 (+ 2 (* v1_15 5))) (+ v2_16 (+ 2 (* v1_16 5))) (+ v2_17 (+ 2 (* v1_17 5))) (+ v2_18 (+ 2 (* v1_18 5))) (+ v2_19 (+ 2 (* v1_19 5))) (+ v2_20 (+ 2 (* v1_20 5))) (+ v2_21 (+ 2 (* v1_21 5))) (+ v2_22 (+ 2 (* v1_22 5))) (+ v2_23 (+ 2 (* v1_23 5))) (+ v2_24 (+ 2 (* v1_24 5))) (+ v2_25 (+ 2 (* v1_25 5))) (+ v2_26 (+ 2 (* v1_26 5))) (+ v2_27 (+ 2 (* v1_27 5))) (+ v2_28 (+ 2 (* v1_28 5))) (+ v2_29 (+ 2 (* v1_29 5))) (+ v2_30 (+ 2 (* v1_30 5))) (+ v2_31 (+ 2 (* v1_31 5))))",
+    "optimized_expression": "(VecAdd (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31))) (VecAdd (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31)) (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31)))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost under valid VecLang syntax and strict same-shape equivalence. Baseline validation succeeded: a 32-lane outer Vec with per-lane scalar form (+ v2_i (+ 2 (* v1_i 5))). Baseline symbolic metrics were multiplicative_depth=1, weighted_proxy_cost=544, total_operations=97, expression_depth=5, operation_counts={'Vec': 1, '+': 64, '*': 32}. Active candidate set kept four valid rewrites. Candidate A fully vectorized the program as VecAdd/VecMul with packed inputs and constants: multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=4. Candidate B used the same VecMul form with operands reordered in the outer addition; it tied Candidate A on all tracked metrics and was retained only as a structural alternative. Candidate C fully vectorized and strength-reduced 5*x into repeated VecAdd in an unbalanced tree: multiplicative_depth=0, weighted_proxy_cost=6, total_operations=13, expression_depth=7. Candidate D used the same add-only strength reduction but balanced the VecAdd tree: multiplicative_depth=0, weighted_proxy_cost=6, total_operations=13, expression_depth=5. Rejected alternatives: baseline was dominated by every vectorized candidate; both VecMul candidates were rejected because Candidate C and Candidate D improved both primary objectives by removing the only multiplication and lowering weighted_proxy_cost from 17 to 6; Candidate C was rejected because it tied Candidate D on the primary objectives and total_operations but lost the deterministic tie-break on expression_depth (7 vs 5). Selected transformations were therefore: lane packing of v1 and v2 into vectors, packing plaintext constants 2 across all 32 lanes, replacing multiply-by-5 with five vector copies of v1 summed by six VecAdd nodes, and arranging the additions as a balanced binary tree. Verification used verify_equivalence(actual, optimized, contract=strict_contract(), trials=20, seed=0, smt_timeout_ms=2000) and returned status='proved' with message='Symbolic normalization proved contract equivalence'; this means the same 32-lane output shape was checked, 20 random contract checks passed, and symbolic normalization proved lane-wise equality. Execution metrics were not collected because CHEHAB_WORKSPACE_ROOT was unset in this environment, so the direct runner contract from the skill could not be satisfied without guessing a workspace root; execution fields are therefore null. Final decision: Candidate D is the safe winner because it achieves the lowest observed multiplicative_depth and weighted_proxy_cost while preserving semantics under strict_contract().</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 97,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 64,
+          "*": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 5,
+        "total_operations": 13,
+        "operation_counts": {
+          "VecAdd": 6,
+          "Vec": 7
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

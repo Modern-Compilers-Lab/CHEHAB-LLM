@@ -1,0 +1,135 @@
+[0;32m[2026-04-04 15:29:21] [INFO] Logging initialized for job: egraphs_benchmarks_sft[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Log file: /scratch/ylm5958/chehab/slurm_jobs/logs/jobs/egraphs_benchmarks_sft/job_14618501_20260404_152921.log[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Error file: /scratch/ylm5958/chehab/slurm_jobs/logs/jobs/egraphs_benchmarks_sft/job_14618501_20260404_152921.err[0m
+================================================================================
+[0;32m[2026-04-04 15:29:21] [INFO] Job Name: egraphs_benchmarks_sft[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Job ID: 14618501[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Node: cn017[0m
+[0;32m[2026-04-04 15:29:21] [INFO] User: ylm5958[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Working Directory: /scratch/ylm5958/chehab[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Start Time: 2026-04-04 15:29:21[0m
+================================================================================
+[0;32m[2026-04-04 15:29:21] [INFO] Starting SFT training pipeline for benchmarks dataset...[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Loading CUDA module: cuda/12.2.0[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Loading modules...[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Loading module: cuda/12.2.0[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Successfully loaded: cuda/12.2.0[0m
+[0;32m[2026-04-04 15:29:21] [INFO] All modules loaded successfully[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Loading Miniconda module: miniconda/3-4.11.0[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Loading modules...[0m
+[0;32m[2026-04-04 15:29:21] [INFO] Loading module: miniconda/3-4.11.0[0m
+[0;32m[2026-04-04 15:29:22] [INFO] Successfully loaded: miniconda/3-4.11.0[0m
+[0;32m[2026-04-04 15:29:22] [INFO] All modules loaded successfully[0m
+[0;32m[2026-04-04 15:29:22] [INFO] Activating Conda environment: /scratch/ylm5958/conda_envs/sft[0m
+[0;32m[2026-04-04 15:29:22] [INFO] Setting up Conda environment: /scratch/ylm5958/conda_envs/sft[0m
+[0;32m[2026-04-04 15:29:22] [INFO] Found conda.sh at: /share/apps/NYUAD5/miniconda/3-4.11.0/etc/profile.d/conda.sh[0m
+[0;32m[2026-04-04 15:29:22] [INFO] Sourced conda initialization script[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Conda environment activated: /scratch/ylm5958/conda_envs/sft[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Python version: Python 3.11.14[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Python resolved to: /scratch/ylm5958/conda_envs/sft/bin/python[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Python version: Python 3.11.14[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Setting up cache environments...[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Cache directories configured:[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   HF_HOME: /scratch/ylm5958/cache/hf[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   TORCH_HOME: /scratch/ylm5958/cache/torch[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   TORCH_COMPILE_CACHE_DIR: /scratch/ylm5958/cache/torch_compile[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   XDG_CACHE_HOME: /scratch/ylm5958/cache[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   TRITON_CACHE_DIR: /scratch/ylm5958/cache/triton[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Creating directory: /scratch/ylm5958/unsloth_compiled_cache[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Unsloth settings:[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   UNSLOTH_COMPILE_DISABLE=1[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   UNSLOTH_DISABLE_FAST_GENERATION=1[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   UNSLOTH_COMPILE_IGNORE_ERRORS=1[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   UNSLOTH_DISABLE_AUTO_UPDATES=1[0m
+[0;32m[2026-04-04 15:29:23] [INFO]   UNSLOTH_COMPILE_CACHE_DIR=/scratch/ylm5958/unsloth_compiled_cache[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Weights & Biases disabled via WANDB_DISABLED=true[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Checking GPU availability...[0m
+index, name, memory.total [MiB], memory.free [MiB]
+0, NVIDIA A100 80GB PCIe, 81920 MiB, 81153 MiB
+[0;32m[2026-04-04 15:29:23] [INFO] Found cached local snapshot for base model: /scratch/ylm5958/cache/hf/hub/models--unsloth--Qwen3-4B-Instruct-2507-unsloth-bnb-4bit/snapshots/7744afa8566e264af1a92a806d8d9aae00cc7c78[0m
+[0;32m[2026-04-04 15:29:23] [INFO] Enabled offline Hugging Face model resolution for SFT.[0m
+[0;32m[2026-04-04 15:29:27] [INFO] Skipping dataset preparation (RUN_PREPARE=0)[0m
+[0;32m[2026-04-04 15:29:27] [INFO] Training script verified: /scratch/ylm5958/chehab/training/sft/train.py (size: 12K)[0m
+[0;32m[2026-04-04 15:29:27] [INFO] Prepared dataset directory verified: /scratch/ylm5958/chehab/slurm_jobs/data/benchmarks_sft_dataset_cod[0m
+[0;32m[2026-04-04 15:29:27] [INFO] Clearing Unsloth compile cache (if any)...[0m
+[0;32m[2026-04-04 15:29:27] [INFO] Clearing HuggingFace tokenizer cache...[0m
+================================================================================
+[0;32m[2026-04-04 15:29:27] [INFO] Starting SFT training...[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Dataset path: /scratch/ylm5958/chehab/slurm_jobs/data/benchmarks_sft_dataset_cod[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Output dir: /scratch/ylm5958/chehab/slurm_jobs/checkpoints/benchmarks_sft_cod[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Model: /scratch/ylm5958/cache/hf/hub/models--unsloth--Qwen3-4B-Instruct-2507-unsloth-bnb-4bit/snapshots/7744afa8566e264af1a92a806d8d9aae00cc7c78[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Max seq length: 8192[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Batch size: 4[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Grad accum: 4[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Epochs: 1[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   LR: 5e-5[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Warmup steps: 50[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Logging steps: 10[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Eval samples: 100[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Eval max new tokens: 512[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Seed: 3407[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Report to: none[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Export merged 16-bit: 1[0m
+[0;32m[2026-04-04 15:29:27] [INFO]   Local-only model resolution: 1[0m
+================================================================================
+[0;32m[2026-04-04 15:29:27] [INFO] Executing: python /scratch/ylm5958/chehab/training/sft/train.py             --dataset_path /scratch/ylm5958/chehab/slurm_jobs/data/benchmarks_sft_dataset_cod             --output_dir /scratch/ylm5958/chehab/slurm_jobs/checkpoints/benchmarks_sft_cod             --artifact_dir /scratch/ylm5958/chehab/training/sft/artifacts_cod             --model_name /scratch/ylm5958/cache/hf/hub/models--unsloth--Qwen3-4B-Instruct-2507-unsloth-bnb-4bit/snapshots/7744afa8566e264af1a92a806d8d9aae00cc7c78             --max_seq_length 8192             --batch_size 4             --grad_accum 4             --epochs 1             --learning_rate 5e-5             --warmup_steps 50             --logging_steps 10             --eval_samples 100             --eval_max_new_tokens 512             --seed 3407             --report_to none --eval_steps 200 --save_steps 200 --export_merged_16bit --merged_artifact_name final_model_merged_16bit --local_files_only[0m
+[0;32m[2026-04-04 15:29:27] [INFO] Starting: SFT training[0m
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+Unsloth 2025.11.1 patched 36 layers with 36 QKV layers, 36 O layers and 36 MLP layers.
+num_proc must be <= 24. Reducing num_proc to 24 for dataset of size 24.
+[datasets.arrow_dataset|WARNING]num_proc must be <= 24. Reducing num_proc to 24 for dataset of size 24.
+[accelerate.utils.other|WARNING]Detected kernel version 4.18.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+The model is already on multiple devices. Skipping the move to device specified in `args`.
+==((====))==  Unsloth - 2x faster free finetuning | Num GPUs used = 1
+   \\   /|    Num examples = 210 | Num Epochs = 1 | Total steps = 14
+O^O/ \_/ \    Batch size per device = 4 | Gradient accumulation steps = 4
+\        /    Data Parallel GPUs = 1 | Total batch size (4 x 4 x 1) = 16
+ "-____-"     Trainable parameters = 33,030,144 of 4,055,498,240 (0.81% trained)
+🦥 Unsloth Zoo will now patch everything to make training faster!
+Loading model: /scratch/ylm5958/cache/hf/hub/models--unsloth--Qwen3-4B-Instruct-2507-unsloth-bnb-4bit/snapshots/7744afa8566e264af1a92a806d8d9aae00cc7c78
+==((====))==  Unsloth 2025.11.1: Fast Qwen3 patching. Transformers: 4.57.1. vLLM: 0.11.2.
+   \\   /|    NVIDIA A100 80GB PCIe. Num GPUs = 1. Max memory: 79.251 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.9.0+cu128. CUDA: 8.0. CUDA Toolkit: 12.8. Triton: 3.5.0
+\        /    Bfloat16 = TRUE. FA [Xformers = 0.0.33.post1. FA2 = True]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+Configuring LoRA adapters...
+Loading dataset from /scratch/ylm5958/chehab/slurm_jobs/data/benchmarks_sft_dataset_cod
+Starting Training...
+  0%|          | 0/14 [00:00<?, ?it/s]  7%|▋         | 1/14 [00:14<03:05, 14.28s/it] 14%|█▍        | 2/14 [00:17<01:31,  7.61s/it] 21%|██▏       | 3/14 [00:20<01:00,  5.48s/it] 29%|██▊       | 4/14 [00:23<00:44,  4.48s/it] 36%|███▌      | 5/14 [00:26<00:35,  3.93s/it] 43%|████▎     | 6/14 [00:29<00:28,  3.60s/it] 50%|█████     | 7/14 [00:32<00:23,  3.40s/it] 57%|█████▋    | 8/14 [00:34<00:19,  3.26s/it] 64%|██████▍   | 9/14 [00:37<00:15,  3.17s/it] 71%|███████▏  | 10/14 [00:40<00:12,  3.11s/it]                                                71%|███████▏  | 10/14 [00:40<00:12,  3.11s/it] 79%|███████▊  | 11/14 [00:43<00:09,  3.07s/it] 86%|████████▌ | 12/14 [00:46<00:06,  3.04s/it] 93%|█████████▎| 13/14 [00:49<00:03,  3.02s/it]100%|██████████| 14/14 [00:50<00:00,  2.27s/it]Using the `WANDB_DISABLED` environment variable is deprecated and will be removed in v5. Use the --report_to flag to control the integrations used for logging result (for instance --report_to none).
+                                               100%|██████████| 14/14 [00:51<00:00,  2.27s/it]100%|██████████| 14/14 [00:51<00:00,  3.66s/it]
+Unsloth: Will smartly offload gradients to save VRAM!
+{'loss': 0.5386, 'grad_norm': 0.48306164145469666, 'learning_rate': 9e-06, 'epoch': 0.75}
+{'train_runtime': 51.2598, 'train_samples_per_second': 4.097, 'train_steps_per_second': 0.273, 'train_loss': 0.5370635986328125, 'epoch': 1.0}
+Training complete. Saving model...
+Exporting model to artifacts: /scratch/ylm5958/chehab/training/sft/artifacts_cod/final_model
+
+⚠️  Merged 16-bit model export requested.
+To merge the adapter with the base model, run:
+  python -m training.sft.merge_adapter \
+    --adapter_path /scratch/ylm5958/chehab/training/sft/artifacts_cod/final_model \
+    --output_path /scratch/ylm5958/chehab/training/sft/artifacts_cod/final_model_merged_16bit
+
+Note: This must be run on a GPU node with TRANSFORMERS_OFFLINE=1 set.
+[0;32m[2026-04-04 15:30:59] [INFO] Completed: SFT training (duration: 92s)[0m
+================================================================================
+[0;32m[2026-04-04 15:30:59] [INFO] Job completed successfully[0m
+[0;32m[2026-04-04 15:30:59] [INFO] End Time: 2026-04-04 15:30:59[0m
+================================================================================

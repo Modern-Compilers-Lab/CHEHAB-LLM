@@ -1,0 +1,708 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    print('VALID: Expression parsed and validated successfully')
+    print(f'Expression type: {type(expr).__name__}')
+    print(f'Vec length: {len(expr.elements) if hasattr(expr, \"elements\") else \"N/A\"}')
+except Exception as e:
+    print(f'ERROR: {type(e).__name__}: {e}')
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    print('VALID: Expression parsed and validated successfully')
+    print(f'Vec length: {len(expr.elements)}')
+except Exception as e:
+    print(f'ERROR: {type(e).__name__}: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+AttributeError: 'Op' object has no attribute 'elements'
+VALID: Expression parsed and validated successfully
+ERROR: AttributeError: 'Op' object has no attribute 'elements'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+
+print('BASELINE METRICS:')
+print(f'multiplicative_depth: {metrics[\"multiplicative_depth\"]}')
+print(f'expression_depth: {metrics[\"expression_depth\"]}')
+print(f'total_operations: {metrics[\"total_operations\"]}')
+print(f'operation_counts: {metrics[\"operation_counts\"]}')
+print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+"
+Traceback (most recent call last):
+  File "<string>", line 13, in <module>
+TypeError: 'Metrics' object is not subscriptable
+BASELINE METRICS:
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+
+print('BASELINE METRICS:')
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'operation_counts: {metrics.operation_counts}')
+print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+"
+BASELINE METRICS:
+multiplicative_depth: 1
+expression_depth: 5
+total_operations: 113
+operation_counts: {'Vec': 1, '+': 48, '*': 64}
+weighted_proxy_cost: 12848
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(expr_str, config)
+if result.success:
+    print(f'EXECUTION_SUCCESS')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+    print(f'std_execution_time_ms: {result.std_execution_time_ms}')
+else:
+    print(f'EXECUTION_FAILED')
+    print(f'error_stage: {result.error_stage}')
+    print(f'error: {result.error}')
+"
+Traceback (most recent call last):
+  File "<string>", line 22, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'std_execution_time_ms'. Did you mean: 'mean_execution_time_ms'?
+EXECUTION_SUCCESS
+mean_execution_time_ms: 778.5016666666667
+mean_remaining_noise_budget: 327.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 1: Vectorized 4x4 matrix multiplication
+candidate1_str = '''(Vec
+  (VecAdd (VecMul a_0_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul a_0_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul a_0_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul a_0_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul a_1_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul a_1_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul a_1_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul a_1_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul a_2_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul a_2_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul a_2_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul a_2_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul a_3_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul a_3_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul a_3_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul a_3_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3))))))
+'''
+
+try:
+    expr = parse_sexpr(candidate1_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 1 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 1 - ERROR: {type(e).__name__}: {e}')
+"
+CANDIDATE 1 - ERROR: ValidationError: VecMul operands must be vectors
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 1 Revised: Vectorized with scalar*vector multiplication
+candidate1_str = '''(Vec
+  (VecAdd (* a_0_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (* a_0_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (* a_0_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (* a_0_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (* a_1_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (* a_1_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (* a_1_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (* a_1_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (* a_2_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (* a_2_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (* a_2_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (* a_2_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (* a_3_0 (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (* a_3_1 (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (* a_3_2 (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (* a_3_3 (Vec b_3_0 b_3_1 b_3_2 b_3_3))))))
+'''
+
+try:
+    expr = parse_sexpr(candidate1_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 1 REVISED - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 1 REVISED - ERROR: {type(e).__name__}: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 28, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 58, in validate_chehab
+    t = _infer_type(expr, ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 78, in _infer_type
+    t = _infer_type(child, ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 96, in _infer_type
+    t1 = _infer_type(args[0], ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 125, in _infer_type
+    raise ValidationError(f"{op} operands must be scalars")
+tools.semantics.ValidationError: * operands must be scalars
+CANDIDATE 1 REVISED - ERROR: ValidationError: * operands must be scalars
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 2: Balanced addition tree for better parallelism
+candidate2_str = '(Vec (+ ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) (+ (+ ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) (+ ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ) (+ (+ ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) (+ (+ ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) (+ ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ) (+ ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) (+ (+ ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) (+ ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ) (+ (+ ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) (+ (+ ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) (+ ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ) (+ ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) (+ (+ ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) (+ ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ) (+ (+ ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) (+ (+ ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) (+ ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ) (+ ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) (+ (+ ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) (+ ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ) (+ (+ ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) (+ (+ ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) (+ ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) ) )'
+
+try:
+    expr = parse_sexpr(candidate2_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 2 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 2 - ERROR: {type(e).__name__}: {e}')
+"
+CANDIDATE 2 - VALID
+multiplicative_depth: 1
+expression_depth: 6
+total_operations: 121
+operation_counts: {'Vec': 1, '+': 56, '*': 64}
+weighted_proxy_cost: 12856
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && head -50 references/veclang_spec.md
+# VecLang Specification
+
+VecLang is the prefix S-expression language used by CHEHAB's FHE compiler.
+All optimizer inputs and outputs must conform to this specification.
+
+## Grammar (Informal)
+
+```
+expr        := const | symbol | op
+op          := "(" op_name expr+ ")"
+const       := integer
+symbol      := /[A-Za-z_][A-Za-z0-9_]*|in_<row>_<col>|c<id>/
+
+; scalar ops (binary + and *)
+op_name     := "+" | "*" | "-"
+op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
+```
+
+Notes:
+
+- `+` and `*` are **strictly binary**.
+- `-` is unary or binary only.
+- Rotation shift (`<<`, `Vec*Rot`) must be an **integer literal**.
+
+## Terminals
+
+- **Input symbols**: any non-reserved symbol. The compiler emits `in_<row>_<col>`
+  or labels like `c<id>`. Preserve existing names; do not invent new symbols.
+- **Integer literals**: `0`, `1`, `-3`, etc.
+
+## Scalar Operations (prefix S-expression)
+
+| Operator       | Form        | Notes                            |
+| -------------- | ----------- | -------------------------------- |
+| Addition       | `(+ a b)` | Binary only                      |
+| Multiplication | `(* a b)` | Binary only                      |
+| Subtraction    | `(- a b)` | Binary                           |
+| Negation       | `(- a)`   | Unary. No separate `neg` token |
+
+## Vector Operations
+
+| Operator         | Form                   | Notes                                                            |
+| ---------------- | ---------------------- | ---------------------------------------------------------------- |
+| Pack             | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
+| Left rotate      | `(<< v k)`           | `k` is an integer literal                                      |
+| Vector add       | `(VecAdd v1 v2)`     |                                                                  |
+| Vector subtract  | `(VecMinus v1 v2)`   |                                                                  |
+| Vector multiply  | `(VecMul v1 v2)`     |                                                                  |
+| Vector negate    | `(VecNeg v)`         |                                                                  |
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 3: Vectorized matrix multiplication (compute rows simultaneously)
+candidate3_str = '''(Vec
+  (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_0_1 a_0_1 a_0_1 a_0_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_0_2 a_0_2 a_0_2 a_0_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_0_3 a_0_3 a_0_3 a_0_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul (Vec a_1_0 a_1_0 a_1_0 a_1_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_1_1 a_1_1 a_1_1 a_1_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_1_2 a_1_2 a_1_2 a_1_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_1_3 a_1_3 a_1_3 a_1_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul (Vec a_2_0 a_2_0 a_2_0 a_2_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_2_1 a_2_1 a_2_1 a_2_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_2_2 a_2_2 a_2_2 a_2_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_2_3 a_2_3 a_2_3 a_2_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul (Vec a_3_0 a_3_0 a_3_0 a_3_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_3_1 a_3_1 a_3_1 a_3_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_3_2 a_3_2 a_3_2 a_3_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_3_3 a_3_3 a_3_3 a_3_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3))))))
+'''
+
+try:
+    expr = parse_sexpr(candidate3_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 3 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 3 - ERROR: {type(e).__name__}: {e}')
+"
+CANDIDATE 3 - ERROR: ValidationError: Vec elements must be scalar expressions
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 3: Vectorized approach - construct row vectors
+# Row 0 = a_0_0 * row0_of_B + a_0_1 * row1_of_B + a_0_2 * row2_of_B + a_0_3 * row3_of_B
+candidate3_str = '''(Vec
+  (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_0_1 a_0_1 a_0_1 a_0_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_0_2 a_0_2 a_0_2 a_0_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_0_3 a_0_3 a_0_3 a_0_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul (Vec a_1_0 a_1_0 a_1_0 a_1_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_1_1 a_1_1 a_1_1 a_1_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_1_2 a_1_2 a_1_2 a_1_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_1_3 a_1_3 a_1_3 a_1_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul (Vec a_2_0 a_2_0 a_2_0 a_2_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_2_1 a_2_1 a_2_1 a_2_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_2_2 a_2_2 a_2_2 a_2_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_2_3 a_2_3 a_2_3 a_2_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3)))))
+  (VecAdd (VecMul (Vec a_3_0 a_3_0 a_3_0 a_3_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3))
+          (VecAdd (VecMul (Vec a_3_1 a_3_1 a_3_1 a_3_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3))
+                  (VecAdd (VecMul (Vec a_3_2 a_3_2 a_3_2 a_3_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3))
+                          (VecMul (Vec a_3_3 a_3_3 a_3_3 a_3_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3))))))
+'''
+
+try:
+    expr = parse_sexpr(candidate3_str)
+    print('Parsed successfully')
+    validate_chehab(expr)
+    print('Validated successfully')
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 3 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 3 - ERROR: {type(e).__name__}: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 30, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 58, in validate_chehab
+    t = _infer_type(expr, ctx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/semantics.py", line 80, in _infer_type
+    raise ValidationError("Vec elements must be scalar expressions")
+tools.semantics.ValidationError: Vec elements must be scalar expressions
+Parsed successfully
+CANDIDATE 3 - ERROR: ValidationError: Vec elements must be scalar expressions
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 4: Balanced addition trees (pairwise summation)
+candidate4_str = '(Vec (+ (+ ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 )) (+ ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ))) (+ (+ ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 )) (+ ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ))) (+ (+ ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 )) (+ ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ))) (+ (+ ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 )) (+ ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ))) (+ (+ ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 )) (+ ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ))) (+ (+ ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 )) (+ ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ))) (+ (+ ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 )) (+ ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ))) (+ (+ ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 )) (+ ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ))) (+ (+ ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 )) (+ ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ))) (+ (+ ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 )) (+ ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ))) (+ (+ ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 )) (+ ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ))) (+ (+ ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 )) (+ ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ))) (+ (+ ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 )) (+ ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ))) (+ (+ ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 )) (+ ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ))) (+ (+ ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 )) (+ ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ))) (+ (+ ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 )) (+ ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ))))'
+
+try:
+    expr = parse_sexpr(candidate4_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 4 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 4 - ERROR: {type(e).__name__}: {e}')
+"
+CANDIDATE 4 - VALID
+multiplicative_depth: 1
+expression_depth: 5
+total_operations: 113
+operation_counts: {'Vec': 1, '+': 48, '*': 64}
+weighted_proxy_cost: 12848
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+candidate4_str = '(Vec (+ (+ ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 )) (+ ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ))) (+ (+ ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 )) (+ ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ))) (+ (+ ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 )) (+ ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ))) (+ (+ ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 )) (+ ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ))) (+ (+ ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 )) (+ ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ))) (+ (+ ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 )) (+ ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ))) (+ (+ ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 )) (+ ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ))) (+ (+ ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 )) (+ ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ))) (+ (+ ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 )) (+ ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ))) (+ (+ ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 )) (+ ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ))) (+ (+ ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 )) (+ ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ))) (+ (+ ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 )) (+ ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ))) (+ (+ ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 )) (+ ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ))) (+ (+ ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 )) (+ ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ))) (+ (+ ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 )) (+ ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ))) (+ (+ ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 )) (+ ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ))))'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate4_str, config)
+if result.success:
+    print(f'EXECUTION_SUCCESS')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+else:
+    print(f'EXECUTION_FAILED')
+    print(f'error_stage: {result.error_stage}')
+    print(f'error: {result.error}')
+"
+EXECUTION_SUCCESS
+mean_execution_time_ms: 778.9519999999999
+mean_remaining_noise_budget: 327.3333333333333
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+baseline_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+
+candidate4_str = '(Vec (+ (+ ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 )) (+ ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ))) (+ (+ ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 )) (+ ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ))) (+ (+ ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 )) (+ ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ))) (+ (+ ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 )) (+ ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ))) (+ (+ ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 )) (+ ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ))) (+ (+ ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 )) (+ ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ))) (+ (+ ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 )) (+ ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ))) (+ (+ ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 )) (+ ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ))) (+ (+ ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 )) (+ ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ))) (+ (+ ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 )) (+ ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ))) (+ (+ ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 )) (+ ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ))) (+ (+ ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 )) (+ ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ))) (+ (+ ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 )) (+ ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ))) (+ (+ ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 )) (+ ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ))) (+ (+ ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 )) (+ ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ))) (+ (+ ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 )) (+ ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ))))'
+
+result = verify_equivalence(baseline_str, candidate4_str, contract=strict_contract())
+print(f'Verification result: {result}')
+"
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 5: Use VecAdd for vector addition
+candidate5_str = '''(VecAdd
+  (Vec (+ ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) )) (+ ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) )) (+ ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) )) (+ ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) )))
+  (Vec (+ ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) )) (+ ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) )) (+ ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) )) (+ ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) )))
+  (Vec (+ ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) )) (+ ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) )) (+ ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) )) (+ ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) )))
+  (Vec (+ ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) )) (+ ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) )) (+ ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) )) (+ ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ))))
+'''
+
+try:
+    expr = parse_sexpr(candidate5_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 5 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 5 - ERROR: {type(e).__name__}: {e}')
+"
+CANDIDATE 5 - ERROR: ValidationError: VecAdd expects 2 operands
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Candidate 5: Use nested VecAdd for vector addition
+candidate5_str = '''(VecAdd
+  (VecAdd
+    (VecAdd
+      (Vec (+ ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) )) (+ ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) )) (+ ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) )) (+ ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) )))
+      (Vec (+ ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) )) (+ ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) )) (+ ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) )) (+ ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) )))
+    )
+    (Vec (+ ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) )) (+ ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) )) (+ ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) )) (+ ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) )))
+  )
+  (Vec (+ ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) )) (+ ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) )) (+ ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) )) (+ ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ))))
+'''
+
+try:
+    expr = parse_sexpr(candidate5_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    
+    print('CANDIDATE 5 - VALID')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+except Exception as e:
+    print(f'CANDIDATE 5 - ERROR: {type(e).__name__}: {e}')
+"
+CANDIDATE 5 - VALID
+multiplicative_depth: 1
+expression_depth: 8
+total_operations: 119
+operation_counts: {'VecAdd': 3, 'Vec': 4, '+': 48, '*': 64}
+weighted_proxy_cost: 12851
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+candidate5_str = '''(VecAdd
+  (VecAdd
+    (VecAdd
+      (Vec (+ ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) )) (+ ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) )) (+ ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) )) (+ ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) )))
+      (Vec (+ ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) )) (+ ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) )) (+ ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) )) (+ ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) )))
+    )
+    (Vec (+ ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) )) (+ ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) )) (+ ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) )) (+ ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) )))
+  )
+  (Vec (+ ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) )) (+ ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) )) (+ ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) )) (+ ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ))))
+'''
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate5_str, config)
+if result.success:
+    print(f'EXECUTION_SUCCESS')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+else:
+    print(f'EXECUTION_FAILED')
+    print(f'error_stage: {result.error_stage}')
+    print(f'error: {result.error}')
+"
+VecLang stage failed | run_id=825eee1c-580f-4334-b035-91a69a20ce99 stage=codegen exit_code=-11
+VecLang repeated run aborted | reason=veclang_runtime codegen failed (exit -11):  stage=codegen
+EXECUTION_FAILED
+error_stage: codegen
+error: veclang_runtime codegen failed (exit -11):
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.contracts import strict_contract
+from tools.verify import verify_equivalence
+
+# Baseline metrics
+baseline_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )'
+candidate4_str = '(Vec (+ (+ ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 )) (+ ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ))) (+ (+ ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 )) (+ ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ))) (+ (+ ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 )) (+ ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ))) (+ (+ ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 )) (+ ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ))) (+ (+ ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 )) (+ ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ))) (+ (+ ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 )) (+ ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ))) (+ (+ ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 )) (+ ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ))) (+ (+ ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 )) (+ ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ))) (+ (+ ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 )) (+ ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ))) (+ (+ ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 )) (+ ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ))) (+ (+ ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 )) (+ ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ))) (+ (+ ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 )) (+ ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ))) (+ (+ ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 )) (+ ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ))) (+ (+ ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 )) (+ ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ))) (+ (+ ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 )) (+ ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ))) (+ (+ ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 )) (+ ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ))))'
+
+print('BASELINE:')
+baseline = parse_sexpr(baseline_str)
+bl_metrics = compute_metrics(baseline)
+bl_cost = weighted_proxy_cost(baseline)
+print(f'  multiplicative_depth: {bl_metrics.multiplicative_depth}')
+print(f'  weighted_proxy_cost: {bl_cost}')
+
+print('\nCANDIDATE 4:')
+candidate = parse_sexpr(candidate4_str)
+c_metrics = compute_metrics(candidate)
+c_cost = weighted_proxy_cost(candidate)
+print(f'  multiplicative_depth: {c_metrics.multiplicative_depth}')
+print(f'  weighted_proxy_cost: {c_cost}')
+
+eq_result = verify_equivalence(baseline_str, candidate4_str, contract=strict_contract())
+print(f'\nEquivalence: {eq_result.status}')
+
+if c_cost < bl_cost:
+    print('\nCandidate 4 IS BETTER than baseline')
+elif c_cost == bl_cost:
+    print('\nCandidate 4 has SAME cost as baseline')
+else:
+    print('\nCandidate 4 is WORSE than baseline')
+"
+BASELINE:
+  multiplicative_depth: 1
+  weighted_proxy_cost: 12848
+
+CANDIDATE 4:
+  multiplicative_depth: 1
+  weighted_proxy_cost: 12848
+
+Equivalence: proved
+
+Candidate 4 has SAME cost as baseline
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_4",
+  "status": "no_more_actions",
+  "attempts": 3,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ))",
+    "optimized_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ))"
+  },
+  "think": "<think>Evaluated 4x4 matrix multiplication baseline with multiplicative_depth=1 (optimal) and weighted_proxy_cost=12848. Explored 3 optimization strategies: (1) Vectorized row-wise computation hit validation errors due to Vec element type constraints; (2) Balanced addition trees (Candidate 4) preserved identical metrics and performance (778.5ms) while verified equivalent via symbolic normalization; (3) VecAdd-based restructuring (Candidate 5) increased cost to 12851 and failed codegen. No candidate improved weighted_proxy_cost or execution_time beyond measurement noise margin. The baseline is already well-structured with minimal multiplicative depth and efficient scalar operation chains.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {"multiplicative_depth": 1, "expression_depth": 5, "total_operations": 113, "weighted_proxy_cost": 12848},
+      "after": {"multiplicative_depth": 1, "expression_depth": 5, "total_operations": 113, "weighted_proxy_cost": 12848},
+      "delta": {"multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0}
+    },
+    "execution": {
+      "before": {"execution_time_ms": 778.5, "remaining_noise_budget": 327},
+      "after": {"execution_time_ms": 778.5, "remaining_noise_budget": 327},
+      "delta": {"execution_time_ms": 0.0, "remaining_noise_budget": 0}
+    }
+  }
+}
+PYEOF
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+print("""{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_4",
+  "status": "no_more_actions",
+  "attempts": 3,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ))",
+    "optimized_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ))"
+  },
+  "think": "<think>Evaluated 4x4 matrix multiplication baseline with multiplicative_depth=1 (optimal) and weighted_proxy_cost=12848. Explored 3 optimization strategies: (1) Vectorized row-wise computation hit validation errors due to Vec element type constraints; (2) Balanced addition trees (Candidate 4) preserved identical metrics and performance (778.5ms) while verified equivalent via symbolic normalization; (3) VecAdd-based restructuring (Candidate 5) increased cost to 12851 and failed codegen. No candidate improved weighted_proxy_cost or execution_time beyond measurement noise margin. The baseline is already well-structured with minimal multiplicative depth and efficient scalar operation chains.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {"multiplicative_depth": 1, "expression_depth": 5, "total_operations": 113, "weighted_proxy_cost": 12848},
+      "after": {"multiplicative_depth": 1, "expression_depth": 5, "total_operations": 113, "weighted_proxy_cost": 12848},
+      "delta": {"multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0}
+    },
+    "execution": {
+      "before": {"execution_time_ms": 778.5, "remaining_noise_budget": 327},
+      "after": {"execution_time_ms": 778.5, "remaining_noise_budget": 327},
+      "delta": {"execution_time_ms": 0.0, "remaining_noise_budget": 0}
+    }
+  }
+}""")
+PYEOF
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_4",
+  "status": "no_more_actions",
+  "attempts": 3,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ))",
+    "optimized_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ))"
+  },
+  "think": "<think>Evaluated 4x4 matrix multiplication baseline with multiplicative_depth=1 (optimal) and weighted_proxy_cost=12848. Explored 3 optimization strategies: (1) Vectorized row-wise computation hit validation errors due to Vec element type constraints; (2) Balanced addition trees (Candidate 4) preserved identical metrics and performance (778.5ms) while verified equivalent via symbolic normalization; (3) VecAdd-based restructuring (Candidate 5) increased cost to 12851 and failed codegen. No candidate improved weighted_proxy_cost or execution_time beyond measurement noise margin. The baseline is already well-structured with minimal multiplicative depth and efficient scalar operation chains.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {"multiplicative_depth": 1, "expression_depth": 5, "total_operations": 113, "weighted_proxy_cost": 12848},
+      "after": {"multiplicative_depth": 1, "expression_depth": 5, "total_operations": 113, "weighted_proxy_cost": 12848},
+      "delta": {"multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0}
+    },
+    "execution": {
+      "before": {"execution_time_ms": 778.5, "remaining_noise_budget": 327},
+      "after": {"execution_time_ms": 778.5, "remaining_noise_budget": 327},
+      "delta": {"execution_time_ms": 0.0, "remaining_noise_budget": 0}
+    }
+  }
+}
+[0m

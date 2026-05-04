@@ -1,0 +1,2422 @@
+benchmark,variant,bench_name,slot_count,add,sub,multiply_plain,rotate_rows,negate,multiply,Depth,Multplicative Depth,compile_time (s),execution_time (s),Remaining_noise_budget,compile_samples,execution_samples,noise_samples,timed_out,error
+max_3,egraph,max,3,9,2,0,1,4,10,7,2,0.325,1.405,294,3,7,7,0,
+max_3,agentic_real_execution,max,3,3,2,0,0,1,4,N/A,N/A,0.009,0.602,296,3,7,7,0,
+max_4,egraph,max,4,25,2,0,1,12,26,9,3,0.350,3.495,262,3,7,7,0,
+max_4,agentic_real_execution,max,4,6,4,0,0,2,9,N/A,N/A,0.009,1.286,295,3,7,7,0,
+max_5,egraph,max,5,59,2,0,1,28,58,12,4,1.528,7.556,229,3,7,7,0,
+max_5,agentic_real_execution,max,5,11,7,0,0,4,18,N/A,N/A,0.011,2.467,262,3,7,7,0,
+sort_3,egraph,sort,3,17,2,0,1,8,18,9,3,0.312,2.453,262,3,7,7,0,
+sort_3,agentic_real_execution,sort,3,8,4,0,0,3,6,N/A,N/A,0.010,0.903,263,3,7,7,0,
+sort_4,egraph,sort,4,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,"compile_failed:egraph:iteration_1:Finished `release` profile [optimized] target(s) in 0.73s
+     Running `/scratch/kb5253/chehab/egraphs/target/release/egraphs-vectorization ../expression.txt 1 0`
+****************************************************
+****************************************************
+Running egg with timeout 300s, width: 1 
+
+*********************Iterations******************************* 
+
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 16
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    58 |     10000 | 580000
+add-a-a+0                                          |    27 |     10000 | 270000
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+add-vectorize-1                                    |     3 |         1 | 3
+rot-add-vectorize-1                                |     1 |         1 | 1
+neg-vectorize-1                                    |     1 |         1 | 1
+add-vectorize-2                                    |     1 |         1 | 1
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 32
+   2 |     163 | 21
+   3 |     185 | 12
+   4 |     197 | 7
+   5 |     204 | 2
+   6 |     206 | 7
+   7 |     214 | 4
+   8 |     218 | 2
+   9 |     220 | 0
+  10 |     221 | 2
+  11 |     223 | 2
+  12 |     225 | 3
+  13 |     228 | 2
+  14 |     230 | 1
+  15 |     231 | 1
+  16 |     232 | 0
+================================================================================
+
+Best cost at iteration 1: 1153051 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    27 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 5
+   2 |     132 | 6
+   3 |     139 | 2
+   4 |     141 | 4
+   5 |     145 | 3
+   6 |     148 | 1
+   7 |     149 | 3
+   8 |     152 | 3
+   9 |     155 | 0
+================================================================================
+
+Best cost at iteration 2: 1153051 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    28 |     10000 | 280000
+mul-a-a*1                                          |    23 |     10000 | 230000
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+mul-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 32
+   2 |     161 | 8
+   3 |     169 | 6
+   4 |     176 | 4
+   5 |     180 | 3
+   6 |     183 | 2
+   7 |     185 | 3
+   8 |     188 | 0
+================================================================================
+
+Best cost at iteration 3: 1135151 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    54 |     10000 | 540000
+add-a-a+0                                          |    27 |     10000 | 270000
+add-vectorize-2                                    |     7 |         1 | 7
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 30
+   2 |     159 | 20
+   3 |     181 | 14
+   4 |     195 | 10
+   5 |     206 | 9
+   6 |     217 | 5
+   7 |     224 | 2
+   8 |     226 | 3
+   9 |     229 | 1
+  10 |     230 | 1
+  11 |     231 | 0
+================================================================================
+
+Best cost at iteration 4: 1119153 
+===> Initial e-graph size: 128
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 13
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    26 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     128 | 6
+   2 |     136 | 3
+   3 |     139 | 3
+   4 |     142 | 3
+   5 |     145 | 1
+   6 |     146 | 2
+   7 |     148 | 1
+   8 |     149 | 1
+   9 |     150 | 3
+  10 |     153 | 1
+  11 |     154 | 1
+  12 |     155 | 1
+  13 |     156 | 0
+================================================================================
+
+Best cost at iteration 5: 1119153 
+===> Initial e-graph size: 128
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a-a*1                                          |    27 |     10000 | 270000
+mul-a+b-1-a+b                                      |    26 |     10000 | 260000
+mul-vectorize-2                                    |     8 |         1 | 8
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     128 | 30
+   2 |     159 | 11
+   3 |     176 | 9
+   4 |     187 | 1
+   5 |     189 | 3
+   6 |     192 | 4
+   7 |     196 | 1
+   8 |     197 | 3
+   9 |     200 | 4
+  10 |     204 | 1
+  11 |     205 | 0
+================================================================================
+
+Best cost at iteration 6: 1095453 
+===> Initial e-graph size: 131
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 14
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    53 |     10000 | 530000
+add-a-a+0                                          |    27 |     10000 | 270000
+add-vectorize-2                                    |    12 |         1 | 12
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     131 | 30
+   2 |     163 | 22
+   3 |     192 | 16
+   4 |     208 | 8
+   5 |     216 | 6
+   6 |     222 | 5
+   7 |     227 | 0
+   8 |     228 | 4
+   9 |     232 | 2
+  10 |     234 | 3
+  11 |     237 | 1
+  12 |     240 | 1
+  13 |     241 | 1
+  14 |     242 | 0
+================================================================================
+
+Best cost at iteration 7: 1071456 
+===> Initial e-graph size: 134
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    21 |         0 | 0
+sub-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     134 | 4
+   2 |     139 | 3
+   3 |     144 | 3
+   4 |     147 | 1
+   5 |     148 | 4
+   6 |     152 | 3
+   7 |     155 | 2
+   8 |     157 | 2
+   9 |     159 | 0
+================================================================================
+
+Best cost at iteration 8: 1063457 
+===> Initial e-graph size: 136
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a-a*1                                          |    26 |     10000 | 260000
+mul-a+b-1-a+b                                      |    23 |     10000 | 230000
+mul-vectorize-2                                    |    20 |         1 | 20
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     136 | 32
+   2 |     169 | 12
+   3 |     193 | 11
+   4 |     205 | 2
+   5 |     208 | 6
+   6 |     214 | 5
+   7 |     219 | 1
+   8 |     220 | 2
+   9 |     222 | 3
+  10 |     225 | 1
+  11 |     226 | 0
+================================================================================
+
+Best cost at iteration 9: 1016057 
+===> Initial e-graph size: 142
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 14
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    47 |     10000 | 470000
+add-a-a+0                                          |    29 |     10000 | 290000
+add-vectorize-2                                    |    20 |         1 | 20
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     142 | 32
+   2 |     176 | 23
+   3 |     210 | 14
+   4 |     225 | 7
+   5 |     232 | 7
+   6 |     239 | 3
+   7 |     242 | 4
+   8 |     246 | 3
+   9 |     251 | 5
+  10 |     256 | 1
+  11 |     257 | 1
+  12 |     258 | 1
+  13 |     259 | 2
+  14 |     261 | 0
+================================================================================
+
+Best cost at iteration 10: 976062 
+===> Initial e-graph size: 147
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    24 |         0 | 0
+sub-vectorize-2                                    |     3 |         1 | 3
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     147 | 5
+   2 |     153 | 6
+   3 |     161 | 1
+   4 |     163 | 1
+   5 |     164 | 5
+   6 |     169 | 1
+   7 |     170 | 4
+   8 |     174 | 4
+   9 |     178 | 0
+================================================================================
+
+Best cost at iteration 11: 952065 
+===> Initial e-graph size: 148
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 17
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    32 |         1 | 32
+mul-a-a*1                                          |    30 |     10000 | 300000
+mul-a+b-1-a+b                                      |    18 |     10000 | 180000
+mul-a-b-1-a-b                                      |     5 |     10000 | 50000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     148 | 29
+   2 |     179 | 16
+   3 |     210 | 12
+   4 |     222 | 4
+   5 |     226 | 7
+   6 |     235 | 2
+   7 |     237 | 2
+   8 |     239 | 1
+   9 |     240 | 3
+  10 |     243 | 1
+  11 |     244 | 2
+  12 |     246 | 2
+  13 |     248 | 1
+  14 |     249 | 1
+  15 |     250 | 1
+  16 |     251 | 1
+  17 |     252 | 0
+================================================================================
+
+Best cost at iteration 12: 865165 
+===> Initial e-graph size: 154
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    36 |     10000 | 360000
+add-a-a+0                                          |    26 |     10000 | 260000
+add-vectorize-2                                    |    21 |         1 | 21
+add-a-b-0+a-b                                      |     5 |     10000 | 50000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     154 | 29
+   2 |     185 | 21
+   3 |     219 | 20
+   4 |     240 | 3
+   5 |     243 | 4
+   6 |     247 | 5
+   7 |     252 | 2
+   8 |     255 | 1
+   9 |     256 | 3
+  10 |     259 | 1
+  11 |     260 | 0
+================================================================================
+
+Best cost at iteration 13: 817171 
+===> Initial e-graph size: 160
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    26 |         0 | 0
+sub-vectorize-2                                    |     2 |         1 | 2
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     160 | 4
+   2 |     165 | 8
+   3 |     173 | 3
+   4 |     176 | 2
+   5 |     178 | 2
+   6 |     180 | 2
+   7 |     182 | 1
+   8 |     183 | 2
+   9 |     185 | 1
+  10 |     186 | 3
+  11 |     189 | 0
+================================================================================
+
+Best cost at iteration 14: 777176 
+===> Initial e-graph size: 160
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 15
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    39 |         1 | 39
+mul-a-a*1                                          |    26 |     10000 | 260000
+mul-a+b-1-a+b                                      |    12 |     10000 | 120000
+mul-a-b-1-a-b                                      |     5 |     10000 | 50000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     160 | 19
+   2 |     180 | 20
+   3 |     219 | 14
+   4 |     233 | 10
+   5 |     243 | 5
+   6 |     248 | 4
+   7 |     252 | 3
+   8 |     255 | 1
+   9 |     256 | 1
+  10 |     257 | 1
+  11 |     258 | 1
+  12 |     259 | 1
+  13 |     260 | 1
+  14 |     261 | 1
+  15 |     262 | 0
+================================================================================
+
+Best cost at iteration 15: 682376 
+===> Initial e-graph size: 167
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 18
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-vectorize-2                                    |    34 |         1 | 34
+add-a-a+0                                          |    29 |     10000 | 290000
+add-a*b-0+a*b                                      |    24 |     10000 | 240000
+add-a-b-0+a-b                                      |     5 |     10000 | 50000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     167 | 27
+   2 |     196 | 18
+   3 |     232 | 15
+   4 |     248 | 6
+   5 |     254 | 4
+   6 |     258 | 3
+   7 |     261 | 4
+   8 |     265 | 1
+   9 |     266 | 1
+  10 |     267 | 2
+  11 |     269 | 4
+  12 |     273 | 1
+  13 |     276 | 1
+  14 |     277 | 2
+  15 |     281 | 1
+  16 |     282 | 2
+  17 |     284 | 1
+  18 |     285 | 0
+================================================================================
+
+Best cost at iteration 16: 610385 
+===> Initial e-graph size: 176
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 4
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |     9 |         0 | 0
+sub-vectorize-2                                    |     4 |         1 | 4
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     176 | 3
+   2 |     180 | 7
+   3 |     187 | 3
+   4 |     190 | 0
+================================================================================
+
+Best cost at iteration 17: 562391 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 20
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    53 |         1 | 53
+mul-a-a*1                                          |    27 |     10000 | 270000
+mul-a-b-1-a-b                                      |     5 |     10000 | 50000
+mul-a+b-1-a+b                                      |     3 |     10000 | 30000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 12
+   2 |     188 | 23
+   3 |     230 | 12
+   4 |     244 | 5
+   5 |     249 | 4
+   6 |     253 | 1
+   7 |     254 | 3
+   8 |     257 | 5
+   9 |     264 | 5
+  10 |     269 | 2
+  11 |     271 | 1
+  12 |     272 | 1
+  13 |     273 | 2
+  14 |     276 | 2
+  15 |     278 | 4
+  16 |     282 | 2
+  17 |     284 | 1
+  18 |     285 | 2
+  19 |     287 | 1
+  20 |     288 | 0
+================================================================================
+
+Best cost at iteration 18: 420191 
+===> Initial e-graph size: 180
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    19 |     10000 | 190000
+add-vectorize-2                                    |    14 |         1 | 14
+add-a*b-0+a*b                                      |     6 |     10000 | 60000
+add-a-b-0+a-b                                      |     5 |     10000 | 50000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     180 | 15
+   2 |     198 | 16
+   3 |     219 | 6
+   4 |     225 | 3
+   5 |     228 | 3
+   6 |     231 | 2
+   7 |     233 | 0
+================================================================================
+
+Best cost at iteration 19: 412192 
+===> Initial e-graph size: 181
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 12
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    23 |         0 | 0
+sub-vectorize-2                                    |     9 |         1 | 9
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     181 | 4
+   2 |     186 | 7
+   3 |     195 | 4
+   4 |     199 | 2
+   5 |     202 | 4
+   6 |     207 | 3
+   7 |     210 | 3
+   8 |     215 | 2
+   9 |     217 | 1
+  10 |     218 | 1
+  11 |     219 | 1
+  12 |     220 | 0
+================================================================================
+
+Best cost at iteration 20: 324203 
+===> Initial e-graph size: 176
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 15
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    29 |         1 | 29
+mul-a-a*1                                          |    23 |     10000 | 230000
+mul-a-b-1-a-b                                      |     3 |     10000 | 30000
+mul-a+b-1-a+b                                      |     2 |     10000 | 20000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     176 | 10
+   2 |     187 | 8
+   3 |     198 | 7
+   4 |     205 | 6
+   5 |     211 | 4
+   6 |     215 | 2
+   7 |     217 | 4
+   8 |     221 | 4
+   9 |     225 | 1
+  10 |     226 | 3
+  11 |     230 | 5
+  12 |     235 | 1
+  13 |     236 | 1
+  14 |     237 | 1
+  15 |     238 | 0
+================================================================================
+
+Best cost at iteration 21: 308403 
+===> Initial e-graph size: 177
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 13
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    22 |     10000 | 220000
+add-vectorize-2                                    |     7 |         1 | 7
+add-a*b-0+a*b                                      |     4 |     10000 | 40000
+add-a-b-0+a-b                                      |     3 |     10000 | 30000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     177 | 11
+   2 |     190 | 6
+   3 |     201 | 6
+   4 |     207 | 3
+   5 |     210 | 1
+   6 |     211 | 0
+   7 |     212 | 2
+   8 |     214 | 1
+   9 |     215 | 2
+  10 |     217 | 1
+  11 |     218 | 2
+  12 |     220 | 2
+  13 |     222 | 0
+================================================================================
+
+Best cost at iteration 22: 292405 
+===> Initial e-graph size: 179
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    26 |         0 | 0
+sub-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     179 | 3
+   2 |     183 | 6
+   3 |     189 | 4
+   4 |     193 | 2
+   5 |     195 | 4
+   6 |     199 | 1
+   7 |     200 | 2
+   8 |     202 | 2
+   9 |     204 | 2
+  10 |     207 | 1
+  11 |     208 | 0
+================================================================================
+
+Best cost at iteration 23: 284406 
+===> Initial e-graph size: 177
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 18
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    35 |         1 | 35
+mul-a-a*1                                          |    26 |     10000 | 260000
+mul-a-b-1-a-b                                      |     2 |     10000 | 20000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     177 | 2
+   2 |     180 | 7
+   3 |     193 | 6
+   4 |     199 | 4
+   5 |     203 | 8
+   6 |     211 | 7
+   7 |     218 | 4
+   8 |     222 | 3
+   9 |     225 | 4
+  10 |     229 | 3
+  11 |     232 | 1
+  12 |     233 | 1
+  13 |     234 | 3
+  14 |     237 | 2
+  15 |     239 | 3
+  16 |     242 | 2
+  17 |     244 | 3
+  18 |     247 | 0
+================================================================================
+
+Best cost at iteration 24: 252806 
+===> Initial e-graph size: 179
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 10
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    22 |     10000 | 220000
+add-a-b-0+a-b                                      |     2 |     10000 | 20000
+add-vectorize-2                                    |     2 |         1 | 2
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     179 | 5
+   2 |     186 | 5
+   3 |     192 | 5
+   4 |     197 | 2
+   5 |     199 | 1
+   6 |     200 | 1
+   7 |     202 | 3
+   8 |     205 | 2
+   9 |     207 | 3
+  10 |     210 | 0
+================================================================================
+
+Best cost at iteration 25: 252806 
+===> Initial e-graph size: 179
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 6
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    16 |         0 | 0
+sub-vectorize-2                                    |     2 |         1 | 2
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     179 | 3
+   2 |     183 | 5
+   3 |     188 | 4
+   4 |     192 | 2
+   5 |     194 | 4
+   6 |     198 | 0
+================================================================================
+
+Best cost at iteration 26: 236808 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    31 |         1 | 31
+mul-a-a*1                                          |    25 |     10000 | 250000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 3
+   2 |     179 | 7
+   3 |     186 | 6
+   4 |     192 | 9
+   5 |     201 | 8
+   6 |     209 | 5
+   7 |     215 | 4
+   8 |     219 | 7
+   9 |     226 | 3
+  10 |     229 | 4
+  11 |     233 | 0
+================================================================================
+
+Best cost at iteration 27: 236808 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 2
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 4
+   2 |     181 | 0
+================================================================================
+
+Best cost at iteration 28: 236808 
+****************************************************************
+****************************************************************
+===> Final_Cost: 236808 
+
+===> Vectorized Expression : (VecAddRot (VecMul (VecAdd (VecMul (VecAdd (VecMul (Vec o3214 c12) (VecMinus (Vec 1 1) (Vec c34 0))) (VecMul (Vec c34 0) (VecAdd (VecMul (VecAdd (VecMul (Vec o4321 0) (VecMinus (Vec 1 0) (Vec c34 0))) (VecMul (Vec c34 0) (Vec o3421 0))) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (Vec o3241 0) (VecMinus (Vec 1 0) (Vec c14 0))) (VecMul (Vec c14 0) (Vec o3214 0))))))) (VecMinus (Vec 1 1) (Vec c23 0))) (VecMul (Vec c23 0) (VecAdd (VecMul (VecAdd (VecMul (Vec o2314 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (VecMinus (Vec 1 0) (Vec c34 0)) (VecAdd (VecMul (Vec o4231 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (Vec o2431 0)))) (VecMul (Vec c34 0) (VecAdd (VecMul (Vec o2341 0) (VecMinus (Vec 1 0) (Vec c14 0))) (VecMul (Vec c14 0) (Vec o2314 0))))))) (VecMinus (Vec 1 0) (Vec c13 0))) (VecMul (Vec c13 0) (VecAdd (VecMul (Vec o2134 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (VecMinus (Vec 1 0) (Vec c14 0)) (VecAdd (VecMul (Vec o4213 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (Vec o2413 0)))) (VecMul (Vec c14 0) (VecAdd (VecMul (Vec o2143 0) (VecMinus (Vec 1 0) (Vec c34 0))) (VecMul (Vec c34 0) (Vec o2134 0))))))))))) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c13)) (VecAdd (VecMul (Vec 0 o3124) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 0 c34) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c14)) (VecAdd (VecMul (Vec 0 o4312) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 0 c34) (Vec 0 o3412)))) (VecMul (Vec 0 c14) (VecAdd (VecMul (Vec 0 o3142) (VecMinus (Vec 0 1) (Vec 0 c24))) (VecMul (Vec 0 c24) (Vec 0 o3124)))))))) (VecMul (Vec 1 c13) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c23)) (VecAdd (VecMul (Vec 0 o1324) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c34)) (VecAdd (VecMul (Vec 0 o4132) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (Vec 0 o1432)))) (VecMul (Vec 0 c34) (VecAdd (VecMul (Vec 0 o1342) (VecMinus (Vec 0 1) (Vec 0 c24))) (VecMul (Vec 0 c24) (Vec 0 o1324)))))))) (VecMul (Vec 1 c23) (VecAdd (VecMul (Vec 0 o1234) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 1 c14) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c24)) (VecAdd (VecMul (Vec 0 o4123) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (Vec 0 o1423)))) (VecMul (Vec 1 c24) (VecAdd (VecMul (Vec 0 o1243) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 1 c34) (VecMinus (Vec 1 o1234) (Vec c12 0))))))))))))) 1) 
+
+****************************************************************
+**************************************************************** | compile_failed:egraph:iteration_2:Finished `release` profile [optimized] target(s) in 0.23s
+     Running `/scratch/kb5253/chehab/egraphs/target/release/egraphs-vectorization ../expression.txt 1 0`
+****************************************************
+****************************************************
+Running egg with timeout 300s, width: 1 
+
+*********************Iterations******************************* 
+
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 12
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    56 |     10000 | 560000
+add-a-a+0                                          |    28 |     10000 | 280000
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+add-vectorize-1                                    |     2 |         1 | 2
+rot-add-vectorize-1                                |     1 |         1 | 1
+neg-vectorize-1                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 34
+   2 |     165 | 21
+   3 |     186 | 7
+   4 |     194 | 6
+   5 |     200 | 5
+   6 |     205 | 6
+   7 |     211 | 5
+   8 |     216 | 3
+   9 |     220 | 2
+  10 |     222 | 2
+  11 |     224 | 3
+  12 |     227 | 0
+================================================================================
+
+Best cost at iteration 1: 1153051 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    24 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 4
+   2 |     131 | 2
+   3 |     134 | 6
+   4 |     140 | 3
+   5 |     143 | 4
+   6 |     147 | 2
+   7 |     149 | 1
+   8 |     150 | 2
+   9 |     152 | 0
+================================================================================
+
+Best cost at iteration 2: 1153051 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 10
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    28 |     10000 | 280000
+mul-a-a*1                                          |    27 |     10000 | 270000
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+mul-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 32
+   2 |     162 | 10
+   3 |     172 | 7
+   4 |     179 | 3
+   5 |     182 | 2
+   6 |     184 | 2
+   7 |     186 | 3
+   8 |     189 | 1
+   9 |     190 | 2
+  10 |     192 | 0
+================================================================================
+
+Best cost at iteration 3: 1135151 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 10
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    55 |     10000 | 550000
+add-a-a+0                                          |    24 |     10000 | 240000
+add-vectorize-2                                    |     7 |         1 | 7
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 29
+   2 |     157 | 22
+   3 |     181 | 14
+   4 |     198 | 12
+   5 |     213 | 5
+   6 |     218 | 7
+   7 |     225 | 1
+   8 |     226 | 2
+   9 |     228 | 1
+  10 |     229 | 0
+================================================================================
+
+Best cost at iteration 4: 1119153 
+===> Initial e-graph size: 128
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 3
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |     9 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     128 | 5
+   2 |     134 | 4
+   3 |     138 | 0
+================================================================================
+
+Best cost at iteration 5: 1119153 
+===> Initial e-graph size: 128
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    26 |     10000 | 260000
+mul-a-a*1                                          |    21 |     10000 | 210000
+mul-vectorize-2                                    |    10 |         1 | 10
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     128 | 30
+   2 |     160 | 15
+   3 |     181 | 8
+   4 |     191 | 5
+   5 |     196 | 3
+   6 |     201 | 1
+   7 |     202 | 1
+   8 |     203 | 0
+================================================================================
+
+Best cost at iteration 6: 1087553 
+===> Initial e-graph size: 132
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    51 |     10000 | 510000
+add-a-a+0                                          |    19 |     10000 | 190000
+add-vectorize-2                                    |    11 |         1 | 11
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     132 | 30
+   2 |     164 | 18
+   3 |     189 | 12
+   4 |     202 | 16
+   5 |     220 | 5
+   6 |     225 | 4
+   7 |     229 | 3
+   8 |     232 | 0
+================================================================================
+
+Best cost at iteration 7: 1063556 
+===> Initial e-graph size: 135
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    23 |         0 | 0
+sub-vectorize-2                                    |     2 |         1 | 2
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     135 | 2
+   2 |     139 | 6
+   3 |     148 | 3
+   4 |     151 | 3
+   5 |     154 | 2
+   6 |     156 | 1
+   7 |     157 | 2
+   8 |     159 | 3
+   9 |     162 | 2
+  10 |     164 | 1
+  11 |     165 | 0
+================================================================================
+
+Best cost at iteration 8: 1047558 
+===> Initial e-graph size: 138
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    23 |     10000 | 230000
+mul-vectorize-2                                    |    20 |         1 | 20
+mul-a-a*1                                          |    19 |     10000 | 190000
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     138 | 31
+   2 |     170 | 12
+   3 |     195 | 15
+   4 |     211 | 4
+   5 |     215 | 3
+   6 |     218 | 2
+   7 |     220 | 1
+   8 |     221 | 0
+================================================================================
+
+Best cost at iteration 9: 1000158 
+===> Initial e-graph size: 144
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 14
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    46 |     10000 | 460000
+add-a-a+0                                          |    23 |     10000 | 230000
+add-vectorize-2                                    |    22 |         1 | 22
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     144 | 31
+   2 |     177 | 25
+   3 |     213 | 19
+   4 |     232 | 4
+   5 |     237 | 2
+   6 |     239 | 5
+   7 |     244 | 4
+   8 |     250 | 3
+   9 |     253 | 1
+  10 |     256 | 1
+  11 |     257 | 1
+  12 |     258 | 1
+  13 |     259 | 1
+  14 |     260 | 0
+================================================================================
+
+Best cost at iteration 10: 952164 
+===> Initial e-graph size: 150
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 6
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    19 |         0 | 0
+sub-vectorize-2                                    |     3 |         1 | 3
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     150 | 8
+   2 |     159 | 8
+   3 |     169 | 2
+   4 |     171 | 2
+   5 |     173 | 2
+   6 |     175 | 0
+================================================================================
+
+Best cost at iteration 11: 928167 
+===> Initial e-graph size: 150
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 17
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    34 |         1 | 34
+mul-a-a*1                                          |    26 |     10000 | 260000
+mul-a+b-1-a+b                                      |    17 |     10000 | 170000
+mul-a-b-1-a-b                                      |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     150 | 23
+   2 |     174 | 14
+   3 |     205 | 13
+   4 |     218 | 8
+   5 |     226 | 1
+   6 |     227 | 2
+   7 |     229 | 1
+   8 |     230 | 2
+   9 |     233 | 2
+  10 |     235 | 4
+  11 |     239 | 5
+  12 |     246 | 2
+  13 |     248 | 1
+  14 |     249 | 1
+  15 |     250 | 1
+  16 |     251 | 1
+  17 |     252 | 0
+================================================================================
+
+Best cost at iteration 12: 833367 
+===> Initial e-graph size: 157
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    34 |     10000 | 340000
+add-vectorize-2                                    |    25 |         1 | 25
+add-a-a+0                                          |    17 |     10000 | 170000
+add-a-b-0+a-b                                      |     4 |     10000 | 40000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     157 | 27
+   2 |     186 | 19
+   3 |     220 | 20
+   4 |     240 | 5
+   5 |     246 | 5
+   6 |     252 | 5
+   7 |     257 | 0
+================================================================================
+
+Best cost at iteration 13: 777374 
+===> Initial e-graph size: 164
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    21 |         0 | 0
+sub-vectorize-2                                    |     2 |         1 | 2
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     164 | 3
+   2 |     168 | 6
+   3 |     174 | 3
+   4 |     177 | 2
+   5 |     179 | 4
+   6 |     183 | 3
+   7 |     186 | 1
+   8 |     187 | 1
+   9 |     188 | 0
+================================================================================
+
+Best cost at iteration 14: 737379 
+===> Initial e-graph size: 164
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 17
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    45 |         1 | 45
+mul-a-a*1                                          |    25 |     10000 | 250000
+mul-a+b-1-a+b                                      |    10 |     10000 | 100000
+mul-a-b-1-a-b                                      |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     164 | 17
+   2 |     182 | 17
+   3 |     220 | 7
+   4 |     227 | 10
+   5 |     238 | 5
+   6 |     243 | 5
+   7 |     248 | 3
+   8 |     251 | 2
+   9 |     253 | 3
+  10 |     256 | 2
+  11 |     258 | 2
+  12 |     260 | 1
+  13 |     261 | 3
+  14 |     264 | 3
+  15 |     267 | 2
+  16 |     269 | 2
+  17 |     271 | 0
+================================================================================
+
+Best cost at iteration 15: 626779 
+===> Initial e-graph size: 171
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 12
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-vectorize-2                                    |    35 |         1 | 35
+add-a*b-0+a*b                                      |    20 |     10000 | 200000
+add-a-a+0                                          |    19 |     10000 | 190000
+add-a-b-0+a-b                                      |     4 |     10000 | 40000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     171 | 27
+   2 |     200 | 16
+   3 |     237 | 8
+   4 |     245 | 8
+   5 |     253 | 7
+   6 |     260 | 3
+   7 |     263 | 3
+   8 |     266 | 2
+   9 |     268 | 1
+  10 |     269 | 3
+  11 |     272 | 1
+  12 |     273 | 0
+================================================================================
+
+Best cost at iteration 16: 546789 
+===> Initial e-graph size: 181
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    15 |         0 | 0
+sub-vectorize-2                                    |     6 |         1 | 6
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     181 | 3
+   2 |     186 | 11
+   3 |     197 | 3
+   4 |     200 | 1
+   5 |     201 | 1
+   6 |     202 | 2
+   7 |     204 | 0
+================================================================================
+
+Best cost at iteration 17: 482797 
+===> Initial e-graph size: 179
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 13
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    50 |         1 | 50
+mul-a-a*1                                          |    21 |     10000 | 210000
+mul-a-b-1-a-b                                      |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     179 | 7
+   2 |     187 | 21
+   3 |     231 | 8
+   4 |     240 | 4
+   5 |     244 | 7
+   6 |     251 | 7
+   7 |     258 | 5
+   8 |     263 | 5
+   9 |     268 | 4
+  10 |     272 | 2
+  11 |     274 | 3
+  12 |     277 | 2
+  13 |     279 | 0
+================================================================================
+
+Best cost at iteration 18: 324797 
+===> Initial e-graph size: 183
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 13
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    28 |     10000 | 280000
+add-vectorize-2                                    |     8 |         1 | 8
+add-a-b-0+a-b                                      |     4 |     10000 | 40000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     183 | 10
+   2 |     195 | 8
+   3 |     204 | 6
+   4 |     211 | 1
+   5 |     212 | 3
+   6 |     215 | 1
+   7 |     216 | 2
+   8 |     218 | 3
+   9 |     222 | 1
+  10 |     223 | 3
+  11 |     226 | 1
+  12 |     227 | 2
+  13 |     229 | 0
+================================================================================
+
+Best cost at iteration 19: 324797 
+===> Initial e-graph size: 183
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    19 |         0 | 0
+sub-vectorize-2                                    |     7 |         1 | 7
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     183 | 5
+   2 |     190 | 10
+   3 |     202 | 3
+   4 |     205 | 4
+   5 |     209 | 3
+   6 |     214 | 1
+   7 |     215 | 0
+================================================================================
+
+Best cost at iteration 20: 236808 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 13
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    28 |         1 | 28
+mul-a-a*1                                          |    23 |     10000 | 230000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 4
+   2 |     180 | 8
+   3 |     188 | 6
+   4 |     194 | 3
+   5 |     197 | 3
+   6 |     200 | 5
+   7 |     205 | 3
+   8 |     208 | 4
+   9 |     212 | 4
+  10 |     216 | 4
+  11 |     220 | 4
+  12 |     225 | 3
+  13 |     228 | 0
+================================================================================
+
+Best cost at iteration 21: 236808 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    26 |     10000 | 260000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 4
+   2 |     181 | 2
+   3 |     183 | 3
+   4 |     187 | 2
+   5 |     189 | 2
+   6 |     191 | 3
+   7 |     194 | 4
+   8 |     198 | 2
+   9 |     200 | 1
+  10 |     201 | 3
+  11 |     204 | 0
+================================================================================
+
+Best cost at iteration 22: 236808 
+****************************************************************
+****************************************************************
+===> Final_Cost: 236808 
+
+===> Vectorized Expression : (VecAddRot (VecMul (VecAdd (VecMul (VecAdd (VecMul (Vec o3214 c12) (VecMinus (Vec 1 1) (Vec c34 0))) (VecMul (Vec c34 0) (VecAdd (VecMul (VecAdd (VecMul (Vec o4321 0) (VecMinus (Vec 1 0) (Vec c34 0))) (VecMul (Vec c34 0) (Vec o3421 0))) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (Vec o3241 0) (VecMinus (Vec 1 0) (Vec c14 0))) (VecMul (Vec c14 0) (Vec o3214 0))))))) (VecMinus (Vec 1 1) (Vec c23 0))) (VecMul (Vec c23 0) (VecAdd (VecMul (VecAdd (VecMul (Vec o2314 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (VecMinus (Vec 1 0) (Vec c34 0)) (VecAdd (VecMul (Vec o4231 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (Vec o2431 0)))) (VecMul (Vec c34 0) (VecAdd (VecMul (Vec o2341 0) (VecMinus (Vec 1 0) (Vec c14 0))) (VecMul (Vec c14 0) (Vec o2314 0))))))) (VecMinus (Vec 1 0) (Vec c13 0))) (VecMul (Vec c13 0) (VecAdd (VecMul (Vec o2134 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (VecMinus (Vec 1 0) (Vec c14 0)) (VecAdd (VecMul (Vec o4213 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (Vec o2413 0)))) (VecMul (Vec c14 0) (VecAdd (VecMul (Vec o2143 0) (VecMinus (Vec 1 0) (Vec c34 0))) (VecMul (Vec c34 0) (Vec o2134 0))))))))))) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c13)) (VecAdd (VecMul (Vec 0 o3124) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 0 c34) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c14)) (VecAdd (VecMul (Vec 0 o4312) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 0 c34) (Vec 0 o3412)))) (VecMul (Vec 0 c14) (VecAdd (VecMul (Vec 0 o3142) (VecMinus (Vec 0 1) (Vec 0 c24))) (VecMul (Vec 0 c24) (Vec 0 o3124)))))))) (VecMul (Vec 1 c13) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c23)) (VecAdd (VecMul (Vec 0 o1324) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c34)) (VecAdd (VecMul (Vec 0 o4132) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (Vec 0 o1432)))) (VecMul (Vec 0 c34) (VecAdd (VecMul (Vec 0 o1342) (VecMinus (Vec 0 1) (Vec 0 c24))) (VecMul (Vec 0 c24) (Vec 0 o1324)))))))) (VecMul (Vec 1 c23) (VecAdd (VecMul (Vec 0 o1234) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 1 c14) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c24)) (VecAdd (VecMul (Vec 0 o4123) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (Vec 0 o1423)))) (VecMul (Vec 1 c24) (VecAdd (VecMul (Vec 0 o1243) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 1 c34) (VecMinus (Vec 1 o1234) (Vec c12 0))))))))))))) 1) 
+
+****************************************************************
+**************************************************************** | compile_failed:egraph:iteration_3:Finished `release` profile [optimized] target(s) in 0.25s
+     Running `/scratch/kb5253/chehab/egraphs/target/release/egraphs-vectorization ../expression.txt 1 0`
+****************************************************
+****************************************************
+Running egg with timeout 300s, width: 1 
+
+*********************Iterations******************************* 
+
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 14
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    58 |     10000 | 580000
+add-a-a+0                                          |    26 |     10000 | 260000
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+add-vectorize-1                                    |     3 |         1 | 3
+add-vectorize-2                                    |     1 |         1 | 1
+rot-add-vectorize-1                                |     1 |         1 | 1
+neg-vectorize-1                                    |     1 |         1 | 1
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 33
+   2 |     164 | 19
+   3 |     183 | 16
+   4 |     199 | 6
+   5 |     205 | 7
+   6 |     214 | 6
+   7 |     220 | 1
+   8 |     221 | 3
+   9 |     224 | 2
+  10 |     226 | 1
+  11 |     227 | 2
+  12 |     229 | 0
+  13 |     230 | 1
+  14 |     231 | 0
+================================================================================
+
+Best cost at iteration 1: 1153051 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    20 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 5
+   2 |     133 | 5
+   3 |     138 | 5
+   4 |     143 | 3
+   5 |     146 | 1
+   6 |     147 | 1
+   7 |     148 | 0
+================================================================================
+
+Best cost at iteration 2: 1153051 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 10
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    28 |     10000 | 280000
+mul-a-a*1                                          |    22 |     10000 | 220000
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+mul-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 33
+   2 |     162 | 9
+   3 |     172 | 4
+   4 |     176 | 5
+   5 |     181 | 2
+   6 |     183 | 1
+   7 |     184 | 1
+   8 |     185 | 1
+   9 |     186 | 1
+  10 |     187 | 0
+================================================================================
+
+Best cost at iteration 3: 1135151 
+===> Initial e-graph size: 125
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 16
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    56 |     10000 | 560000
+add-a-a+0                                          |    29 |     10000 | 290000
+add-vectorize-2                                    |     7 |         1 | 7
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     126 | 32
+   2 |     161 | 20
+   3 |     183 | 12
+   4 |     196 | 7
+   5 |     203 | 7
+   6 |     210 | 1
+   7 |     211 | 4
+   8 |     215 | 5
+   9 |     220 | 1
+  10 |     221 | 2
+  11 |     223 | 1
+  12 |     224 | 1
+  13 |     227 | 2
+  14 |     231 | 3
+  15 |     234 | 1
+  16 |     235 | 0
+================================================================================
+
+Best cost at iteration 4: 1119153 
+===> Initial e-graph size: 128
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    23 |         0 | 0
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     128 | 6
+   2 |     135 | 5
+   3 |     140 | 4
+   4 |     145 | 4
+   5 |     149 | 1
+   6 |     150 | 3
+   7 |     153 | 0
+================================================================================
+
+Best cost at iteration 5: 1119153 
+===> Initial e-graph size: 128
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 10
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-a+b-1-a+b                                      |    26 |     10000 | 260000
+mul-a-a*1                                          |    24 |     10000 | 240000
+mul-vectorize-2                                    |     8 |         1 | 8
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     128 | 33
+   2 |     162 | 10
+   3 |     178 | 7
+   4 |     187 | 3
+   5 |     190 | 2
+   6 |     194 | 2
+   7 |     196 | 2
+   8 |     198 | 4
+   9 |     202 | 1
+  10 |     203 | 0
+================================================================================
+
+Best cost at iteration 6: 1087553 
+===> Initial e-graph size: 132
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    51 |     10000 | 510000
+add-a-a+0                                          |    27 |     10000 | 270000
+add-vectorize-2                                    |    16 |         1 | 16
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     132 | 32
+   2 |     166 | 24
+   3 |     197 | 14
+   4 |     211 | 8
+   5 |     220 | 6
+   6 |     228 | 8
+   7 |     236 | 4
+   8 |     240 | 2
+   9 |     244 | 2
+  10 |     248 | 1
+  11 |     249 | 0
+================================================================================
+
+Best cost at iteration 7: 1055557 
+===> Initial e-graph size: 136
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    19 |         0 | 0
+sub-vectorize-2                                    |     2 |         1 | 2
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     136 | 8
+   2 |     145 | 5
+   3 |     152 | 3
+   4 |     156 | 2
+   5 |     159 | 2
+   6 |     161 | 1
+   7 |     162 | 0
+================================================================================
+
+Best cost at iteration 8: 1039559 
+===> Initial e-graph size: 139
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 9
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    23 |         1 | 23
+mul-a+b-1-a+b                                      |    22 |     10000 | 220000
+mul-a-a*1                                          |    17 |     10000 | 170000
+mul-a-b-1-a-b                                      |     6 |     10000 | 60000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     139 | 29
+   2 |     169 | 10
+   3 |     193 | 16
+   4 |     212 | 3
+   5 |     216 | 6
+   6 |     222 | 2
+   7 |     224 | 1
+   8 |     225 | 1
+   9 |     226 | 0
+================================================================================
+
+Best cost at iteration 9: 976359 
+===> Initial e-graph size: 147
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    43 |     10000 | 430000
+add-vectorize-2                                    |    21 |         1 | 21
+add-a-a+0                                          |    19 |     10000 | 190000
+add-a-b-0+a-b                                      |     6 |     10000 | 60000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     147 | 28
+   2 |     177 | 25
+   3 |     215 | 18
+   4 |     233 | 7
+   5 |     240 | 4
+   6 |     244 | 6
+   7 |     250 | 2
+   8 |     252 | 0
+================================================================================
+
+Best cost at iteration 10: 928365 
+===> Initial e-graph size: 153
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    22 |         0 | 0
+sub-vectorize-2                                    |     4 |         1 | 4
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     153 | 5
+   2 |     159 | 7
+   3 |     169 | 8
+   4 |     177 | 3
+   5 |     180 | 1
+   6 |     181 | 1
+   7 |     182 | 1
+   8 |     183 | 0
+================================================================================
+
+Best cost at iteration 11: 896369 
+===> Initial e-graph size: 153
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 6
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    24 |         1 | 24
+mul-a+b-1-a+b                                      |    16 |     10000 | 160000
+mul-a-a*1                                          |    14 |     10000 | 140000
+mul-a-b-1-a-b                                      |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     153 | 24
+   2 |     178 | 17
+   3 |     212 | 12
+   4 |     224 | 2
+   5 |     226 | 3
+   6 |     229 | 0
+================================================================================
+
+Best cost at iteration 12: 801569 
+===> Initial e-graph size: 158
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a*b-0+a*b                                      |    32 |     10000 | 320000
+add-vectorize-2                                    |    26 |         1 | 26
+add-a-a+0                                          |    23 |     10000 | 230000
+add-a-b-0+a-b                                      |     4 |     10000 | 40000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     158 | 30
+   2 |     190 | 20
+   3 |     227 | 16
+   4 |     243 | 11
+   5 |     254 | 3
+   6 |     257 | 2
+   7 |     259 | 0
+   8 |     260 | 1
+   9 |     261 | 2
+  10 |     263 | 1
+  11 |     264 | 0
+================================================================================
+
+Best cost at iteration 13: 737577 
+===> Initial e-graph size: 166
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 6
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    15 |         0 | 0
+sub-vectorize-2                                    |     2 |         1 | 2
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     166 | 6
+   2 |     173 | 4
+   3 |     177 | 3
+   4 |     180 | 1
+   5 |     181 | 3
+   6 |     184 | 0
+================================================================================
+
+Best cost at iteration 14: 689583 
+===> Initial e-graph size: 166
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 16
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    43 |         1 | 43
+mul-a-a*1                                          |    25 |     10000 | 250000
+mul-a+b-1-a+b                                      |     8 |     10000 | 80000
+mul-a-b-1-a-b                                      |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     166 | 15
+   2 |     182 | 17
+   3 |     221 | 10
+   4 |     231 | 7
+   5 |     238 | 4
+   6 |     242 | 6
+   7 |     249 | 4
+   8 |     253 | 3
+   9 |     256 | 2
+  10 |     258 | 3
+  11 |     261 | 1
+  12 |     262 | 1
+  13 |     263 | 2
+  14 |     265 | 3
+  15 |     268 | 2
+  16 |     270 | 0
+================================================================================
+
+Best cost at iteration 15: 563183 
+===> Initial e-graph size: 172
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 5
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-vectorize-2                                    |    27 |         1 | 27
+add-a*b-0+a*b                                      |    16 |     10000 | 160000
+add-a-a+0                                          |     9 |     10000 | 90000
+add-a-b-0+a-b                                      |     4 |     10000 | 40000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     172 | 23
+   2 |     198 | 14
+   3 |     229 | 12
+   4 |     241 | 8
+   5 |     249 | 0
+================================================================================
+
+Best cost at iteration 16: 499191 
+===> Initial e-graph size: 180
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 6
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    18 |         0 | 0
+sub-vectorize-2                                    |     4 |         1 | 4
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     180 | 5
+   2 |     186 | 9
+   3 |     195 | 2
+   4 |     197 | 3
+   5 |     200 | 3
+   6 |     204 | 0
+================================================================================
+
+Best cost at iteration 17: 435199 
+===> Initial e-graph size: 179
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    47 |         1 | 47
+mul-a-a*1                                          |    21 |     10000 | 210000
+mul-a-b-1-a-b                                      |     4 |     10000 | 40000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     179 | 9
+   2 |     189 | 22
+   3 |     232 | 7
+   4 |     239 | 4
+   5 |     243 | 4
+   6 |     247 | 7
+   7 |     254 | 7
+   8 |     261 | 4
+   9 |     265 | 6
+  10 |     271 | 2
+  11 |     273 | 0
+================================================================================
+
+Best cost at iteration 18: 308799 
+===> Initial e-graph size: 183
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 7
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    16 |     10000 | 160000
+add-vectorize-2                                    |     6 |         1 | 6
+add-a-b-0+a-b                                      |     4 |     10000 | 40000
+neg-vectorize-2                                    |     1 |         1 | 1
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     183 | 9
+   2 |     194 | 9
+   3 |     204 | 2
+   4 |     207 | 1
+   5 |     208 | 2
+   6 |     210 | 4
+   7 |     214 | 0
+================================================================================
+
+Best cost at iteration 19: 308799 
+===> Initial e-graph size: 183
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 3 (SUBTRACTION RULES)
+================================================================================
+Total iterations: 11
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+sub-a-a-0                                          |    20 |         0 | 0
+sub-vectorize-2                                    |     7 |         1 | 7
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     183 | 4
+   2 |     188 | 8
+   3 |     199 | 1
+   4 |     200 | 3
+   5 |     205 | 4
+   6 |     209 | 1
+   7 |     210 | 1
+   8 |     211 | 1
+   9 |     212 | 2
+  10 |     214 | 2
+  11 |     216 | 0
+================================================================================
+
+Best cost at iteration 20: 236808 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 4 (MULTIPLICATION RULES)
+================================================================================
+Total iterations: 14
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+mul-vectorize-2                                    |    24 |         1 | 24
+mul-a-a*1                                          |    20 |     10000 | 200000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 1
+   2 |     177 | 2
+   3 |     179 | 5
+   4 |     184 | 5
+   5 |     189 | 4
+   6 |     193 | 5
+   7 |     198 | 3
+   8 |     201 | 4
+   9 |     205 | 5
+  10 |     210 | 4
+  11 |     214 | 3
+  12 |     217 | 2
+  13 |     219 | 1
+  14 |     220 | 0
+================================================================================
+
+Best cost at iteration 21: 236808 
+===> Initial e-graph size: 175
+
+================================================================================
+RULES ACTUALLY APPLIED - Ruleset 2 (ADDITION RULES)
+================================================================================
+Total iterations: 8
+
+Rules Applied (by frequency):
+Rule Name                                          | Count | Cost/Rule | Total Cost
+---------------------------------------------------+-------+-----------+-
+add-a-a+0                                          |    20 |     10000 | 200000
+
+Iteration Breakdown:
+Iter | E-nodes | Total Applied Rules
+-----+---------+-
+   1 |     175 | 2
+   2 |     179 | 6
+   3 |     185 | 1
+   4 |     186 | 2
+   5 |     188 | 3
+   6 |     191 | 5
+   7 |     196 | 1
+   8 |     197 | 0
+================================================================================
+
+Best cost at iteration 22: 236808 
+****************************************************************
+****************************************************************
+===> Final_Cost: 236808 
+
+===> Vectorized Expression : (VecAddRot (VecMul (VecAdd (VecMul (VecAdd (VecMul (Vec o3214 c12) (VecMinus (Vec 1 1) (Vec c34 0))) (VecMul (Vec c34 0) (VecAdd (VecMul (VecAdd (VecMul (Vec o4321 0) (VecMinus (Vec 1 0) (Vec c34 0))) (VecMul (Vec c34 0) (Vec o3421 0))) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (Vec o3241 0) (VecMinus (Vec 1 0) (Vec c14 0))) (VecMul (Vec c14 0) (Vec o3214 0))))))) (VecMinus (Vec 1 1) (Vec c23 0))) (VecMul (Vec c23 0) (VecAdd (VecMul (VecAdd (VecMul (Vec o2314 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (VecMinus (Vec 1 0) (Vec c34 0)) (VecAdd (VecMul (Vec o4231 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (Vec o2431 0)))) (VecMul (Vec c34 0) (VecAdd (VecMul (Vec o2341 0) (VecMinus (Vec 1 0) (Vec c14 0))) (VecMul (Vec c14 0) (Vec o2314 0))))))) (VecMinus (Vec 1 0) (Vec c13 0))) (VecMul (Vec c13 0) (VecAdd (VecMul (Vec o2134 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (VecAdd (VecMul (VecMinus (Vec 1 0) (Vec c14 0)) (VecAdd (VecMul (Vec o4213 0) (VecMinus (Vec 1 0) (Vec c24 0))) (VecMul (Vec c24 0) (Vec o2413 0)))) (VecMul (Vec c14 0) (VecAdd (VecMul (Vec o2143 0) (VecMinus (Vec 1 0) (Vec c34 0))) (VecMul (Vec c34 0) (Vec o2134 0))))))))))) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c13)) (VecAdd (VecMul (Vec 0 o3124) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 0 c34) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c14)) (VecAdd (VecMul (Vec 0 o4312) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 0 c34) (Vec 0 o3412)))) (VecMul (Vec 0 c14) (VecAdd (VecMul (Vec 0 o3142) (VecMinus (Vec 0 1) (Vec 0 c24))) (VecMul (Vec 0 c24) (Vec 0 o3124)))))))) (VecMul (Vec 1 c13) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c23)) (VecAdd (VecMul (Vec 0 o1324) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c34)) (VecAdd (VecMul (Vec 0 o4132) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (Vec 0 o1432)))) (VecMul (Vec 0 c34) (VecAdd (VecMul (Vec 0 o1342) (VecMinus (Vec 0 1) (Vec 0 c24))) (VecMul (Vec 0 c24) (Vec 0 o1324)))))))) (VecMul (Vec 1 c23) (VecAdd (VecMul (Vec 0 o1234) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 1 c14) (VecAdd (VecMul (VecMinus (Vec 0 1) (Vec 0 c24)) (VecAdd (VecMul (Vec 0 o4123) (VecMinus (Vec 0 1) (Vec 0 c14))) (VecMul (Vec 0 c14) (Vec 0 o1423)))) (VecMul (Vec 1 c24) (VecAdd (VecMul (Vec 0 o1243) (VecMinus (Vec 0 1) (Vec 0 c34))) (VecMul (Vec 1 c34) (VecMinus (Vec 1 o1234) (Vec c12 0))))))))))))) 1) 
+
+****************************************************************
+****************************************************************"
+sort_4,agentic_real_execution,sort,4,40,18,0,0,11,40,N/A,N/A,0.017,5.426,164,3,7,7,0,
+box_blur_3,egraph,box_blur,3,13,0,0,0,0,0,6,0,0.345,0.265,359,3,7,7,0,
+box_blur_3,agentic_real_execution,box_blur,3,8,0,0,0,0,0,N/A,N/A,0.009,0.171,359,3,7,7,0,
+box_blur_4,egraph,box_blur,4,10,0,0,1,0,0,5,0,0.305,0.208,359,3,7,7,0,
+box_blur_4,agentic_real_execution,box_blur,4,8,0,0,0,0,0,N/A,N/A,0.009,0.171,359,3,7,7,0,
+box_blur_5,egraph,box_blur,5,13,0,0,0,0,0,6,0,0.330,0.264,359,3,7,7,0,
+box_blur_5,agentic_real_execution,box_blur,5,8,0,0,0,0,0,N/A,N/A,0.010,0.171,359,3,7,7,0,
+box_blur_8,egraph,box_blur,8,15,0,0,1,0,0,7,0,0.931,0.190,357,3,7,7,0,
+box_blur_8,agentic_real_execution,box_blur,8,8,0,0,0,0,0,N/A,N/A,0.012,0.171,359,3,7,7,0,
+box_blur_16,egraph,box_blur,16,15,0,0,1,0,0,7,0,5.045,0.191,357,3,7,7,0,
+box_blur_16,agentic_real_execution,box_blur,16,8,0,0,0,0,0,N/A,N/A,0.029,0.172,359,3,7,7,0,
+box_blur_32,egraph,box_blur,32,15,0,0,1,0,0,7,0,11.525,0.193,357,3,7,7,0,
+box_blur_32,agentic_real_execution,box_blur,32,8,0,0,0,0,0,N/A,N/A,0.174,0.175,359,3,7,7,0,
+lin_reg_3,egraph,lin_reg,3,2,0,1,0,0,1,3,1,0.236,0.041,359,3,7,7,0,
+lin_reg_3,agentic_real_execution,lin_reg,3,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_4,egraph,lin_reg,4,2,0,1,0,0,1,3,1,0.383,0.041,359,3,7,7,0,
+lin_reg_4,agentic_real_execution,lin_reg,4,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_5,egraph,lin_reg,5,2,0,1,0,0,1,3,1,0.239,0.041,359,3,7,7,0,
+lin_reg_5,agentic_real_execution,lin_reg,5,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_8,egraph,lin_reg,8,2,0,1,0,0,1,3,1,0.286,0.041,359,3,7,7,0,
+lin_reg_8,agentic_real_execution,lin_reg,8,2,0,1,0,0,1,N/A,N/A,0.008,0.041,359,3,7,7,0,
+lin_reg_16,egraph,lin_reg,16,2,0,1,0,0,1,3,1,0.304,0.041,359,3,7,7,0,
+lin_reg_16,agentic_real_execution,lin_reg,16,2,0,1,0,0,1,N/A,N/A,0.009,0.041,359,3,7,7,0,
+lin_reg_32,egraph,lin_reg,32,2,0,1,0,0,1,3,1,0.293,0.041,359,3,7,7,0,
+lin_reg_32,agentic_real_execution,lin_reg,32,6,0,0,0,0,0,N/A,N/A,0.009,0.042,359,3,7,7,0,
+hamming_dist_3,egraph,hamming_dist,3,8,3,2,4,0,16,8,2,0.280,2.009,294,3,7,7,0,
+hamming_dist_3,agentic_real_execution,hamming_dist,3,7,1,1,0,0,4,N/A,N/A,0.009,0.483,327,3,7,7,0,
+hamming_dist_4,egraph,hamming_dist,4,11,4,0,7,0,24,9,2,0.291,3.237,294,3,7,7,0,
+hamming_dist_4,agentic_real_execution,hamming_dist,4,10,1,1,0,0,5,N/A,N/A,0.009,0.641,326,3,7,7,0,
+hamming_dist_5,egraph,hamming_dist,5,27,8,4,7,0,32,11,2,0.412,3.812,294,3,7,7,0,
+hamming_dist_5,agentic_real_execution,hamming_dist,5,13,1,1,0,0,6,N/A,N/A,0.010,0.801,326,3,7,7,0,
+hamming_dist_8,egraph,hamming_dist,8,23,8,0,15,0,48,11,2,0.849,6.413,294,3,7,7,0,
+hamming_dist_8,agentic_real_execution,hamming_dist,8,15,8,8,7,0,16,N/A,N/A,0.010,1.262,326,3,7,7,0,
+hamming_dist_16,egraph,hamming_dist,16,47,16,0,31,0,96,13,2,5.472,12.794,293,3,7,7,0,
+hamming_dist_16,agentic_real_execution,hamming_dist,16,46,1,1,0,0,17,N/A,N/A,0.015,2.550,325,3,7,7,0,
+hamming_dist_32,egraph,hamming_dist,32,159,32,0,63,0,192,16,2,5.886,25.467,292,3,7,7,0,
+hamming_dist_32,agentic_real_execution,hamming_dist,32,63,64,0,31,0,64,N/A,N/A,0.023,8.869,325,3,7,7,0,
+poly_reg_3,egraph,poly_reg,3,3,0,0,0,0,2,5,2,0.294,0.340,296,3,7,7,0,
+poly_reg_3,agentic_real_execution,poly_reg,3,3,0,0,0,0,2,N/A,N/A,0.009,0.340,296,3,7,7,0,
+poly_reg_4,egraph,poly_reg,4,3,0,0,0,0,2,5,2,0.274,0.340,296,3,7,7,0,
+poly_reg_4,agentic_real_execution,poly_reg,4,3,0,0,0,0,2,N/A,N/A,0.008,0.340,296,3,7,7,0,
+poly_reg_5,egraph,poly_reg,5,3,0,0,0,0,2,5,2,0.246,0.340,296,3,7,7,0,
+poly_reg_5,agentic_real_execution,poly_reg,5,3,0,0,0,0,2,N/A,N/A,0.009,0.341,296,3,7,7,0,
+poly_reg_8,egraph,poly_reg,8,3,0,0,0,0,2,5,2,0.300,0.340,296,3,7,7,0,
+poly_reg_8,agentic_real_execution,poly_reg,8,3,0,0,0,0,2,N/A,N/A,0.009,0.340,296,3,7,7,0,
+poly_reg_16,egraph,poly_reg,16,3,0,0,0,0,2,5,2,0.392,0.340,296,3,7,7,0,
+poly_reg_16,agentic_real_execution,poly_reg,16,3,0,0,0,0,2,N/A,N/A,0.009,0.340,296,3,7,7,0,
+poly_reg_32,egraph,poly_reg,32,3,0,0,0,0,2,5,2,0.727,0.340,296,3,7,7,0,
+poly_reg_32,agentic_real_execution,poly_reg,32,3,0,0,0,0,2,N/A,N/A,0.010,0.340,296,3,7,7,0,
+l2_distance_3,egraph,l2_distance,3,2,6,0,1,0,3,5,1,0.242,0.478,327,3,7,7,0,
+l2_distance_3,agentic_real_execution,l2_distance,3,3,8,0,3,0,4,N/A,N/A,0.009,0.633,326,3,7,7,0,
+l2_distance_4,egraph,l2_distance,4,3,8,0,3,0,4,6,1,0.285,0.633,326,3,7,7,0,
+l2_distance_4,agentic_real_execution,l2_distance,4,3,8,0,3,0,4,N/A,N/A,0.009,0.633,326,3,7,7,0,
+l2_distance_5,egraph,l2_distance,5,7,16,0,3,0,8,7,1,0.266,1.159,326,3,7,7,0,
+l2_distance_5,agentic_real_execution,l2_distance,5,7,16,0,7,0,8,N/A,N/A,0.009,1.256,326,3,7,7,0,
+l2_distance_8,egraph,l2_distance,8,7,16,0,7,0,8,8,1,0.287,1.256,326,3,7,7,0,
+l2_distance_8,agentic_real_execution,l2_distance,8,7,16,0,7,0,8,N/A,N/A,0.009,1.256,326,3,7,7,0,
+l2_distance_16,egraph,l2_distance,16,15,32,0,15,0,16,10,1,0.554,2.502,326,3,7,7,0,
+l2_distance_16,agentic_real_execution,l2_distance,16,15,32,0,15,0,16,N/A,N/A,0.011,2.502,325,3,7,7,0,
+l2_distance_32,egraph,l2_distance,32,31,64,0,31,0,32,12,1,5.188,5.001,324,3,7,7,0,
+l2_distance_32,agentic_real_execution,l2_distance,32,31,64,0,31,0,32,N/A,N/A,0.016,5.001,325,3,7,7,0,
+dot_product_3,egraph,dot_product,3,2,0,0,1,0,3,4,1,0.227,0.476,328,3,7,7,0,
+dot_product_3,agentic_real_execution,dot_product,3,2,0,0,0,0,3,N/A,N/A,0.008,0.478,328,3,7,7,0,
+dot_product_4,egraph,dot_product,4,3,0,0,3,0,4,5,1,0.238,0.628,327,3,7,7,0,
+dot_product_4,agentic_real_execution,dot_product,4,3,0,0,3,0,4,N/A,N/A,0.008,0.628,327,3,7,7,0,
+dot_product_5,egraph,dot_product,5,7,0,0,3,0,8,6,1,0.250,1.150,327,3,7,7,0,
+dot_product_5,agentic_real_execution,dot_product,5,7,0,0,7,0,8,N/A,N/A,0.009,1.246,327,3,7,7,0,
+dot_product_8,egraph,dot_product,8,7,0,0,7,0,8,7,1,0.246,1.246,327,3,7,7,0,
+dot_product_8,agentic_real_execution,dot_product,8,7,0,0,7,0,8,N/A,N/A,0.009,1.246,327,3,7,7,0,
+dot_product_16,egraph,dot_product,16,15,0,0,15,0,16,9,1,0.315,2.487,326,3,7,7,0,
+dot_product_16,agentic_real_execution,dot_product,16,15,0,0,15,0,16,N/A,N/A,0.010,2.487,326,3,7,7,0,
+dot_product_32,egraph,dot_product,32,31,0,0,31,0,32,11,1,1.048,4.964,326,3,7,7,0,
+dot_product_32,agentic_real_execution,dot_product,32,31,0,0,31,0,32,N/A,N/A,0.012,4.966,326,3,7,7,0,
+gx_kernel_3,egraph,gx_kernel,3,10,0,5,0,2,5,7,1,0.243,0.284,335,3,7,7,0,
+gx_kernel_3,agentic_real_execution,gx_kernel,3,6,1,0,0,0,0,N/A,N/A,0.009,0.115,359,3,7,7,0,
+gx_kernel_4,egraph,gx_kernel,4,6,0,2,0,2,3,6,1,0.372,0.286,329,3,7,7,0,
+gx_kernel_4,agentic_real_execution,gx_kernel,4,7,2,0,0,0,0,N/A,N/A,0.010,0.153,359,3,7,7,0,
+gx_kernel_5,egraph,gx_kernel,5,10,0,5,0,2,5,7,1,0.274,0.284,335,3,7,7,0,
+gx_kernel_5,agentic_real_execution,gx_kernel,5,6,1,0,0,0,0,N/A,N/A,0.009,0.115,359,3,7,7,0,
+gx_kernel_8,egraph,gx_kernel,8,7,0,2,0,2,3,6,1,0.851,0.427,307,3,7,7,0,
+gx_kernel_8,agentic_real_execution,gx_kernel,8,13,1,0,0,0,0,N/A,N/A,0.017,0.283,359,3,7,7,0,
+gx_kernel_16,egraph,gx_kernel,16,9,0,4,0,2,4,6,1,3.088,0.247,338,3,7,7,0,
+gx_kernel_16,agentic_real_execution,gx_kernel,16,6,1,0,0,0,0,N/A,N/A,0.027,0.115,359,3,7,7,0,
+gx_kernel_32,egraph,gx_kernel,32,9,0,4,0,2,4,6,1,7.654,0.249,337,3,7,7,0,
+gx_kernel_32,agentic_real_execution,gx_kernel,32,6,1,0,0,0,0,N/A,N/A,0.145,0.116,359,3,7,7,0,
+gy_kernel_3,egraph,gy_kernel,3,11,0,6,0,2,6,7,1,0.245,0.318,335,3,7,7,0,
+gy_kernel_3,agentic_real_execution,gy_kernel,3,6,1,0,0,0,0,N/A,N/A,0.008,0.115,359,3,7,7,0,
+gy_kernel_4,egraph,gy_kernel,4,11,0,3,0,3,5,6,1,0.381,0.516,328,3,7,7,0,
+gy_kernel_4,agentic_real_execution,gy_kernel,4,22,1,0,0,0,0,N/A,N/A,0.011,0.342,358,3,7,7,0,
+gy_kernel_5,egraph,gy_kernel,5,13,0,8,0,1,8,8,1,0.289,0.385,335,3,7,7,0,
+gy_kernel_5,agentic_real_execution,gy_kernel,5,8,0,0,0,0,0,N/A,N/A,0.010,0.134,359,3,7,7,0,
+gy_kernel_8,egraph,gy_kernel,8,10,0,6,0,1,6,6,1,0.478,0.289,338,3,7,7,0,
+gy_kernel_8,agentic_real_execution,gy_kernel,8,2,3,1,0,0,1,N/A,N/A,0.011,0.116,359,3,7,7,0,
+gy_kernel_16,egraph,gy_kernel,16,12,0,7,0,1,7,7,1,3.213,0.343,337,3,7,7,0,
+gy_kernel_16,agentic_real_execution,gy_kernel,16,6,1,0,0,0,0,N/A,N/A,0.024,0.115,359,3,7,7,0,
+gy_kernel_32,egraph,gy_kernel,32,12,0,7,0,1,7,7,1,8.219,0.348,336,3,7,7,0,
+gy_kernel_32,agentic_real_execution,gy_kernel,32,17,0,0,0,3,0,N/A,N/A,0.281,0.251,359,3,7,7,0,
+roberts_cross_3,egraph,roberts_cross,3,10,0,0,0,4,3,6,1,0.262,0.503,327,3,7,7,0,
+roberts_cross_3,agentic_real_execution,roberts_cross,3,1,4,0,0,0,2,N/A,N/A,0.009,0.322,327,3,7,7,0,
+roberts_cross_4,egraph,roberts_cross,4,11,0,0,0,6,2,5,1,0.334,0.383,327,3,7,7,0,
+roberts_cross_4,agentic_real_execution,roberts_cross,4,1,4,0,0,0,2,N/A,N/A,0.009,0.322,327,3,7,7,0,
+roberts_cross_5,egraph,roberts_cross,5,10,0,0,0,4,3,6,1,0.330,0.502,327,3,7,7,0,
+roberts_cross_5,agentic_real_execution,roberts_cross,5,1,4,0,0,0,2,N/A,N/A,0.009,0.322,327,3,7,7,0,
+roberts_cross_8,egraph,roberts_cross,8,9,0,0,0,4,2,5,1,0.674,0.362,327,3,7,7,0,
+roberts_cross_8,agentic_real_execution,roberts_cross,8,1,4,0,0,0,2,N/A,N/A,0.011,0.322,327,3,7,7,0,
+roberts_cross_16,egraph,roberts_cross,16,9,0,0,0,4,2,5,1,5.188,0.362,327,3,7,7,0,
+roberts_cross_16,agentic_real_execution,roberts_cross,16,9,0,0,0,4,2,N/A,N/A,0.041,0.362,327,3,7,7,0,
+roberts_cross_32,egraph,roberts_cross,32,9,0,0,0,4,2,5,1,13.173,0.363,327,3,7,7,0,
+roberts_cross_32,agentic_real_execution,roberts_cross,32,6,4,0,0,0,3,N/A,N/A,0.239,0.502,327,3,7,7,0,
+matrix_mul_3,egraph,matrix_mul,3,2,0,0,0,0,3,3,1,0.250,0.478,328,3,7,7,0,
+matrix_mul_3,agentic_real_execution,matrix_mul,3,2,0,0,0,0,3,N/A,N/A,0.008,0.478,328,3,7,7,0,
+matrix_mul_4,egraph,matrix_mul,4,3,0,0,3,0,4,5,1,0.326,0.628,327,3,7,7,0,
+matrix_mul_4,agentic_real_execution,matrix_mul,4,15,0,0,0,0,16,N/A,N/A,0.013,2.315,326,3,7,7,0,
+matrix_mul_5,egraph,matrix_mul,5,4,0,0,0,0,5,4,1,0.320,0.793,327,3,7,7,0,
+matrix_mul_5,agentic_real_execution,matrix_mul,5,4,0,0,0,0,5,N/A,N/A,0.010,0.795,327,3,7,7,0,
+matrix_mul_8,egraph,matrix_mul,8,7,0,0,7,0,8,7,1,6.320,1.247,326,3,7,7,0,
+matrix_mul_8,agentic_real_execution,matrix_mul,8,7,0,0,0,0,8,N/A,N/A,0.024,1.268,327,3,7,7,0,
+matrix_mul_16,egraph,matrix_mul,16,15,0,0,15,0,16,9,1,47.417,2.490,325,3,7,7,0,
+matrix_mul_16,agentic_real_execution,matrix_mul,16,15,0,0,0,0,16,N/A,N/A,0.235,2.563,326,3,7,7,0,
+matrix_mul_32,egraph,matrix_mul,32,31,0,0,19,0,32,9,1,370.684,4.692,325,3,7,7,0,
+matrix_mul_32,agentic_real_execution,matrix_mul,32,31,0,0,0,0,32,N/A,N/A,2.459,5.155,326,3,7,7,0,
+tree_50-50-5_poly,egraph,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,"compile_failed:egraph:iteration_1:Error: Unable to open file polynomial_trees/tree_50-50_5_1.txt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  Unable to open file | compile_failed:egraph:iteration_2:Error: Unable to open file polynomial_trees/tree_50-50_5_1.txt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  Unable to open file | compile_failed:egraph:iteration_3:Error: Unable to open file polynomial_trees/tree_50-50_5_1.txt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  Unable to open file"
+tree_50-50-5_poly,agentic_real_execution,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,no_expression_available:agentic_real_execution
+tree_50-50-10_poly,egraph,polynomials_coyote,1,31,0,0,1,0,32,10,6,0.746,4.523,165,3,7,7,0,
+tree_50-50-10_poly,agentic_real_execution,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,no_expression_available:agentic_real_execution
+tree_100-50-5_poly,egraph,polynomials_coyote,1,22,0,0,7,0,15,7,3,0.283,2.407,263,3,7,7,0,
+tree_100-50-5_poly,agentic_real_execution,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,no_expression_available:agentic_real_execution
+tree_100-50-10_poly,egraph,polynomials_coyote,1,2109,0,0,88,0,1628,23,10,44.117,236.857,0,3,7,7,0,
+tree_100-50-10_poly,agentic_real_execution,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,no_expression_available:agentic_real_execution
+tree_100-100-5_poly,egraph,polynomials_coyote,1,1,0,0,15,0,30,9,4,0.274,4.169,230,3,7,7,0,
+tree_100-100-5_poly,agentic_real_execution,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,no_expression_available:agentic_real_execution
+tree_100-100-10_poly,egraph,polynomials_coyote,1,1,0,0,511,0,1022,19,9,44.282,140.732,67,3,7,7,0,
+tree_100-100-10_poly,agentic_real_execution,polynomials_coyote,1,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,no_expression_available:agentic_real_execution

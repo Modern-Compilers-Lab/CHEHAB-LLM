@@ -1,0 +1,577 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+input_expr = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+
+try:
+    expr = parse_sexpr(input_expr)
+    print('Parse successful')
+    
+    validate_chehab(expr)
+    print('Validation successful')
+    
+    metrics = compute_metrics(expr)
+    print('Metrics:', metrics)
+    
+    proxy = weighted_proxy_cost(expr)
+    print('Weighted proxy cost:', proxy)
+    
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+input_expr = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+
+try:
+    expr = parse_sexpr(input_expr)
+    print('Parse successful')
+    
+    validate_chehab(expr)
+    print('Validation successful')
+    
+    metrics = compute_metrics(expr)
+    print('Metrics:', metrics)
+    
+    proxy = weighted_proxy_cost(expr)
+    print('Weighted proxy cost:', proxy)
+    
+    # Write to file for later use
+    with open('input_expr.txt', 'w') as f:
+        f.write(input_expr)
+        
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Parse successful
+Validation successful
+Metrics: Metrics(multiplicative_depth=1, rotation_count=0, expression_depth=7, total_operations=20, operation_counts={'Vec': 1, '+': 4, '*': 5, '-': 10})
+Weighted proxy cost: 1014
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Check if workspace root is set
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT')
+print(f'CHEHAB_WORKSPACE_ROOT: {workspace_root}')
+if not workspace_root:
+    os.environ['CHEHAB_WORKSPACE_ROOT'] = '/scratch/kb5253/chehab'
+    workspace_root = '/scratch/kb5253/chehab'
+    print('Set CHEHAB_WORKSPACE_ROOT to /scratch/kb5253/chehab')
+
+input_expr = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,  # infer from expression
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+print('Running baseline measurement...')
+result = run_veclang_expression_repeated(input_expr, config)
+
+if result.success:
+    print(f'Success: {result.mean_execution_time_ms:.3f} ms, noise_budget: {result.mean_remaining_noise_budget}')
+    print(f'Individual runs: {result.execution_time_ms_list}')
+    print(f'Noise budgets: {result.remaining_noise_budget_list}')
+else:
+    print(f'Error: {result.error}')
+    print(f'Error stage: {result.error_stage}')
+    print(f'Stderr: {result.build_stderr}')
+    print(f'Stdout: {result.build_stdout}')
+    
+# Save result for later
+import pickle
+with open('baseline_result.pkl', 'wb') as f:
+    pickle.dump(result, f)
+"
+Traceback (most recent call last):
+  File "<string>", line 30, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'execution_time_ms_list'
+CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+Running baseline measurement...
+Success: 973.756 ms, noise_budget: 326.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import pickle
+with open('baseline_result.pkl', 'rb') as f:
+    result = pickle.load(f)
+    
+print('Result attributes:', dir(result))
+print('Success:', result.success)
+print('Mean execution time:', result.mean_execution_time_ms, 'ms')
+print('Mean noise budget:', result.mean_remaining_noise_budget)
+print('Execution times:', getattr(result, 'execution_times_ms', None))
+print('Noise budgets:', getattr(result, 'remaining_noise_budgets', None))
+"
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'baseline_result.pkl'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT', '/scratch/kb5253/chehab')
+
+input_expr = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(input_expr, config)
+
+if result.success:
+    print(f'SUCCESS')
+    print(f'MEAN_EXECUTION_TIME_MS={result.mean_execution_time_ms}')
+    print(f'MEAN_REMAINING_NOISE_BUDGET={result.mean_remaining_noise_budget}')
+    print(f'EXECUTION_TIMES_MS={getattr(result, \"execution_times_ms\", [])}')
+    print(f'REMAINING_NOISE_BUDGETS={getattr(result, \"remaining_noise_budgets\", [])}')
+else:
+    print(f'ERROR')
+    print(f'ERROR_STAGE={result.error_stage}')
+    print(f'ERROR={result.error}')
+" 2>&1 | grep -E "SUCCESS|ERROR|MEAN|EXECUTION|REMAINING"
+SUCCESS
+MEAN_EXECUTION_TIME_MS=973.678
+MEAN_REMAINING_NOISE_BUDGET=326.0
+EXECUTION_TIMES_MS=[]
+REMAINING_NOISE_BUDGETS=[]
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+import json
+
+input_expr = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+
+# Candidate 1: More balanced addition tree (reduces depth)
+# Original: (((a+b)+(c+d))+e)
+# Optimized: ((a+b)+(c+(d+e)))
+candidate1 = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) )'
+
+# Candidate 2: Different grouping to potentially enable better vectorization
+candidate2 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+
+# Candidate 3: Right-associated (linear chain)
+candidate3 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) )'
+
+candidates = [
+    ('rebalanced_tree', candidate1),
+    ('linear_chain', candidate2),
+    ('right_associated', candidate3),
+]
+
+candidate_metrics = {}
+for name, expr in candidates:
+    try:
+        parsed = parse_sexpr(expr)
+        validate_chehab(parsed)
+        metrics = compute_metrics(parsed)
+        proxy = weighted_proxy_cost(parsed)
+        candidate_metrics[name] = {
+            'expr': expr, 
+            'multiplicative_depth': metrics.multiplicative_depth,
+            'expression_depth': metrics.expression_depth,
+            'total_operations': metrics.total_operations,
+            'weighted_proxy_cost': proxy
+        }
+        print(f'{name}: depth={metrics.multiplicative_depth}, expr_depth={metrics.expression_depth}, ops={metrics.total_operations}, proxy={proxy}')
+    except Exception as e:
+        print(f'{name} failed: {e}')
+
+print(json.dumps(candidate_metrics, indent=2))
+"
+rebalanced_tree: depth=1, expr_depth=7, ops=20, proxy=1014
+linear_chain: depth=1, expr_depth=8, ops=20, proxy=1014
+right_associated failed: Unclosed '(' at position 0
+{
+  "rebalanced_tree": {
+    "expr": "(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) )",
+    "multiplicative_depth": 1,
+    "expression_depth": 7,
+    "total_operations": 20,
+    "weighted_proxy_cost": 1014
+  },
+  "linear_chain": {
+    "expr": "(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )",
+    "multiplicative_depth": 1,
+    "expression_depth": 8,
+    "total_operations": 20,
+    "weighted_proxy_cost": 1014
+  }
+}
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Try vectorized approach - compute all subtractions first, then square, then sum
+# This might enable better vectorization in the FHE backend
+
+# All subtractions first
+sub_expr = '(Vec ( - c2_0 c1_0 ) ( - c2_1 c1_1 ) ( - c2_2 c1_2 ) ( - c2_3 c1_3 ) ( - c2_4 c1_4 ) )'
+
+# Then square each element (element-wise multiplication)
+square_expr = '(Vec ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) )'
+
+# Then sum - this is tricky as we need reduction
+# For now, let's try a vectorized version that's more explicit
+
+# For FHE, sometimes explicit vector operations help backend optimization
+candidate_vec = square_expr  # This is already vectorized squares
+
+# Now for actual optimization candidates:
+# The original has nested additions, let's try to use the fact that we can reorder
+
+# Candidate 4: Use associativity to create a more parallel tree
+# Group as: ((a+b)+(c+d)) + e
+
+candidate_parallel = '(Vec ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) )'
+
+candidates = [
+    ('parallel_tree', candidate_parallel),
+]
+
+for name, expr in candidates:
+    try:
+        parsed = parse_sexpr(expr)
+        validate_chehab(parsed)
+        metrics = compute_metrics(parsed)
+        proxy = weighted_proxy_cost(parsed)
+        print(f'{name}: depth={metrics.multiplicative_depth}, expr_depth={metrics.expression_depth}, ops={metrics.total_operations}, proxy={proxy}')
+    except Exception as e:
+        print(f'{name} failed validation: {e}')
+"
+parallel_tree: depth=1, expr_depth=7, ops=20, proxy=1014
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+baseline = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+
+# Test candidate 1 (rebalanced_tree)
+candidate1 = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) )'
+
+# Test candidate 2 (linear_chain)
+candidate2 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+
+contract = strict_contract()
+
+for i, cand in enumerate([candidate1, candidate2], 1):
+    try:
+        result = verify_equivalence(baseline, cand, contract=contract)
+        print(f'Candidate {i} verification: {result.status}')
+    except Exception as e:
+        print(f'Candidate {i} verification error: {e}')
+"
+Candidate 1 verification: proved
+Candidate 2 verification: proved
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT', '/scratch/kb5253/chehab')
+
+candidate1 = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate1, config)
+
+if result.success:
+    print(f'SUCCESS')
+    print(f'MEAN_EXECUTION_TIME_MS={result.mean_execution_time_ms}')
+    print(f'MEAN_REMAINING_NOISE_BUDGET={result.mean_remaining_noise_budget}')
+else:
+    print(f'ERROR')
+    print(f'ERROR_STAGE={result.error_stage}')
+    print(f'ERROR={result.error}')
+"
+SUCCESS
+MEAN_EXECUTION_TIME_MS=975.6373333333335
+MEAN_REMAINING_NOISE_BUDGET=326.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT', '/scratch/kb5253/chehab')
+
+candidate2 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate2, config)
+
+if result.success:
+    print(f'SUCCESS')
+    print(f'MEAN_EXECUTION_TIME_MS={result.mean_execution_time_ms}')
+    print(f'MEAN_REMAINING_NOISE_BUDGET={result.mean_remaining_noise_budget}')
+else:
+    print(f'ERROR')
+    print(f'ERROR_STAGE={result.error_stage}')
+    print(f'ERROR={result.error}')
+"
+VecLang vector_width inference failed: Unclosed '(' at position 0
+VecLang repeated run aborted | reason=Vector width inference failed: Unclosed '(' at position 0 stage=validation
+ERROR
+ERROR_STAGE=validation
+ERROR=Vector width inference failed: Unclosed '(' at position 0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+
+candidate2 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+
+try:
+    expr = parse_sexpr(candidate2)
+    print('Parse successful')
+    print('Parsed:', expr)
+except Exception as e:
+    print(f'Parse error: {e}')
+    print(f'Expression: {candidate2}')
+    print(f'Length: {len(candidate2)}')
+"
+Parse successful
+Parsed: Op(op='Vec', args=(Op(op='+', args=(Op(op='*', args=(Op(op='-', args=(Var(name='c2_0'), Var(name='c1_0'))), Op(op='-', args=(Var(name='c2_0'), Var(name='c1_0'))))), Op(op='+', args=(Op(op='*', args=(Op(op='-', args=(Var(name='c2_1'), Var(name='c1_1'))), Op(op='-', args=(Var(name='c2_1'), Var(name='c1_1'))))), Op(op='+', args=(Op(op='*', args=(Op(op='-', args=(Var(name='c2_2'), Var(name='c1_2'))), Op(op='-', args=(Var(name='c2_2'), Var(name='c1_2'))))), Op(op='+', args=(Op(op='*', args=(Op(op='-', args=(Var(name='c2_3'), Var(name='c1_3'))), Op(op='-', args=(Var(name='c2_3'), Var(name='c1_3'))))), Op(op='*', args=(Op(op='-', args=(Var(name='c2_4'), Var(name='c1_4'))), Op(op='-', args=(Var(name='c2_4'), Var(name='c1_4'))))))))))))),))
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Fix the parentheses issue in candidate2
+candidate2_fixed = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+
+try:
+    expr = parse_sexpr(candidate2_fixed)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    proxy = weighted_proxy_cost(expr)
+    print(f'candidate2_fixed: depth={metrics.multiplicative_depth}, expr_depth={metrics.expression_depth}, ops={metrics.total_operations}, proxy={proxy}')
+except Exception as e:
+    print(f'Error: {e}')
+"
+candidate2_fixed: depth=1, expr_depth=8, ops=20, proxy=1014
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT', '/scratch/kb5253/chehab')
+
+candidate2_fixed = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate2_fixed, config)
+
+if result.success:
+    print(f'SUCCESS')
+    print(f'MEAN_EXECUTION_TIME_MS={result.mean_execution_time_ms}')
+    print(f'MEAN_REMAINING_NOISE_BUDGET={result.mean_remaining_noise_budget}')
+else:
+    print(f'ERROR')
+    print(f'ERROR_STAGE={result.error_stage}')
+    print(f'ERROR={result.error}')
+" 2>&1 | grep -E "SUCCESS|ERROR|MEAN"
+ERROR
+ERROR_STAGE=validation
+ERROR=Vector width inference failed: Unexpected trailing tokens at position 221: [')']
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+# Let me manually construct a right-associated chain that's clearly correct
+# (a + (b + (c + (d + e))))
+
+expr = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+
+# Count parentheses
+open_parens = expr.count('(')
+close_parens = expr.count(')')
+print(f'Open: {open_parens}, Close: {close_parens}')
+print(f'Difference: {open_parens - close_parens}')
+
+# The structure should be:
+# (Vec 
+#   ( + 
+#     ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) )
+#     ( + 
+#       ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) )
+#       ( + 
+#         ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) )
+#         ( + 
+#           ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) )
+#           ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) )
+#         )
+#       )
+#     )
+#   )
+# )
+
+# That's 7 opens and 7 closes
+correct_expr = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+print(f'Correct expression length: {len(correct_expr)}')
+print(correct_expr)
+"
+Open: 20, Close: 20
+Difference: 0
+Correct expression length: 220
+(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT', '/scratch/kb5253/chehab')
+
+candidate_right_assoc = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( + ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate_right_assoc, config)
+
+if result.success:
+    print(f'SUCCESS')
+    print(f'MEAN_EXECUTION_TIME_MS={result.mean_execution_time_ms}')
+    print(f'MEAN_REMAINING_NOISE_BUDGET={result.mean_remaining_noise_budget}')
+else:
+    print(f'ERROR')
+    print(f'ERROR_STAGE={result.error_stage}')
+    print(f'ERROR={result.error}')
+" 2>&1
+SUCCESS
+MEAN_EXECUTION_TIME_MS=974.974
+MEAN_REMAINING_NOISE_BUDGET=326.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Try a balanced binary tree: ((a+b)+(c+d))+e
+# But more explicitly balanced: ((a+b) + (c+d)) + e
+
+candidate_balanced = '(Vec ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) )'
+
+try:
+    expr = parse_sexpr(candidate_balanced)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    proxy = weighted_proxy_cost(expr)
+    
+    baseline = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) ) )'
+    
+    # Verify equivalence
+    result = verify_equivalence(baseline, candidate_balanced, contract=strict_contract())
+    print(f'Verification: {result.status}')
+    
+    print(f'Balanced tree: depth={metrics.multiplicative_depth}, expr_depth={metrics.expression_depth}, ops={metrics.total_operations}, proxy={proxy}')
+    
+except Exception as e:
+    print(f'Validation error: {e}')
+"
+Verification: proved
+Balanced tree: depth=1, expr_depth=7, ops=20, proxy=1014
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+workspace_root = os.environ.get('CHEHAB_WORKSPACE_ROOT', '/scratch/kb5253/chehab')
+
+candidate_balanced = '(Vec ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(workspace_root),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate_balanced, config)
+
+if result.success:
+    print(f'SUCCESS')
+    print(f'MEAN_EXECUTION_TIME_MS={result.mean_execution_time_ms}')
+    print(f'MEAN_REMAINING_NOISE_BUDGET={result.mean_remaining_noise_budget}')
+else:
+    print(f'ERROR')
+    print(f'ERROR_STAGE={result.error_stage}')
+    print(f'ERROR={result.error}')
+" 2>&1 | grep -E "SUCCESS|ERROR|MEAN"
+SUCCESS
+MEAN_EXECUTION_TIME_MS=974.4233333333333
+MEAN_REMAINING_NOISE_BUDGET=326.0
+[0m

@@ -1,0 +1,87 @@
+{
+  "num_islands": 4,
+  "f_global_best": 80.332301,
+  "total_iterations": 6,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 46.770397,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.03700780005909402,
+      "R_t": 0.6523723635160992,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 79.935304,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.04119467261536077,
+      "R_t": 0.41986334343335163,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 80.332301,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 0.0,
+      "n_k": 0,
+      "f_best": 46.770397,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "dd31bb4f-4f0c-4e73-be43-8fd7ec7eca8f": 2,
+    "610b883d-48d0-45ce-8742-2ddaad7e4480": 2,
+    "475942e4-6991-4d45-b1a5-d2df2eeca1d2": 3
+  },
+  "recent_improvements": [
+    {
+      "island": 1,
+      "delta": 33.164907,
+      "description": "Full expression rewrite",
+      "reflection": "Score 46.77\u219279.94 (+33.16). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 422.0\u219298.0 (-324.0), runtime 303.3\u2192236.9 (-66.4), noise_budget 339\u2192358 (+19). Trade-offs: total_ops 87.0\u219299.0 (+12.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Multiplication-by-constant to addition chain Replaced all `(* X 2)` with `(+ X X)` and `(* X -2)` with `(- (+ X X))`. This eliminated all multiplications, reducing `mul_depth` from 1 to 0 and significantly decreasing `weighted_cost` (200 for ct*ct, 15 for ct*const, 1 for add). This is a major FHE optimization as it reduces parameter requirements and noise consumption. Next: The expression now consists solely of additions and subtractions. The next step should focus on common subexpression elimination and tree balancing to reduce `total_ops` and `expr_depth` where possible, without reintroducing multiplications.",
+      "parent_len": 1003,
+      "child_len": 985,
+      "child_fitness": 79.935304,
+      "iteration": 3,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -324.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -66.36499999999995,
+        "remaining_noise_budget": 19
+      }
+    },
+    {
+      "island": 2,
+      "delta": 33.561904,
+      "description": "Crossover mutation",
+      "reflection": "Score 46.77\u219280.33 (+33.56). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 422.0\u219298.0 (-324.0), runtime 303.3\u2192230.7 (-72.6), noise_budget 339\u2192359 (+20). Trade-offs: total_ops 87.0\u219299.0 (+12.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Multiplication-by-constant to repeated addition Replaced all `(* X C)` operations where `C` is a small integer constant with `(+ X X ...)` or `(- X X ...)` equivalents. This eliminates all multiplications, reducing `mul_depth` from 1 to 0 and significantly decreasing `weighted_cost` (200 for ct*ct vs 1 for addition). Next: The expression now has a mul_depth of 0, which is optimal. Focus on reducing `total_ops` and `expr_depth` through common subexpression elimination or algebraic simplification of the additions and subtractions.",
+      "parent_len": 1003,
+      "child_len": 985,
+      "child_fitness": 80.332301,
+      "iteration": 10,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -324.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 12.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -72.55499999999998,
+        "remaining_noise_budget": 20
+      }
+    }
+  ],
+  "meta_hints": []
+}

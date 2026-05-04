@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_3",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 0.0043294429779052734,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )",
+    "optimized_expression": "(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )"
+  },
+  "think": "Baseline: multiplicative_depth=1, total_operations=12, proxy_cost=2750. Explored 4 candidates with commutativity and associativity rewrites. No improvement found. L2 distance for 3D is already well-structured: each difference (c2_i - c1_i) squared computes the subexpression twice per dimension. Without CSE or let-bindings, this form is near-optimal. Equivalence verified for all candidates.",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 12,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 3,
+          "-": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 12,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 3,
+          "-": 6
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 143.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* o321 (- 1 c23)) (* c23 o231)) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ (* o312 (- 1 c13)) (* c13 o132))) (* c23 o123)))))",
+    "optimized_expression": "(Vec (+ (* (+ o213 (* (- 1 c13) (- (+ o321 (* c23 (- o231 o321))) o213))) (- 1 c12)) (* c12 (+ o123 (* (- 1 c23) (- (+ o312 (* c13 (- o132 o312))) o123))))))"
+  },
+  "think": "<think>Selected rewrites: transformed the two inner affine selectors to o321 + c23*(o231-o321) and o312 + c13*(o132-o312), then rewrote higher selectors as o213 + (1-c13)*(A-o213) and o123 + (1-c23)*(B-o123) to reduce ciphertext multiplications while preserving multiplicative depth. Strongest rejected alternative was rewriting the outer c12 selector as C + c12*(D-C), which duplicates a large subtree and increased structural cost. Final choice was based on measured HE runtime: 4214.87 ms -> 2813.64 ms with unchanged noise budget (263).</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "*": 10,
+          "-": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 10,
+        "total_operations": 19,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "*": 6,
+          "-": 7
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 1,
+        "total_operations": -2
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 4214.87,
+        "remaining_noise_budget": 263
+      },
+      "after": {
+        "execution_time_ms": 2813.64,
+        "remaining_noise_budget": 263
+      },
+      "delta": {
+        "execution_time_ms": -1401.23,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

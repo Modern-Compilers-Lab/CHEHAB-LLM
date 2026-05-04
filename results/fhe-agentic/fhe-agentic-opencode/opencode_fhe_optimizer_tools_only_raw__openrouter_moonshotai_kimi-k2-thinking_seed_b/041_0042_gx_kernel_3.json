@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gx_kernel_3",
+  "status": "ok",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) ) ) ( + ( - in_1_1 ) ( * in_0_1 -2 ) ) ( + in_2_1 ( + in_0_1 ( * in_1_1 2 ) ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( + in_0_2 ( - in_0_0 ) ) ( + ( * in_1_2 2 ) ( * in_1_0 -2 ) ) ) ) ( + ( - in_2_1 ) ( + ( - in_0_1 ) ( * in_1_1 -2 ) ) ) ( + in_1_1 ( * in_2_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ( + ( - in_1_1 ) ( * in_2_1 -2 ) ) )",
+    "optimized_expression": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (- (+ in_1_1 (* in_0_1 2))) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (- (+ in_2_1 (+ in_0_1 (* in_1_1 2)))) (+ in_1_1 (* in_2_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2))) (- (+ in_1_1 (* in_2_1 2))))"
+  },
+  "think": "",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 40,
+        "weighted_proxy_cost": 207
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 39,
+        "weighted_proxy_cost": 206
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": -1
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 361.5626666666667,
+        "remaining_noise_budget": 335
+      },
+      "after": {
+        "execution_time_ms": 361.695,
+        "remaining_noise_budget": 335
+      },
+      "delta": {
+        "execution_time_ms": 0.1323333333333,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 82.4,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))))",
+    "optimized_expression": "(VecAdd (Vec v2_0 v2_1 v2_2 v2_3) (Vec (+ 2 (* v1_0 5)) (+ 2 (* v1_1 5)) (+ 2 (* v1_2 5)) (+ 2 (* v1_3 5))))"
+  },
+  "think": "<think>Selected a partial SIMD rewrite that lifts the top-level per-lane addition into VecAdd while keeping lane-local affine terms unchanged; it is SMT-verified equivalent and reduced runtime from 73.0101 ms to 61.204 ms with unchanged noise budget. Rejected the fully vectorized constant/multiply forms because, despite lower symbolic op count, they were slower in actual HE execution (76.765 ms and 103.875 ms).</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 13,
+        "operation_counts": {
+          "*": 4,
+          "+": 8,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 11,
+        "operation_counts": {
+          "*": 4,
+          "+": 4,
+          "Vec": 2,
+          "VecAdd": 1
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": -2
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 73.0101,
+        "remaining_noise_budget": 359
+      },
+      "after": {
+        "execution_time_ms": 61.204,
+        "remaining_noise_budget": 359
+      },
+      "delta": {
+        "execution_time_ms": -11.8061,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

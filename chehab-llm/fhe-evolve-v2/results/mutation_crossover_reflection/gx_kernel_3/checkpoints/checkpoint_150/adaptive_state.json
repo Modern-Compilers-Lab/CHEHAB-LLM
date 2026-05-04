@@ -1,0 +1,627 @@
+{
+  "num_islands": 4,
+  "total_iterations": 142,
+  "islands": [
+    {
+      "g_t": 0.006171904260879322,
+      "R_t": 0.5246049411120268,
+      "V_t": 6.08476408578048,
+      "n_k": 8,
+      "iterations_since_improvement": 0,
+      "break_basin_remaining": 0,
+      "diagnosis_cooldown": 0,
+      "active_diagnosis": null,
+      "R_donor": 0.05634227891835248,
+      "n_donor": 1.92
+    },
+    {
+      "g_t": 0.011188289850591664,
+      "R_t": 0.6302893677594552,
+      "V_t": 6.08476408578048,
+      "n_k": 8,
+      "iterations_since_improvement": 0,
+      "break_basin_remaining": 0,
+      "diagnosis_cooldown": 0,
+      "active_diagnosis": null,
+      "R_donor": 0.0,
+      "n_donor": 0.0
+    },
+    {
+      "g_t": 0.046367906674092844,
+      "R_t": 0.9182042426527111,
+      "V_t": 7.070144322204599,
+      "n_k": 10,
+      "iterations_since_improvement": 0,
+      "break_basin_remaining": 0,
+      "diagnosis_cooldown": 0,
+      "active_diagnosis": null,
+      "R_donor": 0.11835352815311223,
+      "n_donor": 1.0
+    },
+    {
+      "g_t": 0.005801430448143253,
+      "R_t": 0.41352093307574295,
+      "V_t": 5.526917484544001,
+      "n_k": 7,
+      "iterations_since_improvement": 1,
+      "break_basin_remaining": 0,
+      "diagnosis_cooldown": 0,
+      "active_diagnosis": null,
+      "R_donor": 0.04608059619087475,
+      "n_donor": 1.0
+    }
+  ],
+  "offspring_count_per_island": [
+    {
+      "e0cc8cdc-a026-40cb-9aee-7af75db28563": 4,
+      "8814f17d-4b4d-4ecd-99aa-505b1b79d728": 1,
+      "1143fb1d-3408-4fbb-a01d-1de1ae7c3f03": 5
+    },
+    {
+      "8c9a5484-870b-40b1-aa1f-95c1d47ae6b8": 3,
+      "c779a3f7-9407-4d90-a51b-920d6b7afa6a": 3,
+      "acb876e8-c661-430b-aa30-4bcdf23cd51a": 2
+    },
+    {
+      "def08628-8be8-4e04-a4cc-2421910a3a9d": 3,
+      "35591a05-c448-4f41-9d33-a58c0b63cfe2": 3,
+      "edcbf0c2-f519-4c73-87be-78a918d11b93": 2,
+      "245e236e-3999-4575-b6e2-8debc88570cd": 1,
+      "b1acf4c7-07a1-411d-b797-83bd175703dd": 1,
+      "b443f9a3-282a-45f8-968c-7aa81434e154": 1
+    },
+    {
+      "6940822d-2c10-47a4-a11f-398182d68ec1": 3,
+      "6b9a9ef4-fa97-428c-b43f-e7eaab55a28d": 1,
+      "6d2bb381-da1e-432f-bd4f-c96f2595a8fb": 2,
+      "c3e2a1e4-d898-4d25-ae42-f48b1cfc519b": 2
+    }
+  ],
+  "recent_improvements": [
+    {
+      "island": 0,
+      "delta": 0.2512077294625312,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +25.12%. Improved: weighted_cost 207.0\u2192206.0 (-1.0), total_ops 40.0\u219239.0 (-1.0), runtime 346.2\u2192280.7 (-65.5). Expression shortened by 87 chars (simplification).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 380,
+      "iteration": 1,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -1.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -1.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -65.4973333333333,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 1.0685328185121905,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +106.85%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), runtime 346.2\u2192184.3 (-161.9), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "Constant Multiplication to Addition Chain Conversion The mutation replaced multiplications by constants (e.g., `(* X 2)`) with equivalent addition chains (e.g., `(+ X X)`). This significantly reduced the `mul_depth` from 1 to 0 and the `weighted_cost` by eliminating expensive ciphertext-constant multiplications (cost 15) and replacing them with cheaper additions (cost 1). Next: The child expression now consists solely of additions and subtractions. The next bottleneck to target is identifying opportunities for common subexpression elimination or algebraic simplification to reduce the total number of operations, particularly within the nested additions and subtractions.",
+      "llm_reflection_full": {
+        "transformation": "Constant Multiplication to Addition Chain Conversion",
+        "why_it_helped": "The mutation replaced multiplications by constants (e.g., `(* X 2)`) with equivalent addition chains (e.g., `(+ X X)`). This significantly reduced the `mul_depth` from 1 to 0 and the `weighted_cost` by eliminating expensive ciphertext-constant multiplications (cost 15) and replacing them with cheaper additions (cost 1).",
+        "next_opportunity": "The child expression now consists solely of additions and subtractions. The next bottleneck to target is identifying opportunities for common subexpression elimination or algebraic simplification to reduce the total number of operations, particularly within the nested additions and subtractions.",
+        "raw_response": "TRANSFORMATION: Constant Multiplication to Addition Chain Conversion\nWHY: The mutation replaced multiplications by constants (e.g., `(* X 2)`) with equivalent addition chains (e.g., `(+ X X)`). This significantly reduced the `mul_depth` from 1 to 0 and the `weighted_cost` by eliminating expensive ciphertext-constant multiplications (cost 15) and replacing them with cheaper additions (cost 1).\nNEXT: The child expression now consists solely of additions and subtractions. The next bottleneck to target is identifying opportunities for common subexpression elimination or algebraic simplification to reduce the total number of operations, particularly within the nested additions and subtractions."
+      },
+      "parent_len": 467,
+      "child_len": 465,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -161.8523333333333,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 0,
+      "delta": 0.09659356042840324,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +9.66%. Improved: runtime 346.2\u2192293.9 (-52.2). Expression shortened by 82 chars (simplification).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 385,
+      "iteration": 2,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -52.23966666666661,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.10723404255227886,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +10.72%. Improved: weighted_cost 207.0\u2192162.0 (-45.0), total_ops 40.0\u219237.0 (-3.0), runtime 346.2\u2192219.3 (-126.9). Expression shortened by 101 chars (simplification).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 366,
+      "iteration": 9,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -45.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -3.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -126.86866666666663,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 3,
+      "delta": 0.0784012298226103,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +7.84%. Trade-offs: weighted_cost 207.0\u2192210.0 (+3.0), total_ops 40.0\u219243.0 (+3.0), runtime 346.2\u2192389.0 (+42.8). Expression shortened by 71 chars (simplification).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 396,
+      "iteration": 7,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 3.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 3.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 42.84500000000003,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.3945117605103741,
+      "description": "Crossover mutation",
+      "reflection": "MOQD score gain: +39.45%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), runtime 346.2\u2192271.9 (-74.3), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 477,
+      "iteration": 11,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -74.2643333333333,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 3,
+      "delta": 0.2829031433668137,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +28.29%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), noise_budget 335\u2192358 (+23). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0), runtime 346.2\u2192351.1 (+4.9).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 465,
+      "iteration": 12,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 4.946666666666715,
+        "remaining_noise_budget": 23
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.22051792828597405,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +22.05%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), runtime 346.2\u2192264.5 (-81.7), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 465,
+      "iteration": 14,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -81.66433333333333,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.18263424187960622,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +18.26%. Improved: weighted_cost 45.0\u219241.0 (-4.0), total_ops 46.0\u219242.0 (-4.0). Trade-offs: runtime 184.3\u2192528.2 (+343.9).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 465,
+      "child_len": 449,
+      "iteration": 22,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -4.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -4.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 343.89633333333325,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 0.15360198730291583,
+      "description": "Crossover mutation",
+      "reflection": "MOQD score gain: +15.36%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219243.0 (-164.0), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219244.0 (+4.0), expr_depth 6.0\u21927.0 (+1.0), runtime 293.9\u2192364.4 (+70.5). Expression grew by 72 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 385,
+      "child_len": 457,
+      "iteration": 92,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -164.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 4.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 70.4636666666666,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 0,
+      "delta": 0.13243210910364295,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +13.24%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), runtime 346.2\u2192189.6 (-156.6), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 465,
+      "iteration": 93,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -156.56499999999997,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.1194802450874298,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +11.95%. Improved: weighted_cost 45.0\u219237.0 (-8.0), total_ops 46.0\u219239.0 (-7.0), runtime 264.5\u2192243.6 (-20.9).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 465,
+      "child_len": 444,
+      "iteration": 102,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -8.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -7.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -20.895666666666614,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.01896763234874216,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +1.90%. Trade-offs: mul_depth 0.0\u21921.0 (+1.0), weighted_cost 45.0\u2192213.0 (+168.0), runtime 264.5\u2192348.8 (+84.3), noise_budget 359\u2192335 (-24). Expression shortened by 60 chars (simplification).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 465,
+      "child_len": 405,
+      "iteration": 101,
+      "metric_deltas": {
+        "raw_mul_depth": 1.0,
+        "raw_weighted_cost": 168.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 84.28566666666666,
+        "remaining_noise_budget": -24
+      }
+    },
+    {
+      "island": 3,
+      "delta": 0.10251898499703183,
+      "description": "Crossover mutation",
+      "reflection": "MOQD score gain: +10.25%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 210.0\u219245.0 (-165.0), runtime 389.0\u2192244.5 (-144.5), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 43.0\u219246.0 (+3.0), expr_depth 6.0\u21927.0 (+1.0). Expression grew by 69 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 396,
+      "child_len": 465,
+      "iteration": 107,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -165.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 3.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -144.53666666666663,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 3,
+      "delta": 0.093490130197239,
+      "description": "Crossover mutation",
+      "reflection": "MOQD score gain: +9.35%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 210.0\u219243.0 (-167.0), runtime 389.0\u2192304.1 (-84.9), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 43.0\u219244.0 (+1.0), expr_depth 6.0\u21927.0 (+1.0). Expression grew by 61 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 396,
+      "child_len": 457,
+      "iteration": 107,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -167.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 1.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -84.90333333333336,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 3,
+      "delta": 0.02235366415728629,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +2.24%. Improved: total_ops 46.0\u219240.0 (-6.0), expr_depth 7.0\u21926.0 (-1.0), runtime 351.1\u2192338.5 (-12.6). Trade-offs: mul_depth 0.0\u21921.0 (+1.0), weighted_cost 45.0\u2192123.0 (+78.0), noise_budget 358\u2192335 (-23).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 465,
+      "child_len": 417,
+      "iteration": 108,
+      "metric_deltas": {
+        "raw_mul_depth": 1.0,
+        "raw_weighted_cost": 78.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -6.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": -12.599999999999966,
+        "remaining_noise_budget": -23
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.0831767976555967,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +8.32%. Improved: expr_depth 7.0\u21926.0 (-1.0). Trade-offs: runtime 264.5\u2192320.8 (+56.3).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 465,
+      "child_len": 465,
+      "iteration": 105,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 0.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": 56.29733333333337,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.07741398446160182,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +7.74%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 162.0\u219242.0 (-120.0), noise_budget 335\u2192358 (+23). Trade-offs: total_ops 37.0\u219243.0 (+6.0), runtime 219.3\u2192286.1 (+66.8). Expression grew by 87 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 366,
+      "child_len": 453,
+      "iteration": 121,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -120.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 66.79833333333335,
+        "remaining_noise_budget": 23
+      }
+    },
+    {
+      "island": 0,
+      "delta": 0.07204481071327319,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +7.20%. Improved: weighted_cost 43.0\u219241.0 (-2.0), total_ops 44.0\u219242.0 (-2.0), runtime 364.4\u2192324.0 (-40.3).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 457,
+      "child_len": 449,
+      "iteration": 127,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -2.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -2.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -40.349999999999966,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.06756350969903602,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +6.76%. Improved: weighted_cost 41.0\u219239.0 (-2.0), total_ops 42.0\u219240.0 (-2.0). Trade-offs: runtime 203.1\u2192515.2 (+312.1).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 449,
+      "child_len": 441,
+      "iteration": 137,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -2.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -2.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 312.0993333333332,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 0.06311881188111709,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +6.31%. Improved: weighted_cost 43.0\u219240.0 (-3.0), total_ops 44.0\u219241.0 (-3.0), expr_depth 7.0\u21926.0 (-1.0). Trade-offs: runtime 364.4\u2192454.3 (+89.9).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 457,
+      "child_len": 445,
+      "iteration": 129,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -3.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -3.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": 89.94800000000004,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 0,
+      "delta": 0.010741877447337556,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +1.07%. Trade-offs: mul_depth 0.0\u21921.0 (+1.0), weighted_cost 43.0\u2192211.0 (+168.0), runtime 364.4\u2192406.4 (+42.0), noise_budget 359\u2192335 (-24). Expression shortened by 60 chars (simplification).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 457,
+      "child_len": 397,
+      "iteration": 129,
+      "metric_deltas": {
+        "raw_mul_depth": 1.0,
+        "raw_weighted_cost": 168.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 0.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 42.01266666666669,
+        "remaining_noise_budget": -24
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.05795508088575681,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +5.80%. Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 207.0\u219245.0 (-162.0), noise_budget 335\u2192359 (+24). Trade-offs: total_ops 40.0\u219246.0 (+6.0), expr_depth 6.0\u21927.0 (+1.0), runtime 346.2\u2192422.5 (+76.3).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 467,
+      "child_len": 477,
+      "iteration": 138,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -162.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 6.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 76.33366666666672,
+        "remaining_noise_budget": 24
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.055819477434624086,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +5.58%. Improved: weighted_cost 42.0\u219238.0 (-4.0), total_ops 43.0\u219239.0 (-4.0), runtime 286.1\u2192280.0 (-6.1).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 453,
+      "child_len": 443,
+      "iteration": 142,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -4.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -4.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -6.109666666666726,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 2,
+      "delta": 0.052727784026947194,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +5.27%. Improved: weighted_cost 42.0\u219239.0 (-3.0), total_ops 43.0\u219240.0 (-3.0). Trade-offs: runtime 295.8\u2192670.6 (+374.9), noise_budget 359\u2192358 (-1).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 459,
+      "child_len": 441,
+      "iteration": 140,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -3.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -3.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 374.86433333333326,
+        "remaining_noise_budget": -1
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.05075464137834401,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +5.08%. Improved: weighted_cost 37.0\u219234.0 (-3.0), total_ops 39.0\u219235.0 (-4.0), expr_depth 7.0\u21926.0 (-1.0). Trade-offs: runtime 243.6\u2192330.2 (+86.6).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 444,
+      "child_len": 421,
+      "iteration": 149,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -3.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -4.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": 86.56033333333335,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 1,
+      "delta": 0.047413245201434334,
+      "description": "Full expression rewrite",
+      "reflection": "MOQD score gain: +4.74%. Trade-offs: weighted_cost 37.0\u219241.0 (+4.0), total_ops 39.0\u219242.0 (+3.0), runtime 243.6\u2192311.7 (+68.1).",
+      "llm_reflection": "",
+      "llm_reflection_full": null,
+      "parent_len": 444,
+      "child_len": 449,
+      "iteration": 150,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": 4.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 3.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": 68.07466666666664,
+        "remaining_noise_budget": 0
+      }
+    }
+  ]
+}

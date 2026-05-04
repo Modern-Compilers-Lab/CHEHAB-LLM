@@ -1,0 +1,55 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_50-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 97.2,
+  "expressions": {
+    "actual_expression": "(Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))",
+    "optimized_expression": "(Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))"
+  },
+  "think": "<think>Tested multiple equivalent rewrites (commutation, reassociation, and distribution). SMT verification confirmed equivalence for explored candidates. Multiplicative depth cannot go below 2 here because the polynomial contains degree-3 terms from multiplying (+ x9602 x9604) with (* x9613 x9615). Distributed alternatives increased total operations (7 to 9) without depth reduction, and top equal-cost reorderings were slower in actual HE execution (1308.35 ms and 1225.98 ms) than baseline (1196.99 ms), with identical remaining noise budget (296). Kept the baseline expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 2,
+          "+": 4
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 2,
+          "+": 4
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 1196.99,
+        "remaining_noise_budget": 296
+      },
+      "after": {
+        "execution_time_ms": 1196.99,
+        "remaining_noise_budget": 296
+      },
+      "delta": {
+        "execution_time_ms": 0.0,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

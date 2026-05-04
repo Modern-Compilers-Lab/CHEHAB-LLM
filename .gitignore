@@ -184,8 +184,7 @@ chehab-llm/fhe-evolve-v2/data/
 !/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c45/
 !/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/
 
-# results/ — ignore everything except comparaisons_v2
-/results/*
-!/results/comparaisons_v2/
-!/results/comparaisons_v2/**
+# results/ — ignore model weights only (too large for git)
+/results/grpo/sft_artifacts_cod/
+/results/grpo/*/artifacts/
 chehab-llm/fhe-evolve/

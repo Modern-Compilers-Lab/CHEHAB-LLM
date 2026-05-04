@@ -1,0 +1,254 @@
+{
+  "num_islands": 6,
+  "f_global_best": 82.862653,
+  "total_iterations": 96,
+  "islands": [
+    {
+      "g_t": 0.017430366422324726,
+      "R_t": 0.21131111361026997,
+      "V_t": 6.597982958918042,
+      "n_k": 9,
+      "f_best": 68.761358,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.036050647228456904,
+      "R_t": 0.3038964405509894,
+      "V_t": 7.070144322204599,
+      "n_k": 10,
+      "f_best": 79.470377,
+      "last_i_t": 0.5973555003671682
+    },
+    {
+      "g_t": 0.03990683707981843,
+      "R_t": 0.3333487420700677,
+      "V_t": 7.070144322204599,
+      "n_k": 10,
+      "f_best": 79.792439,
+      "last_i_t": 0.5892439582055268
+    },
+    {
+      "g_t": 0.02428256174476712,
+      "R_t": 0.3064833992510328,
+      "V_t": 7.070144322204599,
+      "n_k": 10,
+      "f_best": 78.617559,
+      "last_i_t": 0.6161456343639896
+    },
+    {
+      "g_t": 0.015728381889630782,
+      "R_t": 0.34005776718513764,
+      "V_t": 7.504532776428231,
+      "n_k": 11,
+      "f_best": 82.276097,
+      "last_i_t": 0.628021043938879
+    },
+    {
+      "g_t": 0.020300710683453405,
+      "R_t": 0.2781789694804088,
+      "V_t": 6.597982958918042,
+      "n_k": 9,
+      "f_best": 82.862653,
+      "last_i_t": 0.6075484513622651
+    }
+  ],
+  "offspring_count": {
+    "7a71900b-7589-4517-b2b6-8fe410199494": 9,
+    "c2b5a22a-910d-4e1d-940c-d67d9d287618": 6,
+    "c3b86f37-9386-40b5-9441-27fc654ebbe2": 5,
+    "cd5507b0-dde0-42a6-a9f6-d78dac1beb26": 9,
+    "d652ec44-b90c-4f72-b25d-57342edc1bd1": 5,
+    "b79598d0-4fab-4d8e-8f2b-9219aebd91e5": 8,
+    "d589148e-28f2-4066-b377-24c3bba2e3da": 1,
+    "e5d7a8f3-b03e-4119-b256-d6c3dddebf37": 4,
+    "2b0ec669-4982-4621-808f-1c636209a602": 4,
+    "e2bc9030-7bac-43ce-8cdb-8434a36a18b0": 2,
+    "26eeedfd-b78a-4dda-ad5f-3dfc247f61b9": 2,
+    "3f86d3c7-c352-4afe-b6e4-34cd864e17d9": 1,
+    "e37f1e26-3209-4482-bdc2-80f329db6f32": 1,
+    "c6ecda39-83c7-45ba-b5e5-21b0b68df3d3": 2
+  },
+  "recent_improvements": [
+    {
+      "island": 3,
+      "delta": 3.394270000000006,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.32\u219247.71 (+3.39). Improved: weighted_cost 2022.0\u21921975.0 (-47.0), total_ops 455.0\u2192409.0 (-46.0), runtime 355.5\u2192264.9 (-90.6). Expression shortened by 1055 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 5167,
+      "child_len": 4112,
+      "child_fitness": 47.714015,
+      "iteration": 8,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -47.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -46.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -90.58966666666663,
+        "remaining_noise_budget": 0
+      }
+    },
+    {
+      "island": 4,
+      "delta": 30.63564199999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 47.71\u219278.35 (+30.64). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 1975.0\u2192463.0 (-1512.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 409.0\u2192465.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0), runtime 264.9\u2192410.7 (+145.8). Expression grew by 728 chars (likely vectorization or factoring).",
+      "llm_reflection": "Multiplication to Addition (Scalar Multiplication to Repeated Addition) Replaced all `(* x 2)` operations with `(+ x x)`. This eliminates all multiplications by a constant, reducing the `mul_depth` from 1 to 0 and significantly decreasing the `weighted_cost` (from 15 per multiply-by-constant to 1 per addition). This is a major win for FHE as it reduces the multiplicative depth, which directly impacts FHE parameter selection and noise consumption. Next: The expression is now dominated by additions. Look for opportunities to apply common subexpression elimination or tree balancing for additions within the `Vec` elements to further reduce `total_ops` and potentially `expr_depth`.",
+      "parent_len": 4112,
+      "child_len": 4840,
+      "child_fitness": 78.349657,
+      "iteration": 29,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 145.76966666666664,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 5,
+      "delta": 30.728233000000003,
+      "description": "Full expression rewrite",
+      "reflection": "Score 47.71\u219278.44 (+30.73). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 1975.0\u2192463.0 (-1512.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 409.0\u2192465.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0), runtime 264.9\u2192327.2 (+62.3). Expression grew by 826 chars (likely vectorization or factoring).",
+      "llm_reflection": "Scalar Multiplication to Addition Conversion The transformation replaced all `(* X 2)` operations with `(+ X X)`. This is a critical FHE optimization because multiplication by a constant (weight 15) is significantly more expensive than addition (weight 1). By converting these multiplications to additions, the `mul_depth` was reduced from 1 to 0, which is a major improvement for FHE parameters and noise consumption, and the `weighted_cost` was drastically reduced. Next: The expression is now dominated by `VecAdd` and `Vec` operations containing many nested additions. Look for opportunities to apply common subexpression elimination or tree balancing within the `Vec` elements to reduce the `total_ops` and `expr_depth`.",
+      "parent_len": 4112,
+      "child_len": 4938,
+      "child_fitness": 78.442248,
+      "iteration": 38,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 62.26566666666662,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 5,
+      "delta": 35.14863799999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 47.71\u219282.86 (+35.15). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 1975.0\u2192463.0 (-1512.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 409.0\u2192465.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0), runtime 264.9\u2192305.1 (+40.2). Expression grew by 840 chars (likely vectorization or factoring).",
+      "llm_reflection": "",
+      "parent_len": 4112,
+      "child_len": 4952,
+      "child_fitness": 82.862653,
+      "iteration": 41,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 40.16933333333333,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 1,
+      "delta": 35.150632,
+      "description": "Crossover mutation",
+      "reflection": "Score 44.32\u219279.47 (+35.15). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 2022.0\u2192510.0 (-1512.0), runtime 355.5\u2192216.7 (-138.8), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 455.0\u2192511.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0). Expression shortened by 182 chars (simplification).",
+      "llm_reflection": "Multiplication by constant to repeated addition Replaced all `(* X 2)` operations with `(+ X X)`. This eliminates all expensive ciphertext-ciphertext multiplications (cost 200) and replaces them with cheaper ciphertext-ciphertext additions (cost 1). This significantly reduces the `weighted_cost` and, crucially, reduces the `mul_depth` from 1 to 0, which is a major improvement for FHE parameters and noise consumption. Next: Identify opportunities for common subexpression elimination, particularly for repeated additions like `(+ X X)` which could be represented as a single `(mul_const X 2)` if the constant multiplication cost was lower than two additions.",
+      "parent_len": 5167,
+      "child_len": 4985,
+      "child_fitness": 79.470377,
+      "iteration": 46,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -138.75866666666664,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 0,
+      "delta": 24.668089000000002,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.09\u219268.76 (+24.67). Improved: weighted_cost 2008.0\u2192303.0 (-1705.0), total_ops 455.0\u2192292.0 (-163.0), runtime 659.6\u2192238.9 (-420.7), noise_budget 338\u2192359 (+21). Expression shortened by 788 chars (simplification).",
+      "llm_reflection": "Distributive Factoring and Common Subexpression Elimination The transformation factored out common multiplications by constants (2 and -2) into a single `VecMul` operation, converting many expensive `(* x 2)` and `(* x -2)` operations into cheaper `VecMul` with a constant vector. This significantly reduced the `weighted_cost` by replacing many 15-cost multiplications with a single `VecMul` (cost 15 for the entire vector) and shifting the complexity to additions, which have a cost of 1. Next: Identify opportunities for further common subexpression elimination within the `VecAdd` arguments, particularly for repeated patterns like `(+ in_X_Y in_X_Z)` or `(- in_X_Y in_X_Z)`.",
+      "parent_len": 4255,
+      "child_len": 3467,
+      "child_fitness": 68.761358,
+      "iteration": 58,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -1705.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -163.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -420.70933333333323,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 2,
+      "delta": 35.472694000000004,
+      "description": "Full expression rewrite",
+      "reflection": "Score 44.32\u219279.79 (+35.47). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 2022.0\u2192510.0 (-1512.0), runtime 355.5\u2192240.2 (-115.2), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 455.0\u2192511.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0). Expression shortened by 182 chars (simplification).",
+      "llm_reflection": "Scalar multiplication to repeated addition (constant folding) Replaced all `(* X 2)` with `(+ X X)` and `(* X -2)` with `(- (+ X X))` to eliminate all multiplications, reducing `mul_depth` from 1 to 0 and significantly lowering `weighted_cost` (200 per multiplication vs 1 per addition). Next: The expression now has a mul_depth of 0, which is optimal. Focus on reducing the `total_ops` and `expr_depth` by identifying common subexpressions and applying algebraic simplifications like `(- X (- Y))` to `(+ X Y)`.",
+      "parent_len": 5167,
+      "child_len": 4985,
+      "child_fitness": 79.792439,
+      "iteration": 56,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": -115.25,
+        "remaining_noise_budget": 21
+      }
+    },
+    {
+      "island": 4,
+      "delta": 3.9264399999999995,
+      "description": "Crossover mutation",
+      "reflection": "Score 78.35\u219282.28 (+3.93). Improved: weighted_cost 463.0\u2192364.0 (-99.0), total_ops 465.0\u2192365.0 (-100.0), expr_depth 7.0\u21926.0 (-1.0). Trade-offs: runtime 410.7\u2192459.6 (+48.9), noise_budget 359\u2192358 (-1). Expression shortened by 439 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 4840,
+      "child_len": 4401,
+      "child_fitness": 82.276097,
+      "iteration": 69,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -99.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -100.0,
+        "raw_expression_depth": -1.0,
+        "execution_time_ms": 48.90633333333335,
+        "remaining_noise_budget": -1
+      }
+    },
+    {
+      "island": 3,
+      "delta": 30.903543999999997,
+      "description": "Crossover mutation",
+      "reflection": "Score 47.71\u219278.62 (+30.90). Improved: mul_depth 1.0\u21920.0 (-1.0), weighted_cost 1975.0\u2192463.0 (-1512.0), noise_budget 338\u2192359 (+21). Trade-offs: total_ops 409.0\u2192465.0 (+56.0), expr_depth 6.0\u21927.0 (+1.0), runtime 264.9\u2192288.5 (+23.6). Expression grew by 728 chars (likely vectorization or factoring).",
+      "llm_reflection": "Scalar multiplication to addition conversion (x * 2 -> x + x) This transformation eliminated all multiplications by a constant (cost 15), replacing them with additions (cost 1). This drastically reduced the weighted_cost from 1975 to 463 and, crucially, reduced the multiplicative depth from 1 to 0, which is highly beneficial for FHE parameters and noise consumption. Next: The expression now consists solely of additions and subtractions. The next bottleneck is the high number of total operations. Look for opportunities for common subexpression elimination or further algebraic simplification within the `Vec` elements.",
+      "parent_len": 4112,
+      "child_len": 4840,
+      "child_fitness": 78.617559,
+      "iteration": 71,
+      "metric_deltas": {
+        "raw_mul_depth": -1.0,
+        "raw_weighted_cost": -1512.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": 56.0,
+        "raw_expression_depth": 1.0,
+        "execution_time_ms": 23.623333333333335,
+        "remaining_noise_budget": 21
+      }
+    }
+  ],
+  "meta_hints": []
+}

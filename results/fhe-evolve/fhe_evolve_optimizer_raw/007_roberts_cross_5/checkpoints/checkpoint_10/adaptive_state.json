@@ -1,0 +1,88 @@
+{
+  "num_islands": 4,
+  "f_global_best": 74.93033,
+  "total_iterations": 7,
+  "islands": [
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 43.032646,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.92,
+      "n_k": 2,
+      "f_best": 43.032646,
+      "last_i_t": 0.6999400059994
+    },
+    {
+      "g_t": 0.03151755781894018,
+      "R_t": 0.6456983542004701,
+      "V_t": 2.7664,
+      "n_k": 3,
+      "f_best": 74.93033,
+      "last_i_t": 0.6910071293201805
+    },
+    {
+      "g_t": 0.0,
+      "R_t": 0.0,
+      "V_t": 1.0,
+      "n_k": 1,
+      "f_best": 43.032646,
+      "last_i_t": 0.6999400059994
+    }
+  ],
+  "offspring_count": {
+    "946e04bd-e7a9-403b-8247-6edbb45c3c02": 1,
+    "d8ed8bdf-5b47-4b12-af44-8af1ebc223dd": 2,
+    "726bb4e3-01ea-4b38-bd6d-498295c65360": 3,
+    "fa7ad4b8-c7ae-4023-b70d-c962ecfde32e": 1
+  },
+  "recent_improvements": [
+    {
+      "island": 2,
+      "delta": 2.314990999999999,
+      "description": "Full expression rewrite",
+      "reflection": "Score 43.03\u219245.35 (+2.31). Improved: weighted_cost 9960.0\u21929937.0 (-23.0), total_ops 210.0\u2192188.0 (-22.0), runtime 532.9\u2192401.1 (-131.8), noise_budget 326\u2192327 (+1). Expression shortened by 499 chars (simplification).",
+      "llm_reflection": "",
+      "parent_len": 2395,
+      "child_len": 1896,
+      "child_fitness": 45.347637,
+      "iteration": 5,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -23.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -22.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -131.81933333333325,
+        "remaining_noise_budget": 1
+      }
+    },
+    {
+      "island": 2,
+      "delta": 31.897683999999998,
+      "description": "Full expression rewrite",
+      "reflection": "Score 43.03\u219274.93 (+31.90). Improved: weighted_cost 9960.0\u2192537.0 (-9423.0), total_ops 210.0\u2192143.0 (-67.0), runtime 532.9\u2192289.0 (-243.9). Expression shortened by 663 chars (simplification).",
+      "llm_reflection": "Common Subexpression Elimination (CSE) and Vectorization The pattern `(* X X)` was replaced by `(VecMul X X)` where X is a `Vec` of common subexpressions. This significantly reduced the `weighted_cost` by eliminating redundant computations of `X` across multiple elements of the `Vec`, and by replacing many scalar multiplications with fewer vectorized multiplications. The `mul_depth` remained optimal at 1.0. Next: The expression still contains many `Vec` constructors with repeated subexpressions. Target further CSE or identify opportunities for `VecRot` to generate these `Vec`s more efficiently.",
+      "parent_len": 2395,
+      "child_len": 1732,
+      "child_fitness": 74.93033,
+      "iteration": 9,
+      "metric_deltas": {
+        "raw_mul_depth": 0.0,
+        "raw_weighted_cost": -9423.0,
+        "raw_rotation_count": 0.0,
+        "raw_total_ops": -67.0,
+        "raw_expression_depth": 0.0,
+        "execution_time_ms": -243.9226666666666,
+        "remaining_noise_budget": 0
+      }
+    }
+  ],
+  "meta_hints": []
+}
