@@ -4265,3 +4265,51 @@
 2026-05-04 03:11:42.332 | INFO | ForkProcess-4[pid=244526] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
 2026-05-04 03:11:56.912 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=695.25s completed=149/150
 2026-05-04 03:12:26.922 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=725.26s completed=149/150
+2026-05-04 03:12:56.923 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=755.26s completed=149/150
+2026-05-04 03:13:26.923 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=785.26s completed=149/150
+2026-05-04 03:13:38.295 | WARNING | ForkProcess-4[pid=244526] | MainThread | fhe_evolve.llm.openai:979 | Timeout on attempt 2/4. Retrying...
+2026-05-04 03:13:48.436 | INFO | ForkProcess-4[pid=244526] | asyncio_2 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-04 03:13:57.174 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=815.51s completed=149/150
+2026-05-04 03:14:27.184 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=845.52s completed=149/150
+2026-05-04 03:14:57.190 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2169 | Worker heartbeat | pending_total=1 pending_by_island={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 1} oldest_iteration=144 oldest_wait=875.53s completed=149/150
+2026-05-04 03:15:05.358 | INFO | ForkProcess-4[pid=244526] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=4e805f9d-29b7-401b-8cc7-008a6461033d code_chars=1814 timeout=300s max_retries=3
+2026-05-04 03:15:05.362 | INFO | ForkProcess-4[pid=244526] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=4e805f9d-29b7-401b-8cc7-008a6461033d attempt=1/4
+2026-05-04 03:15:05.401 | INFO | ForkProcess-4[pid=244526] | MainThread | fhe_evolve.evaluator:442 | Evaluated program 4e805f9d-29b7-401b-8cc7-008a6461033d in 0.04s: correctness=0.0000, error=semantic mismatch, error_category=semantic, raw_weighted_cost=1607.0000, raw_mul_depth=1.0000, raw_rotation_count=0.0000, raw_total_ops=31.0000, raw_expression_depth=10.0000
+2026-05-04 03:15:05.404 | INFO | ForkProcess-4[pid=244526] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=144 worker=ForkProcess-4(pid=244526) parent=d8154099-361a-4b18-841b-5ab09a51b941 parent_island=7 target_island=7 n_candidates=2 successes=2 total_time=851.31s
+2026-05-04 03:15:05.415 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2265 | Iteration rejected | iteration=144 worker=ForkProcess-4(pid=244526) target_island=7 assigned_island=7 parent=d8154099-361a-4b18-841b-5ab09a51b941 parent_island=7 child=b6307c27-7cca-41d8-bc12-f03d768f6d8b inspirations=0 prompt_chars=225009 response_chars=4286 llm_seed=None llm_time=169.25s eval_time=0.04s worker_time=851.31s queue_wait=32.45s reason=diagnostic_only expr_hash=bed6efffb4057afd1e67daa756ae8459ebb9ba0b68b7ca2a1d248982909d4c87
+2026-05-04 03:15:05.416 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2293 | Rejected child metrics: correctness=0.0000, error=semantic mismatch, error_category=semantic, raw_weighted_cost=3014.0000, raw_mul_depth=1.0000, raw_rotation_count=0.0000, raw_total_ops=59.0000, raw_expression_depth=17.0000
+2026-05-04 03:15:05.417 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2265 | Iteration rejected | iteration=144 worker=ForkProcess-4(pid=244526) target_island=7 assigned_island=7 parent=d8154099-361a-4b18-841b-5ab09a51b941 parent_island=7 child=4e805f9d-29b7-401b-8cc7-008a6461033d inspirations=0 prompt_chars=225009 response_chars=4085 llm_seed=None llm_time=851.18s eval_time=0.04s worker_time=851.31s queue_wait=32.45s reason=diagnostic_only expr_hash=6d2cb3f4633703fd607c800a66f3eca5a8ebb846a8ecbbfba1aaaa3b4f6f7104
+2026-05-04 03:15:05.418 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2293 | Rejected child metrics: correctness=0.0000, error=semantic mismatch, error_category=semantic, raw_weighted_cost=1607.0000, raw_mul_depth=1.0000, raw_rotation_count=0.0000, raw_total_ops=31.0000, raw_expression_depth=10.0000
+2026-05-04 03:15:05.419 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:2800 | ✅ Evolution completed - Maximum iterations reached
+2026-05-04 03:15:06.845 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.database:1563 | Saved database with 180 programs to /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16/checkpoints/checkpoint_150
+2026-05-04 03:15:06.862 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.controller:1021 | Saved best at checkpoint 150: correctness=1.0000, compiler_evaluated=1.0000, raw_weighted_cost=823040.0000, raw_mul_depth=1.0000, raw_rotation_count=0.0000, raw_total_ops=7937.0000, raw_expression_depth=7.0000, vectorization_ratio=0.0000, rotation_share=0.0000, operation_counts={'Vec': 1, '+': 3840, '*': 4096}, execution_time_ms=4828.1800, robust_execution_time_ms=4875.8700, runtime_cv=0.0535, reference_execution_time_ms=5599.7500, remaining_noise_budget=326.0000
+2026-05-04 03:15:06.863 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.controller:1025 | Saved checkpoint at iteration 150 to /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16/checkpoints/checkpoint_150
+2026-05-04 03:15:06.887 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.process_parallel:1903 | Stopped process pool
+2026-05-04 03:15:06.912 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.evolution_trace:804 | Evolution tracing complete. Total traces: 0
+2026-05-04 03:15:06.914 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.evolution_trace:805 | Improvement rate: 0.00%
+2026-05-04 03:15:06.915 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.controller:892 | Evolution tracer closed
+2026-05-04 03:15:06.916 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.controller:919 | Evolution complete. Best metrics: correctness=1.0000, compiler_evaluated=1.0000, raw_weighted_cost=823040.0000, raw_mul_depth=1.0000, raw_rotation_count=0.0000, raw_total_ops=7937.0000, raw_expression_depth=7.0000, vectorization_ratio=0.0000, rotation_share=0.0000, operation_counts={'Vec': 1, '+': 3840, '*': 4096}, execution_time_ms=4828.1800, robust_execution_time_ms=4875.8700, runtime_cv=0.0535, reference_execution_time_ms=5599.7500, remaining_noise_budget=326.0000
+2026-05-04 03:15:06.929 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.controller:1186 | Saved best program to /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16/best/best_program.vec
+2026-05-04 03:15:06.934 | INFO | MainProcess[pid=243562] | MainThread | fhe_evolve.controller:1267 | Saved evolution summary to /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16/evolution_summary.json
+2026-05-04 03:15:06.935 | INFO | MainProcess[pid=243562] | MainThread | __main__:186 | Evolution run finished | best_program_id=4266fc45-d389-46fe-ac70-158d2d9d89c3 output_dir=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16
+
+Evolution complete!
+Best expression metrics:
+  correctness: 1.0000
+  compiler_evaluated: 1.0000
+  raw_weighted_cost: 823040.0000
+  raw_mul_depth: 1.0000
+  raw_rotation_count: 0.0000
+  raw_total_ops: 7937.0000
+  raw_expression_depth: 7.0000
+  vectorization_ratio: 0.0000
+  rotation_share: 0.0000
+  operation_counts: {'Vec': 1, '+': 3840, '*': 4096}
+  execution_time_ms: 4828.1800
+  robust_execution_time_ms: 4875.8700
+  runtime_cv: 0.0535
+  reference_execution_time_ms: 5599.7500
+  remaining_noise_budget: 326.0000
+
+Latest checkpoint: /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16/checkpoints/checkpoint_150
+To resume: --checkpoint /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/matrix_mul_16/checkpoints/checkpoint_150
