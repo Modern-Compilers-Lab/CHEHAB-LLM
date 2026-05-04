@@ -123,6 +123,19 @@ EXPRESSION_VARIANTS: tuple[tuple[str, str], ...] = (
         "grpo_cod_constrained",
         "results/grpo/grpo_cod_constrained_expressions.json",
     ),
+    # fhe-evolve-v2 cell results, converted via
+    # scripts/convert_fhe_evolve_v2_to_lite.py from a v2 results dir
+    # (e.g. results/mutation_crossover_reflection/). The "_seedb" variant
+    # carries only the per-benchmark second seed, registered separately
+    # because the lite-1.0 schema dedupes per benchmark_name.
+    (
+        "fhe_evolve_v2_mcr",
+        "results/fhe-evolve-v2/mcr_expressions.json",
+    ),
+    (
+        "fhe_evolve_v2_mcr_seedb",
+        "results/fhe-evolve-v2/mcr_seedb_expressions.json",
+    ),
 )
 
 EXPRESSION_VARIANT_NAMES: tuple[str, ...] = tuple(name for name, _ in EXPRESSION_VARIANTS)
@@ -210,6 +223,26 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Path to GRPO cod-constrained results JSON (lite-1.0 schema). "
             "Same converter as the nocod variant."
+        ),
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-mcr-json", type=Path,
+        default=repo_root / "results" / "fhe-evolve-v2"
+        / "mcr_expressions.json",
+        help=(
+            "Path to fhe-evolve-v2 mutation_crossover_reflection results "
+            "JSON (lite-1.0 schema, primary slot). Produced by "
+            "scripts/convert_fhe_evolve_v2_to_lite.py from a v2 results dir."
+        ),
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-mcr-seedb-json", type=Path,
+        default=repo_root / "results" / "fhe-evolve-v2"
+        / "mcr_seedb_expressions.json",
+        help=(
+            "Path to fhe-evolve-v2 mutation_crossover_reflection seed_b "
+            "JSON. Sparse variant — only entries for benchmarks that ran "
+            "BOTH seed_a and seed_b."
         ),
     )
 
@@ -919,12 +952,14 @@ def main() -> int:
     # Load pre-computed expressions from all configured result JSONs.
     # Each variant name gets its own dict {benchmark_name -> expression}.
     variant_json_attr: dict[str, str] = {
-        "agentic_real_execution":     "agentic_real_execution_json",
-        "agentic_without_execution":  "agentic_without_execution_json",
-        "fhe_evolve_raw":             "fhe_evolve_raw_json",
+        "agentic_real_execution":      "agentic_real_execution_json",
+        "agentic_without_execution":   "agentic_without_execution_json",
+        "fhe_evolve_raw":              "fhe_evolve_raw_json",
         "fhe_evolve_raw_long_timeout": "fhe_evolve_raw_long_timeout_json",
-        "grpo_nocod_constrained":     "grpo_nocod_constrained_json",
-        "grpo_cod_constrained":       "grpo_cod_constrained_json",
+        "grpo_nocod_constrained":      "grpo_nocod_constrained_json",
+        "grpo_cod_constrained":        "grpo_cod_constrained_json",
+        "fhe_evolve_v2_mcr":           "fhe_evolve_v2_mcr_json",
+        "fhe_evolve_v2_mcr_seedb":     "fhe_evolve_v2_mcr_seedb_json",
     }
     expression_sources: dict[str, dict[str, str]] = {}
     for variant_name, attr in variant_json_attr.items():
