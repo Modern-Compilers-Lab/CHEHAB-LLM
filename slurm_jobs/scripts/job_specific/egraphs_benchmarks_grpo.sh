@@ -147,8 +147,8 @@ setup_cache_environment() {
     done
 
     export XDG_CACHE_HOME="/scratch/$USER/cache"
-    export HF_HOME="$XDG_CACHE_HOME/hf"
-    export HF_DATASETS_CACHE="$XDG_CACHE_HOME/hf"
+    export HF_HOME="${HF_HOME:-$XDG_CACHE_HOME/hf}"
+    export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$XDG_CACHE_HOME/hf}"
     export TORCH_HOME="$XDG_CACHE_HOME/torch"
     export TORCH_COMPILE_CACHE_DIR="$XDG_CACHE_HOME/torch_compile"
     export TORCHDYNAMO_CACHE_DIR="$XDG_CACHE_HOME/torch_compile"
