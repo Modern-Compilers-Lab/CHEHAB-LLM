@@ -29,8 +29,9 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 # --- Defaults (overridable via configs/run_fhe_evolve_v2_execute_outputs.conf)
 : ${V2_RESULTS_DIR:="$REPO_ROOT/chehab-llm/fhe-evolve-v2/results/mutation_crossover_reflection"}
 : ${V2_VARIANT:="fhe_evolve_v2_mcr"}
-: ${V2_CONVERTED_PRIMARY_JSON:="$REPO_ROOT/results/fhe-evolve-v2/mcr_expressions.json"}
-: ${V2_CONVERTED_SEEDB_JSON:="$REPO_ROOT/results/fhe-evolve-v2/mcr_seedb_expressions.json"}
+: ${V2_CONVERTED_PRIMARY_JSON:="$REPO_ROOT/chehab-llm/fhe-evolve-v2/mcr_expressions.json"}
+: ${V2_CONVERTED_SEEDB_JSON:="$REPO_ROOT/chehab-llm/fhe-evolve-v2/mcr_seedb_expressions.json"}
+: ${SKIP_CONVERT:=0}
 : ${VARIANTS:="$V2_VARIANT"}
 : ${ITERATIONS:=3}
 : ${HE_WARMUP:=3}
@@ -90,30 +91,40 @@ main() {
     fi
 
     # --- Phase 2: convert v2 cells to lite-1.0 JSONs -----------------------
-    local converter="$REPO_ROOT/scripts/convert_fhe_evolve_v2_to_lite.py"
-    verify_file "$converter" "Converter script" || return 1
-    if [[ ! -d "$V2_RESULTS_DIR" ]]; then
-        log_error "V2_RESULTS_DIR not found: $V2_RESULTS_DIR"
-        return 1
-    fi
-
-    log_separator "="
-    log_info "Converting v2 cells to lite-1.0 schema..."
-    log_info "  input dir: $V2_RESULTS_DIR"
-    log_info "  primary:   $V2_CONVERTED_PRIMARY_JSON"
-    log_info "  seed_b:    $V2_CONVERTED_SEEDB_JSON"
-    log_separator "="
-
-    local convert_cmd=(python3 "$converter"
-        --results-dir "$V2_RESULTS_DIR"
-        --out-primary "$V2_CONVERTED_PRIMARY_JSON"
-        --out-seedb   "$V2_CONVERTED_SEEDB_JSON")
-
-    if log_duration "convert_fhe_evolve_v2_to_lite" "${convert_cmd[@]}"; then
-        log_info "Converter succeeded"
+    if [[ "${SKIP_CONVERT}" == "1" ]]; then
+        log_info "SKIP_CONVERT=1 — using pre-built JSONs"
+        if [[ ! -f "$V2_CONVERTED_PRIMARY_JSON" ]]; then
+            log_error "Pre-built primary JSON not found: $V2_CONVERTED_PRIMARY_JSON"
+            return 1
+        fi
+        log_info "  primary: $V2_CONVERTED_PRIMARY_JSON (pre-built)"
+        [[ -f "$V2_CONVERTED_SEEDB_JSON" ]] && log_info "  seed_b:  $V2_CONVERTED_SEEDB_JSON (pre-built)"
     else
-        log_error "Converter failed"
-        return 1
+        local converter="$REPO_ROOT/scripts/convert_fhe_evolve_v2_to_lite.py"
+        verify_file "$converter" "Converter script" || return 1
+        if [[ ! -d "$V2_RESULTS_DIR" ]]; then
+            log_error "V2_RESULTS_DIR not found: $V2_RESULTS_DIR"
+            return 1
+        fi
+
+        log_separator "="
+        log_info "Converting v2 cells to lite-1.0 schema..."
+        log_info "  input dir: $V2_RESULTS_DIR"
+        log_info "  primary:   $V2_CONVERTED_PRIMARY_JSON"
+        log_info "  seed_b:    $V2_CONVERTED_SEEDB_JSON"
+        log_separator "="
+
+        local convert_cmd=(python3 "$converter"
+            --results-dir "$V2_RESULTS_DIR"
+            --out-primary "$V2_CONVERTED_PRIMARY_JSON"
+            --out-seedb   "$V2_CONVERTED_SEEDB_JSON")
+
+        if log_duration "convert_fhe_evolve_v2_to_lite" "${convert_cmd[@]}"; then
+            log_info "Converter succeeded"
+        else
+            log_error "Converter failed"
+            return 1
+        fi
     fi
 
     # --- Phase 3: run the shared evaluation pipeline -----------------------
