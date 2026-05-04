@@ -3,6 +3,12 @@
 # Phase 4 full-suite run uses.
 adaptive:
   reflection_enabled: true
+  # Match the c4/c5/c45/c6 ablation overlays. The default 0.5 in
+  # default_config.yaml essentially never fires, leaving every
+  # post-improvement reflection narrative on the floor. 0.05 fires
+  # on most archive insertions, which is what the curator + describer
+  # + reflection chain needs to accumulate evidence within a run.
+  reflection_min_delta: 0.05
   stagnation_diagnosis_enabled: true
   guidance_enabled: true
 skill_memory:

@@ -144,24 +144,6 @@ yarn-error.log*
 /chehab-llm/sft-grpo/training/grpo/outputs_constrained_cod_v2_structural/
 /chehab-llm/sft-grpo/training/grpo/artifacts_constrained_cod_v2_structural/
 
-#summaries of benchmarks
-results/summaries/
-
-# Local GRPO results layout (post-reorganization Apr 2026).
-# Per-variant dirs under results/grpo/<variant>/ track opt_loop_multi.{json,log},
-# he_exec/*.csv and PNGs, and the README/REPORT. The LoRA adapter weights
-# (artifacts/adapter_model.safetensors, checkpoints/*) are large and are kept
-# out of the repo — reproducible from SLURM configs.
-/results/grpo/*/artifacts/
-/results/grpo/_archive/
-
-
-
-# Stub aggregated-benchmark JSONs — created locally so the web UI dropdowns
-# populate before any real pipeline has run. Overwritten with real data on
-# the first scripts/run_*_fhe_benchmarks.py execution.
-results/stub_*
-/results/fhe_evolve_live/
 
 #.tmp files to updates xlsx 
 .tmp_*
@@ -169,8 +151,6 @@ results/stub_*
 #baghdadi
 baghdadi/
 chehab-llm/fhe-evolve-v2/data/
-results/fhe_evolve_live/
-results/fhe_evolve_optimizer_raw/
 
 # Local TeX drafts
 /chehab-llm/agentic-approach/chapter-fhe-agentic.tex
@@ -204,11 +184,8 @@ results/fhe_evolve_optimizer_raw/
 !/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c45/
 !/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/
 
-# Within the kept subtrees, drop the bulky per-cell artifacts. Checkpoints,
-# raw LLM call logs, and per-iteration trace files balloon to 500MB+ and
-# don't carry analysis value beyond what evolution_summary.json captures.
-chehab-llm/fhe-evolve-v2/results/**/checkpoints/
-chehab-llm/fhe-evolve-v2/results/**/logs/
-chehab-llm/fhe-evolve-v2/results/**/evolution_trace.jsonl
-results/
-chehab-llm/sft-grpo/training/
+# results/ — ignore everything except comparaisons_v2
+/results/*
+!/results/comparaisons_v2/
+!/results/comparaisons_v2/**
+chehab-llm/fhe-evolve/
