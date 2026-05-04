@@ -1,3 +1,0 @@
-Saved the exact schema-compliant result to gx_kernel_32_result.json.
-
-The verified rewrite replaces the scalar Sobel-Gx tree with an explicit packed-neighbor vector form using 8 Vec nodes, 6 VecAdd nodes, and 1 VecMinus node. Strict-contract equivalence was proved symbolically. Symbolic metrics improved from multiplicative_depth=1, expression_depth=6, total_operations=8711, operation_counts={Vec:1, +:4804, *:1984, -:1922} to multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecMinus:1, VecAdd:6, Vec:8}. Execution metrics remain null because CHEHAB_WORKSPACE_ROOT was not set.
