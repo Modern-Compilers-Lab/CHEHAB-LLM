@@ -422,7 +422,11 @@ evolution_trace:
 # any agent whose role-specific override is empty.
 skill_memory:
   enabled: false
-  skills_dir: "fhe_memory/skills"
+  # Absolute path: the runner ``cd``s into the cell's output directory
+  # before invoking python, so a relative ``fhe_memory/skills`` would
+  # resolve to ``<results_dir>/<config>/<benchmark>/fhe_memory/skills``
+  # which doesn't exist. Pin to the project root.
+  skills_dir: "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_memory/skills"
   # Legacy fallback model. Used only by agents whose role-specific
   # override below is left empty.
   model: "google/gemini-2.5-flash"

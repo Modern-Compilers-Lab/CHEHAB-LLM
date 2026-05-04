@@ -1,0 +1,17 @@
+# C3HVFIX — c3 baseline with hypervolume_ref_auto disabled.
+# Used to recover the tree_100-50-10_poly cell whose seed evaluator
+# returns raw_mul_depth=None / raw_weighted_cost=None, which makes the
+# auto-scaled HV ref derivation crash. Forcing the static fallback
+# [20, 100000] lets the run proceed.
+#
+# Identical to c3_bare_reflection.yaml otherwise; results land under
+# results/.../c3hvfix/<benchmark>/ so they're easy to merge with c3
+# in analysis.
+adaptive:
+  reflection_enabled: true
+  stagnation_diagnosis_enabled: false
+  guidance_enabled: false
+skill_memory:
+  enabled: false
+database:
+  hypervolume_ref_auto: false

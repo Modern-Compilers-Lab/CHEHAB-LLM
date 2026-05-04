@@ -7,6 +7,11 @@
 # this ablation isolates the per-island stagnation contribution.
 adaptive:
   reflection_enabled: true
+  # Lower the post-improvement reflection threshold from the default 0.5.
+  # Empirics: 0.5 saw 2 fires across the entire pre-fix matrix; 0.2 still
+  # didn't fire on benchmarks like hamming_dist_4 (top MOQD delta = 0.18).
+  # 0.05 fires on essentially any non-trivial archive insertion.
+  reflection_min_delta: 0.05
   stagnation_diagnosis_enabled: true
   guidance_enabled: false
 skill_memory:

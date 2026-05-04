@@ -73,6 +73,41 @@ def _benchmark_skill(
     return loader.get(benchmark_name)
 
 
+def _benchmark_match(
+    skill_benchmarks: List[str], benchmark_name: str,
+) -> bool:
+    """Decide whether a skill should be considered for the current benchmark.
+
+    The ``benchmarks`` field on a pattern / failure-mode skill is
+    interpreted as a *prefer-list*, not a strict include-list:
+      * Empty list  → skill is generic, always considered.
+      * Exact match → considered.
+      * Family match (same prefix before the size suffix, e.g. a
+        skill tagged for ``matrix_mul_4`` is considered when the
+        current benchmark is ``matrix_mul_16``) → considered. The
+        gate's metadata listing exposes the benchmarks list, so the
+        gate still has the option to drop a family-matched skill if
+        it judges it irrelevant — the LOADER no longer pre-filters
+        on exact match.
+      * No overlap of any kind → dropped.
+
+    The original strict-equality filter caused manually-curated
+    cross-family patterns (e.g. matrix_mul_3..8 → matrix_mul_16) to
+    be silently dropped at the loader, even when the gate had
+    explicitly asked for patterns. Family matching keeps the loader
+    permissive without making it generic.
+    """
+    if not skill_benchmarks:
+        return True
+    if benchmark_name in skill_benchmarks:
+        return True
+    bench_family = benchmark_name.rsplit("_", 1)[0]
+    for sb in skill_benchmarks:
+        if sb.rsplit("_", 1)[0] == bench_family:
+            return True
+    return False
+
+
 def _top_pattern_skills(
     loader: SkillLoader,
     benchmark_name: str,
@@ -80,13 +115,13 @@ def _top_pattern_skills(
 ) -> List[SkillMetadata]:
     """Return up to ``n`` pattern skills, ranked by best execution time.
 
-    Patterns whose ``benchmarks`` list is non-empty AND does not
-    include the current benchmark are filtered out. Patterns with no
-    cached time sort to the end.
+    Filtering uses :func:`_benchmark_match` (prefer-list semantics with
+    family fallback) so cross-size patterns still surface. Patterns
+    with no cached time sort to the end.
     """
     candidates: List[SkillMetadata] = []
     for m in loader.list_by_type(SkillType.PATTERN):
-        if m.benchmarks and benchmark_name not in m.benchmarks:
+        if not _benchmark_match(m.benchmarks or [], benchmark_name):
             continue
         candidates.append(m)
     candidates.sort(
@@ -105,7 +140,7 @@ def _failure_modes(
     """Return failure-mode skills relevant to the current benchmark."""
     out: List[SkillMetadata] = []
     for m in loader.list_by_type(SkillType.FAILURE_MODE):
-        if m.benchmarks and benchmark_name not in m.benchmarks:
+        if not _benchmark_match(m.benchmarks or [], benchmark_name):
             continue
         out.append(m)
     return out
@@ -120,6 +155,11 @@ def _render_block(
     """Assemble the markdown context block from current loader state."""
     selected_types = set(filter_types(decision))
     sections: List[str] = ["## Memory Context"]
+    # Per-section tally for the post-render observability log. Tracks
+    # which categories actually contributed content so a downstream
+    # reader can tell at a glance whether the memory pipeline injected
+    # the matrix_mul benchmark skill, the matrix_mul pattern, etc.
+    rendered_summary: List[str] = []
 
     # ----- High-priority custom skills (always shown when present) ---
     high = _custom_by_priority(loader, SkillPriority.HIGH)
@@ -128,6 +168,7 @@ def _render_block(
         for m in high:
             body = loader.load_body(m.name)
             sections.append(f"#### {m.name}\n{body.strip()}\n")
+        rendered_summary.append(f"engineer_guidance:{len(high)}")
 
     # ----- Benchmark block ------------------------------------------
     if SkillType.BENCHMARK in selected_types:
@@ -135,6 +176,9 @@ def _render_block(
         if bench is not None:
             body = loader.load_body(bench.name)
             sections.append(f"### Benchmark: {benchmark_name}\n{body.strip()}\n")
+            rendered_summary.append(f"benchmark:{bench.name}")
+        else:
+            rendered_summary.append(f"benchmark:none(asked_for={benchmark_name})")
 
     # ----- Top-N pattern bodies -------------------------------------
     if SkillType.PATTERN in selected_types:
@@ -153,6 +197,11 @@ def _render_block(
                 sections.append(
                     f"#### Pattern: {m.name}{tag}\n{body.strip()}\n"
                 )
+            rendered_summary.append(
+                f"patterns:{','.join(m.name for m in top)}"
+            )
+        else:
+            rendered_summary.append("patterns:none")
 
     # ----- Known dead-ends (one-liners) -----------------------------
     if SkillType.FAILURE_MODE in selected_types:
@@ -163,6 +212,11 @@ def _render_block(
                 desc = (m.description or "(no description)").strip()
                 sections.append(f"- **{m.name}**: {desc}")
             sections.append("")  # trailing newline
+            rendered_summary.append(
+                f"failure_modes:{','.join(m.name for m in fails)}"
+            )
+        else:
+            rendered_summary.append("failure_modes:none")
 
     # ----- Normal/low-priority custom skills -------------------------
     if SkillType.CUSTOM in selected_types:
@@ -175,12 +229,23 @@ def _render_block(
             for m in rest:
                 body = loader.load_body(m.name)
                 sections.append(f"#### {m.name}\n{body.strip()}\n")
+            rendered_summary.append(f"engineer_notes:{len(rest)}")
 
     rendered = "\n".join(sections).rstrip() + "\n"
     # If only the header survived (every section was empty), return ""
     # so the caller's ``guidance_section`` stays clean.
     if rendered.strip() == "## Memory Context":
+        logger.info(
+            "context_provider: render produced no content | benchmark=%s "
+            "selected_types=%s",
+            benchmark_name,
+            sorted(t.value for t in selected_types),
+        )
         return ""
+    logger.info(
+        "context_provider: rendered | benchmark=%s sections=[%s] block_chars=%d",
+        benchmark_name, " ".join(rendered_summary) or "(none)", len(rendered),
+    )
     return rendered
 
 
@@ -202,9 +267,19 @@ async def build_context_async(
     if not cfg.enabled:
         return ""
     if not Path(cfg.skills_dir).exists():
+        logger.warning(
+            "context_provider: skills_dir does not exist | path=%s; returning empty",
+            cfg.skills_dir,
+        )
         return ""
 
     metadata_listing = loader.metadata_listing()
+    logger.info(
+        "context_provider: gate_call | benchmark=%s iteration=%d stagnation=%d "
+        "skills_in_store=%d",
+        benchmark_name, iteration, stagnation_count,
+        metadata_listing.count("\n") + (1 if metadata_listing else 0),
+    )
     decision = await decide_context_async(
         cfg,
         benchmark_name=benchmark_name,
@@ -213,11 +288,17 @@ async def build_context_async(
         stagnation_count=stagnation_count,
         metadata_listing=metadata_listing,
     )
+    # Always emit a fallback log of the decision — the gate itself
+    # logs at INFO too, but pydantic-ai's threading + logfire
+    # interception can swallow that record on some setups, so we
+    # echo here to guarantee runtime visibility.
+    logger.info(
+        "context_provider: gate_decision | benchmark=%s needs_context=%s "
+        "reason=%r requested_types=%s",
+        benchmark_name, decision.needs_context, decision.reason,
+        [t.value for t in decision.requested_types],
+    )
     if not decision.needs_context:
-        logger.debug(
-            "context_provider: gate skipped context | reason=%r",
-            decision.reason,
-        )
         return ""
 
     return _render_block(loader, benchmark_name, cfg, decision)
@@ -276,7 +357,7 @@ def build_context_sync(
         try:
             return asyncio.run(coro_factory())
         except Exception as exc:  # noqa: BLE001
-            logger.debug(
+            logger.warning(
                 "context_provider: asyncio.run failed %r; returning empty",
                 exc,
             )
@@ -295,7 +376,7 @@ def build_context_sync(
             asyncio.set_event_loop(loop)
             result_holder["value"] = loop.run_until_complete(coro_factory())
         except Exception as exc:  # noqa: BLE001
-            logger.debug(
+            logger.warning(
                 "context_provider: thread runner failed %r; returning empty",
                 exc,
             )
@@ -316,7 +397,7 @@ def build_context_sync(
     t.start()
     t.join(timeout=max(1.0, cfg.timeout * 2 + 5.0))
     if t.is_alive():
-        logger.debug(
+        logger.warning(
             "context_provider: thread runner exceeded timeout; returning empty",
         )
         return ""

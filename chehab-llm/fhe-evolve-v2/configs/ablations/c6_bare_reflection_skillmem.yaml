@@ -10,6 +10,12 @@
 # skills around).
 adaptive:
   reflection_enabled: true
+  # Match the meta-LLM ablation overlays — reflection at the default 0.5
+  # essentially never fires, leaving c6's skill-memory unit without any
+  # post-improvement narrative to reflect on. 0.05 fires on most
+  # archive insertions, which is what the curator + describer flow needs
+  # to accumulate evidence within a single run.
+  reflection_min_delta: 0.05
   stagnation_diagnosis_enabled: false
   guidance_enabled: false
 skill_memory:

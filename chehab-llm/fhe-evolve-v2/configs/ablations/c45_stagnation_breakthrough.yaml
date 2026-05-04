@@ -1,0 +1,19 @@
+# C45 — Bare + reflection + stagnation diagnosis + breakthrough guidance.
+# Both stateless meta-LLM helpers ON, skill_memory OFF. The role of this
+# overlay in the ablation matrix is to test whether the per-island
+# stagnation diagnosis (c4) and the global breakthrough guidance (c5)
+# combine synergistically or merely additively when both are active
+# without the stateful skill memory in c6/c7.
+#
+# Compare against:
+#   c4  — stagnation only (isolates per-island contribution)
+#   c5  — guidance only (isolates global contribution)
+#   c7  — full system (adds skill_memory on top of these two)
+adaptive:
+  reflection_enabled: true
+  # Lower min_delta — see c4_bare_reflection_stagnation.yaml for context.
+  reflection_min_delta: 0.05
+  stagnation_diagnosis_enabled: true
+  guidance_enabled: true
+skill_memory:
+  enabled: false

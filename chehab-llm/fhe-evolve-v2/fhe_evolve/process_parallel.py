@@ -1589,6 +1589,14 @@ class ProcessParallelController:
             adaptive_cfg.stagnation_diagnosis_cooldown = getattr(
                 config.adaptive, "stagnation_diagnosis_cooldown", 40
             )
+            # Propagate guidance_enabled — without this, the c6 yaml's
+            # ``guidance_enabled: false`` was silently ignored because
+            # ``getattr(ac.config, "guidance_enabled", True)`` at the
+            # call site fell back to True (AdaptiveConfig used to lack
+            # the field entirely).
+            adaptive_cfg.guidance_enabled = getattr(
+                config.adaptive, "guidance_enabled", True
+            )
 
             self.adaptive_controller = AdaptiveController(adaptive_cfg, self.num_islands)
             # Wire the controller into the database so its quality-weighted
@@ -1711,8 +1719,15 @@ class ProcessParallelController:
         self._guidance_templates = None
         self._cached_guidance: Optional[str] = None
         self._guidance_iteration: int = -1  # iteration when guidance was last generated
+        # Gate construction on ``guidance_enabled`` AND model availability.
+        # Previously the construction was unconditional, which built a
+        # functioning guidance LLM ensemble even on regimes that had
+        # ``guidance_enabled: false`` — combined with the silent-config
+        # bug at ``AdaptiveConfig`` level, this caused c6 (which wants
+        # guidance off) to fire 100+ broken guidance calls per run.
         if (
             self.adaptive_controller
+            and getattr(self.adaptive_controller.config, "guidance_enabled", True)
             and (config.llm.guidance_models or config.llm.evaluator_models)
         ):
             from fhe_evolve.llm.ensemble import LLMEnsemble
@@ -2276,6 +2291,43 @@ class ProcessParallelController:
                                     ]
                                 )
                                 logger.info(f"Rejected child metrics: {metrics_str}")
+
+                            # Advance the cost-plateau counter on the
+                            # target island even on rejection. Without
+                            # this, the counter only ticked from inside
+                            # ``update_state`` (accepted children only),
+                            # leaving rejected iterations invisible to
+                            # the stagnation trigger. With ~10%
+                            # acceptance rates that meant the counter
+                            # accumulated ~10x too slowly and the
+                            # 30-iter threshold was unreachable in
+                            # practice — observed empirically on
+                            # c45/hamming_dist_4 (148-iter cost plateau,
+                            # zero stagnation diagnosis fires).
+                            if self.adaptive_controller:
+                                tgt = (
+                                    add_result.island_idx
+                                    if add_result.island_idx is not None
+                                    else result.target_island
+                                )
+                                if isinstance(tgt, int):
+                                    self.adaptive_controller.tick_cost_plateau(tgt)
+                                    # Also try-trigger stagnation diagnosis on
+                                    # the rejected path. Without this, the
+                                    # diagnosis only ever runs on accepted
+                                    # children — but the counter advances on
+                                    # rejected ones too, so it could cross the
+                                    # threshold during a long string of
+                                    # rejections without a single accepted
+                                    # child to host the trigger check.
+                                    self.adaptive_controller.tick_diagnosis_cooldown(tgt)
+                                    if (
+                                        self.stagnation_engine
+                                        and self.adaptive_controller.should_trigger_stagnation_diagnosis(tgt)
+                                    ):
+                                        self._maybe_fire_stagnation_diagnosis(
+                                            tgt, completed_iteration
+                                        )
                         if add_result.accepted:
                             # Store artifacts — small per-program payloads
                             # (compile output, runtime IR) keyed by id.
@@ -2447,6 +2499,21 @@ class ProcessParallelController:
                                     moqd_delta=_moqd_delta,
                                 )
 
+                                # Pass the child's correctness + cost so the
+                                # adaptive controller can maintain its
+                                # cost-plateau counter (the actual stagnation
+                                # diagnosis trigger). MOQD-based counters
+                                # reset on archive-cell entries even with
+                                # no cost progress, which is why we keep
+                                # both signals.
+                                _child_cost = (
+                                    child_program.metrics.get("raw_weighted_cost")
+                                    if child_program.metrics else None
+                                )
+                                _child_correctness = (
+                                    child_program.metrics.get("correctness")
+                                    if child_program.metrics else None
+                                )
                                 delta = self.adaptive_controller.update_state(
                                     effective_island,
                                     add_result.moqd_before,
@@ -2459,6 +2526,8 @@ class ProcessParallelController:
                                     # the donor's R_donor/n_donor update.
                                     mode=result.mode_name,
                                     donor_island_idx=result.crossover_donor_island,
+                                    child_cost=_child_cost,
+                                    child_correctness=_child_correctness,
                                 )
 
                                 # Phase 2: record island-best trajectory + tick
@@ -2805,11 +2874,20 @@ class ProcessParallelController:
             ``asyncio.run``), template manager.
         """
         if not self._guidance_llm or not self._guidance_templates:
+            logger.info(
+                "Breakthrough guidance skipped | iteration=%d reason=engine_or_templates_missing",
+                iteration,
+            )
             return None
 
         # Rate-limit: one guidance call per meta_pattern_window
         window = self.adaptive_controller.config.meta_pattern_window
         if iteration - self._guidance_iteration < window:
+            logger.info(
+                "Breakthrough guidance cache_hit | iteration=%d last_call_iter=%d window=%d cached_len=%d",
+                iteration, self._guidance_iteration, window,
+                len(self._cached_guidance) if self._cached_guidance else 0,
+            )
             return self._cached_guidance
 
         # Need guidance_system_message and guidance_user templates
@@ -2818,13 +2896,25 @@ class ProcessParallelController:
             user_tmpl = self._guidance_templates.get_template("guidance_user")
             bt_tmpl = self._guidance_templates.get_template("breakthrough_guidance")
         except ValueError:
-            logger.debug("Guidance templates not available, skipping")
+            logger.warning(
+                "Breakthrough guidance skipped | iteration=%d reason=templates_unavailable",
+                iteration,
+            )
             return None
 
         # Build user prompt with current best and recent failures
         best = self.database.get_best_program()
         if not best:
+            logger.info(
+                "Breakthrough guidance skipped | iteration=%d reason=no_best_program",
+                iteration,
+            )
             return None
+
+        logger.info(
+            "Breakthrough guidance attempt | iteration=%d window=%d best_id=%s",
+            iteration, window, best.id,
+        )
 
         best_metrics_lines = []
         for k, v in best.metrics.items():
@@ -2848,19 +2938,37 @@ class ProcessParallelController:
             failed_attempts=failed_text,
         )
 
-        # Call evaluator LLM
+        # Call evaluator LLM. ``_submit_iteration`` runs inside the
+        # controller's coroutine, so a plain ``asyncio.run`` would raise
+        # "asyncio.run() cannot be called from a running event loop".
+        # Mirror the reflection/stagnation sync wrappers: detect a running
+        # loop and, when present, dispatch the coroutine on a worker
+        # thread with a fresh loop.
         import asyncio
         import json as _json
 
-        try:
-            response = asyncio.run(
-                self._guidance_llm.generate_with_context(
-                    system_message=sys_msg,
-                    messages=[{"role": "user", "content": user_prompt}],
-                    temperature=0.4,
-                    max_tokens=1000,
-                )
+        def _coro_factory():
+            return self._guidance_llm.generate_with_context(
+                system_message=sys_msg,
+                messages=[{"role": "user", "content": user_prompt}],
+                temperature=0.4,
+                max_tokens=1000,
             )
+
+        try:
+            try:
+                asyncio.get_running_loop()
+                running_in_loop = True
+            except RuntimeError:
+                running_in_loop = False
+
+            if running_in_loop:
+                import concurrent.futures
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                    future = pool.submit(asyncio.run, _coro_factory())
+                    response = future.result(timeout=120.0)
+            else:
+                response = asyncio.run(_coro_factory())
         except Exception as exc:
             logger.warning("Guidance LLM call failed: %s", exc)
             return None
@@ -2868,18 +2976,35 @@ class ProcessParallelController:
         if not response:
             return None
 
-        # Parse JSON array from response
+        # Parse JSON array from response. Strip common LLM scaffolding
+        # (markdown code fences, ```json prefixes) before searching for
+        # the array brackets — the regex below is permissive but breaks
+        # on responses where the model wraps the JSON in fenced code.
         import re
 
-        json_match = re.search(r"\[[\s\S]*\]", response)
+        cleaned = response.strip()
+        # Remove leading/trailing triple-backtick fences (with or without
+        # a ``json`` language tag).
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+
+        json_match = re.search(r"\[[\s\S]*\]", cleaned)
         if not json_match:
-            logger.warning("Guidance response did not contain a JSON array")
+            preview = response.strip().replace("\n", " | ")[:300]
+            logger.warning(
+                "Guidance response did not contain a JSON array | preview=%r",
+                preview,
+            )
             return None
 
         try:
             ideas = _json.loads(json_match.group())
         except _json.JSONDecodeError as exc:
-            logger.warning("Guidance JSON parse failed: %s", exc)
+            preview = json_match.group()[:300].replace("\n", " | ")
+            logger.warning(
+                "Guidance JSON parse failed: %s | preview=%r",
+                exc, preview,
+            )
             return None
 
         # Format each idea into breakthrough_guidance template
@@ -3521,7 +3646,7 @@ class ProcessParallelController:
                             if existing else skill_context
                         )
                 except Exception as exc:  # noqa: BLE001
-                    logger.debug("skill_memory: context build failed %r", exc)
+                    logger.warning("skill_memory: context build failed %r", exc)
 
             # per-submission, not per-database.
             db_snapshot = self._create_database_snapshot()

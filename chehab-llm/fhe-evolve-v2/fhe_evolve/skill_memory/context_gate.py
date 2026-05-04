@@ -170,17 +170,17 @@ async def decide_context_async(
         decision: ContextGateDecision = getattr(result, "output", None) or _full_context_decision(  # type: ignore[assignment]
             "missing_output_falling_back_to_full",
         )
-        logger.debug(
+        logger.info(
             "context_gate: needs_context=%s reason=%r types=%s",
             decision.needs_context, decision.reason,
             [t.value for t in decision.requested_types],
         )
         return decision
     except asyncio.TimeoutError:
-        logger.debug("context_gate: timeout after %.1fs; fail-open", cfg.timeout)
+        logger.warning("context_gate: timeout after %.1fs; fail-open", cfg.timeout)
         return _full_context_decision("timeout")
     except Exception as exc:  # noqa: BLE001 — fail-open on every error
-        logger.debug("context_gate: error %r; fail-open", exc)
+        logger.warning("context_gate: error %r; fail-open", exc)
         return _full_context_decision("exception")
 
 

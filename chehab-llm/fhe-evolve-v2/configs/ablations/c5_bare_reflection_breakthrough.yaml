@@ -9,6 +9,8 @@
 # contribution.
 adaptive:
   reflection_enabled: true
+  # Lower min_delta — see c4_bare_reflection_stagnation.yaml for context.
+  reflection_min_delta: 0.05
   stagnation_diagnosis_enabled: false
   guidance_enabled: true
 skill_memory:

@@ -220,6 +220,16 @@ class AdaptiveConfig:
     break_basin_window: int = 20          # iters of break_basin mutation mode per trigger
     stagnation_diagnosis_cooldown: int = 40  # iters after break_basin before re-trigger
 
+    # Global breakthrough-guidance gate. Independent of stagnation
+    # diagnosis: stagnation_diagnosis fires per-island on a cost
+    # plateau, breakthrough-guidance fires globally when ALL islands'
+    # G_t fall below ``meta_stagnation_threshold``. Both can be on,
+    # off, or independently toggled by ablation overlays. Default True
+    # so legacy configs (which never specified the field) keep their
+    # historical behaviour, while the c4/c6 overlays which DO specify
+    # ``guidance_enabled: false`` actually flow through to runtime.
+    guidance_enabled: bool = True
+
     # Crossover probability signal (independent of alpha).
     # Drives ``compute_p_crossover`` which combines three sources:
     #   1. internal-island diversity D_k (raw, in [0,1]; low → crossover)
@@ -315,6 +325,14 @@ class IslandState:
     # - active_diagnosis: the most recent StagnationDiagnosis dict (or None)
     #   currently driving the break_basin window.
     iterations_since_improvement: int = 0
+    # Cost-plateau counter — incremented every completed iteration on
+    # this island that did not lower ``best_cost_seen``, reset when a
+    # correct child sets a new island-low cost. Used as the actual
+    # stagnation-diagnosis trigger (the MOQD-based counter above is
+    # left intact for legacy/UCB consumers but is too easily reset by
+    # archive-cell-only gains to be a useful plateau signal).
+    iterations_since_cost_improvement: int = 0
+    best_cost_seen: Optional[float] = None
     break_basin_remaining: int = 0
     diagnosis_cooldown: int = 0
     active_diagnosis: Optional[Dict[str, Any]] = None
@@ -662,6 +680,8 @@ class AdaptiveController:
         *,
         mode: Optional[str] = None,
         donor_island_idx: Optional[int] = None,
+        child_cost: Optional[float] = None,
+        child_correctness: Optional[float] = None,
     ) -> float:
         """Update all adaptive state after evaluating a child program.
 
@@ -741,6 +761,26 @@ class AdaptiveController:
             # I_t close to i_max.
             state.g_t = rho * state.g_t
             state.iterations_since_improvement += 1
+
+        # Cost-plateau counter (independent of MOQD). Only correct
+        # children are admitted as best-cost candidates — a rejected
+        # child's metrics dict can still carry a fallback cost number,
+        # but counting it as "the island made progress" would defeat
+        # the whole point. We require ``child_correctness >= 0.99``
+        # (i.e. the same threshold the evaluator uses for "correct").
+        # Migration / non-cost call sites pass ``child_cost=None`` and
+        # we just tick the counter — that's the desired behaviour: a
+        # migrated program isn't this island's own search progress.
+        if child_cost is not None and (
+            child_correctness is None or child_correctness >= 0.99
+        ):
+            if state.best_cost_seen is None or child_cost < state.best_cost_seen:
+                state.best_cost_seen = float(child_cost)
+                state.iterations_since_cost_improvement = 0
+            else:
+                state.iterations_since_cost_improvement += 1
+        else:
+            state.iterations_since_cost_improvement += 1
 
         # Update UCB statistics (AdaEvolve Eq. 5).
         # ``delta`` is non-negative in practice: archive insertion is
@@ -1107,6 +1147,29 @@ class AdaptiveController:
     # Phase 2: per-island stagnation diagnosis + break_basin lifecycle
     # ------------------------------------------------------------------
 
+    def tick_cost_plateau(self, island_idx: int) -> None:
+        """Increment the cost-plateau counter for ``island_idx`` by one.
+
+        Used by the iteration loop to advance the plateau counter on
+        REJECTED children — i.e. iterations that didn't go through
+        :meth:`update_state` because the database refused the insert
+        (incorrect, dominated, duplicate-hash, etc.). Accepted children
+        increment the same counter from inside :meth:`update_state`'s
+        else branch when they fail to lower ``best_cost_seen``.
+
+        Without this method the cost-plateau counter only advanced on
+        accepted-but-non-improving children, which on a typical run
+        with a ~10% acceptance rate left the counter ~10x too sparse
+        to ever reach :attr:`AdaptiveConfig.stagnation_threshold` and
+        the diagnosis call effectively never fired.
+
+        Bounds-checks defensively so spawn-island races and stale
+        checkpoints can't IndexError.
+        """
+        if island_idx < 0 or island_idx >= len(self.islands):
+            return
+        self.islands[island_idx].iterations_since_cost_improvement += 1
+
     def should_trigger_stagnation_diagnosis(self, island_idx: int) -> bool:
         """Decide whether to fire the LLM stagnation diagnosis on an island.
 
@@ -1150,8 +1213,16 @@ class AdaptiveController:
         # Inside post-window cool-down — don't re-trigger.
         if state.diagnosis_cooldown > 0:
             return False
-        # Final test: have we accumulated enough no-improvement iterations?
-        return state.iterations_since_improvement >= self.config.stagnation_threshold
+        # Trigger on cost-plateau (no new island-low correct cost in
+        # ``stagnation_threshold`` iterations). The MOQD-based counter
+        # is unsuitable here: any new (vec_ratio, rotation_share) cell
+        # entry resets it, so on a healthy 8-island archive the 30-iter
+        # threshold is essentially unreachable even on long cost
+        # plateaus.
+        return (
+            state.iterations_since_cost_improvement
+            >= self.config.stagnation_threshold
+        )
 
     def begin_break_basin(
         self, island_idx: int, diagnosis: Optional[Dict[str, Any]] = None
@@ -1187,6 +1258,12 @@ class AdaptiveController:
         # precedence over a potentially-stale earlier one.
         state.break_basin_remaining = self.config.break_basin_window
         state.active_diagnosis = diagnosis
+        # Reset the cost-plateau counter when entering break-basin: we
+        # are about to give the island ``break_basin_window`` iterations
+        # of diagnosis-guided mutations, and the post-window cooldown
+        # check should compare against THAT window's progress, not against
+        # the now-stale plateau that just triggered the diagnosis.
+        state.iterations_since_cost_improvement = 0
         logger.info(
             "Break-basin opened on island %d | window=%d has_diagnosis=%s",
             island_idx, state.break_basin_remaining, diagnosis is not None,
@@ -2241,6 +2318,8 @@ class AdaptiveController:
                     "g_t": s.g_t, "R_t": s.R_t, "V_t": s.V_t,
                     "n_k": s.n_k,
                     "iterations_since_improvement": s.iterations_since_improvement,
+                    "iterations_since_cost_improvement": s.iterations_since_cost_improvement,
+                    "best_cost_seen": s.best_cost_seen,
                     "break_basin_remaining": s.break_basin_remaining,
                     "diagnosis_cooldown": s.diagnosis_cooldown,
                     "active_diagnosis": s.active_diagnosis,
@@ -2295,6 +2374,12 @@ class AdaptiveController:
                 # ``last_i_t`` was an unused cache field; legacy
                 # checkpoints may carry it. Silently ignore.
                 s.iterations_since_improvement = sd.get("iterations_since_improvement", 0)
+                # Older checkpoints lack the cost-plateau counter; default
+                # to 0 / None so the next ``update_state`` call repopulates.
+                s.iterations_since_cost_improvement = sd.get(
+                    "iterations_since_cost_improvement", 0
+                )
+                s.best_cost_seen = sd.get("best_cost_seen")
                 s.break_basin_remaining = sd.get("break_basin_remaining", 0)
                 s.diagnosis_cooldown = sd.get("diagnosis_cooldown", 0)
                 s.active_diagnosis = sd.get("active_diagnosis")

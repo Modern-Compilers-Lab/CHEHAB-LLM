@@ -168,7 +168,56 @@ def describe_benchmark_at_startup(
             target,
         )
 
-    body = asyncio.run(_describe_async(cfg, initial_program_code))
+    # ``FHEEvolve.__init__`` is reached from inside ``cli.main_async`` —
+    # the calling thread already owns a running event loop, so a naive
+    # ``asyncio.run`` would crash with "cannot be called from a running
+    # event loop". Mirror :mod:`context_provider`'s pattern: fast path
+    # when no loop is running, thread-with-fresh-loop fallback otherwise.
+    def _build_coro():
+        return _describe_async(cfg, initial_program_code)
+
+    try:
+        asyncio.get_running_loop()
+        running_in_loop = True
+    except RuntimeError:
+        running_in_loop = False
+
+    if not running_in_loop:
+        body = asyncio.run(_build_coro())
+    else:
+        import threading
+
+        result_holder: dict = {"value": None}
+
+        def _runner() -> None:
+            loop = asyncio.new_event_loop()
+            try:
+                asyncio.set_event_loop(loop)
+                result_holder["value"] = loop.run_until_complete(_build_coro())
+            except Exception as exc:  # noqa: BLE001
+                logger.info(
+                    "benchmark_describer: thread runner failed %r", exc,
+                )
+                result_holder["value"] = None
+            finally:
+                try:
+                    loop.close()
+                except Exception:  # noqa: BLE001
+                    pass
+
+        t = threading.Thread(
+            target=_runner, name="benchmark-describer", daemon=True,
+        )
+        t.start()
+        t.join(timeout=max(1.0, cfg.timeout * 2 + 5.0))
+        if t.is_alive():
+            logger.warning(
+                "benchmark_describer: thread runner exceeded timeout",
+            )
+            body = None
+        else:
+            body = result_holder["value"]
+
     if body is None:
         return None
 

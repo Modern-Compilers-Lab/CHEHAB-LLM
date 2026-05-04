@@ -353,12 +353,32 @@ class FHEEvolve:
                 if sm_cfg.api_base is None:
                     sm_cfg.api_base = self.config.llm.api_base
                 if sm_cfg.api_key is None:
-                    sm_cfg.api_key = self.config.llm.api_key
+                    # Try the LLM config first, then fall back to the
+                    # standard OpenAI / OpenRouter env vars. The
+                    # mutation ensemble's OpenAI client reads these
+                    # env vars directly so the user only sets them
+                    # once; pydantic-ai's OpenAIProvider needs
+                    # ``api_key=`` passed explicitly, otherwise
+                    # requests go out without an Authorization header
+                    # and the gate / curator / describer all 401.
+                    sm_cfg.api_key = (
+                        self.config.llm.api_key
+                        or os.environ.get("OPENAI_API_KEY")
+                        or os.environ.get("OPENROUTER_API_KEY")
+                    )
 
                 # Describer is idempotent (no-op when the benchmark
                 # SKILL.md already exists and reset_benchmark_skill is
                 # False) — see :func:`describe_benchmark_at_startup`.
-                benchmark_name = Path(self.initial_program_path).stem
+                # The runner writes the per-cell expression to a
+                # generic ``reference.vec`` in the cell's output
+                # directory, so ``Path.stem`` always yields
+                # ``"reference"``. The parent directory name (e.g.
+                # ``matrix_mul_16``) is the actual benchmark name —
+                # using ``.parent.name`` makes per-benchmark skills
+                # land under the correct slot and the idempotent
+                # check actually fires across runs.
+                benchmark_name = Path(self.initial_program_path).parent.name
                 describe_benchmark_at_startup(
                     sm_cfg,
                     benchmark_name=benchmark_name,
@@ -773,7 +793,15 @@ class FHEEvolve:
                 self.evolution_tracer,
                 file_suffix=self.config.file_suffix,
                 skill_loader=self._skill_loader,
-                benchmark_name=Path(self.initial_program_path).stem,
+                # Match the describer call at line 381 — the runner
+                # writes the per-cell expression to a generic
+                # ``reference.vec`` so ``Path.stem`` always yields
+                # ``"reference"``. The parent directory name is the
+                # actual benchmark slot (e.g. ``matrix_mul_16``), and
+                # that is what the gate, loader, curator, and context
+                # renderer all key off when they look up benchmark
+                # skills + filter patterns by benchmark relevance.
+                benchmark_name=Path(self.initial_program_path).parent.name,
             )
 
             # Two-stage signal handler:

@@ -38,25 +38,69 @@ def _adaptive(threshold: int = 5, window: int = 3, cooldown: int = 4) -> Adaptiv
         break_basin_window=window,
         stagnation_diagnosis_cooldown=cooldown,
     )
-    return AdaptiveController(cfg, num_islands=2)
+    ac = AdaptiveController(cfg, num_islands=2)
+    # Pre-seed each island's cost baseline so the *first* ``_no_cost_gain``
+    # call already ticks the cost-plateau counter (otherwise it would be
+    # treated as the first cost observation and reset to 0). Use a
+    # positive MOQD delta in the pre-seed so the legacy MOQD counter
+    # also resets to 0 — keeps both counters at 0 after pre-seed, so
+    # subsequent helper calls produce predictable counts.
+    for i in range(2):
+        ac.update_state(
+            island_idx=i, moqd_before=1.0, moqd_after=2.0,
+            child_cost=50.0, child_correctness=1.0,
+        )
+    return ac
 
 
 class TestStagnationLifecycle(unittest.TestCase):
     """End-to-end lifecycle of the per-island stagnation / break-basin state.
 
-    Stagnation is keyed off MOQD-score gain (Σ HV(cell)), not scalar fitness.
-    Helper convention used throughout these tests:
-      - ``_no_hv_gain(ac, island)``  : flat MOQD (delta == 0) → counter ticks
-      - ``_hv_gain(ac, island)``     : positive MOQD delta    → counter resets
+    Stagnation diagnosis is keyed off COST-plateau (no new island-low
+    correct cost in ``stagnation_threshold`` iterations) — not MOQD.
+    The MOQD-based counter resets on any new archive cell, which makes
+    it unreachable on dense archives.
+
+    Helper convention:
+      - ``_no_cost_gain(ac, island)`` : correct child whose cost matches
+        the current best — cost-plateau counter ticks.
+      - ``_cost_gain(ac, island)``    : correct child with a strictly
+        lower cost — cost-plateau counter resets.
     """
 
-    @staticmethod
-    def _no_hv_gain(ac, island_idx):
-        ac.update_state(island_idx=island_idx, moqd_before=1.0, moqd_after=1.0)
+    # Per-island next-best-cost ratchet so successive ``_cost_gain``
+    # calls always strictly improve the running minimum.
+    _ratchet: Dict[int, float] = {}
 
-    @staticmethod
-    def _hv_gain(ac, island_idx):
-        ac.update_state(island_idx=island_idx, moqd_before=1.0, moqd_after=2.0)
+    @classmethod
+    def _no_cost_gain(cls, ac, island_idx):
+        # Pass a cost strictly worse than the pre-seeded baseline (50.0
+        # set in ``_adaptive``) so each call hits the "no improvement"
+        # branch and ticks the cost-plateau counter.
+        ac.update_state(
+            island_idx=island_idx, moqd_before=1.0, moqd_after=1.0,
+            child_cost=999.0, child_correctness=1.0,
+        )
+
+    @classmethod
+    def _cost_gain(cls, ac, island_idx):
+        # Strictly decrement so each call sets a new island-low cost.
+        c = cls._ratchet.get(island_idx, 50.0) - 1.0
+        cls._ratchet[island_idx] = c
+        ac.update_state(
+            island_idx=island_idx, moqd_before=1.0, moqd_after=2.0,
+            child_cost=c, child_correctness=1.0,
+        )
+
+    def setUp(self):
+        # Reset the cross-test ratchet so each test is independent.
+        type(self)._ratchet = {}
+
+    # Backwards-compat aliases (the old MOQD-keyed helpers still appear
+    # in tests further down; the new logic ticks the same counter the
+    # current trigger reads, so the call sites read identically).
+    _no_hv_gain = _no_cost_gain
+    _hv_gain = _cost_gain
 
     def test_disabled_never_triggers(self):
         cfg = AdaptiveConfig(
@@ -78,12 +122,13 @@ class TestStagnationLifecycle(unittest.TestCase):
     def test_improvement_resets_counter(self):
         ac = _adaptive(threshold=3)
         for _ in range(3):
-            self._no_hv_gain(ac, 0)
+            self._no_cost_gain(ac, 0)
         self.assertTrue(ac.should_trigger_stagnation_diagnosis(0))
-        # A positive HV delta should reset the counter AND cool-down
-        self._hv_gain(ac, 0)
+        # A strictly-lower correct cost should reset the cost-plateau
+        # counter that the trigger reads.
+        self._cost_gain(ac, 0)
         self.assertFalse(ac.should_trigger_stagnation_diagnosis(0))
-        self.assertEqual(ac.islands[0].iterations_since_improvement, 0)
+        self.assertEqual(ac.islands[0].iterations_since_cost_improvement, 0)
 
     def test_break_basin_window_suppresses_trigger(self):
         ac = _adaptive(threshold=2, window=3)
@@ -138,8 +183,8 @@ class TestStagnationLifecycle(unittest.TestCase):
 
     def test_serialization_roundtrips_phase2_state(self):
         ac = _adaptive(threshold=2, window=3, cooldown=4)
-        self._no_hv_gain(ac, 0)
-        self._no_hv_gain(ac, 0)
+        self._no_cost_gain(ac, 0)
+        self._no_cost_gain(ac, 0)
         ac.begin_break_basin(0, diagnosis={"diagnosis": "x"})
         ac.consume_break_basin_slot(0)
 
@@ -148,6 +193,12 @@ class TestStagnationLifecycle(unittest.TestCase):
         ac2.load_dict(snapshot)
 
         self.assertEqual(ac2.islands[0].iterations_since_improvement, 2)
+        # ``begin_break_basin`` resets the cost-plateau counter to 0.
+        self.assertEqual(ac2.islands[0].iterations_since_cost_improvement, 0)
+        # ``_adaptive`` pre-seeds best_cost_seen=50.0 so the first
+        # ``_no_cost_gain`` (which uses cost=999.0, worse than 50)
+        # ticks instead of resetting.
+        self.assertEqual(ac2.islands[0].best_cost_seen, 50.0)
         self.assertEqual(ac2.islands[0].break_basin_remaining, 2)
         self.assertEqual(ac2.islands[0].active_diagnosis, {"diagnosis": "x"})
 

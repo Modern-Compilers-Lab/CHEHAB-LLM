@@ -1,3 +1,14 @@
+RESPOND WITH A SINGLE JSON ARRAY ONLY. No prose before or after.
+The array contains 3-5 objects with EXACTLY these keys:
+  "idea", "description", "target_objective", "trade_off", "cautions"
+target_objective must be one of: "mul_depth", "weighted_cost", "both"
+trade_off must be one of: "none", "increases_cost", "increases_depth"
+
+Example of the EXACT shape required (do not copy the content):
+[{{"idea":"Title","description":"...","target_objective":"both","trade_off":"none","cautions":"..."}}]
+
+Now produce 3-5 ideas for the request below. Output ONLY the JSON array.
+
 # Guidance Generation Request
 
 ## Current Best Expression
@@ -34,16 +45,5 @@ Prefer ideas that address the real FHE cost hierarchy:
   encryption parameters.
 - Safety: avoid moves likely to cause execution failure or noise-budget exhaustion.
 
-## Output Format
-Return a JSON array:
-```json
-[
-  {{
-    "idea": "Short title",
-    "description": "Concrete implementation direction",
-    "target_objective": "mul_depth | weighted_cost | both",
-    "trade_off": "none | increases_cost | increases_depth",
-    "cautions": "main risk or edge case"
-  }}
-]
-```
+REMINDER: Output ONLY a JSON array starting with `[` and ending with `]`. No
+markdown, no code fences, no prose, no chain-of-thought, no commentary.

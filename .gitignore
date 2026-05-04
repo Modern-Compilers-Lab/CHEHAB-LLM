@@ -180,5 +180,33 @@ results/fhe_evolve_optimizer_raw/
 /chehab-llm/agent/section_optimize_expression.tex
 /baghdadi/evaluation.tex
 
-# Local evolution run outputs (checkpoints, traces, logs)
-/chehab-llm/fhe-evolve-v2/results/
+# Local evolution run outputs (checkpoints, traces, logs).
+# Default: ignore everything under results/. Then explicitly un-ignore the
+# analysis-critical subtrees + manifest, but keep the bulky per-cell
+# subdirs (checkpoints, raw LLM-call logs, per-iteration traces) ignored.
+/chehab-llm/fhe-evolve-v2/results/*
+# Explicit subdirs — kept ignored even if a future rule un-ignores results/.
+/chehab-llm/fhe-evolve-v2/results/reflection_diag/
+/chehab-llm/fhe-evolve-v2/results/smoke/
+/chehab-llm/fhe-evolve-v2/results/v1_compare/
+
+# Track analysis artifacts:
+!/chehab-llm/fhe-evolve-v2/results/_manifest.tsv
+!/chehab-llm/fhe-evolve-v2/results/_manifest.README.md
+!/chehab-llm/fhe-evolve-v2/results/mutation_crossover_reflection/
+!/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/
+# Inside v1_validation_2axis, only keep the meta-LLM regimes (c3 baseline
+# already lives merged under mutation_crossover_reflection/).
+/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/*
+!/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/_runlog.tsv
+!/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c4/
+!/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c5/
+!/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c45/
+!/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c6/
+
+# Within the kept subtrees, drop the bulky per-cell artifacts. Checkpoints,
+# raw LLM call logs, and per-iteration trace files balloon to 500MB+ and
+# don't carry analysis value beyond what evolution_summary.json captures.
+chehab-llm/fhe-evolve-v2/results/**/checkpoints/
+chehab-llm/fhe-evolve-v2/results/**/logs/
+chehab-llm/fhe-evolve-v2/results/**/evolution_trace.jsonl
