@@ -5,7 +5,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=8GB
+#SBATCH --mem=32GB
 #SBATCH --time=4-00:00:00
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=ylm5958@nyu.edu,kb5253@nyu.edu
