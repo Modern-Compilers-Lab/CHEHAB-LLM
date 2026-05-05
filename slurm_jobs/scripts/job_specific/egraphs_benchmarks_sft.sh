@@ -86,8 +86,8 @@ setup_cache_environment() {
         ensure_directory "$BASE_CACHE_DIR/$dir"
     done
     
-    export HF_HOME="$BASE_CACHE_DIR/hf"
-    export HF_DATASETS_CACHE="$BASE_CACHE_DIR/hf"
+    export HF_HOME="${HF_HOME:-$BASE_CACHE_DIR/hf}"
+    export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$BASE_CACHE_DIR/hf}"
     export TORCH_HOME="$BASE_CACHE_DIR/torch"
     export TORCH_COMPILE_CACHE_DIR="$BASE_CACHE_DIR/torch_compile"
     export TORCHDYNAMO_CACHE_DIR="$BASE_CACHE_DIR/torch_compile"
