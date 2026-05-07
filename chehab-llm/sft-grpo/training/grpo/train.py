@@ -856,3 +856,10 @@ def train():
 
 if __name__ == "__main__":
     train()
+    # Workaround for Unsloth/vLLM/4-bit C++ destructor segfault on interpreter
+    # shutdown. All saves happen inside train(); force a clean exit so that
+    # dependency-gated downstream slurm jobs don't see ExitCode 139.
+    import os, sys
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
