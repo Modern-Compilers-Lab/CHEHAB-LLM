@@ -16,8 +16,11 @@ def _find_agentic_trace(benchmark: str) -> Path | None:
     raw_dir: Path = SOLUTION_SOURCES["3-agentic"]["raw_dir"]
     if not raw_dir.exists():
         return None
-    for candidate in raw_dir.iterdir():
-        if not candidate.is_dir() or benchmark not in candidate.name:
+    # Require exact boundary: dir names follow the pattern
+    # {run}_{seq}_{benchmark}_traces, so insist on _{benchmark}_traces suffix.
+    suffix = f"_{benchmark}_traces"
+    for candidate in sorted(raw_dir.iterdir()):
+        if not candidate.is_dir() or not candidate.name.endswith(suffix):
             continue
         for trace in candidate.rglob("tool_trace.jsonl"):
             return trace
@@ -54,7 +57,12 @@ def _iter_jsonl(path: Path) -> list[dict[str, Any]]:
     return entries
 
 
-async def _stream_entries(entries: list[dict[str, Any]], speed: float, time_key: str) -> AsyncIterator[dict[str, Any]]:
+async def _stream_entries(
+    entries: list[dict[str, Any]],
+    speed: float,
+    time_key: str,
+    min_delay_s: float = 0.0,
+) -> AsyncIterator[dict[str, Any]]:
     prev_ts: float | None = None
     for idx, entry in enumerate(entries):
         ts_raw = entry.get(time_key)
@@ -70,10 +78,10 @@ async def _stream_entries(entries: list[dict[str, Any]], speed: float, time_key:
         else:
             ts = None
 
-        delay = 0.0
+        delay = min_delay_s
         if prev_ts is not None and ts is not None and speed > 0:
             delta = max(0.0, ts - prev_ts)
-            delay = min(delta / speed, 5.0)
+            delay = max(min_delay_s, min(delta / speed, 5.0))
         prev_ts = ts if ts is not None else prev_ts
 
         if delay > 0:
@@ -87,16 +95,24 @@ async def _stream_entries(entries: list[dict[str, Any]], speed: float, time_key:
 
 
 @router.get("/3-agentic/{benchmark}")
-async def replay_agentic(benchmark: str, speed: float = Query(10.0, ge=0.1, le=10000.0)):
+async def replay_agentic(
+    benchmark: str,
+    speed: float = Query(3.0, ge=0.1, le=10000.0),
+    min_delay_ms: float = Query(800.0, ge=0.0, le=10000.0),
+):
     trace = _find_agentic_trace(benchmark)
     if not trace:
         raise HTTPException(status_code=404, detail=f"No agentic trace for {benchmark}")
     entries = _iter_jsonl(trace)
-    return EventSourceResponse(_stream_entries(entries, speed, "ts"))
+    return EventSourceResponse(_stream_entries(entries, speed, "ts", min_delay_s=min_delay_ms / 1000))
 
 
 @router.get("/4-evolve/{benchmark}")
-async def replay_evolve(benchmark: str, speed: float = Query(50.0, ge=0.1, le=10000.0)):
+async def replay_evolve(
+    benchmark: str,
+    speed: float = Query(50.0, ge=0.1, le=10000.0),
+    min_delay_ms: float = Query(0.0, ge=0.0, le=10000.0),
+):
     raw = _find_evolve_raw(benchmark)
     if not raw:
         raise HTTPException(status_code=404, detail=f"No evolve raw data for {benchmark}")
@@ -104,7 +120,7 @@ async def replay_evolve(benchmark: str, speed: float = Query(50.0, ge=0.1, le=10
     if not trace_path.exists():
         raise HTTPException(status_code=404, detail=f"No trace file at {trace_path}")
     entries = _iter_jsonl(trace_path)
-    return EventSourceResponse(_stream_entries(entries, speed, "timestamp"))
+    return EventSourceResponse(_stream_entries(entries, speed, "timestamp", min_delay_s=min_delay_ms / 1000))
 
 
 @router.get("/4-evolve/{benchmark}/summary")

@@ -12,9 +12,11 @@ interface CompilerFeedbackPanelProps {
     label?: string;
   }>;
   referenceMs?: number | null;
+  /** True once a live run finishes — changes the empty-state message. */
+  liveCompleted?: boolean;
 }
 
-export function CompilerFeedbackPanel({ runs, referenceMs }: CompilerFeedbackPanelProps) {
+export function CompilerFeedbackPanel({ runs, referenceMs, liveCompleted }: CompilerFeedbackPanelProps) {
   const maxMs = Math.max(1, ...runs.map((r) => r.execMs ?? 0), referenceMs ?? 0);
   return (
     <Card className="h-full">
@@ -39,7 +41,9 @@ export function CompilerFeedbackPanel({ runs, referenceMs }: CompilerFeedbackPan
         ))}
         {runs.length === 0 && referenceMs == null && (
           <div className="rounded-md border border-dashed bg-muted/20 p-4 text-center text-xs text-muted-foreground">
-            Awaiting HE execution results…
+            {liveCompleted
+              ? "HE execution not available (veclang runtime not built in this environment)"
+              : "Awaiting HE execution results…"}
           </div>
         )}
       </CardContent>

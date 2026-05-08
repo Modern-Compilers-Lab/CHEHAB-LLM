@@ -1,0 +1,189 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - link "Back" [ref=e19] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e20]:
+              - img
+              - text: Back
+          - generic [ref=e21]:
+            - generic [ref=e22]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e23]
+            - generic [ref=e24]: Claude Code with tools, compiler feedback, and SMT verification
+          - generic [ref=e25]:
+            - 'generic "Default model: anthropic:claude-opus-4-6" [ref=e158]':
+              - img [ref=e159]
+              - generic [ref=e162]: anthropic:claude-opus-4-6
+            - generic [ref=e26]:
+              - button "Live" [ref=e27] [cursor=pointer]:
+                - img
+                - text: Live
+              - button "Theater" [ref=e28] [cursor=pointer]:
+                - img
+                - text: Theater
+        - generic [ref=e30]:
+          - generic [ref=e32]:
+            - combobox [expanded] [ref=e33] [cursor=pointer]:
+              - generic [ref=e34]: Benchmark type…
+              - img: ▼
+            - listbox [ref=e169]:
+              - option "Box Blur" [ref=e170]:
+                - generic [ref=e171]: Box Blur
+              - option "Cryptonets" [ref=e172]:
+                - generic [ref=e173]: Cryptonets
+              - option "Discrete Cosin Transform" [ref=e174]:
+                - generic [ref=e175]: Discrete Cosin Transform
+              - option "Dot Product" [ref=e176]:
+                - generic [ref=e177]: Dot Product
+              - option "Hamming Distance" [ref=e178]:
+                - generic [ref=e179]: Hamming Distance
+              - option "L² Distance" [ref=e180]:
+                - generic [ref=e181]: L² Distance
+              - option "Linear Regression" [ref=e182]:
+                - generic [ref=e183]: Linear Regression
+              - option "Matrix Multiply" [ref=e184]:
+                - generic [ref=e185]: Matrix Multiply
+              - option "Maximum" [ref=e186]:
+                - generic [ref=e187]: Maximum
+              - option "Poly Derivative" [ref=e188]:
+                - generic [ref=e189]: Poly Derivative
+              - option "Polynomial Regression" [ref=e190]:
+                - generic [ref=e191]: Polynomial Regression
+              - option "Polynomials Coyote" [ref=e192]:
+                - generic [ref=e193]: Polynomials Coyote
+              - option "Roberts Cross" [ref=e194]:
+                - generic [ref=e195]: Roberts Cross
+              - option "Sobel" [ref=e196]:
+                - generic [ref=e197]: Sobel
+              - option "Sobel Gx Kernel" [ref=e198]:
+                - generic [ref=e199]: Sobel Gx Kernel
+              - option "Sobel Gy Kernel" [ref=e200]:
+                - generic [ref=e201]: Sobel Gy Kernel
+              - option "Sort" [ref=e202]:
+                - generic [ref=e203]: Sort
+              - option "Veclang Runtime" [ref=e204]:
+                - generic [ref=e205]: Veclang Runtime
+            - textbox [ref=e35]
+            - combobox [disabled] [ref=e36]:
+              - generic [ref=e37]: Config…
+              - img: ▼
+            - textbox [disabled] [ref=e38]
+          - generic [ref=e40]:
+            - button "Restart" [ref=e41] [cursor=pointer]:
+              - img
+            - button "Play" [ref=e42] [cursor=pointer]:
+              - img
+            - button "Skip to end" [ref=e43] [cursor=pointer]:
+              - img
+            - generic [ref=e44]:
+              - group:
+                - slider [disabled] [ref=e164]: "0"
+              - generic [ref=e45]: 0%
+            - generic [ref=e46]:
+              - button "1×" [ref=e47] [cursor=pointer]
+              - button "10×" [ref=e48] [cursor=pointer]
+              - button "50×" [ref=e49] [cursor=pointer]
+              - button "200×" [ref=e50] [cursor=pointer]
+              - button "∞" [ref=e51] [cursor=pointer]
+        - generic [ref=e52]:
+          - generic [ref=e58]:
+            - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [ref=e59]
+            - button "Run" [disabled]:
+              - img
+              - text: Run
+          - generic [ref=e61]:
+            - generic [ref=e62]:
+              - generic [ref=e63]: Tool trace
+              - generic [ref=e65]: Pick a benchmark above to replay the agent's tool calls.
+            - generic [ref=e66]:
+              - generic [ref=e68]:
+                - img [ref=e69]
+                - text: Verification layer
+              - generic [ref=e72]:
+                - generic [ref=e73]:
+                  - img [ref=e74]
+                  - generic [ref=e78]: Random testing
+                  - generic [ref=e79]: unknown
+                - generic [ref=e80]:
+                  - img [ref=e81]
+                  - generic [ref=e85]: Symbolic normalization
+                  - generic [ref=e86]: unknown
+                - generic [ref=e87]:
+                  - img [ref=e88]
+                  - generic [ref=e92]: SMT (Z3)
+                  - generic [ref=e93]: unknown
+            - generic [ref=e94]:
+              - generic [ref=e96]:
+                - img [ref=e97]
+                - text: Compiler feedback
+              - generic [ref=e100]: Awaiting HE execution results…
+            - generic [ref=e101]:
+              - generic [ref=e103]:
+                - img [ref=e104]
+                - text: Cost & operations
+              - generic [ref=e110]: Operation counts appear here when metrics are computed.
+            - generic [ref=e111]:
+              - generic [ref=e113]: Metrics
+              - generic [ref=e115]:
+                - generic [ref=e116]:
+                  - generic [ref=e117]: Metric
+                  - generic [ref=e118]: Before
+                  - generic [ref=e119]: After
+                  - generic [ref=e120]: Δ
+                - generic [ref=e121]:
+                  - generic [ref=e122]: Multiplicative depth
+                  - generic [ref=e123]: ·
+                  - generic [ref=e124]: ·
+                  - generic [ref=e125]:
+                    - img [ref=e126]
+                    - text: ·
+                - generic [ref=e128]:
+                  - generic [ref=e129]: Expression depth
+                  - generic [ref=e130]: ·
+                  - generic [ref=e131]: ·
+                  - generic [ref=e132]:
+                    - img [ref=e133]
+                    - text: ·
+                - generic [ref=e135]:
+                  - generic [ref=e136]: Total operations
+                  - generic [ref=e137]: ·
+                  - generic [ref=e138]: ·
+                  - generic [ref=e139]:
+                    - img [ref=e140]
+                    - text: ·
+                - generic [ref=e142]:
+                  - generic [ref=e143]: Execution time
+                  - generic [ref=e144]: ·ms
+                  - generic [ref=e145]: ·ms
+                  - generic [ref=e146]:
+                    - img [ref=e147]
+                    - text: ·
+                - generic [ref=e149]:
+                  - generic [ref=e150]: Noise budget
+                  - generic [ref=e151]: ·
+                  - generic [ref=e152]: ·
+                  - generic [ref=e153]:
+                    - img [ref=e154]
+                    - text: ·
+    - contentinfo [ref=e156]:
+      - generic [ref=e157]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e165]

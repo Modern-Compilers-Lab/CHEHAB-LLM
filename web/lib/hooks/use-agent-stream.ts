@@ -44,6 +44,7 @@ export interface ToolCallRecord {
   result?: unknown;
   error?: string | null;
   status: "running" | "completed" | "error";
+  preThinking?: string;    // real thinking that arrived before this tool call started
 }
 
 /**
@@ -70,6 +71,16 @@ export interface WorkflowState {
   result: { chosenExpression: string; verifiedCount: number; rejectedCount: number; iterations: number } | null;
 }
 
+export interface ProviderSessionRef {
+  provider: string;
+  threadId: string;
+  resumable: boolean;
+  // The body that started the original run, so a resume call can re-use
+  // benchmark / model / expression without the caller having to re-thread
+  // them through the UI.
+  startedFrom?: { path: string; body: unknown };
+}
+
 export interface UseAgentStreamResult {
   status: StreamStatus;
   requestId: string | null;
@@ -78,9 +89,16 @@ export interface UseAgentStreamResult {
   toolCalls: ToolCallRecord[];
   workflow: WorkflowState;
   errorMessage: string | null;
+  /** Provider-native session captured mid-stream (e.g. codex thread_id). */
+  session: ProviderSessionRef | null;
+  /** True once the model has emitted at least one thinking delta in this run.
+   * Used by the UI to show a "Thinking model" badge. */
+  hasThinking: boolean;
   start: (path: string, body: unknown) => void;
   stop: () => void;
   reset: () => void;
+  /** Resume a prior provider session. Only meaningful when ``session.resumable``. */
+  resume: (continuation?: string) => void;
 }
 
 const emptyWorkflow: WorkflowState = {
@@ -98,10 +116,18 @@ export function useAgentStream(): UseAgentStreamResult {
   const [toolCalls, setToolCalls] = useState<ToolCallRecord[]>([]);
   const [workflow, setWorkflow] = useState<WorkflowState>(emptyWorkflow);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [session, setSession] = useState<ProviderSessionRef | null>(null);
+  const [hasThinking, setHasThinking] = useState(false);
+  // Remember the last (path, body) pair so resume() can re-derive the
+  // benchmark + model from it without forcing the caller to thread them
+  // through. Persists across resume cycles so a chain of resumes works.
+  const lastStartRef = useRef<{ path: string; body: unknown } | null>(null);
 
   // Per-stream mutable state. Keeping these in refs means token bursts do
   // not trigger per-token React renders.
   const answerBuf = useRef("");
+  // thinkingBuf holds only the CURRENT thinking segment (resets when a new
+  // tool call starts). The captured segment is stored on ToolCallRecord.preThinking.
   const thinkingBuf = useRef("");
   const toolCallsMap = useRef<Map<string, ToolCallRecord>>(new Map());
   const toolCallsOrder = useRef<string[]>([]);
@@ -177,7 +203,21 @@ export function useAgentStream(): UseAgentStreamResult {
     setWorkflow(emptyWorkflow);
     setErrorMessage(null);
     setRequestId(null);
+    setSession(null);
+    setHasThinking(false);
     setStatus("idle");
+  }, []);
+
+  // Soft reset for resume: keep the prior transcript (toolCalls / answer /
+  // thinking) so the user sees continuity, but clear error state and the
+  // pending stream so a fresh fetch can attach.
+  const resetForResume = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    requestIdRef.current = null;
+    setRequestId(null);
+    setErrorMessage(null);
+    setStatus("connecting");
   }, []);
 
   const stop = useCallback(() => {
@@ -192,10 +232,8 @@ export function useAgentStream(): UseAgentStreamResult {
     setStatus("cancelled");
   }, []);
 
-  const start = useCallback(
+  const openStreamWithHandlers = useCallback(
     (path: string, body: unknown) => {
-      reset();
-      setStatus("connecting");
       const controller = new AbortController();
       abortRef.current = controller;
 
@@ -207,16 +245,26 @@ export function useAgentStream(): UseAgentStreamResult {
             setStatus("thinking");
             break;
           }
+          case "provider_session": {
+            setSession({
+              provider: ev.provider,
+              threadId: ev.thread_id,
+              resumable: ev.resumable,
+              startedFrom: lastStartRef.current ?? undefined,
+            });
+            break;
+          }
           case "token": {
             if (ev.delta) {
               answerBuf.current += ev.delta;
-              if (status !== "streaming") setStatus("streaming");
+              setStatus((prev) => (prev === "streaming" ? prev : "streaming"));
               scheduleFlush();
             }
             break;
           }
           case "thinking": {
             thinkingBuf.current += ev.delta ?? "";
+            setHasThinking((prev) => (prev ? prev : true));
             scheduleFlush();
             break;
           }
@@ -224,12 +272,16 @@ export function useAgentStream(): UseAgentStreamResult {
             const existing = toolCallsMap.current.get(ev.id);
             if (!existing) {
               toolCallsOrder.current.push(ev.id);
+              // Capture whatever thinking accumulated since the last tool call.
+              const preThinking = thinkingBuf.current || undefined;
+              thinkingBuf.current = "";  // reset segment for the next tool call
               toolCallsMap.current.set(ev.id, {
                 id: ev.id,
                 tool: ev.tool ?? null,
                 args: ev.args,
                 argsDelta: ev.args_delta ?? "",
                 status: "running",
+                preThinking,
               });
             } else {
               // Merge: partial updates fill in tool name and args incrementally.
@@ -366,7 +418,39 @@ export function useAgentStream(): UseAgentStreamResult {
         },
       });
     },
-    [reset, scheduleFlush, status],
+    [scheduleFlush, ensureIteration],
+  );
+
+  const start = useCallback(
+    (path: string, body: unknown) => {
+      reset();
+      lastStartRef.current = { path, body };
+      setStatus("connecting");
+      openStreamWithHandlers(path, body);
+    },
+    [reset, openStreamWithHandlers],
+  );
+
+  const resume = useCallback(
+    (continuation?: string) => {
+      const sess = session;
+      if (!sess || !sess.resumable || !sess.threadId) return;
+      const origin = sess.startedFrom?.body as Record<string, unknown> | undefined;
+      // Re-use benchmark / model / expression from the original start so the
+      // server can locate the same workspace and prompt context.
+      const body = {
+        provider: sess.provider,
+        thread_id: sess.threadId,
+        benchmark: String(origin?.benchmark ?? ""),
+        expression: String(origin?.expression ?? ""),
+        model: origin?.model,
+        full_auto: origin?.full_auto ?? true,
+        ...(continuation ? { message: continuation } : {}),
+      };
+      resetForResume();
+      openStreamWithHandlers("/api/agent/stream/resume-agentic", body);
+    },
+    [session, resetForResume, openStreamWithHandlers],
   );
 
   // Cleanup on unmount.
@@ -384,8 +468,11 @@ export function useAgentStream(): UseAgentStreamResult {
     toolCalls,
     workflow,
     errorMessage,
+    session,
+    hasThinking,
     start,
     stop,
     reset,
+    resume,
   };
 }

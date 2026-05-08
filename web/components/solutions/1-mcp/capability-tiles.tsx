@@ -66,12 +66,15 @@ export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
         </p>
       </div>
       <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {FUNCTIONALITIES.map((f) => (
+        {FUNCTIONALITIES.map((f, i) => (
           <Card
             key={f.id}
             onClick={() => onPick(f)}
+            style={{ animationDelay: `${i * 40}ms`, animationFillMode: "both" }}
             className={cn(
-              "cursor-pointer p-4 text-left transition-all hover:border-foreground/30 hover:bg-accent/40",
+              "cursor-pointer p-4 text-left shadow-sm transition-all duration-200",
+              "animate-in fade-in slide-in-from-bottom-2 duration-300",
+              "hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-accent/40 hover:shadow-md",
             )}
           >
             <div className="mb-2 flex items-center gap-2">

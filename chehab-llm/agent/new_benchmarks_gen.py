@@ -15,6 +15,7 @@ VecLang grammar reminders (authoritative):
 - Vec lanes must be scalar; no nested Vec* inside a Vec.
 """
 
+from pathlib import Path
 from typing import List, Optional
 
 
@@ -426,9 +427,8 @@ def main() -> None:
 
     text = "\n".join(out) + "\n"
 
-    target = "d:/chehab/chehab-llm/agent/new_benchmarks.txt"
-    with open(target, "w", encoding="utf-8") as f:
-        f.write(text)
+    target = Path(__file__).resolve().parent / "new_benchmarks.txt"
+    target.write_text(text, encoding="utf-8")
     print(f"wrote {target}")
     print(f"file size: {len(text)} bytes")
 

@@ -1497,6 +1497,9 @@ std::pair<std::string, int> process(
                        : (operation == "VecAddRot")   ? "VecAddRot"
                        : (operation == "VecMinusRot") ? "VecMinusRot"
                        : (operation == "VecMulRot")   ? "VecMulRot"
+                       : (operation == "+")           ? "+"
+                       : (operation == "-")           ? "-"
+                       : (operation == "*")           ? "*"
                                                       : "<<";
       /*****/ new_expression += " " + op;
       index++;
@@ -1511,11 +1514,18 @@ std::pair<std::string, int> process(
           std::tie(operand_2, index) =
             process(tokens, index, dictionary, inputs_entries, inputs, inputs_types, slot_count, new_expression);
         }
+        else if (op == "VecAddRot" || op == "VecMinusRot" || op == "VecMulRot")
+        {
+          // Rotation amount: emit the raw integer token directly so convert_new_ops
+          // produces "( << c_a N )" and build_expression can call stoi(N) correctly.
+          new_expression += " " + tokens[index];
+          operand_2 = tokens[index];
+          index++;
+        }
         else
         {
-          operand_2 = tokens[index];
-          new_expression += " " + operand_2;
-          index++;
+          std::tie(operand_2, index) =
+            process(tokens, index, dictionary, inputs_entries, inputs, inputs_types, slot_count, new_expression);
         }
         /******/ new_expression += " )";
         std::string label = "c" + std::to_string(id_counter);
@@ -1533,6 +1543,45 @@ std::pair<std::string, int> process(
         id_counter++;
         return {label, index};
       }
+    }
+    else
+    {
+      // Scalar leaf token (variable name or integer literal).
+      // The while loop has no progress for non-'(' tokens without this branch.
+      std::string token = tokens[index];
+      index++;
+
+      // Reuse existing label if this token was already mapped.
+      if (dictionary.find(token) != dictionary.end())
+      {
+        new_expression += " " + dictionary[token];
+        return {dictionary[token], index};
+      }
+
+      // Determine ciphertext (variable) vs plaintext (integer literal).
+      bool is_lit = is_literal(token);
+      std::string label, entry_value;
+      if (!is_lit)
+      {
+        label = "c" + std::to_string(id_counter);
+        // Value is the original variable name; update_io_file resolves it via fhe_io_example.txt.
+        entry_value = "1 1 " + token;
+      }
+      else
+      {
+        label = "p" + std::to_string(id_counter);
+        // Repeat the constant for each slot.
+        std::string repeated;
+        for (int s = 0; s < slot_count; s++)
+          repeated += (s ? " " : "") + token;
+        entry_value = "0 1 " + repeated;
+      }
+      labels_map[id_counter] = label;
+      inputs_entries[label] = entry_value;
+      id_counter++;
+      dictionary[token] = label;
+      new_expression += " " + label;
+      return {label, index};
     }
   }
   return {"", index};

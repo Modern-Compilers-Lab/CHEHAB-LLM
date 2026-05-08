@@ -22,7 +22,10 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn("flex flex-1 text-left", className)}
+      // ``min-w-0`` lets ``flex-1`` actually shrink below the rendered text
+      // width — otherwise long values (e.g. ``openrouter/moonshotai/kimi-k2``)
+      // overflow the trigger and push the chevron outside it.
+      className={cn("flex min-w-0 flex-1 truncate text-left", className)}
       {...props}
     />
   )

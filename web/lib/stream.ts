@@ -26,6 +26,15 @@ export type AgentStreamEvent =
   | { type: "tool_result"; id: string; result: unknown; error: string | null }
   | { type: "error"; message: string; kind: string }
   | { type: "done"; reason: "completed" | "cancelled" | "error" }
+  // Emitted when a provider opens a resumable session (e.g. codex thread.started).
+  // The frontend stores ``thread_id`` so it can offer a "Continue" button if the
+  // stream errors out partway through.
+  | {
+      type: "provider_session";
+      provider: string;
+      thread_id: string;
+      resumable: boolean;
+    }
   // --- Loop-2 workflow events (optimize-llm) ---
   | { type: "baseline"; expression: string; objective: unknown; execution: unknown }
   | { type: "iteration_start"; iteration: number; of_total: number }
@@ -260,6 +269,13 @@ function toAgentEvent(frame: ParsedFrame): AgentStreamEvent | null {
         id: String(d.id ?? ""),
         result: d.result,
         error: d.error == null ? null : String(d.error),
+      };
+    case "provider_session":
+      return {
+        type: "provider_session",
+        provider: String(d.provider ?? ""),
+        thread_id: String(d.thread_id ?? ""),
+        resumable: Boolean(d.resumable ?? true),
       };
     case "error":
       return {

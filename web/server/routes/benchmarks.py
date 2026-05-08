@@ -28,6 +28,7 @@ def _benchmark_summary(entry: dict[str, Any]) -> dict[str, Any]:
         "name": entry.get("benchmark_name"),
         "status": entry.get("status"),
         "elapsed_seconds": entry.get("elapsed_seconds"),
+        "expression": (entry.get("expressions") or {}).get("actual_expression") or None,
         "combined_score": fhe.get("combined_score"),
         "mul_depth_after": sym_after.get("multiplicative_depth"),
         "mul_depth_before": sym_before.get("multiplicative_depth"),

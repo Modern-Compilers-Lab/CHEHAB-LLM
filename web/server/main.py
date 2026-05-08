@@ -1,6 +1,13 @@
+import logging
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    datefmt="%H:%M:%S",
+)
 
 # Load .env from the web/ directory (parent of server/), before importing routes
 # so CHEHAB_* env vars are visible to any module-level reads.

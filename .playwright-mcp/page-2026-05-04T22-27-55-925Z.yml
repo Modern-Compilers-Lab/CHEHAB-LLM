@@ -1,0 +1,76 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - link "Back" [ref=e19] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e20]:
+              - img
+              - text: Back
+          - generic [ref=e21]:
+            - generic [ref=e22]: "01"
+            - heading "MCP + LLM" [level=1] [ref=e23]
+            - generic [ref=e24]: Tool-driven FHE optimization via the Model Context Protocol
+          - generic [ref=e26]:
+            - button "Live" [ref=e27] [cursor=pointer]:
+              - img
+              - text: Live
+            - button "Theater" [ref=e28] [cursor=pointer]:
+              - img
+              - text: Theater
+        - generic [ref=e30]:
+          - generic [ref=e33]:
+            - generic [ref=e34]:
+              - heading "What can I help you with?" [level=2] [ref=e35]
+              - paragraph [ref=e36]: Pick a capability. The MCP server and Chehab optimization agent handle the rest.
+            - generic [ref=e37]:
+              - generic [ref=e38] [cursor=pointer]:
+                - generic [ref=e39]:
+                  - img [ref=e40]
+                  - generic [ref=e42]: Generate Chehab DSL + verify
+                - generic [ref=e43]: Compile a named benchmark into the Chehab C++ DSL and confirm the build succeeds.
+              - generic [ref=e44] [cursor=pointer]:
+                - generic [ref=e45]:
+                  - img [ref=e46]
+                  - generic [ref=e58]: Generate VecLang IR + verify
+                - generic [ref=e59]: Check that a VecLang S-expression parses, resolves head/arity, and is well-formed.
+              - generic [ref=e60] [cursor=pointer]:
+                - generic [ref=e61]:
+                  - img [ref=e62]
+                  - generic [ref=e73]: Compiler-parameter optimization
+                - generic [ref=e74]: "Agent Loop 1: sweep compiler flags (vectorize, optimization_method, window, cse, etc.) to find the best config."
+              - generic [ref=e75] [cursor=pointer]:
+                - generic [ref=e76]:
+                  - img [ref=e77]
+                  - generic [ref=e80]: LLM-driven VecLang optimization
+                - generic [ref=e81]: "Agent Loop 2: LLM proposes equivalent rewrites, verified by parse / random testing / SMT, then agentic selection."
+              - generic [ref=e82] [cursor=pointer]:
+                - generic [ref=e83]:
+                  - img [ref=e84]
+                  - generic [ref=e86]: Explain Chehab
+                - generic [ref=e87]: "Ask how the pipeline works: benchmarks, compiler flags, VecLang grammar, verification, how to run things. Read-only MCP access; answers only, no code generation."
+          - generic [ref=e90]:
+            - textbox "Paste a VecLang expression, or click a capability above." [ref=e91]
+            - button "Run" [disabled]:
+              - img
+              - text: Run
+    - contentinfo [ref=e92]:
+      - generic [ref=e93]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"

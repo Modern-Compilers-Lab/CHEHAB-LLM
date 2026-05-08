@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "variance_numerator_n16",
+  "status": "no_more_actions",
+  "attempts": 3,
+  "elapsed_seconds": 42.1,
+  "expressions": {
+    "actual_expression": "(- (* 16 (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (* x_0 x_0) (* x_1 x_1)) (* x_2 x_2)) (* x_3 x_3)) (* x_4 x_4)) (* x_5 x_5)) (* x_6 x_6)) (* x_7 x_7)) (* x_8 x_8)) (* x_9 x_9)) (* x_10 x_10)) (* x_11 x_11)) (* x_12 x_12)) (* x_13 x_13)) (* x_14 x_14)) (* x_15 x_15))) (* (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7) x_8) x_9) x_10) x_11) x_12) x_13) x_14) x_15) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7) x_8) x_9) x_10) x_11) x_12) x_13) x_14) x_15)))",
+    "optimized_expression": "(- (* 16 (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (* x_0 x_0) (* x_1 x_1)) (* x_2 x_2)) (* x_3 x_3)) (* x_4 x_4)) (* x_5 x_5)) (* x_6 x_6)) (* x_7 x_7)) (* x_8 x_8)) (* x_9 x_9)) (* x_10 x_10)) (* x_11 x_11)) (* x_12 x_12)) (* x_13 x_13)) (* x_14 x_14)) (* x_15 x_15))) (* (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7) x_8) x_9) x_10) x_11) x_12) x_13) x_14) x_15) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7) x_8) x_9) x_10) x_11) x_12) x_13) x_14) x_15))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for the variance numerator: 16*Σ(x_i²) - (Σx_i)² with N=16 variables x_0..x_15.\n\nBaseline analysis: The expression has 16 squarings (x_i*x_i at depth 1), one mul-by-constant (* 16 sum_sq at depth 2), one full multiplication (S*S at depth 1), 45 additions (15 for sum_sq chain + 30 for two copies of S), and 1 subtraction. Metrics: multiplicative_depth=2, expression_depth=19, total_operations=64, weighted_proxy_cost=3461 (17 full muls×200 + 1 const-mul×15 + 45 adds×1 + 1 sub×1). Real execution: 3181.96ms, noise_budget=322.\n\nCandidate 1 — Balanced addition tree: Restructure both sum_sq and S sums from left-linear chains into balanced binary trees. This reduces expression_depth from 19 to 8. Verified equivalent via symbolic normalization (strict_contract, proved). Metrics: multiplicative_depth=2, weighted_proxy_cost=3461 — IDENTICAL primary objectives. Rejected: no improvement in primary objectives.\n\nCandidate 2 — Pairwise identity Σ_{i<j}(x_i-x_j)²: Would require 120 full multiplications (120×200=24000 vs 17×200=3400). Much worse cost, rejected.\n\nCandidate 3 — Reformulation Σ_i x_i*(16*x_i - S): Requires 16 full muls + 16 const-muls + 16 copies of S (240 adds). Total cost ≈3711 > 3461, depth still 2. Rejected.\n\nDepth analysis: Reducing multiplicative_depth below 2 is infeasible. The squarings x_i*x_i create depth 1. The mul-by-constant (* 16 sum_sq) where sum_sq contains depth-1 nodes creates depth 2. Eliminating the constant-mul by writing 16 copies of sum_sq without CSE would require 16×16=256 squarings (cost 51200), far worse. The S*S multiplication is at depth 1 (S is a pure addition, so sum × sum = depth 1). The maximum depth path is through squarings → constant-mul = 2.\n\nCost analysis: 17 full multiplications are mandatory (16 squarings + 1 S*S). Minimum achievable cost ≈ 17×200 + 46×1 = 3446. Current cost 3461 includes the constant-mul at 15. No reduction is possible.\n\nConclusion: No candidate improves multiplicative_depth or weighted_proxy_cost. Return no_more_actions with the original expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 19,
+        "total_operations": 64,
+        "operation_counts": {
+          "-": 1,
+          "*": 18,
+          "+": 45
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 19,
+        "total_operations": 64,
+        "operation_counts": {
+          "-": 1,
+          "*": 18,
+          "+": 45
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 3181.96,
+        "remaining_noise_budget": 322
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - button "Home" [ref=e7] [cursor=pointer]
+          - button "Solutions" [ref=e9] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - button "Compare" [ref=e10] [cursor=pointer]
+        - button "Toggle theme" [ref=e12] [cursor=pointer]:
+          - img
+    - main [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e16]:
+          - link "Back" [ref=e17] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e18]:
+              - img
+              - text: Back
+          - generic [ref=e19]:
+            - generic [ref=e20]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e21]
+            - generic [ref=e22]: Claude Code with tools, compiler feedback, and SMT verification
+          - tablist "Mode" [ref=e24]:
+            - tab "Live" [ref=e25] [cursor=pointer]:
+              - img [ref=e26]
+              - generic [ref=e28]: Live
+            - tab "Theater" [selected] [ref=e29] [cursor=pointer]:
+              - img [ref=e30]
+              - generic [ref=e32]: Theater
+        - generic [ref=e34]:
+          - generic [ref=e36]:
+            - combobox [ref=e37] [cursor=pointer]:
+              - generic [ref=e38]: Benchmark type…
+              - img: ▼
+            - textbox [ref=e39]
+            - combobox [disabled] [ref=e40]:
+              - generic [ref=e41]: Config…
+              - img: ▼
+            - textbox [disabled] [ref=e42]
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - button "Restart" [disabled]:
+                - img
+              - button "Step back" [disabled]:
+                - img
+              - button "Play" [ref=e46] [cursor=pointer]:
+                - generic [ref=e47]:
+                  - img
+                  - img
+                  - img
+                  - img
+              - button "Step forward" [disabled]:
+                - img
+              - button "Skip to end" [disabled]:
+                - img
+            - generic [ref=e48]:
+              - generic:
+                - group:
+                  - slider [disabled] [ref=e50]: "0"
+              - generic [ref=e51]: 0%
+            - generic [ref=e52]:
+              - button "Speed 1×" [ref=e53] [cursor=pointer]: 1×
+              - button "Speed 5×" [ref=e54] [cursor=pointer]: 5×
+              - button "Speed 10×" [ref=e55] [cursor=pointer]: 10×
+              - button "Speed 50×" [ref=e56] [cursor=pointer]: 50×
+              - button "Speed ∞" [ref=e57] [cursor=pointer]: ∞
+        - generic [ref=e58]:
+          - generic [ref=e64]:
+            - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [ref=e65]
+            - button "Run" [disabled] [ref=e66]:
+              - img [ref=e67]
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - generic [ref=e73]:
+                - img [ref=e74]
+                - text: Verification layer
+              - generic [ref=e77]:
+                - generic [ref=e78]:
+                  - img [ref=e79]
+                  - generic [ref=e83]: Random testing
+                  - generic [ref=e84]: unknown
+                - generic [ref=e85]:
+                  - img [ref=e86]
+                  - generic [ref=e90]: Symbolic normalization
+                  - generic [ref=e91]: unknown
+                - generic [ref=e92]:
+                  - img [ref=e93]
+                  - generic [ref=e97]: SMT (Z3)
+                  - generic [ref=e98]: unknown
+            - generic [ref=e99]:
+              - generic [ref=e101]:
+                - img [ref=e102]
+                - text: Compiler feedback
+              - generic [ref=e105]: Awaiting HE execution results…
+            - generic [ref=e106]:
+              - generic [ref=e108]:
+                - img [ref=e109]
+                - text: Cost & operations
+              - generic [ref=e115]: Operation counts appear here when metrics are computed.
+            - generic [ref=e116]:
+              - generic [ref=e118]: Metrics
+              - generic [ref=e120]:
+                - generic [ref=e121]:
+                  - generic [ref=e122]: Metric
+                  - generic [ref=e123]: Before
+                  - generic [ref=e124]: After
+                  - generic [ref=e125]: Δ
+                - generic [ref=e126]:
+                  - generic [ref=e127]: Multiplicative depth
+                  - generic [ref=e128]: ·
+                  - generic [ref=e129]: ·
+                  - generic [ref=e130]:
+                    - img [ref=e131]
+                    - text: ·
+                - generic [ref=e133]:
+                  - generic [ref=e134]: Expression depth
+                  - generic [ref=e135]: ·
+                  - generic [ref=e136]: ·
+                  - generic [ref=e137]:
+                    - img [ref=e138]
+                    - text: ·
+                - generic [ref=e140]:
+                  - generic [ref=e141]: Total operations
+                  - generic [ref=e142]: ·
+                  - generic [ref=e143]: ·
+                  - generic [ref=e144]:
+                    - img [ref=e145]
+                    - text: ·
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Execution time
+                  - generic [ref=e149]: ·ms
+                  - generic [ref=e150]: ·ms
+                  - generic [ref=e151]:
+                    - img [ref=e152]
+                    - text: ·
+                - generic [ref=e154]:
+                  - generic [ref=e155]: Noise budget
+                  - generic [ref=e156]: ·
+                  - generic [ref=e157]: ·
+                  - generic [ref=e158]:
+                    - img [ref=e159]
+                    - text: ·
+    - contentinfo [ref=e161]:
+      - generic [ref=e162]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"

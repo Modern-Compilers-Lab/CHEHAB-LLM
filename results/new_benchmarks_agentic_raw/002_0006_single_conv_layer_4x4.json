@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "single_conv_layer_4x4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 95.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (+ (- (* 2 in_0_0_1)) (- in_0_1_1)) (* 4 in_1_0_0)) (- in_1_0_1)) (- in_1_1_0)) (+ (+ (+ (+ (+ (+ (+ (* 2 in_0_0_0) (- (* 2 in_0_0_2))) in_0_1_0) (- in_0_1_2)) (- in_1_0_0)) (* 4 in_1_0_1)) (- in_1_0_2)) (- in_1_1_1)) (+ (+ (+ (+ (+ (+ (+ (* 2 in_0_0_1) (- (* 2 in_0_0_3))) in_0_1_1) (- in_0_1_3)) (- in_1_0_1)) (* 4 in_1_0_2)) (- in_1_0_3)) (- in_1_1_2)) (+ (+ (+ (+ (* 2 in_0_0_2) in_0_1_2) (- in_1_0_2)) (* 4 in_1_0_3)) (- in_1_1_3)) (+ (+ (+ (+ (+ (+ (- in_0_0_1) (- (* 2 in_0_1_1))) (- in_0_2_1)) (- in_1_0_0)) (* 4 in_1_1_0)) (- in_1_1_1)) (- in_1_2_0)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_0 (- in_0_0_2)) (* 2 in_0_1_0)) (- (* 2 in_0_1_2))) in_0_2_0) (- in_0_2_2)) (- in_1_0_1)) (- in_1_1_0)) (* 4 in_1_1_1)) (- in_1_1_2)) (- in_1_2_1)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_1 (- in_0_0_3)) (* 2 in_0_1_1)) (- (* 2 in_0_1_3))) in_0_2_1) (- in_0_2_3)) (- in_1_0_2)) (- in_1_1_1)) (* 4 in_1_1_2)) (- in_1_1_3)) (- in_1_2_2)) (+ (+ (+ (+ (+ (+ in_0_0_2 (* 2 in_0_1_2)) in_0_2_2) (- in_1_0_3)) (- in_1_1_2)) (* 4 in_1_1_3)) (- in_1_2_3)) (+ (+ (+ (+ (+ (+ (- in_0_1_1) (- (* 2 in_0_2_1))) (- in_0_3_1)) (- in_1_1_0)) (* 4 in_1_2_0)) (- in_1_2_1)) (- in_1_3_0)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_1_0 (- in_0_1_2)) (* 2 in_0_2_0)) (- (* 2 in_0_2_2))) in_0_3_0) (- in_0_3_2)) (- in_1_1_1)) (- in_1_2_0)) (* 4 in_1_2_1)) (- in_1_2_2)) (- in_1_3_1)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_1_1 (- in_0_1_3)) (* 2 in_0_2_1)) (- (* 2 in_0_2_3))) in_0_3_1) (- in_0_3_3)) (- in_1_1_2)) (- in_1_2_1)) (* 4 in_1_2_2)) (- in_1_2_3)) (- in_1_3_2)) (+ (+ (+ (+ (+ (+ in_0_1_2 (* 2 in_0_2_2)) in_0_3_2) (- in_1_1_3)) (- in_1_2_2)) (* 4 in_1_2_3)) (- in_1_3_3)) (+ (+ (+ (+ (- in_0_2_1) (- (* 2 in_0_3_1))) (- in_1_2_0)) (* 4 in_1_3_0)) (- in_1_3_1)) (+ (+ (+ (+ (+ (+ (+ in_0_2_0 (- in_0_2_2)) (* 2 in_0_3_0)) (- (* 2 in_0_3_2))) (- in_1_2_1)) (- in_1_3_0)) (* 4 in_1_3_1)) (- in_1_3_2)) (+ (+ (+ (+ (+ (+ (+ in_0_2_1 (- in_0_2_3)) (* 2 in_0_3_1)) (- (* 2 in_0_3_3))) (- in_1_2_2)) (- in_1_3_1)) (* 4 in_1_3_2)) (- in_1_3_3)) (+ (+ (+ (+ in_0_2_2 (* 2 in_0_3_2)) (- in_1_2_3)) (- in_1_3_2)) (* 4 in_1_3_3)))",
+    "optimized_expression": "(Vec (+ (+ (+ (+ (- (+ in_0_0_1 in_0_0_1)) (- in_0_1_1)) (+ (+ in_1_0_0 in_1_0_0) (+ in_1_0_0 in_1_0_0))) (- in_1_0_1)) (- in_1_1_0)) (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_0 in_0_0_0) (- (+ in_0_0_2 in_0_0_2))) in_0_1_0) (- in_0_1_2)) (- in_1_0_0)) (+ (+ in_1_0_1 in_1_0_1) (+ in_1_0_1 in_1_0_1))) (- in_1_0_2)) (- in_1_1_1)) (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_1 in_0_0_1) (- (+ in_0_0_3 in_0_0_3))) in_0_1_1) (- in_0_1_3)) (- in_1_0_1)) (+ (+ in_1_0_2 in_1_0_2) (+ in_1_0_2 in_1_0_2))) (- in_1_0_3)) (- in_1_1_2)) (+ (+ (+ (+ (+ in_0_0_2 in_0_0_2) in_0_1_2) (- in_1_0_2)) (+ (+ in_1_0_3 in_1_0_3) (+ in_1_0_3 in_1_0_3))) (- in_1_1_3)) (+ (+ (+ (+ (+ (+ (- in_0_0_1) (- (+ in_0_1_1 in_0_1_1))) (- in_0_2_1)) (- in_1_0_0)) (+ (+ in_1_1_0 in_1_1_0) (+ in_1_1_0 in_1_1_0))) (- in_1_1_1)) (- in_1_2_0)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_0 (- in_0_0_2)) (+ in_0_1_0 in_0_1_0)) (- (+ in_0_1_2 in_0_1_2))) in_0_2_0) (- in_0_2_2)) (- in_1_0_1)) (- in_1_1_0)) (+ (+ in_1_1_1 in_1_1_1) (+ in_1_1_1 in_1_1_1))) (- in_1_1_2)) (- in_1_2_1)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_1 (- in_0_0_3)) (+ in_0_1_1 in_0_1_1)) (- (+ in_0_1_3 in_0_1_3))) in_0_2_1) (- in_0_2_3)) (- in_1_0_2)) (- in_1_1_1)) (+ (+ in_1_1_2 in_1_1_2) (+ in_1_1_2 in_1_1_2))) (- in_1_1_3)) (- in_1_2_2)) (+ (+ (+ (+ (+ (+ in_0_0_2 (+ in_0_1_2 in_0_1_2)) in_0_2_2) (- in_1_0_3)) (- in_1_1_2)) (+ (+ in_1_1_3 in_1_1_3) (+ in_1_1_3 in_1_1_3))) (- in_1_2_3)) (+ (+ (+ (+ (+ (+ (- in_0_1_1) (- (+ in_0_2_1 in_0_2_1))) (- in_0_3_1)) (- in_1_1_0)) (+ (+ in_1_2_0 in_1_2_0) (+ in_1_2_0 in_1_2_0))) (- in_1_2_1)) (- in_1_3_0)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_1_0 (- in_0_1_2)) (+ in_0_2_0 in_0_2_0)) (- (+ in_0_2_2 in_0_2_2))) in_0_3_0) (- in_0_3_2)) (- in_1_1_1)) (- in_1_2_0)) (+ (+ in_1_2_1 in_1_2_1) (+ in_1_2_1 in_1_2_1))) (- in_1_2_2)) (- in_1_3_1)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_1_1 (- in_0_1_3)) (+ in_0_2_1 in_0_2_1)) (- (+ in_0_2_3 in_0_2_3))) in_0_3_1) (- in_0_3_3)) (- in_1_1_2)) (- in_1_2_1)) (+ (+ in_1_2_2 in_1_2_2) (+ in_1_2_2 in_1_2_2))) (- in_1_2_3)) (- in_1_3_2)) (+ (+ (+ (+ (+ (+ in_0_1_2 (+ in_0_2_2 in_0_2_2)) in_0_3_2) (- in_1_1_3)) (- in_1_2_2)) (+ (+ in_1_2_3 in_1_2_3) (+ in_1_2_3 in_1_2_3))) (- in_1_3_3)) (+ (+ (+ (+ (- in_0_2_1) (- (+ in_0_3_1 in_0_3_1))) (- in_1_2_0)) (+ (+ in_1_3_0 in_1_3_0) (+ in_1_3_0 in_1_3_0))) (- in_1_3_1)) (+ (+ (+ (+ (+ (+ (+ in_0_2_0 (- in_0_2_2)) (+ in_0_3_0 in_0_3_0)) (- (+ in_0_3_2 in_0_3_2))) (- in_1_2_1)) (- in_1_3_0)) (+ (+ in_1_3_1 in_1_3_1) (+ in_1_3_1 in_1_3_1))) (- in_1_3_2)) (+ (+ (+ (+ (+ (+ (+ in_0_2_1 (- in_0_2_3)) (+ in_0_3_1 in_0_3_1)) (- (+ in_0_3_3 in_0_3_3))) (- in_1_2_2)) (- in_1_3_1)) (+ (+ in_1_3_2 in_1_3_2) (+ in_1_3_2 in_1_3_2))) (- in_1_3_3)) (+ (+ (+ (+ in_0_2_2 (+ in_0_3_2 in_0_3_2)) (- in_1_2_3)) (- in_1_3_2)) (+ (+ in_1_3_3 in_1_3_3) (+ in_1_3_3 in_1_3_3))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for a 16-lane (4x4 conv output) VecLang expression. No ciphertext-ciphertext multiplications exist; all 40 * operations are plaintext constant multiplications (* 2 x) and (* 4 x). Baseline metrics: multiplicative_depth=1, expression_depth=13, total_operations=227, op_counts={Vec:1, +:108, -:78, *:40}, weighted_proxy_cost=786 (40*15 + 108 + 78). Execution: 4031.27ms, noise_budget=339. Candidate 1 (selected): replace all constant multiplications with additions. (* 2 x) -> (+ x x) saves 14 proxy cost per occurrence (15->1). (* 4 x) -> (+ (+ x x) (+ x x)) saves 12 proxy cost per occurrence (15->3). (- (* 2 x)) -> (- (+ x x)) eliminates the mul entirely. Applied via AST traversal replacing all 40 * nodes. Result: multiplicative_depth=0, expression_depth=13, total_operations=259, op_counts={Vec:1, +:180, -:78}, weighted_proxy_cost=258. Execution: 762.39ms, noise_budget=358. Verification: strict_contract(), symbolic normalization -> proved. Candidate 2 (rejected): keep expression as-is (no_more_actions). Dominated by candidate 1 on both objectives. Decision: candidate 1 strictly dominates baseline on both primary objectives (depth: 1->0, proxy: 786->258) and on execution time (4031->762ms, 81% speedup) with noise budget improvement. No other candidates were needed since the transformation is algebraically complete and provably equivalent.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 13,
+        "total_operations": 227,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 108,
+          "-": 78,
+          "*": 40
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 13,
+        "total_operations": 259,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 180,
+          "-": 78
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 4031.27,
+        "remaining_noise_budget": 339
+      },
+      "after": {
+        "execution_time_ms": 762.388,
+        "remaining_noise_budget": 358
+      }
+    }
+  }
+}

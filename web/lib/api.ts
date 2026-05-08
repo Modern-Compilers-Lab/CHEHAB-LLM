@@ -16,6 +16,7 @@ export interface BenchmarkSummary {
   name: string;
   status?: string;
   elapsed_seconds?: number;
+  expression?: string | null;
   combined_score?: number;
   mul_depth_after?: number;
   mul_depth_before?: number;
@@ -102,8 +103,11 @@ export function replayUrl(
   solution: "3-agentic" | "4-evolve",
   benchmark: string,
   speed: number,
+  minDelayMs?: number,
 ) {
-  return `${API_BASE}/api/replay/${solution}/${encodeURIComponent(benchmark)}?speed=${speed}`;
+  let url = `${API_BASE}/api/replay/${solution}/${encodeURIComponent(benchmark)}?speed=${speed}`;
+  if (minDelayMs !== undefined) url += `&min_delay_ms=${minDelayMs}`;
+  return url;
 }
 
 // ---- Agent integration ----

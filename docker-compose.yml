@@ -40,6 +40,14 @@ services:
     environment:
       CHEHAB_WORKSPACE_ROOT: /app
       CHEHAB_MCP_URL: http://mcp:8765/mcp
+    # Pin DNS to public resolvers. The default chain goes through Docker's
+    # embedded resolver to whatever the host router advertises (e.g.
+    # 192.168.1.1), and that path has been observed to hiccup mid-stream
+    # — the OpenAI SDK only retries ~2× before failing the whole request
+    # with ``APIConnectionError``, killing in-flight agent streams.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     # Lets the agent reach a host-side LLM gateway (e.g. CHEHAB_LLM_BASE_URL
     # pointing at host.docker.internal:8045) on Linux.
     extra_hosts:
@@ -59,7 +67,6 @@ services:
       - ${HOME}/.codex:/root/.codex
       - ${HOME}/.local/share/opencode:/root/.local/share/opencode
       - ${HOME}/.config/opencode:/root/.config/opencode
-      - ${HOME}/.config/github-copilot:/root/.config/github-copilot
 
   frontend:
     build:

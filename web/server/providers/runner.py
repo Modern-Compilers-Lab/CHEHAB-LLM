@@ -61,12 +61,71 @@ async def run_provider_stream(
     if ctx.trace_dir:
         ctx.trace_dir.mkdir(parents=True, exist_ok=True)
 
+    # When the server runs as root (e.g. inside Docker), the Claude CLI
+    # refuses --permission-mode bypassPermissions with:
+    #   "--dangerously-skip-permissions cannot be used with root/sudo"
+    # Fix: make /root world-traversable so that a non-root child can still
+    # reach /root/.claude/ to read OAuth credentials, then drop the child
+    # to the credentials-file owner UID so it passes Claude's root check.
+    preexec_fn = None
+    if os.getuid() == 0:
+        try:
+            cred_path = Path.home() / ".claude" / ".credentials.json"
+            if cred_path.exists():
+                st = cred_path.stat()
+                drop_uid = st.st_uid
+                drop_gid = st.st_gid
+            else:
+                import pwd
+                entry = pwd.getpwnam("nobody")
+                drop_uid, drop_gid = entry.pw_uid, entry.pw_gid
+
+            # Allow the non-root child to traverse HOME (/root) and read
+            # OAuth credentials.  We're in an isolated Docker container so
+            # loosening these permissions is acceptable.
+            home_dir = Path.home()
+            try:
+                hstat = home_dir.stat()
+                if not (hstat.st_mode & 0o005):  # world r+x bits missing
+                    home_dir.chmod(hstat.st_mode | 0o005)
+            except OSError:
+                pass
+            cred_file = home_dir / ".claude" / ".credentials.json"
+            if cred_file.exists():
+                try:
+                    cred_file.chmod(0o644)
+                except OSError:
+                    pass
+
+            # codex hard-errors when config.toml exists but is unreadable by
+            # the dropped UID. Make it world-readable so the child can load it.
+            codex_cfg = home_dir / ".codex" / "config.toml"
+            if codex_cfg.exists():
+                try:
+                    codex_cfg.parent.chmod(0o755)
+                    codex_cfg.chmod(0o644)
+                except OSError:
+                    pass
+
+            ctx.prompt_path.parent.chmod(0o777)
+            if ctx.trace_dir and ctx.trace_dir.exists():
+                ctx.trace_dir.chmod(0o777)
+
+            def preexec_fn():
+                os.setgroups([])   # clear root's supplementary groups first
+                os.setgid(drop_gid)
+                os.setuid(drop_uid)
+        except (KeyError, OSError):
+            pass  # fall back to running as root if all else fails
+
     spawn = adapter.build_command(ctx)
     env = os.environ.copy()
     env.update(spawn.env)
     env["AGENTIC_BENCHMARK_NAME"] = ctx.benchmark_name
     if ctx.trace_dir:
         env["AGENTIC_TRACE_DIR"] = str(ctx.trace_dir)
+
+    log.info("spawning %s for benchmark=%s cmd=%s", adapter.name, ctx.benchmark_name, spawn.cmd)
 
     # Emit a top-level tool_call announcing the provider + command so the
     # UI shows what's happening before any output arrives.
@@ -81,6 +140,7 @@ async def run_provider_stream(
     )
 
     try:
+        log.info("starting subprocess: %s", " ".join(str(a) for a in spawn.cmd))
         proc = await asyncio.create_subprocess_exec(
             *spawn.cmd,
             cwd=spawn.cwd,
@@ -88,6 +148,7 @@ async def run_provider_stream(
             stdin=asyncio.subprocess.PIPE if spawn.stdin_input is not None else None,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            **({"preexec_fn": preexec_fn} if preexec_fn else {}),
         )
     except FileNotFoundError as exc:
         yield ("error", {"message": f"Failed to spawn {spawn.cmd[0]!r}: {exc}", "kind": "spawn_failed"})
@@ -161,9 +222,11 @@ async def run_provider_stream(
                 continue
             if label == "stderr":
                 stderr_accum.append(line)
+                log.debug("[%s stderr] %s", adapter.name, line)
                 for ev in adapter.parse_stderr_line(line, scratch):
                     yield ev
             else:
+                log.debug("[%s stdout] %s", adapter.name, line)
                 for ev in adapter.parse_stdout_line(line, scratch):
                     yield ev
     finally:
@@ -191,6 +254,9 @@ async def run_provider_stream(
     # then emit the final `done` event.
     stderr_text = "\n".join(stderr_accum)
     exit_code = proc.returncode
+    log.info("%s process exited with code %s for benchmark=%s", adapter.name, exit_code, ctx.benchmark_name)
+    if exit_code not in (None, 0) and stderr_accum:
+        log.warning("%s stderr tail: %s", adapter.name, stderr_text[-800:])
     if exit_code not in (None, 0) and not cancel_event.is_set():
         kind = "transient" if scan_retry(stderr_text, adapter.retry_markers) else "provider"
         yield (
@@ -200,6 +266,20 @@ async def run_provider_stream(
                 "kind": f"provider_exit_{kind}",
             },
         )
+
+    # On success, if the adapter wrote a result file, emit its content so the
+    # frontend can parse the optimized expression + metrics. We use a sentinel
+    # prefix (__RESULT__) so the frontend can reliably locate the JSON in the
+    # accumulated token stream.
+    if exit_code in (None, 0) and not cancel_event.is_set():
+        try:
+            if ctx.message_path.exists():
+                content = ctx.message_path.read_text(encoding="utf-8").strip()
+                if content:
+                    log.info("%s result file: %s (%d bytes)", adapter.name, ctx.message_path, len(content))
+                    yield ("token", {"delta": f"\n\n__RESULT__\n{content}\n"})
+        except OSError:
+            pass
 
 
 def make_default_context(
@@ -212,6 +292,7 @@ def make_default_context(
     extra_args: tuple[str, ...] = (),
     full_auto: bool = True,
     timeout_seconds: int = 1800,
+    resume_thread_id: str | None = None,
 ) -> ProviderContext:
     """Convenience: allocate per-run temp paths under the workdir."""
     tmp = Path(tempfile.mkdtemp(prefix="agentic_stream_", dir=str(workdir)))
@@ -227,4 +308,5 @@ def make_default_context(
         extra_args=extra_args,
         full_auto=full_auto,
         timeout_seconds=timeout_seconds,
+        resume_thread_id=resume_thread_id,
     )

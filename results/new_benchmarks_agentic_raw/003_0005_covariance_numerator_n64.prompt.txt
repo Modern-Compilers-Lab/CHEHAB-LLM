@@ -1,0 +1,67 @@
+You are running a single-benchmark VecLang optimization task.
+
+Start by reading the skill file that defines your workflow and tools:
+  .codex/skills/fhe-optimizer-tools-only/SKILL.md
+
+Follow those instructions exactly. The skill explains which local Python tools
+to call, what the optimization workflow is, and what the output format must be.
+
+EXECUTION METRICS REQUIREMENT — you MUST run the baseline expression through
+tools/veclang_runner.py (run_veclang_expression) to obtain real execution
+metrics before returning your final JSON, even when no optimization is found.
+Populate metrics.execution.before with the result (execution_time_ms and
+remaining_noise_budget). If you find an optimized expression, also populate
+metrics.execution.after. Only omit execution metrics if the runner call itself
+returns success=False (report the error in the think field in that case).
+
+IMPORTANT — to run the veclang runner via Bash, you MUST cd into the skill
+directory first so that the tools package is on the Python path:
+
+  cd .codex/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+  import os
+  from pathlib import Path
+  from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression
+  config = VecLangRunnerConfig(
+      workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+      timeout_seconds=180.0,
+      execution_runs=1,
+  )
+  result = run_veclang_expression("<YOUR_EXPRESSION_HERE>", config)
+  import json
+  print(json.dumps({"success": result.success, "execution_time_ms": result.execution_time_ms, "remaining_noise_budget": result.remaining_noise_budget, "error": result.error}))
+  PYEOF
+
+Benchmark ID: covariance_numerator_n64
+Input expression:
+(- (* 64 (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (* x_0 y_0) (* x_1 y_1)) (* x_2 y_2)) (* x_3 y_3)) (* x_4 y_4)) (* x_5 y_5)) (* x_6 y_6)) (* x_7 y_7)) (* x_8 y_8)) (* x_9 y_9)) (* x_10 y_10)) (* x_11 y_11)) (* x_12 y_12)) (* x_13 y_13)) (* x_14 y_14)) (* x_15 y_15)) (* x_16 y_16)) (* x_17 y_17)) (* x_18 y_18)) (* x_19 y_19)) (* x_20 y_20)) (* x_21 y_21)) (* x_22 y_22)) (* x_23 y_23)) (* x_24 y_24)) (* x_25 y_25)) (* x_26 y_26)) (* x_27 y_27)) (* x_28 y_28)) (* x_29 y_29)) (* x_30 y_30)) (* x_31 y_31)) (* x_32 y_32)) (* x_33 y_33)) (* x_34 y_34)) (* x_35 y_35)) (* x_36 y_36)) (* x_37 y_37)) (* x_38 y_38)) (* x_39 y_39)) (* x_40 y_40)) (* x_41 y_41)) (* x_42 y_42)) (* x_43 y_43)) (* x_44 y_44)) (* x_45 y_45)) (* x_46 y_46)) (* x_47 y_47)) (* x_48 y_48)) (* x_49 y_49)) (* x_50 y_50)) (* x_51 y_51)) (* x_52 y_52)) (* x_53 y_53)) (* x_54 y_54)) (* x_55 y_55)) (* x_56 y_56)) (* x_57 y_57)) (* x_58 y_58)) (* x_59 y_59)) (* x_60 y_60)) (* x_61 y_61)) (* x_62 y_62)) (* x_63 y_63))) (* (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7) x_8) x_9) x_10) x_11) x_12) x_13) x_14) x_15) x_16) x_17) x_18) x_19) x_20) x_21) x_22) x_23) x_24) x_25) x_26) x_27) x_28) x_29) x_30) x_31) x_32) x_33) x_34) x_35) x_36) x_37) x_38) x_39) x_40) x_41) x_42) x_43) x_44) x_45) x_46) x_47) x_48) x_49) x_50) x_51) x_52) x_53) x_54) x_55) x_56) x_57) x_58) x_59) x_60) x_61) x_62) x_63) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ y_0 y_1) y_2) y_3) y_4) y_5) y_6) y_7) y_8) y_9) y_10) y_11) y_12) y_13) y_14) y_15) y_16) y_17) y_18) y_19) y_20) y_21) y_22) y_23) y_24) y_25) y_26) y_27) y_28) y_29) y_30) y_31) y_32) y_33) y_34) y_35) y_36) y_37) y_38) y_39) y_40) y_41) y_42) y_43) y_44) y_45) y_46) y_47) y_48) y_49) y_50) y_51) y_52) y_53) y_54) y_55) y_56) y_57) y_58) y_59) y_60) y_61) y_62) y_63)))
+
+Do not use markdown or code fences.
+
+Your FINAL message must be a single JSON object matching the lite-1.0 schema
+from the skill. It MUST contain top-level keys: schema_version, benchmark_name,
+status, attempts, elapsed_seconds, expressions, think, metrics. A JSON with
+only actual_expression/optimized_expression is invalid and will be rejected.
+If no improvement is found, return status="no_more_actions" with
+optimized_expression equal to actual_expression.
+
+SIZE CAP — the ``think`` field must be at most 2000 characters.
+Summarize your reasoning concisely; do not inline tool transcripts, full
+candidate lists, or raw metric dumps.
+
+LARGE EXPRESSION RULE — if the optimized expression would exceed the output
+token budget when inlined:
+  1. Write the COMPLETE expression to /tmp/covariance_numerator_n64_result.json as:
+       {"benchmark_name": "covariance_numerator_n64", "expressions": {"actual_expression": "...", "optimized_expression": "..."}}
+  2. In the final JSON set optimized_expression to the file path:
+       "optimized_expression": "/tmp/covariance_numerator_n64_result.json#expressions.optimized_expression"
+  The runner resolves this reference automatically. Only use this escape hatch
+  when the expression genuinely does not fit; prefer inline for small outputs.
+
+NEVER reply with prose only — the final assistant message must still be a JSON
+object (with the file-reference pointer when needed).
+
+NO TRUNCATION RULE (critical) — NEVER abbreviate, ellipsize, or insert
+placeholder text inline. The following are all INVALID: ``...``, ``[truncated]``,
+``[N elements total]``, ``[remaining rows ...]``, ``SEE_FILE``, ``SNIP``,
+``Expression continues for ...``, ``FULL EXPRESSION IN /path/...``. Either
+inline the full expression or use the file-reference escape hatch above.

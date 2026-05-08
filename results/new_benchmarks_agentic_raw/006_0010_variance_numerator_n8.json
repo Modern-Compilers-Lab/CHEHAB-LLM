@@ -1,0 +1,49 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "variance_numerator_n8",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(- (* 8 (+ (+ (+ (+ (+ (+ (+ (* x_0 x_0) (* x_1 x_1)) (* x_2 x_2)) (* x_3 x_3)) (* x_4 x_4)) (* x_5 x_5)) (* x_6 x_6)) (* x_7 x_7))) (* (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7) (+ (+ (+ (+ (+ (+ (+ x_0 x_1) x_2) x_3) x_4) x_5) x_6) x_7)))",
+    "optimized_expression": "(VecMinus (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7) (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7)) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7)) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7)) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7)) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7)) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7)) (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7))) 1) 2) 4) (VecMulRot (VecAddRot (VecAddRot (VecAddRot (Vec x_0 x_1 x_2 x_3 x_4 x_5 x_6 x_7) 1) 2) 4) 1))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for 8*Σxi^2 - (Σxi)^2.\n\nBaseline analysis: depth=2 (8 squarings at depth 1, then const-mul 8*SS at depth 2), proxy_cost=1837 (9 ct-ct muls at 200=1800, 1 const-mul=15, 22 adds=22).\n\nKey insight: vectorize using VecMul(v, 8v) where 8v is built from 7 VecAdds (depth 0). This gives VecMul at depth 1, eliminating the depth-2 const-mul path. For the sum reduction, a 3-level VecAddRot tree (shifts 1,2,4) brings all positions to Σ(8xi^2)=8*SS at depth 1. For S^2, build v3 (all positions=S) via 3 VecAddRots, then use VecMulRot(v3,1) which is a fused op taking one argument -- avoids duplicating the v3 subtree that VecMul(v3,v3) would require. This achieves depth 1 on both terms; VecMinus gives overall depth 1.\n\nRejected alternatives: (1) VecMul(Vec(8..8), sq3) for scaling -- VecMul counts in multiplicative depth, so sq3 (depth 1) -> depth 2. (2) VecMul(v,v) + VecMul(v3,v3) -- same depth 2 and duplicates v3 (cost 1775). (3) Σ(xi-xj)^2 identity -- 28 squarings, far worse.\n\nVerification: symbolic normalization proved equivalence using input_projection_contract() (scalar vs 8-wide vector, position 0 of optimized equals original scalar).\n\nExecution: optimized runs 2130ms vs baseline 1746ms -- slower in wall time despite proxy improvement, likely because the fixed benchmark parameters do not shrink with depth reduction. Primary objectives (depth 2->1, cost 1837->1464) both improve; execution time is the secondary signal. Depth-1 enables smaller FHE parameters in real deployment.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 11,
+        "total_operations": 32,
+        "operation_counts": {
+          "-": 1,
+          "*": 10,
+          "+": 21
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 14,
+        "total_operations": 26,
+        "operation_counts": {
+          "VecMinus": 1,
+          "VecAddRot": 6,
+          "VecMul": 1,
+          "Vec": 10,
+          "VecAdd": 7,
+          "VecMulRot": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 1746.18,
+        "remaining_noise_budget": 324
+      },
+      "after": {
+        "execution_time_ms": 2129.95,
+        "remaining_noise_budget": 323
+      }
+    }
+  }
+}

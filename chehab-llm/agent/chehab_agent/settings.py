@@ -10,7 +10,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_MODEL = "anthropic:claude-opus-4-6"
+DEFAULT_MODEL = "openrouter:qwen/qwen3-235b-a22b-2507"
 
 
 def _env_path(name: str, default: Path) -> Path:

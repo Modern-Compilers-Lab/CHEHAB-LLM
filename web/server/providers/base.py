@@ -76,6 +76,11 @@ class ProviderContext:
     extra_args: tuple[str, ...] = field(default_factory=tuple)
     full_auto: bool = True
     timeout_seconds: int = 1800
+    # When non-None, the adapter should construct a "resume" invocation that
+    # continues a previously interrupted provider session (e.g. codex exec
+    # resume <thread_id>). ``prompt_template`` becomes the *continuation*
+    # message the user is sending after the resume rather than a fresh task.
+    resume_thread_id: str | None = None
 
 
 @dataclass

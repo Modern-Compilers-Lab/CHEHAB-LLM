@@ -76,10 +76,10 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
                       : "bg-card",
                 )}
               >
-                {m.pending ? (
-                  <TypingDots />
-                ) : m.render ? (
+                {m.render ? (
                   m.render
+                ) : m.pending ? (
+                  <TypingDots />
                 ) : looksLikeExpression(m.content) ? (
                   <ExpressionDisplay expression={m.content} className="border-0 bg-transparent p-0" />
                 ) : (

@@ -36,7 +36,7 @@ Set `NEXT_PUBLIC_API_BASE` if the backend runs somewhere else (default `http://l
 | Route | Purpose |
 |-------|---------|
 | `/` | Home — hero, four solution cards, compare CTA |
-| `/solutions/1-mcp` | MCP + LLM live chat |
+| `/solutions/1-mcp` | FHE-Assistant live chat |
 | `/solutions/2-grpo` | GRPO rule-selection loop (live + theater) |
 | `/solutions/3-agentic` | FHE-Agentic tool trace replay + verification + metrics |
 | `/solutions/3-agentic/explorer` | Searchable table of all agentic benchmarks |

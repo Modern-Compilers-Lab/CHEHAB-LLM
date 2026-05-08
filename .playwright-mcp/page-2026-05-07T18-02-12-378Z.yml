@@ -1,0 +1,481 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - button "Home" [ref=e7] [cursor=pointer]
+          - generic [ref=e8]:
+            - button "Solutions" [expanded] [active] [ref=e9] [cursor=pointer]:
+              - text: Solutions
+              - img
+            - menu [ref=e396]:
+              - list [ref=e397]:
+                - listitem [ref=e398]:
+                  - menuitem "01 MCP + LLM Tool-driven optimization" [ref=e399] [cursor=pointer]:
+                    - generic [ref=e400]: "01"
+                    - generic [ref=e401]:
+                      - generic [ref=e402]: MCP + LLM
+                      - generic [ref=e403]: Tool-driven optimization
+                - listitem [ref=e404]:
+                  - menuitem "02 GRPO Rule-based RL model" [ref=e405] [cursor=pointer]:
+                    - generic [ref=e406]: "02"
+                    - generic [ref=e407]:
+                      - generic [ref=e408]: GRPO
+                      - generic [ref=e409]: Rule-based RL model
+                - listitem [ref=e410]:
+                  - menuitem "03 FHE-Agentic Claude with verification" [ref=e411] [cursor=pointer]:
+                    - generic [ref=e412]: "03"
+                    - generic [ref=e413]:
+                      - generic [ref=e414]: FHE-Agentic
+                      - generic [ref=e415]: Claude with verification
+                - listitem [ref=e416]:
+                  - menuitem "04 FHE-Evolve Evolutionary search" [ref=e417] [cursor=pointer]:
+                    - generic [ref=e418]: "04"
+                    - generic [ref=e419]:
+                      - generic [ref=e420]: FHE-Evolve
+                      - generic [ref=e421]: Evolutionary search
+          - button "Compare" [ref=e10] [cursor=pointer]
+        - button "Toggle theme" [ref=e12] [cursor=pointer]:
+          - img
+    - main [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e16]:
+          - link "Back" [ref=e17] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e18]:
+              - img
+              - text: Back
+          - generic [ref=e19]:
+            - generic [ref=e20]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e21]
+            - generic [ref=e22]: Claude Code with tools, compiler feedback, and SMT verification
+          - generic [ref=e23]:
+            - 'generic "Default model: anthropic:claude-opus-4-6" [ref=e163]':
+              - img [ref=e164]
+              - generic [ref=e167]: anthropic:claude-opus-4-6
+            - tablist "Mode" [ref=e24]:
+              - tab "Live" [ref=e25] [cursor=pointer]:
+                - img [ref=e26]
+                - generic [ref=e28]: Live
+              - tab "Theater" [selected] [ref=e29] [cursor=pointer]:
+                - img [ref=e30]
+                - generic [ref=e32]: Theater
+        - generic [ref=e34]:
+          - generic [ref=e36]:
+            - combobox [ref=e37] [cursor=pointer]:
+              - generic [ref=e38]: Box Blur
+              - img: ▼
+            - textbox [ref=e39]: box_blur
+            - combobox [ref=e209] [cursor=pointer]:
+              - generic [ref=e210]: 3×3 kernel
+              - img: ▼
+            - textbox [ref=e211]: box_blur_3
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - button "Restart" [ref=e230] [cursor=pointer]:
+                - img
+              - button "Step back" [ref=e231] [cursor=pointer]:
+                - img
+              - button "Pause" [ref=e232] [cursor=pointer]:
+                - generic [ref=e47]:
+                  - img
+                  - img
+                  - img
+                  - img
+              - button "Step forward" [ref=e233] [cursor=pointer]:
+                - img
+              - button "Skip to end" [ref=e234] [cursor=pointer]:
+                - img
+            - generic [ref=e48]:
+              - generic:
+                - group:
+                  - slider [ref=e50]: "864"
+              - generic [ref=e51]: 38 / 44
+            - generic [ref=e52]:
+              - button "Speed 1×" [ref=e53] [cursor=pointer]: 1×
+              - button "Speed 5×" [ref=e54] [cursor=pointer]: 5×
+              - button "Speed 10×" [ref=e55] [cursor=pointer]: 10×
+              - button "Speed 50×" [ref=e56] [cursor=pointer]: 50×
+              - button "Speed ∞" [ref=e57] [cursor=pointer]: ∞
+          - generic [ref=e235]: 38 / 44 tool calls
+        - generic [ref=e58]:
+          - generic [ref=e60]:
+            - generic [ref=e62]:
+              - generic [ref=e236]:
+                - generic [ref=e237]:
+                  - img [ref=e238]
+                  - generic [ref=e241]: user
+                - generic [ref=e243]: Replay the cached agentic run of "box_blur_3".
+              - generic [ref=e244]:
+                - generic [ref=e245]:
+                  - img [ref=e246]
+                  - generic [ref=e249]: assistant
+                - generic [ref=e251]:
+                  - generic [ref=e252]:
+                    - button "01 parse_sexpr 0ms" [ref=e254] [cursor=pointer]:
+                      - generic [ref=e255]: "01"
+                      - img [ref=e256]
+                      - generic [ref=e264]: parse_sexpr
+                      - generic [ref=e265]: 0ms
+                      - img [ref=e267]
+                      - img [ref=e269]
+                    - button "02 compute_metrics 0ms" [ref=e272] [cursor=pointer]:
+                      - generic [ref=e273]: "02"
+                      - img [ref=e274]
+                      - generic [ref=e282]: compute_metrics
+                      - generic [ref=e283]: 0ms
+                      - img [ref=e285]
+                      - img [ref=e287]
+                    - button "03 weighted_proxy_cost 0ms" [ref=e290] [cursor=pointer]:
+                      - generic [ref=e291]: "03"
+                      - img [ref=e292]
+                      - generic [ref=e300]: weighted_proxy_cost
+                      - generic [ref=e301]: 0ms
+                      - img [ref=e303]
+                      - img [ref=e305]
+                    - button "04 parse_sexpr 0ms" [ref=e308] [cursor=pointer]:
+                      - generic [ref=e309]: "04"
+                      - img [ref=e310]
+                      - generic [ref=e318]: parse_sexpr
+                      - generic [ref=e319]: 0ms
+                      - img [ref=e321]
+                      - img [ref=e323]
+                    - button "05 parse_sexpr 0ms" [ref=e326] [cursor=pointer]:
+                      - generic [ref=e327]: "05"
+                      - img [ref=e328]
+                      - generic [ref=e336]: parse_sexpr
+                      - generic [ref=e337]: 0ms
+                      - img [ref=e339]
+                      - img [ref=e341]
+                    - button "06 compute_metrics 0ms" [ref=e344] [cursor=pointer]:
+                      - generic [ref=e345]: "06"
+                      - img [ref=e346]
+                      - generic [ref=e354]: compute_metrics
+                      - generic [ref=e355]: 0ms
+                      - img [ref=e357]
+                      - img [ref=e359]
+                    - button "07 weighted_proxy_cost 0ms" [ref=e423] [cursor=pointer]:
+                      - generic [ref=e424]: "07"
+                      - img [ref=e425]
+                      - generic [ref=e433]: weighted_proxy_cost
+                      - generic [ref=e434]: 0ms
+                      - img [ref=e436]
+                      - img [ref=e438]
+                    - button "08 compute_metrics 0ms" [ref=e441] [cursor=pointer]:
+                      - generic [ref=e442]: "08"
+                      - img [ref=e443]
+                      - generic [ref=e451]: compute_metrics
+                      - generic [ref=e452]: 0ms
+                      - img [ref=e454]
+                      - img [ref=e456]
+                    - button "09 weighted_proxy_cost 0ms" [ref=e459] [cursor=pointer]:
+                      - generic [ref=e460]: "09"
+                      - img [ref=e461]
+                      - generic [ref=e469]: weighted_proxy_cost
+                      - generic [ref=e470]: 0ms
+                      - img [ref=e472]
+                      - img [ref=e474]
+                    - button "10 validate_chehab 0ms" [ref=e477] [cursor=pointer]:
+                      - generic [ref=e478]: "10"
+                      - img [ref=e479]
+                      - generic [ref=e481]: validate_chehab
+                      - generic [ref=e482]: 0ms
+                      - img [ref=e484]
+                      - img [ref=e486]
+                    - button "11 validate_chehab 0ms" [ref=e489] [cursor=pointer]:
+                      - generic [ref=e490]: "11"
+                      - img [ref=e491]
+                      - generic [ref=e493]: validate_chehab
+                      - generic [ref=e494]: 0ms
+                      - img [ref=e496]
+                      - img [ref=e498]
+                    - button "12 parse_sexpr 0ms" [ref=e501] [cursor=pointer]:
+                      - generic [ref=e502]: "12"
+                      - img [ref=e503]
+                      - generic [ref=e511]: parse_sexpr
+                      - generic [ref=e512]: 0ms
+                      - img [ref=e514]
+                      - img [ref=e516]
+                    - button "13 compute_metrics 0ms" [ref=e519] [cursor=pointer]:
+                      - generic [ref=e520]: "13"
+                      - img [ref=e521]
+                      - generic [ref=e529]: compute_metrics
+                      - generic [ref=e530]: 0ms
+                      - img [ref=e532]
+                      - img [ref=e534]
+                    - button "14 weighted_proxy_cost 0ms" [ref=e537] [cursor=pointer]:
+                      - generic [ref=e538]: "14"
+                      - img [ref=e539]
+                      - generic [ref=e547]: weighted_proxy_cost
+                      - generic [ref=e548]: 0ms
+                      - img [ref=e550]
+                      - img [ref=e552]
+                    - button "15 parse_sexpr 0ms" [ref=e555] [cursor=pointer]:
+                      - generic [ref=e556]: "15"
+                      - img [ref=e557]
+                      - generic [ref=e565]: parse_sexpr
+                      - generic [ref=e566]: 0ms
+                      - img [ref=e568]
+                      - img [ref=e570]
+                    - button "16 parse_sexpr 0ms" [ref=e573] [cursor=pointer]:
+                      - generic [ref=e574]: "16"
+                      - img [ref=e575]
+                      - generic [ref=e583]: parse_sexpr
+                      - generic [ref=e584]: 0ms
+                      - img [ref=e586]
+                      - img [ref=e588]
+                    - button "17 validate_chehab 0ms" [ref=e591] [cursor=pointer]:
+                      - generic [ref=e592]: "17"
+                      - img [ref=e593]
+                      - generic [ref=e595]: validate_chehab
+                      - generic [ref=e596]: 0ms
+                      - img [ref=e598]
+                      - img [ref=e600]
+                    - button "18 validate_chehab 0ms" [ref=e603] [cursor=pointer]:
+                      - generic [ref=e604]: "18"
+                      - img [ref=e605]
+                      - generic [ref=e607]: validate_chehab
+                      - generic [ref=e608]: 0ms
+                      - img [ref=e610]
+                      - img [ref=e612]
+                    - button "19 verify_equivalence 1ms" [ref=e615] [cursor=pointer]:
+                      - generic [ref=e616]: "19"
+                      - img [ref=e617]
+                      - generic [ref=e619]: verify_equivalence
+                      - generic [ref=e620]: 1ms
+                      - img [ref=e622]
+                      - img [ref=e624]
+                    - button "20 parse_sexpr 0ms" [ref=e627] [cursor=pointer]:
+                      - generic [ref=e628]: "20"
+                      - img [ref=e629]
+                      - generic [ref=e637]: parse_sexpr
+                      - generic [ref=e638]: 0ms
+                      - img [ref=e640]
+                      - img [ref=e642]
+                    - button "21 run_veclang_expression 8.75s" [ref=e645] [cursor=pointer]:
+                      - generic [ref=e646]: "21"
+                      - img [ref=e647]
+                      - generic [ref=e649]: run_veclang_expression
+                      - generic [ref=e650]: 8.75s
+                      - img [ref=e652]
+                      - img [ref=e654]
+                    - button "22 run_veclang_expression_repeated 12.74s" [ref=e657] [cursor=pointer]:
+                      - generic [ref=e658]: "22"
+                      - img [ref=e659]
+                      - generic [ref=e661]: run_veclang_expression_repeated
+                      - generic [ref=e662]: 12.74s
+                      - img [ref=e664]
+                      - img [ref=e666]
+                    - button "23 parse_sexpr 0ms" [ref=e669] [cursor=pointer]:
+                      - generic [ref=e670]: "23"
+                      - img [ref=e671]
+                      - generic [ref=e679]: parse_sexpr
+                      - generic [ref=e680]: 0ms
+                      - img [ref=e682]
+                      - img [ref=e684]
+                    - button "24 compute_metrics 0ms" [ref=e687] [cursor=pointer]:
+                      - generic [ref=e688]: "24"
+                      - img [ref=e689]
+                      - generic [ref=e697]: compute_metrics
+                      - generic [ref=e698]: 0ms
+                      - img [ref=e700]
+                      - img [ref=e702]
+                    - button "25 parse_sexpr 0ms" [ref=e705] [cursor=pointer]:
+                      - generic [ref=e706]: "25"
+                      - img [ref=e707]
+                      - generic [ref=e715]: parse_sexpr
+                      - generic [ref=e716]: 0ms
+                      - img [ref=e718]
+                      - img [ref=e720]
+                    - button "26 compute_metrics 0ms" [ref=e723] [cursor=pointer]:
+                      - generic [ref=e724]: "26"
+                      - img [ref=e725]
+                      - generic [ref=e733]: compute_metrics
+                      - generic [ref=e734]: 0ms
+                      - img [ref=e736]
+                      - img [ref=e738]
+                    - button "27 parse_sexpr 0ms" [ref=e741] [cursor=pointer]:
+                      - generic [ref=e742]: "27"
+                      - img [ref=e743]
+                      - generic [ref=e751]: parse_sexpr
+                      - generic [ref=e752]: 0ms
+                      - img [ref=e754]
+                      - img [ref=e756]
+                    - button "28 compute_metrics 0ms" [ref=e759] [cursor=pointer]:
+                      - generic [ref=e760]: "28"
+                      - img [ref=e761]
+                      - generic [ref=e769]: compute_metrics
+                      - generic [ref=e770]: 0ms
+                      - img [ref=e772]
+                      - img [ref=e774]
+                    - button "29 parse_sexpr 0ms" [ref=e777] [cursor=pointer]:
+                      - generic [ref=e778]: "29"
+                      - img [ref=e779]
+                      - generic [ref=e787]: parse_sexpr
+                      - generic [ref=e788]: 0ms
+                      - img [ref=e790]
+                      - img [ref=e792]
+                    - button "30 compute_metrics 0ms" [ref=e795] [cursor=pointer]:
+                      - generic [ref=e796]: "30"
+                      - img [ref=e797]
+                      - generic [ref=e805]: compute_metrics
+                      - generic [ref=e806]: 0ms
+                      - img [ref=e808]
+                      - img [ref=e810]
+                    - button "31 parse_sexpr 0ms" [ref=e813] [cursor=pointer]:
+                      - generic [ref=e814]: "31"
+                      - img [ref=e815]
+                      - generic [ref=e823]: parse_sexpr
+                      - generic [ref=e824]: 0ms
+                      - img [ref=e826]
+                      - img [ref=e828]
+                    - button "32 compute_metrics 0ms" [ref=e831] [cursor=pointer]:
+                      - generic [ref=e832]: "32"
+                      - img [ref=e833]
+                      - generic [ref=e841]: compute_metrics
+                      - generic [ref=e842]: 0ms
+                      - img [ref=e844]
+                      - img [ref=e846]
+                    - button "33 parse_sexpr 0ms" [ref=e849] [cursor=pointer]:
+                      - generic [ref=e850]: "33"
+                      - img [ref=e851]
+                      - generic [ref=e859]: parse_sexpr
+                      - generic [ref=e860]: 0ms
+                      - img [ref=e862]
+                      - img [ref=e864]
+                    - button "34 compute_metrics 0ms" [ref=e867] [cursor=pointer]:
+                      - generic [ref=e868]: "34"
+                      - img [ref=e869]
+                      - generic [ref=e877]: compute_metrics
+                      - generic [ref=e878]: 0ms
+                      - img [ref=e880]
+                      - img [ref=e882]
+                    - button "35 parse_sexpr 0ms" [ref=e885] [cursor=pointer]:
+                      - generic [ref=e886]: "35"
+                      - img [ref=e887]
+                      - generic [ref=e895]: parse_sexpr
+                      - generic [ref=e896]: 0ms
+                      - img [ref=e898]
+                      - img [ref=e900]
+                    - button "36 compute_metrics 0ms" [ref=e903] [cursor=pointer]:
+                      - generic [ref=e904]: "36"
+                      - img [ref=e905]
+                      - generic [ref=e913]: compute_metrics
+                      - generic [ref=e914]: 0ms
+                      - img [ref=e916]
+                      - img [ref=e918]
+                    - button "37 parse_sexpr 0ms" [ref=e921] [cursor=pointer]:
+                      - generic [ref=e922]: "37"
+                      - img [ref=e923]
+                      - generic [ref=e931]: parse_sexpr
+                      - generic [ref=e932]: 0ms
+                      - img [ref=e934]
+                      - img [ref=e936]
+                    - button "38 compute_metrics 0ms" [ref=e939] [cursor=pointer]:
+                      - generic [ref=e940]: "38"
+                      - img [ref=e941]
+                      - generic [ref=e949]: compute_metrics
+                      - generic [ref=e950]: 0ms
+                      - img [ref=e952]
+                      - img [ref=e954]
+                  - generic [ref=e361]:
+                    - img [ref=e362]
+                    - generic [ref=e370]: Thinking
+            - generic [ref=e64]:
+              - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [disabled] [ref=e65]
+              - button "Stop" [ref=e375] [cursor=pointer]:
+                - img [ref=e376]
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - generic [ref=e73]:
+                - img [ref=e74]
+                - text: Verification layer
+              - generic [ref=e77]:
+                - generic [ref=e78]:
+                  - img [ref=e956]
+                  - generic [ref=e83]: Random testing
+                  - generic [ref=e84]: pass
+                - generic [ref=e85]:
+                  - img [ref=e959]
+                  - generic [ref=e90]: Symbolic normalization
+                  - generic [ref=e91]: pass
+                - generic [ref=e92]:
+                  - img [ref=e93]
+                  - generic [ref=e97]: SMT (Z3)
+                  - generic [ref=e98]: unknown
+            - generic [ref=e99]:
+              - generic [ref=e101]:
+                - img [ref=e102]
+                - text: Compiler feedback
+              - generic [ref=e104]:
+                - generic [ref=e379]:
+                  - generic [ref=e380]: reference
+                  - generic [ref=e381]: 184.2 ms
+                - generic [ref=e963]:
+                  - generic [ref=e964]: "run_veclang_expression #21"
+                  - generic [ref=e965]:
+                    - text: 185.3 ms
+                    - generic [ref=e966]: noise 359
+                - generic [ref=e970]:
+                  - generic [ref=e971]: "run_veclang_expression_repeated #22"
+                  - generic [ref=e972]: · ms
+            - generic [ref=e106]:
+              - generic [ref=e108]:
+                - img [ref=e109]
+                - text: Cost & operations
+              - generic [ref=e114]:
+                - generic [ref=e385]:
+                  - generic [ref=e386]: +
+                  - generic [ref=e387]: 40 · 98%
+                - generic [ref=e391]:
+                  - generic [ref=e392]: Vec
+                  - generic [ref=e393]: 1 · 2%
+            - generic [ref=e116]:
+              - generic [ref=e118]: Metrics
+              - generic [ref=e120]:
+                - generic [ref=e121]:
+                  - generic [ref=e122]: Metric
+                  - generic [ref=e123]: Before
+                  - generic [ref=e124]: After
+                  - generic [ref=e125]: Δ
+                - generic [ref=e126]:
+                  - generic [ref=e127]: Multiplicative depth
+                  - generic [ref=e128]: "0"
+                  - generic [ref=e129]: "0"
+                  - generic [ref=e130]:
+                    - img [ref=e131]
+                    - text: ±0
+                - generic [ref=e133]:
+                  - generic [ref=e134]: Expression depth
+                  - generic [ref=e135]: "6"
+                  - generic [ref=e136]: "6"
+                  - generic [ref=e137]:
+                    - img [ref=e138]
+                    - text: ±0
+                - generic [ref=e140]:
+                  - generic [ref=e141]: Total operations
+                  - generic [ref=e142]: "41"
+                  - generic [ref=e143]: "41"
+                  - generic [ref=e144]:
+                    - img [ref=e145]
+                    - text: ±0
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Execution time
+                  - generic [ref=e149]: 184.2ms
+                  - generic [ref=e150]: 184.2ms
+                  - generic [ref=e151]:
+                    - img [ref=e152]
+                    - text: ±0
+                - generic [ref=e154]:
+                  - generic [ref=e155]: Noise budget
+                  - generic [ref=e156]: "359"
+                  - generic [ref=e157]: "359"
+                  - generic [ref=e158]:
+                    - img [ref=e159]
+                    - text: ±0
+    - contentinfo [ref=e161]:
+      - generic [ref=e162]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e208]

@@ -23,7 +23,7 @@ interface MethodCell {
 const COLUMN_DEFS: Array<{ key: string; name: string; kind: "baseline" | "llm"; accent: string; source?: SolutionId }> = [
   { key: "egraph", name: "egraph", kind: "baseline", accent: "text-slate-400" },
   { key: "rl", name: "RL", kind: "baseline", accent: "text-slate-400" },
-  { key: "1-mcp", name: "MCP + LLM", kind: "llm", accent: "text-sky-500" },
+  { key: "1-mcp", name: "FHE-Assistant", kind: "llm", accent: "text-sky-500" },
   { key: "2-grpo", name: "GRPO", kind: "llm", accent: "text-violet-500" },
   { key: "3-agentic", name: "FHE-Agentic", kind: "llm", accent: "text-amber-500", source: "3-agentic" },
   { key: "4-evolve", name: "FHE-Evolve", kind: "llm", accent: "text-emerald-500", source: "4-evolve" },

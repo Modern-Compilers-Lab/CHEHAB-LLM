@@ -1,0 +1,221 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - button "Home" [ref=e7] [cursor=pointer]
+          - button "Solutions" [ref=e9] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - button "Compare" [ref=e10] [cursor=pointer]
+        - button "Toggle theme" [ref=e12] [cursor=pointer]:
+          - img
+    - main [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e16]:
+          - link "Back" [ref=e17] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e18]:
+              - img
+              - text: Back
+          - generic [ref=e19]:
+            - generic [ref=e20]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e21]
+            - generic [ref=e22]: Claude Code with tools, compiler feedback, and SMT verification
+          - generic [ref=e23]:
+            - 'generic "Default model: anthropic:claude-opus-4-6" [ref=e163]':
+              - img [ref=e164]
+              - generic [ref=e167]: anthropic:claude-opus-4-6
+            - tablist "Mode" [ref=e24]:
+              - tab "Live" [ref=e25] [cursor=pointer]:
+                - img [ref=e26]
+                - generic [ref=e28]: Live
+              - tab "Theater" [selected] [ref=e29] [cursor=pointer]:
+                - img [ref=e30]
+                - generic [ref=e32]: Theater
+        - generic [ref=e34]:
+          - generic [ref=e36]:
+            - combobox [ref=e37] [cursor=pointer]:
+              - generic [ref=e38]: Box Blur
+              - img: ▼
+            - textbox [ref=e39]: box_blur
+            - combobox [active] [ref=e209] [cursor=pointer]:
+              - generic [ref=e210]: 3×3 kernel
+              - img: ▼
+            - textbox [ref=e211]: box_blur_3
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - button "Restart" [ref=e230] [cursor=pointer]:
+                - img
+              - button "Step back" [ref=e231] [cursor=pointer]:
+                - img
+              - button "Pause" [ref=e232] [cursor=pointer]:
+                - generic [ref=e47]:
+                  - img
+                  - img
+                  - img
+                  - img
+              - button "Step forward" [ref=e233] [cursor=pointer]:
+                - img
+              - button "Skip to end" [ref=e234] [cursor=pointer]:
+                - img
+            - generic [ref=e48]:
+              - generic:
+                - group:
+                  - slider [ref=e50]: "136"
+              - generic [ref=e51]: 6 / 44
+            - generic [ref=e52]:
+              - button "Speed 1×" [ref=e53] [cursor=pointer]: 1×
+              - button "Speed 5×" [ref=e54] [cursor=pointer]: 5×
+              - button "Speed 10×" [ref=e55] [cursor=pointer]: 10×
+              - button "Speed 50×" [ref=e56] [cursor=pointer]: 50×
+              - button "Speed ∞" [ref=e57] [cursor=pointer]: ∞
+          - generic [ref=e235]: 6 / 44 tool calls
+        - generic [ref=e58]:
+          - generic [ref=e60]:
+            - generic [ref=e62]:
+              - generic [ref=e236]:
+                - generic [ref=e237]:
+                  - img [ref=e238]
+                  - generic [ref=e241]: user
+                - generic [ref=e243]: Replay the cached agentic run of "box_blur_3".
+              - generic [ref=e244]:
+                - generic [ref=e245]:
+                  - img [ref=e246]
+                  - generic [ref=e249]: assistant
+                - generic [ref=e251]:
+                  - generic [ref=e252]:
+                    - button "01 parse_sexpr 0ms" [ref=e254] [cursor=pointer]:
+                      - generic [ref=e255]: "01"
+                      - img [ref=e256]
+                      - generic [ref=e264]: parse_sexpr
+                      - generic [ref=e265]: 0ms
+                      - img [ref=e267]
+                      - img [ref=e269]
+                    - button "02 compute_metrics 0ms" [ref=e272] [cursor=pointer]:
+                      - generic [ref=e273]: "02"
+                      - img [ref=e274]
+                      - generic [ref=e282]: compute_metrics
+                      - generic [ref=e283]: 0ms
+                      - img [ref=e285]
+                      - img [ref=e287]
+                    - button "03 weighted_proxy_cost 0ms" [ref=e290] [cursor=pointer]:
+                      - generic [ref=e291]: "03"
+                      - img [ref=e292]
+                      - generic [ref=e300]: weighted_proxy_cost
+                      - generic [ref=e301]: 0ms
+                      - img [ref=e303]
+                      - img [ref=e305]
+                    - button "04 parse_sexpr 0ms" [ref=e308] [cursor=pointer]:
+                      - generic [ref=e309]: "04"
+                      - img [ref=e310]
+                      - generic [ref=e318]: parse_sexpr
+                      - generic [ref=e319]: 0ms
+                      - img [ref=e321]
+                      - img [ref=e323]
+                    - button "05 parse_sexpr 0ms" [ref=e326] [cursor=pointer]:
+                      - generic [ref=e327]: "05"
+                      - img [ref=e328]
+                      - generic [ref=e336]: parse_sexpr
+                      - generic [ref=e337]: 0ms
+                      - img [ref=e339]
+                      - img [ref=e341]
+                    - button "06 compute_metrics 0ms" [ref=e344] [cursor=pointer]:
+                      - generic [ref=e345]: "06"
+                      - img [ref=e346]
+                      - generic [ref=e354]: compute_metrics
+                      - generic [ref=e355]: 0ms
+                      - img [ref=e357]
+                      - img [ref=e359]
+                  - generic [ref=e361]:
+                    - img [ref=e362]
+                    - generic [ref=e370]: Thinking
+            - generic [ref=e64]:
+              - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [disabled] [ref=e65]
+              - button "Stop" [ref=e375] [cursor=pointer]:
+                - img [ref=e376]
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - generic [ref=e73]:
+                - img [ref=e74]
+                - text: Verification layer
+              - generic [ref=e77]:
+                - generic [ref=e78]:
+                  - img [ref=e79]
+                  - generic [ref=e83]: Random testing
+                  - generic [ref=e84]: unknown
+                - generic [ref=e85]:
+                  - img [ref=e86]
+                  - generic [ref=e90]: Symbolic normalization
+                  - generic [ref=e91]: unknown
+                - generic [ref=e92]:
+                  - img [ref=e93]
+                  - generic [ref=e97]: SMT (Z3)
+                  - generic [ref=e98]: unknown
+            - generic [ref=e99]:
+              - generic [ref=e101]:
+                - img [ref=e102]
+                - text: Compiler feedback
+              - generic [ref=e379]:
+                - generic [ref=e380]: reference
+                - generic [ref=e381]: 184.2 ms
+            - generic [ref=e106]:
+              - generic [ref=e108]:
+                - img [ref=e109]
+                - text: Cost & operations
+              - generic [ref=e114]:
+                - generic [ref=e385]:
+                  - generic [ref=e386]: +
+                  - generic [ref=e387]: 40 · 98%
+                - generic [ref=e391]:
+                  - generic [ref=e392]: Vec
+                  - generic [ref=e393]: 1 · 2%
+            - generic [ref=e116]:
+              - generic [ref=e118]: Metrics
+              - generic [ref=e120]:
+                - generic [ref=e121]:
+                  - generic [ref=e122]: Metric
+                  - generic [ref=e123]: Before
+                  - generic [ref=e124]: After
+                  - generic [ref=e125]: Δ
+                - generic [ref=e126]:
+                  - generic [ref=e127]: Multiplicative depth
+                  - generic [ref=e128]: "0"
+                  - generic [ref=e129]: "0"
+                  - generic [ref=e130]:
+                    - img [ref=e131]
+                    - text: ±0
+                - generic [ref=e133]:
+                  - generic [ref=e134]: Expression depth
+                  - generic [ref=e135]: "6"
+                  - generic [ref=e136]: "6"
+                  - generic [ref=e137]:
+                    - img [ref=e138]
+                    - text: ±0
+                - generic [ref=e140]:
+                  - generic [ref=e141]: Total operations
+                  - generic [ref=e142]: "41"
+                  - generic [ref=e143]: "41"
+                  - generic [ref=e144]:
+                    - img [ref=e145]
+                    - text: ±0
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Execution time
+                  - generic [ref=e149]: 184.2ms
+                  - generic [ref=e150]: 184.2ms
+                  - generic [ref=e151]:
+                    - img [ref=e152]
+                    - text: ±0
+                - generic [ref=e154]:
+                  - generic [ref=e155]: Noise budget
+                  - generic [ref=e156]: "359"
+                  - generic [ref=e157]: "359"
+                  - generic [ref=e158]:
+                    - img [ref=e159]
+                    - text: ±0
+    - contentinfo [ref=e161]:
+      - generic [ref=e162]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e208]

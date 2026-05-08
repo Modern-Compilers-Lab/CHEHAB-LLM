@@ -1,0 +1,105 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [active] [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e171]:
+        - generic [ref=e173]:
+          - heading "Optimizing FHE code with Large Language Models" [level=1] [ref=e174]
+          - paragraph [ref=e175]: Fully Homomorphic Encryption lets you compute on encrypted data, but the programs are expensive. CHEHAB explores four LLM-based approaches to make them smaller, faster, and cheaper, each with a different trade-off between control, speed, and generality.
+        - generic [ref=e177]:
+          - generic [ref=e178]:
+            - heading "How it works" [level=2] [ref=e179]
+            - generic [ref=e180]: a single pipeline
+          - list [ref=e183]:
+            - listitem [ref=e184]:
+              - generic [ref=e186]: "01"
+              - generic [ref=e187]: VecLang expression
+              - generic [ref=e188]: The user provides a program written in the VecLang IR.
+            - listitem [ref=e189]:
+              - generic [ref=e191]: "02"
+              - generic [ref=e192]: Choose an approach
+              - generic [ref=e193]: MCP, GRPO, FHE-Agentic, or FHE-Evolve. Each takes a different route.
+            - listitem [ref=e194]:
+              - generic [ref=e196]: "03"
+              - generic [ref=e197]: Optimized output
+              - generic [ref=e198]: A semantically equivalent, faster FHE program.
+        - generic [ref=e200]:
+          - generic [ref=e201]:
+            - heading "Four solutions" [level=2] [ref=e202]
+            - paragraph [ref=e203]: One pipeline, four paradigms for how an LLM drives the optimizer.
+            - paragraph [ref=e204]: A tool-using agent, A trained policy, A fully agentic controller, and An LLM-guided search algorithm.
+          - generic [ref=e205]:
+            - 'link "01 · Agent MCP + LLM An LLM calls Chehab''s MCP tools directly: ask it to generate the Chehab DSL, verify a VecLang expression, tune compiler parameters, or rewrite the expression naively." [ref=e206] [cursor=pointer]':
+              - /url: /solutions/1-mcp
+              - generic [ref=e207]:
+                - img [ref=e209]
+                - generic [ref=e220]:
+                  - generic [ref=e221]:
+                    - generic [ref=e222]:
+                      - generic [ref=e223]: 01 · Agent
+                      - generic [ref=e224]: MCP + LLM
+                    - img [ref=e225]
+                  - paragraph [ref=e227]: "An LLM calls Chehab's MCP tools directly: ask it to generate the Chehab DSL, verify a VecLang expression, tune compiler parameters, or rewrite the expression naively."
+            - link "02 · Training GRPO A model fine-tuned with Group Relative Policy Optimization learns to pick the right rewriting rule at each step of the TRS loop." [ref=e228] [cursor=pointer]:
+              - /url: /solutions/2-grpo
+              - generic [ref=e229]:
+                - img [ref=e231]
+                - generic [ref=e236]:
+                  - generic [ref=e237]:
+                    - generic [ref=e238]:
+                      - generic [ref=e239]: 02 · Training
+                      - generic [ref=e240]: GRPO
+                    - img [ref=e241]
+                  - paragraph [ref=e243]: A model fine-tuned with Group Relative Policy Optimization learns to pick the right rewriting rule at each step of the TRS loop.
+            - link "03 · Agentic FHE-Agentic A Claude-Code agent drives optimization with structured tool calls, compiler feedback, random testing, and SMT equivalence proofs." [ref=e244] [cursor=pointer]:
+              - /url: /solutions/3-agentic
+              - generic [ref=e245]:
+                - img [ref=e247]
+                - generic [ref=e250]:
+                  - generic [ref=e251]:
+                    - generic [ref=e252]:
+                      - generic [ref=e253]: 03 · Agentic
+                      - generic [ref=e254]: FHE-Agentic
+                    - img [ref=e255]
+                  - paragraph [ref=e257]: A Claude-Code agent drives optimization with structured tool calls, compiler feedback, random testing, and SMT equivalence proofs.
+            - link "04 · Search FHE-Evolve LLM mutations navigate a MAP-Elites archive across islands, balancing exploration and exploitation under quality-diversity objectives." [ref=e258] [cursor=pointer]:
+              - /url: /solutions/4-evolve
+              - generic [ref=e259]:
+                - img [ref=e261]
+                - generic [ref=e273]:
+                  - generic [ref=e274]:
+                    - generic [ref=e275]:
+                      - generic [ref=e276]: 04 · Search
+                      - generic [ref=e277]: FHE-Evolve
+                    - img [ref=e278]
+                  - paragraph [ref=e280]: LLM mutations navigate a MAP-Elites archive across islands, balancing exploration and exploitation under quality-diversity objectives.
+        - generic [ref=e282]:
+          - generic [ref=e283]:
+            - img [ref=e285]
+            - generic [ref=e289]:
+              - heading "Compare all methods on any benchmark" [level=3] [ref=e290]
+              - paragraph [ref=e291]: The four LLM approaches against the egraph and RL baselines.
+          - link "Compare methods" [ref=e292] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare methods" [ref=e293]:
+              - text: Compare methods
+              - img
+    - contentinfo [ref=e163]:
+      - generic [ref=e164]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e170]

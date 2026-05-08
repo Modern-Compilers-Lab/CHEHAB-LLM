@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "fc_poly_relu_d8",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (* (+ (+ (+ (+ (+ (+ (- x_0) x_1) (- (* 2 x_2))) (* 2 x_4)) (- x_5)) x_6) (- (* 2 x_7))) (+ (+ (+ (+ (+ (+ (- x_0) x_1) (- (* 2 x_2))) (* 2 x_4)) (- x_5)) x_6) (- (* 2 x_7)))) (* (+ (+ (+ (+ (+ (+ (+ -1 (* 2 x_0)) (- x_1)) x_2) (- (* 2 x_3))) (* 2 x_5)) (- x_6)) x_7) (+ (+ (+ (+ (+ (+ (+ -1 (* 2 x_0)) (- x_1)) x_2) (- (* 2 x_3))) (* 2 x_5)) (- x_6)) x_7)) (* (+ (+ (+ (+ (+ (+ 1 (* 2 x_1)) (- x_2)) x_3) (- (* 2 x_4))) (* 2 x_6)) (- x_7)) (+ (+ (+ (+ (+ (+ 1 (* 2 x_1)) (- x_2)) x_3) (- (* 2 x_4))) (* 2 x_6)) (- x_7))) (* (+ (+ (+ (+ (+ (- (* 2 x_0)) (* 2 x_2)) (- x_3)) x_4) (- (* 2 x_5))) (* 2 x_7)) (+ (+ (+ (+ (+ (- (* 2 x_0)) (* 2 x_2)) (- x_3)) x_4) (- (* 2 x_5))) (* 2 x_7))) (* (+ (+ (+ (+ (+ (+ -1 x_0) (- (* 2 x_1))) (* 2 x_3)) (- x_4)) x_5) (- (* 2 x_6))) (+ (+ (+ (+ (+ (+ -1 x_0) (- (* 2 x_1))) (* 2 x_3)) (- x_4)) x_5) (- (* 2 x_6)))) (* (+ (+ (+ (+ (+ (+ (+ 1 (- x_0)) x_1) (- (* 2 x_2))) (* 2 x_4)) (- x_5)) x_6) (- (* 2 x_7))) (+ (+ (+ (+ (+ (+ (+ 1 (- x_0)) x_1) (- (* 2 x_2))) (* 2 x_4)) (- x_5)) x_6) (- (* 2 x_7)))) (* (+ (+ (+ (+ (+ (+ (* 2 x_0) (- x_1)) x_2) (- (* 2 x_3))) (* 2 x_5)) (- x_6)) x_7) (+ (+ (+ (+ (+ (+ (* 2 x_0) (- x_1)) x_2) (- (* 2 x_3))) (* 2 x_5)) (- x_6)) x_7)) (* (+ (+ (+ (+ (+ (+ -1 (* 2 x_1)) (- x_2)) x_3) (- (* 2 x_4))) (* 2 x_6)) (- x_7)) (+ (+ (+ (+ (+ (+ -1 (* 2 x_1)) (- x_2)) x_3) (- (* 2 x_4))) (* 2 x_6)) (- x_7))))",
+    "optimized_expression": "(Vec (* (+ (+ (+ (+ (+ (+ (- x_0) x_1) (- (+ x_2 x_2))) (+ x_4 x_4)) (- x_5)) x_6) (- (+ x_7 x_7))) (+ (+ (+ (+ (+ (+ (- x_0) x_1) (- (+ x_2 x_2))) (+ x_4 x_4)) (- x_5)) x_6) (- (+ x_7 x_7)))) (* (+ (+ (+ (+ (+ (+ (+ -1 (+ x_0 x_0)) (- x_1)) x_2) (- (+ x_3 x_3))) (+ x_5 x_5)) (- x_6)) x_7) (+ (+ (+ (+ (+ (+ (+ -1 (+ x_0 x_0)) (- x_1)) x_2) (- (+ x_3 x_3))) (+ x_5 x_5)) (- x_6)) x_7)) (* (+ (+ (+ (+ (+ (+ 1 (+ x_1 x_1)) (- x_2)) x_3) (- (+ x_4 x_4))) (+ x_6 x_6)) (- x_7)) (+ (+ (+ (+ (+ (+ 1 (+ x_1 x_1)) (- x_2)) x_3) (- (+ x_4 x_4))) (+ x_6 x_6)) (- x_7))) (* (+ (+ (+ (+ (+ (- (+ x_0 x_0)) (+ x_2 x_2)) (- x_3)) x_4) (- (+ x_5 x_5))) (+ x_7 x_7)) (+ (+ (+ (+ (+ (- (+ x_0 x_0)) (+ x_2 x_2)) (- x_3)) x_4) (- (+ x_5 x_5))) (+ x_7 x_7))) (* (+ (+ (+ (+ (+ (+ -1 x_0) (- (+ x_1 x_1))) (+ x_3 x_3)) (- x_4)) x_5) (- (+ x_6 x_6))) (+ (+ (+ (+ (+ (+ -1 x_0) (- (+ x_1 x_1))) (+ x_3 x_3)) (- x_4)) x_5) (- (+ x_6 x_6)))) (* (+ (+ (+ (+ (+ (+ (+ 1 (- x_0)) x_1) (- (+ x_2 x_2))) (+ x_4 x_4)) (- x_5)) x_6) (- (+ x_7 x_7))) (+ (+ (+ (+ (+ (+ (+ 1 (- x_0)) x_1) (- (+ x_2 x_2))) (+ x_4 x_4)) (- x_5)) x_6) (- (+ x_7 x_7)))) (* (+ (+ (+ (+ (+ (+ (+ x_0 x_0) (- x_1)) x_2) (- (+ x_3 x_3))) (+ x_5 x_5)) (- x_6)) x_7) (+ (+ (+ (+ (+ (+ (+ x_0 x_0) (- x_1)) x_2) (- (+ x_3 x_3))) (+ x_5 x_5)) (- x_6)) x_7)) (* (+ (+ (+ (+ (+ (+ -1 (+ x_1 x_1)) (- x_2)) x_3) (- (+ x_4 x_4))) (+ x_6 x_6)) (- x_7)) (+ (+ (+ (+ (+ (+ -1 (+ x_1 x_1)) (- x_2)) x_3) (- (+ x_4 x_4))) (+ x_6 x_6)) (- x_7))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for benchmark fc_poly_relu_d8, a Vec of 8 squarings of linear combinations over x_0..x_7.\n\nBaseline analysis: The expression is (Vec e0^2 e1^2 ... e7^2) where each ei is a linear combination containing plain additions, negations, and constant multiplications (* 2 x_k). Baseline metrics: multiplicative_depth=2, weighted_proxy_cost=2500 (8 outer squarings * 200 + 50 constant muls * 15 + 98 adds * 1 + 52 negs * 1). Depth=2 because (* 2 x_k) contributes depth-1, and the outer squaring adds 1 more.\n\nKey insight: (* 2 x_k) is semantically identical to (+ x_k x_k) — both compute 2*x_k — but the addition form has zero multiplicative depth contribution (additions are free for depth). Replacing all 50 constant multiplications (* 2 x_k) with (+ x_k x_k) eliminates all depth from the linear combinations, reducing depth from 2 to 1 (only the outer squarings remain).\n\nTransformation applied: For each of the 8 lanes, replace every (* 2 x_k) with (+ x_k x_k) and every (- (* 2 x_k)) with (- (+ x_k x_k)). No structural changes to the tree otherwise.\n\nOptimized metrics: multiplicative_depth=1, weighted_proxy_cost=1800 (8*200 + 0 const-muls + 148 adds + 52 negs). Saves 700 proxy cost (28% reduction).\n\nRejected alternatives: (1) Restructuring the addition trees for better balance — depth is already 1 after the main transform, so no further depth gain. (2) Reordering lanes — no benefit since all lanes are independent squarings with similar cost.\n\nVerification: strict_contract() equivalence check via symbolic normalization returned 'proved'. The substitution x+x ≡ 2*x is unconditionally true over integers/reals.\n\nExecution results: baseline 616.7ms / budget 307; optimized 454.5ms / budget 325. 26% runtime reduction, noise budget also improved (fewer multiplicative operations consume less noise budget). Improvement exceeds 3% threshold, so status=completed.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 11,
+        "total_operations": 209,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 58,
+          "+": 98,
+          "-": 52
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 11,
+        "total_operations": 209,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 8,
+          "+": 148,
+          "-": 52
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 616.731,
+        "remaining_noise_budget": 307
+      },
+      "after": {
+        "execution_time_ms": 454.487,
+        "remaining_noise_budget": 325
+      }
+    }
+  }
+}

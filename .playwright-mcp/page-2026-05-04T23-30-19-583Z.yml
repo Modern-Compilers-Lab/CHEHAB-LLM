@@ -1,0 +1,219 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - link "Back" [ref=e19] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e20]:
+              - img
+              - text: Back
+          - generic [ref=e21]:
+            - generic [ref=e22]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e23]
+            - generic [ref=e24]: Claude Code with tools, compiler feedback, and SMT verification
+          - generic [ref=e25]:
+            - generic [ref=e127]:
+              - generic [ref=e128]: "Provider:"
+              - combobox [ref=e129] [cursor=pointer]:
+                - generic [ref=e130]: claude
+                - img: ▼
+              - textbox [ref=e131]: claude
+              - generic [ref=e132]: "Model:"
+              - combobox [ref=e133] [cursor=pointer]:
+                - generic [ref=e134]: claude-opus-4-7
+                - img: ▼
+              - textbox [ref=e135]: claude-opus-4-7
+            - 'generic "Default model: openrouter:anthropic/claude-3-5-sonnet-20241022" [ref=e122]':
+              - img [ref=e123]
+              - generic [ref=e126]: openrouter:anthropic/claude-3-5-sonnet-20241022
+            - generic [ref=e26]:
+              - button "Live" [ref=e27] [cursor=pointer]:
+                - img
+                - text: Live
+              - button "Theater" [ref=e28] [cursor=pointer]:
+                - img
+                - text: Theater
+        - generic [ref=e30]:
+          - generic [ref=e32]:
+            - combobox [expanded] [active] [ref=e33] [cursor=pointer]:
+              - generic [ref=e34]: Select benchmark…
+              - img
+            - generic [ref=e137]:
+              - group [ref=e140]:
+                - combobox [expanded] [ref=e141]
+                - group [ref=e142]:
+                  - img [ref=e143]
+              - listbox "Suggestions" [ref=e146]:
+                - group [ref=e148]:
+                  - option "box_blur" [selected] [ref=e149]:
+                    - generic [ref=e150]:
+                      - img
+                      - text: box_blur
+                    - img
+                  - option "sort" [ref=e151]:
+                    - generic [ref=e152]:
+                      - img
+                      - text: sort
+                    - img
+                  - option "max" [ref=e153]:
+                    - generic [ref=e154]:
+                      - img
+                      - text: max
+                    - img
+                  - option "dot_product" [ref=e155]:
+                    - generic [ref=e156]:
+                      - img
+                      - text: dot_product
+                    - img
+                  - option "gx_kernel" [ref=e157]:
+                    - generic [ref=e158]:
+                      - img
+                      - text: gx_kernel
+                    - img
+                  - option "gy_kernel" [ref=e159]:
+                    - generic [ref=e160]:
+                      - img
+                      - text: gy_kernel
+                    - img
+                  - option "sobel" [ref=e161]:
+                    - generic [ref=e162]:
+                      - img
+                      - text: sobel
+                    - img
+                  - option "roberts_cross" [ref=e163]:
+                    - generic [ref=e164]:
+                      - img
+                      - text: roberts_cross
+                    - img
+                  - option "hamming_dist" [ref=e165]:
+                    - generic [ref=e166]:
+                      - img
+                      - text: hamming_dist
+                    - img
+                  - option "l2_distance" [ref=e167]:
+                    - generic [ref=e168]:
+                      - img
+                      - text: l2_distance
+                    - img
+                  - option "lin_reg" [ref=e169]:
+                    - generic [ref=e170]:
+                      - img
+                      - text: lin_reg
+                    - img
+                  - option "matrix_mul" [ref=e171]:
+                    - generic [ref=e172]:
+                      - img
+                      - text: matrix_mul
+                    - img
+                  - option "poly_reg" [ref=e173]:
+                    - generic [ref=e174]:
+                      - img
+                      - text: poly_reg
+                    - img
+                  - option "polynomials_coyote" [ref=e175]:
+                    - generic [ref=e176]:
+                      - img
+                      - text: polynomials_coyote
+                    - img
+                  - option "poly_derivative" [ref=e177]:
+                    - generic [ref=e178]:
+                      - img
+                      - text: poly_derivative
+                    - img
+                  - option "discrete_cosin_transform" [ref=e179]:
+                    - generic [ref=e180]:
+                      - img
+                      - text: discrete_cosin_transform
+                    - img
+                  - option "cryptonets" [ref=e181]:
+                    - generic [ref=e182]:
+                      - img
+                      - text: cryptonets
+                    - img
+                  - option "veclang_runtime" [ref=e183]:
+                    - generic [ref=e184]:
+                      - img
+                      - text: veclang_runtime
+                    - img
+          - generic [ref=e36]:
+            - button "Restart" [ref=e37] [cursor=pointer]:
+              - img
+            - button "Play" [ref=e38] [cursor=pointer]:
+              - img
+            - button "Skip to end" [ref=e39] [cursor=pointer]:
+              - img
+            - generic [ref=e40]:
+              - group:
+                - slider [disabled] [ref=e42]: "0"
+              - generic [ref=e43]: 0%
+            - generic [ref=e44]:
+              - button "1×" [ref=e45] [cursor=pointer]
+              - button "10×" [ref=e46] [cursor=pointer]
+              - button "50×" [ref=e47] [cursor=pointer]
+              - button "200×" [ref=e48] [cursor=pointer]
+              - button "∞" [ref=e49] [cursor=pointer]
+        - generic [ref=e50]:
+          - generic [ref=e56]:
+            - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [ref=e57]
+            - button "Run" [disabled]:
+              - img
+              - text: Run
+          - generic [ref=e59]:
+            - generic [ref=e60]:
+              - generic [ref=e61]: Tool trace
+              - generic [ref=e63]: Pick a benchmark above to replay the agent's tool calls.
+            - generic [ref=e64]:
+              - generic [ref=e66]:
+                - img [ref=e67]
+                - text: Verification layer
+              - generic [ref=e70]:
+                - generic [ref=e71]:
+                  - img [ref=e72]
+                  - generic [ref=e76]: Random testing
+                  - generic [ref=e77]: unknown
+                - generic [ref=e78]:
+                  - img [ref=e79]
+                  - generic [ref=e83]: Symbolic normalization
+                  - generic [ref=e84]: unknown
+                - generic [ref=e85]:
+                  - img [ref=e86]
+                  - generic [ref=e90]: SMT (Z3)
+                  - generic [ref=e91]: unknown
+            - generic [ref=e92]:
+              - generic [ref=e94]:
+                - img [ref=e95]
+                - text: Compiler feedback
+              - generic [ref=e98]: Awaiting HE execution results…
+            - generic [ref=e99]:
+              - generic [ref=e101]:
+                - img [ref=e102]
+                - text: Cost & operations
+              - generic [ref=e108]: Operation counts appear here when metrics are computed.
+            - generic [ref=e109]:
+              - generic [ref=e111]: Metrics
+              - generic [ref=e114]:
+                - generic [ref=e115]: Metric
+                - generic [ref=e116]: Before
+                - generic [ref=e117]: After
+                - generic [ref=e118]: Δ
+    - contentinfo [ref=e119]:
+      - generic [ref=e120]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e121]

@@ -150,7 +150,7 @@ def config_status() -> ConfigStatus:
         google_key_set=bool(os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")),
         openrouter_key_set=bool(os.environ.get("OPENROUTER_API_KEY")),
         benchmark_count=bench_count,
-        default_model=os.environ.get("CHEHAB_AGENT_MODEL", "anthropic:claude-opus-4-6"),
+        default_model=os.environ.get("CHEHAB_AGENT_MODEL", "openrouter:qwen/qwen3-235b-a22b-2507"),
     )
 
 
@@ -745,6 +745,20 @@ async def stream_optimize_llm(
                             pass
                     else:
                         cancel_wait.cancel()
+                        # ``asyncio.wait`` doesn't re-raise — surface the
+                        # workflow's exception (e.g. VecLang ParseError on a
+                        # malformed user expression) as an error event so the
+                        # UI can render it instead of completing silently.
+                        if work in done:
+                            wexc = work.exception()
+                            if wexc is not None:
+                                await queue.put((
+                                    "error",
+                                    {
+                                        "message": str(wexc) or repr(wexc),
+                                        "kind": wexc.__class__.__name__,
+                                    },
+                                ))
             except Exception as exc:  # noqa: BLE001
                 await queue.put(("error", {"message": str(exc), "kind": exc.__class__.__name__}))
             finally:
@@ -780,12 +794,64 @@ async def stream_optimize_llm(
     return StreamingResponse(_gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
 
 
+_BENCHMARKS_DATASET = (
+    WORKSPACE_ROOT / "RL" / "fhe_rl" / "datasets" / "benchmarks_run_benchmarks_full.txt"
+)
+
+
+def _lookup_expression(benchmark_name: str) -> str:
+    """Find an expression for *benchmark_name* from the benchmark dataset file.
+
+    The dataset uses names like ``box_blur_3``, ``box_blur_4``, … while the
+    aggregated stub results use the bare name ``box_blur``.  We accept any
+    entry whose name starts with ``benchmark_name`` so that ``box_blur``
+    matches the first ``box_blur_*`` entry found.  Returns ``""`` when the
+    dataset is absent or no matching entry exists.
+    """
+    if not _BENCHMARKS_DATASET.exists():
+        return ""
+    prefix = benchmark_name + "_"
+    try:
+        for raw in _BENCHMARKS_DATASET.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or ":" not in line:
+                continue
+            expr, name = line.rsplit(":", 1)
+            name = name.strip()
+            if name == benchmark_name or name.startswith(prefix):
+                return expr.strip()
+    except OSError:
+        pass
+    return ""
+
+
 class StreamRunAgenticRequest(BaseModel):
     provider: str = "claude"
     benchmark: str
     expression: str
     model: str | None = None
     prompt_template: str | None = None     # caller may override the default prompt
+    timeout_seconds: int = 1800
+    full_auto: bool = True
+    extra_args: list[str] = []
+    request_id: str | None = None
+
+
+class StreamResumeAgenticRequest(BaseModel):
+    """Resume a previously interrupted provider session.
+
+    ``thread_id`` is whatever the provider emitted in its ``provider_session``
+    event. ``message`` is the continuation prompt the user wants to send
+    after resuming (defaults to a generic "keep going" so a single click on
+    the UI's Continue button is enough to restart work).
+    """
+
+    provider: str = "codex"
+    benchmark: str
+    thread_id: str
+    expression: str = ""
+    model: str | None = None
+    message: str | None = None
     timeout_seconds: int = 1800
     full_auto: bool = True
     extra_args: list[str] = []
@@ -839,6 +905,13 @@ async def stream_run_agentic(
     # doesn't require editing this endpoint. Fall back to claude's prompt
     # when the adapter didn't set one, then to a generic minimal prompt.
     prompt_template = req.prompt_template
+
+    # Resolve the expression: fall back to the dataset file when the caller
+    # didn't supply one (stub benchmark entries have an empty expression).
+    expression = req.expression
+    if not expression:
+        expression = _lookup_expression(req.benchmark)
+
     if prompt_template is None:
         scripts_dir = WORKSPACE_ROOT / "scripts"
         candidate_names = [
@@ -856,12 +929,12 @@ async def stream_run_agentic(
         if loaded is not None:
             prompt_template = loaded.format(
                 benchmark_name=req.benchmark,
-                expression=req.expression,
+                expression=expression,
                 think_char_cap=4000,
             )
         else:
             prompt_template = (
-                f"Benchmark: {req.benchmark}\nExpression: {req.expression}\n"
+                f"Benchmark: {req.benchmark}\nExpression: {expression}\n"
                 "Please optimize this VecLang expression."
             )
 
@@ -872,7 +945,7 @@ async def stream_run_agentic(
 
     ctx = make_default_context(
         benchmark_name=req.benchmark,
-        expression=req.expression,
+        expression=expression,
         workdir=workdir,
         prompt_template=prompt_template,
         model=req.model,
@@ -893,6 +966,102 @@ async def stream_run_agentic(
     async def _gen():
         async for chunk in stream_iter(
             agent_name=f"agentic:{req.provider}",
+            request_id=req.request_id,
+            produce=_produce,
+            is_client_disconnected=_is_disconnected,
+        ):
+            yield chunk
+
+    return StreamingResponse(_gen(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+
+@router.post("/stream/resume-agentic")
+async def stream_resume_agentic(
+    req: StreamResumeAgenticRequest, request: Request
+) -> StreamingResponse:
+    """Resume a previously interrupted provider session by ``thread_id``.
+
+    Currently only the codex adapter implements native session resume (via
+    ``codex exec resume``); other providers will return an
+    ``unsupported_resume`` error event.
+    """
+    from ..providers import UnknownProviderError, get_adapter
+    from ..providers.runner import make_default_context, run_provider_stream
+
+    try:
+        adapter = get_adapter(req.provider)
+    except UnknownProviderError as exc:
+        err_message = str(exc)
+
+        async def _err():
+            async def _produce(_cancel):
+                yield ("error", {"message": err_message, "kind": "unknown_provider"})
+            async for chunk in stream_iter(
+                agent_name=f"agentic:{req.provider}:resume",
+                request_id=req.request_id,
+                produce=_produce,
+            ):
+                yield chunk
+        return StreamingResponse(_err(), media_type="text/event-stream", headers=_SSE_HEADERS)
+
+    # Resume is implemented by the claude / codex / opencode adapters via
+    # their respective CLI flags (--resume / exec resume / --session). Any
+    # other provider falls back to a clean error event.
+    _RESUMABLE = {"claude", "codex", "opencode"}
+    if req.provider not in _RESUMABLE:
+        async def _unsupported():
+            async def _produce(_cancel):
+                yield (
+                    "error",
+                    {
+                        "message": f"Provider {req.provider!r} does not support session resume.",
+                        "kind": "unsupported_resume",
+                    },
+                )
+            async for chunk in stream_iter(
+                agent_name=f"agentic:{req.provider}:resume",
+                request_id=req.request_id,
+                produce=_produce,
+            ):
+                yield chunk
+        return StreamingResponse(
+            _unsupported(), media_type="text/event-stream", headers=_SSE_HEADERS
+        )
+
+    workdir = WORKSPACE_ROOT / "chehab-llm" / "agentic-approach"
+    if not workdir.exists():
+        workdir = WORKSPACE_ROOT
+
+    continuation = req.message or (
+        "Please continue from where you stopped. Pick up the previous task "
+        "without re-introducing yourself; finish the optimization and write "
+        "the final result to the output message file as instructed."
+    )
+
+    ctx = make_default_context(
+        benchmark_name=req.benchmark,
+        expression=req.expression,
+        workdir=workdir,
+        prompt_template=continuation,
+        model=req.model,
+        extra_args=tuple(req.extra_args),
+        full_auto=req.full_auto,
+        timeout_seconds=req.timeout_seconds,
+        resume_thread_id=req.thread_id,
+    )
+
+    async def _produce(cancel):
+        async for ev in run_provider_stream(adapter, ctx, cancel_event=cancel):
+            if cancel.is_set():
+                break
+            yield ev
+
+    async def _is_disconnected() -> bool:
+        return await request.is_disconnected()
+
+    async def _gen():
+        async for chunk in stream_iter(
+            agent_name=f"agentic:{req.provider}:resume",
             request_id=req.request_id,
             produce=_produce,
             is_client_disconnected=_is_disconnected,

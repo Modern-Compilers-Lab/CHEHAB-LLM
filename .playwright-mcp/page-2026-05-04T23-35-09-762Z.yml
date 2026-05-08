@@ -1,0 +1,121 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - link "Back" [ref=e19] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e20]:
+              - img
+              - text: Back
+          - generic [ref=e21]:
+            - generic [ref=e22]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e23]
+            - generic [ref=e24]: Claude Code with tools, compiler feedback, and SMT verification
+          - generic [ref=e25]:
+            - generic [ref=e122]:
+              - generic [ref=e123]: "Provider:"
+              - combobox [ref=e124] [cursor=pointer]:
+                - generic [ref=e125]: claude
+                - img: ▼
+              - textbox [ref=e126]: claude
+              - generic [ref=e127]: "Model:"
+              - combobox [ref=e128] [cursor=pointer]:
+                - generic [ref=e129]: claude-opus-4-7
+                - img: ▼
+              - textbox [ref=e130]: claude-opus-4-7
+            - 'generic "Default model: openrouter:anthropic/claude-3-5-sonnet-20241022" [ref=e131]':
+              - img [ref=e132]
+              - generic [ref=e135]: openrouter:anthropic/claude-3-5-sonnet-20241022
+            - generic [ref=e26]:
+              - button "Live" [active] [ref=e27] [cursor=pointer]:
+                - img
+                - text: Live
+              - button "Theater" [ref=e28] [cursor=pointer]:
+                - img
+                - text: Theater
+        - generic [ref=e30]:
+          - combobox [ref=e33] [cursor=pointer]:
+            - generic [ref=e34]: Select benchmark…
+            - img
+          - generic [ref=e36]:
+            - button "Restart" [ref=e37] [cursor=pointer]:
+              - img
+            - button "Play" [ref=e38] [cursor=pointer]:
+              - img
+            - button "Skip to end" [ref=e39] [cursor=pointer]:
+              - img
+            - generic [ref=e40]:
+              - group:
+                - slider [disabled] [ref=e42]: "0"
+              - generic [ref=e43]: 0%
+            - generic [ref=e44]:
+              - button "1×" [ref=e45] [cursor=pointer]
+              - button "10×" [ref=e46] [cursor=pointer]
+              - button "50×" [ref=e47] [cursor=pointer]
+              - button "200×" [ref=e48] [cursor=pointer]
+              - button "∞" [ref=e49] [cursor=pointer]
+        - generic [ref=e50]:
+          - generic [ref=e56]:
+            - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [ref=e57]
+            - button "Run" [disabled]:
+              - img
+              - text: Run
+          - generic [ref=e59]:
+            - generic [ref=e60]:
+              - generic [ref=e61]: Tool trace
+              - generic [ref=e63]: Pick a benchmark above to replay the agent's tool calls.
+            - generic [ref=e64]:
+              - generic [ref=e66]:
+                - img [ref=e67]
+                - text: Verification layer
+              - generic [ref=e70]:
+                - generic [ref=e71]:
+                  - img [ref=e72]
+                  - generic [ref=e76]: Random testing
+                  - generic [ref=e77]: unknown
+                - generic [ref=e78]:
+                  - img [ref=e79]
+                  - generic [ref=e83]: Symbolic normalization
+                  - generic [ref=e84]: unknown
+                - generic [ref=e85]:
+                  - img [ref=e86]
+                  - generic [ref=e90]: SMT (Z3)
+                  - generic [ref=e91]: unknown
+            - generic [ref=e92]:
+              - generic [ref=e94]:
+                - img [ref=e95]
+                - text: Compiler feedback
+              - generic [ref=e98]: Awaiting HE execution results…
+            - generic [ref=e99]:
+              - generic [ref=e101]:
+                - img [ref=e102]
+                - text: Cost & operations
+              - generic [ref=e108]: Operation counts appear here when metrics are computed.
+            - generic [ref=e109]:
+              - generic [ref=e111]: Metrics
+              - generic [ref=e114]:
+                - generic [ref=e115]: Metric
+                - generic [ref=e116]: Before
+                - generic [ref=e117]: After
+                - generic [ref=e118]: Δ
+    - contentinfo [ref=e119]:
+      - generic [ref=e120]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e121]

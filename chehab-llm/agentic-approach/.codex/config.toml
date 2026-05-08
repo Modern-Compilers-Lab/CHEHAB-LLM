@@ -1,0 +1,9 @@
+# Project-level codex config for the agentic benchmark runner.
+# Overrides the user-level config so the chehab MCP server resolves
+# correctly inside the Docker container (service name "mcp", port 8765).
+[mcp_servers.chehab]
+url = "http://mcp:8765/mcp"
+startup_timeout_sec = 120
+tool_timeout_sec = 7200
+
+approval_policy = "never"

@@ -1,0 +1,152 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - link "Back" [ref=e19] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e20]:
+              - img
+              - text: Back
+          - generic [ref=e21]:
+            - generic [ref=e22]: "03"
+            - heading "FHE-Agentic" [level=1] [ref=e23]
+            - generic [ref=e24]: Claude Code with tools, compiler feedback, and SMT verification
+          - generic [ref=e25]:
+            - 'generic "Default model: anthropic:claude-opus-4-6" [ref=e26]':
+              - img [ref=e27]
+              - generic [ref=e30]: anthropic:claude-opus-4-6
+            - generic [ref=e31]:
+              - button "Live" [ref=e32] [cursor=pointer]:
+                - img
+                - text: Live
+              - button "Theater" [ref=e33] [cursor=pointer]:
+                - img
+                - text: Theater
+        - generic [ref=e35]:
+          - generic [ref=e37]:
+            - combobox [active] [ref=e38] [cursor=pointer]:
+              - generic [ref=e39]: Dot Product
+              - img: ▼
+            - textbox [ref=e40]: dot_product
+            - combobox [ref=e41] [cursor=pointer]:
+              - generic [ref=e42]: Config…
+              - img: ▼
+            - textbox [ref=e43]
+          - generic [ref=e45]:
+            - button "Restart" [ref=e46] [cursor=pointer]:
+              - img
+            - button "Play" [ref=e47] [cursor=pointer]:
+              - img
+            - button "Skip to end" [ref=e48] [cursor=pointer]:
+              - img
+            - generic [ref=e49]:
+              - group:
+                - slider [disabled] [ref=e51]: "0"
+              - generic [ref=e52]: 0%
+            - generic [ref=e53]:
+              - button "1×" [ref=e54] [cursor=pointer]
+              - button "10×" [ref=e55] [cursor=pointer]
+              - button "50×" [ref=e56] [cursor=pointer]
+              - button "200×" [ref=e57] [cursor=pointer]
+              - button "∞" [ref=e58] [cursor=pointer]
+        - generic [ref=e59]:
+          - generic [ref=e65]:
+            - textbox "Type benchmark name (e.g. max_3) or a VecLang expression" [ref=e66]
+            - button "Run" [disabled]:
+              - img
+              - text: Run
+          - generic [ref=e68]:
+            - generic [ref=e69]:
+              - generic [ref=e70]: Tool trace
+              - generic [ref=e72]: Pick a benchmark above to replay the agent's tool calls.
+            - generic [ref=e73]:
+              - generic [ref=e75]:
+                - img [ref=e76]
+                - text: Verification layer
+              - generic [ref=e79]:
+                - generic [ref=e80]:
+                  - img [ref=e81]
+                  - generic [ref=e85]: Random testing
+                  - generic [ref=e86]: unknown
+                - generic [ref=e87]:
+                  - img [ref=e88]
+                  - generic [ref=e92]: Symbolic normalization
+                  - generic [ref=e93]: unknown
+                - generic [ref=e94]:
+                  - img [ref=e95]
+                  - generic [ref=e99]: SMT (Z3)
+                  - generic [ref=e100]: unknown
+            - generic [ref=e101]:
+              - generic [ref=e103]:
+                - img [ref=e104]
+                - text: Compiler feedback
+              - generic [ref=e107]: Awaiting HE execution results…
+            - generic [ref=e108]:
+              - generic [ref=e110]:
+                - img [ref=e111]
+                - text: Cost & operations
+              - generic [ref=e117]: Operation counts appear here when metrics are computed.
+            - generic [ref=e118]:
+              - generic [ref=e120]: Metrics
+              - generic [ref=e122]:
+                - generic [ref=e123]:
+                  - generic [ref=e124]: Metric
+                  - generic [ref=e125]: Before
+                  - generic [ref=e126]: After
+                  - generic [ref=e127]: Δ
+                - generic [ref=e128]:
+                  - generic [ref=e129]: Multiplicative depth
+                  - generic [ref=e130]: ·
+                  - generic [ref=e131]: ·
+                  - generic [ref=e132]:
+                    - img [ref=e133]
+                    - text: ·
+                - generic [ref=e135]:
+                  - generic [ref=e136]: Expression depth
+                  - generic [ref=e137]: ·
+                  - generic [ref=e138]: ·
+                  - generic [ref=e139]:
+                    - img [ref=e140]
+                    - text: ·
+                - generic [ref=e142]:
+                  - generic [ref=e143]: Total operations
+                  - generic [ref=e144]: ·
+                  - generic [ref=e145]: ·
+                  - generic [ref=e146]:
+                    - img [ref=e147]
+                    - text: ·
+                - generic [ref=e149]:
+                  - generic [ref=e150]: Execution time
+                  - generic [ref=e151]: ·ms
+                  - generic [ref=e152]: ·ms
+                  - generic [ref=e153]:
+                    - img [ref=e154]
+                    - text: ·
+                - generic [ref=e156]:
+                  - generic [ref=e157]: Noise budget
+                  - generic [ref=e158]: ·
+                  - generic [ref=e159]: ·
+                  - generic [ref=e160]:
+                    - img [ref=e161]
+                    - text: ·
+    - contentinfo [ref=e163]:
+      - generic [ref=e164]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e165]

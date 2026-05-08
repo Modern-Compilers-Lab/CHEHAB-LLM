@@ -1,6 +1,35 @@
 You are running a single-benchmark VecLang optimization task.
 
-use $fhe-optimizer
+Start by reading the skill file that defines your workflow and tools:
+  .codex/skills/fhe-optimizer-tools-only/SKILL.md
+
+Follow those instructions exactly. The skill explains which local Python tools
+to call, what the optimization workflow is, and what the output format must be.
+
+EXECUTION METRICS REQUIREMENT — you MUST run the baseline expression through
+tools/veclang_runner.py (run_veclang_expression) to obtain real execution
+metrics before returning your final JSON, even when no optimization is found.
+Populate metrics.execution.before with the result (execution_time_ms and
+remaining_noise_budget). If you find an optimized expression, also populate
+metrics.execution.after. Only omit execution metrics if the runner call itself
+returns success=False (report the error in the think field in that case).
+
+IMPORTANT — to run the veclang runner via Bash, you MUST cd into the skill
+directory first so that the tools package is on the Python path:
+
+  cd .codex/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+  import os
+  from pathlib import Path
+  from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression
+  config = VecLangRunnerConfig(
+      workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+      timeout_seconds=180.0,
+      execution_runs=1,
+  )
+  result = run_veclang_expression("<YOUR_EXPRESSION_HERE>", config)
+  import json
+  print(json.dumps({{"success": result.success, "execution_time_ms": result.execution_time_ms, "remaining_noise_budget": result.remaining_noise_budget, "error": result.error}}))
+  PYEOF
 
 Benchmark ID: {benchmark_name}
 Input expression:

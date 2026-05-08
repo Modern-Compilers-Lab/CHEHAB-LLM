@@ -1,0 +1,87 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - link "Home" [ref=e7] [cursor=pointer]:
+            - /url: /
+            - button "Home" [ref=e8]
+          - button "Solutions" [ref=e10] [cursor=pointer]:
+            - text: Solutions
+            - img
+          - link "Compare" [ref=e11] [cursor=pointer]:
+            - /url: /compare
+            - button "Compare" [ref=e12]
+        - button "Toggle theme" [ref=e14] [cursor=pointer]:
+          - img
+    - main [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - link "Back" [ref=e19] [cursor=pointer]:
+            - /url: /
+            - button "Back" [ref=e20]:
+              - img
+              - text: Back
+          - generic [ref=e21]:
+            - generic [ref=e22]: "04"
+            - heading "FHE-Evolve" [level=1] [ref=e23]
+            - generic [ref=e24]: Evolutionary search with MAP-Elites and islands, guided by multiple LLMs
+          - generic [ref=e26]:
+            - link "Open dashboard" [ref=e27] [cursor=pointer]:
+              - /url: /solutions/4-evolve/dashboard
+              - button "Open dashboard" [ref=e28]:
+                - img
+                - text: Open dashboard
+            - generic [ref=e29]: "ensemble: deepseek · gemini-flash · gemini-pro"
+            - generic [ref=e30]:
+              - button "Live" [ref=e31] [cursor=pointer]:
+                - img
+                - text: Live
+              - button "Theater" [ref=e32] [cursor=pointer]:
+                - img
+                - text: Theater
+        - generic [ref=e34]:
+          - generic [ref=e36]:
+            - combobox [ref=e37] [cursor=pointer]:
+              - generic [ref=e38]: Benchmark type…
+              - img: ▼
+            - textbox [ref=e39]
+            - combobox [disabled] [ref=e40]:
+              - generic [ref=e41]: Config…
+              - img: ▼
+            - textbox [disabled] [ref=e42]
+          - generic [ref=e44]:
+            - button "Restart" [ref=e45] [cursor=pointer]:
+              - img
+            - button "Play" [ref=e46] [cursor=pointer]:
+              - img
+            - button "Skip to end" [ref=e47] [cursor=pointer]:
+              - img
+            - generic [ref=e48]:
+              - group
+              - generic [ref=e49]: 0%
+            - generic [ref=e50]:
+              - button "1×" [ref=e51] [cursor=pointer]
+              - button "10×" [ref=e52] [cursor=pointer]
+              - button "50×" [ref=e53] [cursor=pointer]
+              - button "200×" [ref=e54] [cursor=pointer]
+              - button "∞" [ref=e55] [cursor=pointer]
+        - generic [ref=e56]:
+          - generic [ref=e62]:
+            - textbox "Type benchmark name (e.g. max_3)" [ref=e63]
+            - button "Run" [disabled]:
+              - img
+              - text: Run
+          - generic [ref=e65]:
+            - tablist [ref=e67]:
+              - tab "Evolution tree" [selected] [ref=e68] [cursor=pointer]
+              - tab "Convergence" [ref=e69] [cursor=pointer]
+              - tab "MAP-Elites" [ref=e70] [cursor=pointer]
+              - tab "Metrics" [ref=e71] [cursor=pointer]
+            - tabpanel [ref=e72]:
+              - img [ref=e74]
+    - contentinfo [ref=e75]:
+      - generic [ref=e76]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"

@@ -56,7 +56,23 @@
       "Bash(python3 results/comparaisons_v2/src/recover_merger_bug.py --target haiku__without_execution=box_blur_16 --target haiku__without_execution=box_blur_32 --target haiku__without_execution=hamming_dist_32 --target haiku__without_execution=roberts_cross_16 --target haiku__without_execution=matrix_mul_16 --out results/comparaisons_v2/patches/haiku_rerun_recovery.csv)",
       "Bash(python3 -m results.comparaisons_v2.src.recover_merger_bug --target claude_sonnet__without_execution=gx_kernel_32 --out /tmp/gx32_recovery_test.csv --date-dir results/comparaisons_v2/2026-05-02 --iterations 1 --he-warmup 1 --he-measurements 1)",
       "Bash(python3 -m results.comparaisons_v2.src.recover_merger_bug --target claude_sonnet__without_execution=tree_100-50-10_poly --target claude_sonnet__without_execution=tree_100-100-10_poly --target claude_sonnet__without_execution=gx_kernel_32 --target haiku__without_execution=roberts_cross_16 --target codex__v3=tree_100-50-10_poly --out /tmp/codegen_fix_recovery.csv --date-dir results/comparaisons_v2/2026-05-02 --iterations 2 --he-warmup 2 --he-measurements 5)",
-      "Bash(echo \"EXIT:$?\")"
+      "Bash(echo \"EXIT:$?\")",
+      "Read(//home/khaled/.claude/**)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\({k:v for k,v in d.items\\(\\) if k=='mcpServers'}, indent=2\\)\\)\")",
+      "Bash(npx --yes @playwright/mcp --version)",
+      "Bash(npm list *)",
+      "Bash(wait)",
+      "Bash(npx -y playwright install chromium)",
+      "Read(//home/khaled/.cache/ms-playwright/**)",
+      "Bash(grep -E \"\\\\.\\(tsx?|jsx?\\)$\")",
+      "Bash(python3 -c \"import json; data=json.load\\(open\\('/home/khaled/dev/chehab/results/stub_agentic_fhe_optimizer_tools_only_results.json'\\)\\); print\\([e.get\\('benchmark_name'\\) for e in data[:5]]\\)\")",
+      "Bash(grep \":box_blur$\" /home/khaled/dev/chehab/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt)",
+      "mcp__playwright__browser_close",
+      "Bash(curl -s http://localhost:8000/api/agent/stream/providers)",
+      "Bash(pkill -f \"ms-playwright\")",
+      "Bash(curl -sN --max-time 30 -X POST http://localhost:8000/api/agent/stream/run-agentic -H 'Content-Type: application/json' -d '{\"provider\":\"claude\",\"benchmark\":\"box_blur\",\"expression\":\"\",\"model\":\"claude-opus-4-7\",\"full_auto\":true,\"request_id\":\"test-root-fix\"}')",
+      "Bash(curl -sN --max-time 45 -X POST http://localhost:8000/api/agent/stream/run-agentic -H 'Content-Type: application/json' -d '{\"provider\":\"claude\",\"benchmark\":\"box_blur\",\"expression\":\"\",\"model\":\"claude-opus-4-7\",\"full_auto\":true,\"request_id\":\"test-uid1000\"}')",
+      "Bash(curl -sN --max-time 90 -X POST http://localhost:8000/api/agent/stream/run-agentic -H 'Content-Type: application/json' -d '{\"provider\":\"claude\",\"benchmark\":\"box_blur\",\"expression\":\"\",\"model\":\"claude-opus-4-7\",\"full_auto\":true,\"request_id\":\"test-final\"}')"
     ]
   }
 }

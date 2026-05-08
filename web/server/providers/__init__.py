@@ -15,8 +15,6 @@ Adapters currently implemented:
 - ``codex``      - OpenAI Codex CLI (``codex exec``). Emits plain text +
                     a final JSON message file via ``-o``.
 - ``opencode``   - OpenCode CLI (similar to Codex, prompt as positional arg).
-- ``copilot``    - GitHub Copilot CLI (``copilot -p``). Plain-text stdout,
-                    auto-discovers ``.copilot-plugin`` dirs under workdir.
 
 Adding a new agent is one file: drop a ``*_adapter.py`` in this folder
 that sets ``name`` / ``label`` / ``models`` / ``prompt_template_name`` and
@@ -54,7 +52,6 @@ from .registry import get_adapter, list_adapters, register_adapter
 from . import claude_adapter  # noqa: F401
 from . import codex_adapter  # noqa: F401
 from . import opencode_adapter  # noqa: F401
-from . import copilot_adapter  # noqa: F401
 
 __all__ = [
     "AdapterUnavailable",

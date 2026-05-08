@@ -13,7 +13,7 @@ const SOLUTIONS = [
   {
     num: 1,
     href: "/solutions/1-mcp",
-    name: "MCP + LLM",
+    name: "FHE-Assistant",
     paradigm: "Agent",
     desc: "An LLM calls Chehab's MCP tools directly: ask it to generate the Chehab DSL, verify a VecLang expression, tune compiler parameters, or rewrite the expression naively.",
     Icon: CogIcon,

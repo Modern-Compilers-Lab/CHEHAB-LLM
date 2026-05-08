@@ -126,9 +126,9 @@ RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --pr
  && cargo --version
 
 # ---- Node.js 22 + external coding-agent CLIs --------------------------------
-# Installed because scripts/run_{agentic,codex,opencode,copilot}_fhe_benchmarks.py
+# Installed because scripts/run_{agentic,codex,opencode}_fhe_benchmarks.py
 # shell out to these CLIs, and the backend service launches those scripts at
-# request time. Node 22 is the floor required by @openai/codex; the other three
+# request time. Node 22 is the floor required by @openai/codex; the other two
 # CLIs tolerate it. Skippable via --build-arg INSTALL_AGENT_CLIS=0.
 ARG INSTALL_AGENT_CLIS=1
 COPY --from=node:22-slim /usr/local/bin/node /usr/local/bin/node
@@ -146,11 +146,9 @@ RUN if [ "$INSTALL_AGENT_CLIS" = "1" ]; then \
             @anthropic-ai/claude-code \
             @openai/codex \
             opencode-ai \
-            @github/copilot \
      && claude --version \
      && codex --version \
-     && opencode --version \
-     && copilot --version ; \
+     && opencode --version ; \
     else \
         echo "INSTALL_AGENT_CLIS=0 — skipping agent CLI install" ; \
     fi

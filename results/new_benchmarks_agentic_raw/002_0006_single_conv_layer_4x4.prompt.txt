@@ -1,0 +1,67 @@
+You are running a single-benchmark VecLang optimization task.
+
+Start by reading the skill file that defines your workflow and tools:
+  .codex/skills/fhe-optimizer-tools-only/SKILL.md
+
+Follow those instructions exactly. The skill explains which local Python tools
+to call, what the optimization workflow is, and what the output format must be.
+
+EXECUTION METRICS REQUIREMENT — you MUST run the baseline expression through
+tools/veclang_runner.py (run_veclang_expression) to obtain real execution
+metrics before returning your final JSON, even when no optimization is found.
+Populate metrics.execution.before with the result (execution_time_ms and
+remaining_noise_budget). If you find an optimized expression, also populate
+metrics.execution.after. Only omit execution metrics if the runner call itself
+returns success=False (report the error in the think field in that case).
+
+IMPORTANT — to run the veclang runner via Bash, you MUST cd into the skill
+directory first so that the tools package is on the Python path:
+
+  cd .codex/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+  import os
+  from pathlib import Path
+  from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression
+  config = VecLangRunnerConfig(
+      workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+      timeout_seconds=180.0,
+      execution_runs=1,
+  )
+  result = run_veclang_expression("<YOUR_EXPRESSION_HERE>", config)
+  import json
+  print(json.dumps({"success": result.success, "execution_time_ms": result.execution_time_ms, "remaining_noise_budget": result.remaining_noise_budget, "error": result.error}))
+  PYEOF
+
+Benchmark ID: single_conv_layer_4x4
+Input expression:
+(Vec (+ (+ (+ (+ (- (* 2 in_0_0_1)) (- in_0_1_1)) (* 4 in_1_0_0)) (- in_1_0_1)) (- in_1_1_0)) (+ (+ (+ (+ (+ (+ (+ (* 2 in_0_0_0) (- (* 2 in_0_0_2))) in_0_1_0) (- in_0_1_2)) (- in_1_0_0)) (* 4 in_1_0_1)) (- in_1_0_2)) (- in_1_1_1)) (+ (+ (+ (+ (+ (+ (+ (* 2 in_0_0_1) (- (* 2 in_0_0_3))) in_0_1_1) (- in_0_1_3)) (- in_1_0_1)) (* 4 in_1_0_2)) (- in_1_0_3)) (- in_1_1_2)) (+ (+ (+ (+ (* 2 in_0_0_2) in_0_1_2) (- in_1_0_2)) (* 4 in_1_0_3)) (- in_1_1_3)) (+ (+ (+ (+ (+ (+ (- in_0_0_1) (- (* 2 in_0_1_1))) (- in_0_2_1)) (- in_1_0_0)) (* 4 in_1_1_0)) (- in_1_1_1)) (- in_1_2_0)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_0 (- in_0_0_2)) (* 2 in_0_1_0)) (- (* 2 in_0_1_2))) in_0_2_0) (- in_0_2_2)) (- in_1_0_1)) (- in_1_1_0)) (* 4 in_1_1_1)) (- in_1_1_2)) (- in_1_2_1)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_0_1 (- in_0_0_3)) (* 2 in_0_1_1)) (- (* 2 in_0_1_3))) in_0_2_1) (- in_0_2_3)) (- in_1_0_2)) (- in_1_1_1)) (* 4 in_1_1_2)) (- in_1_1_3)) (- in_1_2_2)) (+ (+ (+ (+ (+ (+ in_0_0_2 (* 2 in_0_1_2)) in_0_2_2) (- in_1_0_3)) (- in_1_1_2)) (* 4 in_1_1_3)) (- in_1_2_3)) (+ (+ (+ (+ (+ (+ (- in_0_1_1) (- (* 2 in_0_2_1))) (- in_0_3_1)) (- in_1_1_0)) (* 4 in_1_2_0)) (- in_1_2_1)) (- in_1_3_0)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_1_0 (- in_0_1_2)) (* 2 in_0_2_0)) (- (* 2 in_0_2_2))) in_0_3_0) (- in_0_3_2)) (- in_1_1_1)) (- in_1_2_0)) (* 4 in_1_2_1)) (- in_1_2_2)) (- in_1_3_1)) (+ (+ (+ (+ (+ (+ (+ (+ (+ (+ in_0_1_1 (- in_0_1_3)) (* 2 in_0_2_1)) (- (* 2 in_0_2_3))) in_0_3_1) (- in_0_3_3)) (- in_1_1_2)) (- in_1_2_1)) (* 4 in_1_2_2)) (- in_1_2_3)) (- in_1_3_2)) (+ (+ (+ (+ (+ (+ in_0_1_2 (* 2 in_0_2_2)) in_0_3_2) (- in_1_1_3)) (- in_1_2_2)) (* 4 in_1_2_3)) (- in_1_3_3)) (+ (+ (+ (+ (- in_0_2_1) (- (* 2 in_0_3_1))) (- in_1_2_0)) (* 4 in_1_3_0)) (- in_1_3_1)) (+ (+ (+ (+ (+ (+ (+ in_0_2_0 (- in_0_2_2)) (* 2 in_0_3_0)) (- (* 2 in_0_3_2))) (- in_1_2_1)) (- in_1_3_0)) (* 4 in_1_3_1)) (- in_1_3_2)) (+ (+ (+ (+ (+ (+ (+ in_0_2_1 (- in_0_2_3)) (* 2 in_0_3_1)) (- (* 2 in_0_3_3))) (- in_1_2_2)) (- in_1_3_1)) (* 4 in_1_3_2)) (- in_1_3_3)) (+ (+ (+ (+ in_0_2_2 (* 2 in_0_3_2)) (- in_1_2_3)) (- in_1_3_2)) (* 4 in_1_3_3)))
+
+Do not use markdown or code fences.
+
+Your FINAL message must be a single JSON object matching the lite-1.0 schema
+from the skill. It MUST contain top-level keys: schema_version, benchmark_name,
+status, attempts, elapsed_seconds, expressions, think, metrics. A JSON with
+only actual_expression/optimized_expression is invalid and will be rejected.
+If no improvement is found, return status="no_more_actions" with
+optimized_expression equal to actual_expression.
+
+SIZE CAP — the ``think`` field must be at most 2000 characters.
+Summarize your reasoning concisely; do not inline tool transcripts, full
+candidate lists, or raw metric dumps.
+
+LARGE EXPRESSION RULE — if the optimized expression would exceed the output
+token budget when inlined:
+  1. Write the COMPLETE expression to /tmp/single_conv_layer_4x4_result.json as:
+       {"benchmark_name": "single_conv_layer_4x4", "expressions": {"actual_expression": "...", "optimized_expression": "..."}}
+  2. In the final JSON set optimized_expression to the file path:
+       "optimized_expression": "/tmp/single_conv_layer_4x4_result.json#expressions.optimized_expression"
+  The runner resolves this reference automatically. Only use this escape hatch
+  when the expression genuinely does not fit; prefer inline for small outputs.
+
+NEVER reply with prose only — the final assistant message must still be a JSON
+object (with the file-reference pointer when needed).
+
+NO TRUNCATION RULE (critical) — NEVER abbreviate, ellipsize, or insert
+placeholder text inline. The following are all INVALID: ``...``, ``[truncated]``,
+``[N elements total]``, ``[remaining rows ...]``, ``SEE_FILE``, ``SNIP``,
+``Expression continues for ...``, ``FULL EXPRESSION IN /path/...``. Either
+inline the full expression or use the file-reference escape hatch above.

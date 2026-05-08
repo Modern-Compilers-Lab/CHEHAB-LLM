@@ -123,3 +123,90 @@
     background: hsl(var(--muted-foreground) / 0.5);
   }
 }
+
+/* highlight.js token theme — themed against shadcn CSS variables so it
+   adapts to light/dark without an extra import. Scoped to .markdown-body
+   so prose code blocks pick it up but other code (raw <pre> snippets,
+   tool-call panels rendering JSON) stay un-highlighted. */
+.markdown-body .hljs {
+  color: hsl(var(--foreground));
+  background: transparent;
+}
+.markdown-body .hljs-comment,
+.markdown-body .hljs-quote {
+  color: hsl(var(--muted-foreground));
+  font-style: italic;
+}
+.markdown-body .hljs-keyword,
+.markdown-body .hljs-selector-tag,
+.markdown-body .hljs-literal,
+.markdown-body .hljs-section,
+.markdown-body .hljs-link {
+  color: #c792ea;
+}
+.markdown-body .hljs-built_in,
+.markdown-body .hljs-type,
+.markdown-body .hljs-class .hljs-title,
+.markdown-body .hljs-title.class_ {
+  color: #ffcb6b;
+}
+.markdown-body .hljs-string,
+.markdown-body .hljs-attr,
+.markdown-body .hljs-meta-string {
+  color: #c3e88d;
+}
+.markdown-body .hljs-number,
+.markdown-body .hljs-symbol,
+.markdown-body .hljs-bullet {
+  color: #f78c6c;
+}
+.markdown-body .hljs-title,
+.markdown-body .hljs-name,
+.markdown-body .hljs-selector-id,
+.markdown-body .hljs-selector-class {
+  color: #82aaff;
+}
+.markdown-body .hljs-variable,
+.markdown-body .hljs-template-variable,
+.markdown-body .hljs-attribute {
+  color: #f07178;
+}
+.markdown-body .hljs-regexp,
+.markdown-body .hljs-meta {
+  color: #89ddff;
+}
+.markdown-body .hljs-deletion {
+  color: #ef5350;
+}
+.markdown-body .hljs-addition {
+  color: #c3e88d;
+}
+.markdown-body .hljs-emphasis {
+  font-style: italic;
+}
+.markdown-body .hljs-strong {
+  font-weight: 600;
+}
+/* Light-mode-friendly overrides for stronger contrast on white. */
+:root:not(.dark) .markdown-body .hljs-keyword,
+:root:not(.dark) .markdown-body .hljs-selector-tag,
+:root:not(.dark) .markdown-body .hljs-literal {
+  color: #6f42c1;
+}
+:root:not(.dark) .markdown-body .hljs-string,
+:root:not(.dark) .markdown-body .hljs-attr {
+  color: #22863a;
+}
+:root:not(.dark) .markdown-body .hljs-built_in,
+:root:not(.dark) .markdown-body .hljs-type,
+:root:not(.dark) .markdown-body .hljs-title.class_ {
+  color: #b08800;
+}
+:root:not(.dark) .markdown-body .hljs-title,
+:root:not(.dark) .markdown-body .hljs-name {
+  color: #005cc5;
+}
+:root:not(.dark) .markdown-body .hljs-number,
+:root:not(.dark) .markdown-body .hljs-symbol {
+  color: #d73a49;
+}

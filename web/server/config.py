@@ -4,10 +4,12 @@ import os
 WORKSPACE_ROOT = Path(os.environ.get("CHEHAB_ROOT", Path(__file__).resolve().parents[2]))
 RESULTS_DIR = WORKSPACE_ROOT / "results"
 
+_AGENTIC_CLAUDE_DIR = RESULTS_DIR / "fhe-agentic/fhe-agentic-claude/fhe-agentic-claude-real-execution"
+
 SOLUTION_SOURCES = {
     "3-agentic": {
-        "aggregated": RESULTS_DIR / "agentic_fhe_optimizer_tools_only_results.json",
-        "raw_dir": RESULTS_DIR / "agentic_fhe_optimizer_tools_only_raw",
+        "aggregated": _AGENTIC_CLAUDE_DIR / "agentic_fhe_optimizer_tools_only_results.json",
+        "raw_dir": _AGENTIC_CLAUDE_DIR / "agentic_fhe_optimizer_tools_only_raw/agentic_fhe_optimizer_tools_only_raw",
         "trace_glob": "*_traces/tool_trace.jsonl",
     },
     "4-evolve": {
