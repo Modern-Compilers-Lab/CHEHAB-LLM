@@ -15,6 +15,41 @@
 
 import type { ChatMessage } from "./types";
 import type { HistoryEnvelope } from "./history";
+import type { RuleStep } from "@/components/solutions/2-grpo/rule-step-card";
+
+/** Pull a ``<think>…</think>`` body out of a model's raw output. Mirrors
+ *  the same helper in the live GRPO context so the history reducer can
+ *  surface the model's reasoning per step. */
+function extractThink(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const m = raw.match(/<think>([\s\S]*?)<\/think>/);
+  if (!m) return null;
+  const body = m[1].trim();
+  return body.length > 0 ? body : null;
+}
+
+/** Convert a persisted GRPO step event payload to the camelCase shape
+ *  ``RuleStepCard`` expects. Same mapping as the live page's
+ *  ``toRuleStep`` so replay matches what the user originally saw. */
+function eventToRuleStep(ev: Record<string, unknown>, total?: number): RuleStep {
+  const think =
+    (ev.think as string | null | undefined) ??
+    extractThink(ev.raw_output as string | null | undefined);
+  return {
+    step: ev.step as number,
+    total,
+    rule: (ev.rule as string) ?? "",
+    target_id: ev.target_id as number | undefined,
+    direction: ev.direction as string | undefined,
+    expressionBefore: (ev.expr_before as string) ?? "",
+    expressionAfter: (ev.expr_after as string) ?? "",
+    costBefore: ev.cost_before as number | null | undefined,
+    costAfter: ev.cost_after as number | null | undefined,
+    generateSeconds: (ev.generate_seconds as number | null | undefined) ?? null,
+    parsedActionIndex: (ev.parsed_action_index as number | null | undefined) ?? null,
+    think,
+  };
+}
 
 interface ReducerState {
   messages: ChatMessage[];
@@ -169,19 +204,54 @@ export function applyEvent(state: ReducerState, ev: HistoryEnvelope, ts = Date.n
       });
       return true;
     case "result":
-      // GRPO sessions also emit a ``result`` event but with a different
-      // shape (``final_expression`` instead of ``chosen_expression``). We
-      // skip those here — feeding ``content: undefined`` into ChatPanel
-      // would crash on ``.trim()``.
-      if (typeof ev.chosen_expression !== "string") return false;
+      // The same event name is used by two unrelated reducers. Distinguish
+      // by payload shape: loop-2 carries ``chosen_expression``, GRPO
+      // carries ``final_expression`` + cost stats. Use ``in`` checks so
+      // TS narrows the union member correctly.
+      if ("chosen_expression" in ev && typeof ev.chosen_expression === "string") {
+        pushMessage(state, {
+          id: `result`,
+          role: "assistant",
+          content: ev.chosen_expression,
+          timestamp: ts,
+          metadata: { kind: "result", verified: ev.verified_count, rejected: ev.rejected_count, iterations: ev.iterations },
+        });
+        return true;
+      }
+      if ("final_expression" in ev && typeof ev.final_expression === "string") {
+        const fmt = (n: number | null | undefined) =>
+          n == null ? "?" : n.toFixed(3);
+        const sign = ev.cost_delta == null ? "?" : ev.cost_delta > 0 ? "+" : "";
+        pushMessage(state, {
+          id: `grpo_result`,
+          role: "assistant",
+          content:
+            `[${ev.variant}${ev.prompt_include_cot ? " · CoT" : " · no-CoT"}] ` +
+            `${ev.stopped_reason} after ${ev.steps_taken} step(s). ` +
+            `cost ${fmt(ev.initial_cost)} → ${fmt(ev.final_cost)} (${sign}${fmt(ev.cost_delta)})` +
+            (ev.total_seconds != null ? `. ${ev.total_seconds.toFixed(1)}s` : ""),
+          timestamp: ts,
+          metadata: { kind: "grpo_result", variant: ev.variant },
+        });
+        return true;
+      }
+      return false;
+
+    // --- 2-grpo per-step events ---------------------------------------
+    case "step": {
+      // Persisted GRPO step — we attach the full RuleStep payload as
+      // metadata so the ``2-grpo`` history page can render it as a real
+      // ``RuleStepCard`` instead of a flat chat bubble.
+      const ruleStep = eventToRuleStep(ev as unknown as Record<string, unknown>);
       pushMessage(state, {
-        id: `result`,
+        id: `grpo_step:${ruleStep.step}`,
         role: "assistant",
-        content: ev.chosen_expression,
+        content: ruleStep.rule || `Step ${ruleStep.step}`,
         timestamp: ts,
-        metadata: { kind: "result", verified: ev.verified_count, rejected: ev.rejected_count, iterations: ev.iterations },
+        metadata: { kind: "grpo_step", step: ruleStep },
       });
       return true;
+    }
 
     // --- 4-evolve events -----------------------------------------------
     case "evolve_baseline":
