@@ -3,6 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ExpressionDisplay } from "@/components/shared/expression-display";
+import { ThinkBlock } from "@/components/shared/think-block";
 import { cn } from "@/lib/utils";
 
 /**
@@ -27,9 +28,20 @@ export interface RuleStep {
   selectedRule?: string;
   generateSeconds?: number | null;
   parsedActionIndex?: number | null;
+  /** Model's chain-of-thought reasoning (extracted from <think>…</think>). */
+  think?: string | null;
 }
 
-export function RuleStepCard({ step }: { step: RuleStep }) {
+export function RuleStepCard({
+  step,
+  expressionsExpanded,
+}: {
+  step: RuleStep;
+  /** Controlled "expand all" signal from the parent. When this flips, every
+   * expression display in this card syncs to it; users can still toggle a
+   * single one afterwards. */
+  expressionsExpanded?: boolean;
+}) {
   const delta =
     step.costAfter != null && step.costBefore != null ? step.costAfter - step.costBefore : null;
   // Lower cost = better.
@@ -91,6 +103,12 @@ export function RuleStepCard({ step }: { step: RuleStep }) {
         </div>
       )}
 
+      {step.think && step.think.trim().length > 0 && (
+        <div className="mb-2">
+          <ThinkBlock content={step.think} defaultOpen={false} className="text-xs" />
+        </div>
+      )}
+
       {step.candidateRules && step.candidateRules.length > 0 && (
         <div className="mb-2">
           <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -119,11 +137,13 @@ export function RuleStepCard({ step }: { step: RuleStep }) {
           expression={step.expressionBefore}
           label={`Before${step.costBefore != null ? ` · cost=${step.costBefore.toFixed(3)}` : ""}`}
           className="text-[10px]"
+          expanded={expressionsExpanded}
         />
         <ExpressionDisplay
           expression={step.expressionAfter}
           label={`After · ${step.rule}${step.costAfter != null ? ` · cost=${step.costAfter.toFixed(3)}` : ""}`}
           className="text-[10px]"
+          expanded={expressionsExpanded}
         />
       </div>
     </Card>

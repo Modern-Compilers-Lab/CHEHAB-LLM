@@ -1,14 +1,15 @@
 """Runtime settings (pydantic-settings, GRPO_ prefix).
 
-Two model checkpoints are supported simultaneously:
+Up to three model checkpoints are supported simultaneously:
 
-- ``GRPO_MODEL_DIR_COT``       — CoT variant
+- ``GRPO_MODEL_DIR_COT``       — CoT variant (v1)
+- ``GRPO_MODEL_DIR_COT_V2``    — second-generation CoT variant
 - ``GRPO_MODEL_DIR_NO_COT``    — no-CoT variant
 
-Either one is optional (leave blank or set to ``"xx"`` to skip). If both are
-set, both are preloaded into VRAM at startup and selectable per request via
-the ``variant`` field. ``GRPO_MODEL_DIR`` (singular) is accepted for backward
-compatibility and, if set, is used as the CoT default.
+Each is optional (leave blank or set to ``"xx"`` to skip). Configured ones
+are preloaded into VRAM at startup and selectable per request via the
+``variant`` field. ``GRPO_MODEL_DIR`` (singular) is accepted for backward
+compatibility and, if set, is used as the v1 CoT default.
 """
 
 from __future__ import annotations
@@ -47,18 +48,20 @@ class Settings(BaseSettings):
     # Explicit on/off switches. A disabled variant is completely hidden —
     # not listed in /readiness.variants, not in /v1/models, and any
     # /v1/predict or /v1/optimize request that targets it returns 503.
-    # Default: both enabled (override with GRPO_ENABLE_COT=false etc).
+    # Default: all enabled (override with GRPO_ENABLE_COT=false etc).
     enable_cot: bool = True
     enable_no_cot: bool = True
+    enable_cot_v2: bool = True
 
-    # ---- model paths (both variants exposed at once when enabled) ---- #
+    # ---- model paths (each variant exposed at once when enabled) ---- #
     model_dir_cot: Optional[str] = None
     model_dir_no_cot: Optional[str] = None
+    model_dir_cot_v2: Optional[str] = None
     # Legacy: if set and model_dir_cot is empty, used as the CoT path.
     model_dir: Optional[str] = None
     # Which variant is returned when a request omits `variant`. If this
     # variant is disabled, the engine falls back to the first enabled one.
-    default_variant: Literal["cot", "no_cot"] = "cot"
+    default_variant: Literal["cot", "no_cot", "cot_v2"] = "cot"
 
     base_model: Optional[str] = None
     tokenizer_path: Optional[str] = None
@@ -110,6 +113,8 @@ class Settings(BaseSettings):
             self.model_dir_cot = None
         if _is_placeholder(self.model_dir_no_cot):
             self.model_dir_no_cot = None
+        if _is_placeholder(self.model_dir_cot_v2):
+            self.model_dir_cot_v2 = None
         return self
 
     def enabled_variants(self) -> list[str]:
@@ -123,6 +128,8 @@ class Settings(BaseSettings):
             out.append("cot")
         if self.enable_no_cot:
             out.append("no_cot")
+        if self.enable_cot_v2:
+            out.append("cot_v2")
         return out
 
     def is_enabled(self, variant: str) -> bool:
@@ -138,6 +145,8 @@ class Settings(BaseSettings):
             out.append("cot")
         if self.enable_no_cot and self.model_dir_no_cot:
             out.append("no_cot")
+        if self.enable_cot_v2 and self.model_dir_cot_v2:
+            out.append("cot_v2")
         return out
 
 

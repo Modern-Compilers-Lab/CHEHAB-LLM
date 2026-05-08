@@ -46,8 +46,10 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 
 : "${GRPO_ENABLE_COT:=true}"
 : "${GRPO_ENABLE_NO_COT:=true}"
+: "${GRPO_ENABLE_COT_V2:=true}"
 : "${GRPO_MODEL_DIR_COT:=xx}"
 : "${GRPO_MODEL_DIR_NO_COT:=xx}"
+: "${GRPO_MODEL_DIR_COT_V2:=xx}"
 : "${GRPO_DEFAULT_VARIANT:=cot}"
 : "${GRPO_HOST:=0.0.0.0}"
 : "${GRPO_PORT:=8100}"
@@ -105,8 +107,9 @@ main() {
     export CHEHAB_ROOT="$REPO_ROOT"
 
     # Export every GRPO_* var so the FastAPI process inherits the config.
-    export GRPO_ENABLE_COT GRPO_ENABLE_NO_COT
-    export GRPO_MODEL_DIR_COT GRPO_MODEL_DIR_NO_COT GRPO_DEFAULT_VARIANT
+    export GRPO_ENABLE_COT GRPO_ENABLE_NO_COT GRPO_ENABLE_COT_V2
+    export GRPO_MODEL_DIR_COT GRPO_MODEL_DIR_NO_COT GRPO_MODEL_DIR_COT_V2
+    export GRPO_DEFAULT_VARIANT
     export GRPO_HOST GRPO_PORT GRPO_API_PREFIX GRPO_LOG_LEVEL
     export GRPO_LOAD_IN_4BIT GRPO_DEVICE_MAP GRPO_PRELOAD_ON_STARTUP
     export GRPO_BASE_MODEL GRPO_TOKENIZER_PATH GRPO_TORCH_DTYPE
@@ -125,6 +128,7 @@ main() {
     local any_model=0
     local enabled_cot_lc="${GRPO_ENABLE_COT,,}"
     local enabled_no_cot_lc="${GRPO_ENABLE_NO_COT,,}"
+    local enabled_cot_v2_lc="${GRPO_ENABLE_COT_V2,,}"
 
     if [[ "$enabled_cot_lc" == "true" || "$enabled_cot_lc" == "1" || "$enabled_cot_lc" == "yes" ]]; then
         log_info "variant cot: ENABLED"
@@ -152,6 +156,20 @@ main() {
         fi
     else
         log_info "variant no_cot: DISABLED (GRPO_ENABLE_NO_COT=$GRPO_ENABLE_NO_COT)"
+    fi
+
+    if [[ "$enabled_cot_v2_lc" == "true" || "$enabled_cot_v2_lc" == "1" || "$enabled_cot_v2_lc" == "yes" ]]; then
+        log_info "variant cot_v2: ENABLED"
+        if [[ -n "$GRPO_MODEL_DIR_COT_V2" && "$GRPO_MODEL_DIR_COT_V2" != "xx" && "$GRPO_MODEL_DIR_COT_V2" != "auto" ]]; then
+            verify_directory "$GRPO_MODEL_DIR_COT_V2" "GRPO_MODEL_DIR_COT_V2" || return 1
+            any_model=1
+        elif [[ "$GRPO_MODEL_DIR_COT_V2" == "auto" ]]; then
+            any_model=1
+        else
+            log_warn "variant cot_v2 enabled but GRPO_MODEL_DIR_COT_V2='xx'. Requests will 503 until POST /v1/models/load."
+        fi
+    else
+        log_info "variant cot_v2: DISABLED (GRPO_ENABLE_COT_V2=$GRPO_ENABLE_COT_V2)"
     fi
 
     if [[ "$any_model" -eq 0 ]]; then

@@ -122,7 +122,7 @@ log = logging.getLogger(__name__)
 # --------------------------------------------------------------------------- #
 
 
-VARIANTS: tuple[Variant, ...] = ("cot", "no_cot")
+VARIANTS: tuple[Variant, ...] = ("cot", "no_cot", "cot_v2")
 
 
 def _pick(v, default):
@@ -296,8 +296,12 @@ def _select_prompts(mode: str, include_cot: bool):
 
 
 def _variant_include_cot(variant: Variant) -> bool:
-    """The ``variant`` choice dictates the prompt format — always."""
-    return variant == "cot"
+    """The ``variant`` choice dictates the prompt format — always.
+
+    Both ``cot`` and ``cot_v2`` are CoT-trained checkpoints and use the
+    chain-of-thought prompt format.
+    """
+    return variant in ("cot", "cot_v2")
 
 
 # --------------------------------------------------------------------------- #
@@ -406,7 +410,12 @@ class GRPOEngine:
                 f"Variant {variant!r} is disabled. Set GRPO_ENABLE_{variant.upper()}=true "
                 f"in the SLURM config and restart before loading."
             )
-        default_dir = s.model_dir_cot if variant == "cot" else s.model_dir_no_cot
+        if variant == "cot":
+            default_dir = s.model_dir_cot
+        elif variant == "cot_v2":
+            default_dir = s.model_dir_cot_v2
+        else:
+            default_dir = s.model_dir_no_cot
         target_model_dir = _resolve_model_dir(_pick(model_dir, default_dir), s)
 
         lifecycle = self._lifecycle_locks[variant]

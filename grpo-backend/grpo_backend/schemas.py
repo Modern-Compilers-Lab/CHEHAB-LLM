@@ -1,12 +1,13 @@
 """Pydantic request/response models.
 
-The backend exposes TWO model variants at the same time — ``cot`` (chain-of-
-thought) and ``no_cot`` (terminal-answer only). Every request-side model
-carries an optional ``variant`` field; when omitted, the server default is
-used. Variant also determines the prompt format — the caller's
-``prompt_include_cot`` is overridden to match the variant so requests can't
-accidentally send a CoT prompt to the no-CoT model (which would silently
-produce garbage).
+The backend exposes up to THREE model variants at the same time — ``cot``
+(chain-of-thought v1), ``cot_v2`` (a second-generation CoT checkpoint with a
+different training setup), and ``no_cot`` (terminal-answer only). Every
+request-side model carries an optional ``variant`` field; when omitted, the
+server default is used. Variant also determines the prompt format — the
+caller's ``prompt_include_cot`` is overridden to match the variant so
+requests can't accidentally send a CoT prompt to the no-CoT model (which
+would silently produce garbage).
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-Variant = Literal["cot", "no_cot"]
+Variant = Literal["cot", "no_cot", "cot_v2"]
 
 
 # --------------------------------------------------------------------------- #
@@ -155,7 +156,7 @@ class ModelInfo(BaseModel):
 
 
 class LoadRequest(BaseModel):
-    variant: Variant = Field(..., description="Which slot to load into: 'cot' or 'no_cot'.")
+    variant: Variant = Field(..., description="Which slot to load into: 'cot', 'cot_v2', or 'no_cot'.")
     model_dir: Optional[str] = Field(
         default=None,
         description="Path or 'auto'. Defaults to GRPO_MODEL_DIR_{VARIANT}.",

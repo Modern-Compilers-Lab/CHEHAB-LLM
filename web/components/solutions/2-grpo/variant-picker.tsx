@@ -17,6 +17,7 @@ interface VariantPickerProps {
 const LABELS: Record<GrpoVariant, string> = {
   cot: "CoT",
   no_cot: "No-CoT",
+  cot_v2: "CoT v2",
 };
 
 /**

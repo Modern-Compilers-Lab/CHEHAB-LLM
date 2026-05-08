@@ -59,6 +59,18 @@ def _default_grpo_url() -> str:
 GRPO_URL: str = _default_grpo_url()
 GRPO_TIMEOUT = httpx.Timeout(connect=5.0, read=600.0, write=60.0, pool=5.0)
 
+# Cached GRPO sweep results — used by theater mode so the UI can replay a
+# benchmark without needing the SLURM-hosted backend. Keyed by
+# (version, kind) where version is the training generation and kind is
+# whether the model was trained with chain-of-thought prompting.
+GRPO_CACHED_DIRS: dict[tuple[str, str], str] = {
+    ("v1", "cot"): "v1-cod-stable",
+    ("v1", "no_cot"): "v1-nocod",
+    ("v2", "cot"): "v2-cod-structural",
+    # v2 no-CoT was never trained — surface this via the /cached/variants
+    # endpoint so the UI can disable that combo.
+}
+
 
 async def _forward_json(method: str, path: str, json_body: Any | None = None) -> dict[str, Any]:
     url = f"{GRPO_URL}{path}"
@@ -283,6 +295,62 @@ async def predict_stream(request: Request):
 async def optimize(request: Request) -> dict[str, Any]:
     body = await request.json()
     return await _forward_json("POST", "/v1/optimize", body)
+
+
+@router.get("/cached/variants")
+def cached_variants() -> list[dict[str, Any]]:
+    """Enumerate the (version, kind) GRPO runs the UI can replay.
+
+    The frontend uses this to populate the theater-mode toggle buttons and
+    to gray out combinations that don't have a cached result on disk.
+    """
+    out: list[dict[str, Any]] = []
+    for (version, kind), dirname in GRPO_CACHED_DIRS.items():
+        path = WORKSPACE_ROOT / "results" / "grpo" / dirname / "opt_loop_multi.json"
+        out.append(
+            {
+                "version": version,
+                "kind": kind,
+                "directory": dirname,
+                "available": path.exists(),
+            }
+        )
+    return out
+
+
+@router.get("/cached/{benchmark}")
+def cached_run(
+    benchmark: str, version: str = "v1", kind: str = "cot"
+) -> dict[str, Any]:
+    """Return the cached GRPO optimization run for a benchmark.
+
+    Reads ``results/grpo/<dir>/opt_loop_multi.json`` (where ``<dir>`` is
+    resolved from ``(version, kind)``) and returns the matching benchmark
+    entry. Used by theater mode to replay runs without contacting the
+    SLURM backend.
+    """
+    dir_name = GRPO_CACHED_DIRS.get((version, kind))
+    if dir_name is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"No cached results for version={version!r} kind={kind!r}",
+        )
+    path = WORKSPACE_ROOT / "results" / "grpo" / dir_name / "opt_loop_multi.json"
+    if not path.exists():
+        raise HTTPException(
+            status_code=404, detail=f"No cached GRPO results at {path}"
+        )
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to read cache: {exc}") from exc
+    for entry in data.get("benchmarks", []):
+        if entry.get("name") == benchmark:
+            return entry
+    raise HTTPException(
+        status_code=404,
+        detail=f"Benchmark {benchmark!r} not present in {version}/{kind} cached results",
+    )
 
 
 @router.post("/optimize/stream")

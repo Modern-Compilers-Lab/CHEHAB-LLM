@@ -66,9 +66,13 @@ async def lifespan(app: FastAPI):
     log.info("grpo-backend v%s starting on %s:%d", __version__, settings.host, settings.port)
     log.info("=" * 72)
     log.info("repo_root=%s", settings.repo_root)
-    log.info("enable_cot=%s enable_no_cot=%s", settings.enable_cot, settings.enable_no_cot)
+    log.info(
+        "enable_cot=%s enable_no_cot=%s enable_cot_v2=%s",
+        settings.enable_cot, settings.enable_no_cot, settings.enable_cot_v2,
+    )
     log.info("model_dir_cot=%s", settings.model_dir_cot if settings.enable_cot else "(disabled)")
     log.info("model_dir_no_cot=%s", settings.model_dir_no_cot if settings.enable_no_cot else "(disabled)")
+    log.info("model_dir_cot_v2=%s", settings.model_dir_cot_v2 if settings.enable_cot_v2 else "(disabled)")
     log.info("default_variant=%s preload=%s", settings.default_variant, settings.preload_on_startup)
 
     engine = GRPOEngine(settings)

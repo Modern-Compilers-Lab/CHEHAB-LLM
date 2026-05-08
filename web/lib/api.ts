@@ -254,7 +254,44 @@ export interface ProviderInfo {
 
 // ---- GRPO inference backend (grpo-backend via web/server proxy) ----
 
-export type GrpoVariant = "cot" | "no_cot";
+/** Backend variant. ``cot_v2`` is a second-generation CoT model served from
+ *  its own slot (GRPO_MODEL_DIR_COT_V2 on the backend). */
+export type GrpoVariant = "cot" | "no_cot" | "cot_v2";
+
+/** UI-side prompt kind. The (version, kind) tuple maps onto a single
+ *  ``GrpoVariant`` string the backend understands. */
+export type GrpoPromptKind = "cot" | "no_cot";
+
+/** Resolve the (version, kind) UI selection to the backend variant string.
+ *  - (v1, cot)    → "cot"
+ *  - (v1, no_cot) → "no_cot"
+ *  - (v2, cot)    → "cot_v2"
+ *  - (v2, no_cot) → null (no v2 no-CoT model exists)
+ */
+export function resolveGrpoVariant(
+  version: GrpoCachedVersion,
+  kind: GrpoPromptKind,
+): GrpoVariant | null {
+  if (version === "v2") {
+    return kind === "cot" ? "cot_v2" : null;
+  }
+  return kind;
+}
+
+/** Inverse of ``resolveGrpoVariant``: given a backend variant, return the
+ *  (version, kind) pair the UI should display. */
+export function backendVariantToCombo(
+  v: GrpoVariant,
+): { version: GrpoCachedVersion; kind: GrpoPromptKind } | null {
+  switch (v) {
+    case "cot":
+      return { version: "v1", kind: "cot" };
+    case "no_cot":
+      return { version: "v1", kind: "no_cot" };
+    case "cot_v2":
+      return { version: "v2", kind: "cot" };
+  }
+}
 
 export interface GrpoVariantReadiness {
   variant: GrpoVariant;
@@ -289,6 +326,7 @@ export interface GrpoOptimizeStep {
   cost_after: number | null;
   prompt?: string | null;
   raw_output?: string | null;
+  think?: string | null;
   parsed_action_index?: number | null;
   generate_seconds?: number | null;
 }
@@ -325,11 +363,43 @@ export interface GrpoOptimizeRequest {
   include_raw_output?: boolean;
 }
 
+export interface GrpoCachedRun {
+  name: string;
+  initial_expr: string;
+  final_expr: string;
+  initial_cost: number | null;
+  final_cost: number | null;
+  cost_delta: number | null;
+  steps_taken: number;
+  stopped_reason: string;
+  steps: GrpoOptimizeStep[];
+}
+
+export type GrpoCachedVersion = "v1" | "v2";
+
+export interface GrpoCachedVariantInfo {
+  version: GrpoCachedVersion;
+  /** The prompt kind ("cot" or "no_cot") — the backend variant a cached
+   *  run was produced with is implied by the (version, kind) pair. */
+  kind: GrpoPromptKind;
+  directory: string;
+  available: boolean;
+}
+
 export const grpoApi = {
   status: () => jsonFetch<GrpoStatus>(`/api/grpo/status`),
   variants: () => jsonFetch<{ loaded: GrpoVariantReadiness[]; error?: unknown }>(`/api/grpo/variants`),
   optimize: (body: GrpoOptimizeRequest) =>
     postJson<GrpoOptimizeResult>(`/api/grpo/optimize`, body),
+  cachedVariants: () => jsonFetch<GrpoCachedVariantInfo[]>(`/api/grpo/cached/variants`),
+  cached: (
+    benchmark: string,
+    kind: GrpoPromptKind = "cot",
+    version: GrpoCachedVersion = "v1",
+  ) =>
+    jsonFetch<GrpoCachedRun>(
+      `/api/grpo/cached/${encodeURIComponent(benchmark)}?version=${version}&kind=${kind}`,
+    ),
   optimizeStreamUrl: () => `${API_BASE}/api/grpo/optimize/stream`,
   predictStreamUrl: () => `${API_BASE}/api/grpo/predict/stream`,
 };

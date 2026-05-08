@@ -13,13 +13,20 @@ import { toast } from "sonner";
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { msForSpeed } from "@/lib/hooks/use-replay";
 import {
+  backendVariantToCombo,
   getResult,
   grpoApi,
   openGrpoOptimizeStream,
+  resolveGrpoVariant,
   type GrpoOptimizeResult,
   type GrpoOptimizeStep,
+  type GrpoPromptKind,
   type GrpoStatus,
-  type GrpoVariant,
+} from "@/lib/api";
+import type {
+  GrpoCachedRun,
+  GrpoCachedVariantInfo,
+  GrpoCachedVersion,
 } from "@/lib/api";
 import type { BenchmarkSummary } from "@/lib/api";
 import type { ChatMessage, ReplayMode, ReplayState } from "@/lib/types";
@@ -33,7 +40,20 @@ function newMessage(
   return { id: crypto.randomUUID(), role, content, timestamp: Date.now(), ...extras };
 }
 
+/** Pull `<think>...</think>` content out of a raw model generation. Returns
+ * the inner text (trimmed) or null if no closed think block is present. We
+ * only accept *closed* blocks so a truncated stream doesn't surface a
+ * half-baked thought. */
+function extractThink(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const m = raw.match(/<think>([\s\S]*?)<\/think>/);
+  if (!m) return null;
+  const body = m[1].trim();
+  return body.length > 0 ? body : null;
+}
+
 function toRuleStep(s: GrpoOptimizeStep, total?: number): RuleStep {
+  const think = s.think ?? extractThink(s.raw_output);
   return {
     step: s.step,
     total,
@@ -46,6 +66,7 @@ function toRuleStep(s: GrpoOptimizeStep, total?: number): RuleStep {
     costAfter: s.cost_after,
     generateSeconds: s.generate_seconds ?? null,
     parsedActionIndex: s.parsed_action_index ?? null,
+    think,
   };
 }
 
@@ -79,8 +100,18 @@ interface GrpoSessionContextType {
   setSelectedBenchmark: (name: string | null) => void;
   benchmarks: BenchmarkSummary[];
   status: GrpoStatus | null;
-  variant: GrpoVariant;
-  setVariant: (v: GrpoVariant) => void;
+  /** Prompt kind selected in the UI ("cot" or "no_cot"). The backend
+   *  variant the request actually targets is resolved from this together
+   *  with ``cachedVersion`` via ``resolveGrpoVariant``. */
+  variant: GrpoPromptKind;
+  setVariant: (v: GrpoPromptKind) => void;
+  cachedVersion: GrpoCachedVersion;
+  setCachedVersion: (v: GrpoCachedVersion) => void;
+  cachedVariants: GrpoCachedVariantInfo[];
+  cachedRun: GrpoCachedRun | null;
+  /** Which (version, kind) combos are loaded right now on the SLURM
+   *  backend — used by live mode to disable unavailable toggles. */
+  liveAvailableVariants: GrpoCachedVariantInfo[];
   maxIters: number;
   setMaxIters: (n: number) => void;
   isRunning: boolean;
@@ -131,9 +162,13 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
   speedRef.current = speed;
   const [selectedBenchmark, setSelectedBenchmark] = useState<string | null>(null);
   const [status, setStatus] = useState<GrpoStatus | null>(null);
-  const [variant, setVariant] = useState<GrpoVariant>("cot");
+  const [variant, setVariant] = useState<GrpoPromptKind>("cot");
+  const [cachedVersion, setCachedVersion] = useState<GrpoCachedVersion>("v1");
+  const [cachedVariants, setCachedVariants] = useState<GrpoCachedVariantInfo[]>([]);
+  const [cachedRun, setCachedRun] = useState<GrpoCachedRun | null>(null);
   const [maxIters, setMaxIters] = useState<number>(5);
   const abortRef = useRef<(() => void) | null>(null);
+  const theaterPlayRef = useRef<(() => void) | null>(null);
 
   const { data: benchmarks } = useBenchmarks("3-agentic");
 
@@ -144,6 +179,67 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
       .catch(() => {});
   }, [selectedBenchmark]);
 
+  // Fetch which (version, kind) cached runs exist on disk so the theater
+  // toggles can disable combos that aren't available.
+  useEffect(() => {
+    grpoApi.cachedVariants().then(setCachedVariants).catch(() => setCachedVariants([]));
+  }, []);
+
+  // No auto-fallback: the page UI keeps both toggles visible, marks
+  // unavailable combos as disabled, and surfaces a toast if the user clicks
+  // them. We only need to keep the (version, kind) pair valid on initial
+  // load — if the default combo is missing, snap to the first available one.
+  useEffect(() => {
+    if (mode !== "theater" || cachedVariants.length === 0) return;
+    const ok = cachedVariants.some(
+      (v) => v.available && v.version === cachedVersion && v.kind === variant,
+    );
+    if (ok) return;
+    const first = cachedVariants.find((v) => v.available);
+    if (!first) return;
+    setCachedVersion(first.version as GrpoCachedVersion);
+    setVariant(first.kind);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, cachedVariants]);
+
+  // Theater mode: replay cached GRPO runs from disk instead of hitting SLURM.
+  useEffect(() => {
+    if (mode !== "theater" || !selectedBenchmark) return;
+    let alive = true;
+    setSteps([]);
+    setDisplayCount(0);
+    displayCountRef.current = 0;
+    setReplayState("loading");
+    setCachedRun(null);
+    grpoApi
+      .cached(selectedBenchmark, variant, cachedVersion)
+      .then((run: GrpoCachedRun) => {
+        if (!alive) return;
+        const ruleSteps = run.steps.map((s) => toRuleStep(s, run.steps_taken));
+        setSteps(ruleSteps);
+        stepsRef.current = ruleSteps;
+        setCachedRun(run);
+        if (ruleSteps.length === 0) {
+          setReplayState("completed");
+          return;
+        }
+        // Defer to after render so theater timer reads the fresh stepsRef.
+        setTimeout(() => {
+          if (!alive) return;
+          theaterPlayRef.current?.();
+        }, 50);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setReplayState("idle");
+        setCachedRun(null);
+      });
+    return () => {
+      alive = false;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, selectedBenchmark, variant, cachedVersion]);
+
   useEffect(() => {
     let alive = true;
     const fetchOnce = async () => {
@@ -151,13 +247,21 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         const s = await grpoApi.status();
         if (!alive) return;
         setStatus(s);
+        // Make sure the user's currently selected (version, kind) maps to a
+        // backend variant that's actually loaded. If not, snap to the first
+        // loaded one — preferring the server's default_variant.
         const loaded = s.variants.filter((v) => v.loaded).map((v) => v.variant);
-        if (loaded.length > 0 && !loaded.includes(variant)) {
-          setVariant(
-            s.default_variant && loaded.includes(s.default_variant)
-              ? s.default_variant
-              : loaded[0]!,
-          );
+        if (loaded.length === 0) return;
+        const currentBackend = resolveGrpoVariant(cachedVersion, variant);
+        if (currentBackend && loaded.includes(currentBackend)) return;
+        const pick =
+          s.default_variant && loaded.includes(s.default_variant)
+            ? s.default_variant
+            : loaded[0]!;
+        const target = backendVariantToCombo(pick);
+        if (target) {
+          setCachedVersion(target.version);
+          setVariant(target.kind);
         }
       } catch {
         // swallow
@@ -169,7 +273,8 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
       alive = false;
       clearInterval(id);
     };
-  }, [variant]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variant, cachedVersion]);
 
   const stopTheaterTimer = useCallback(() => {
     if (theaterTimerRef.current !== null) {
@@ -214,6 +319,9 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
     setDisplaySynced(0);
     startTheaterTimer(0);
   }, [setDisplaySynced, startTheaterTimer]);
+  useEffect(() => {
+    theaterPlayRef.current = theaterPlay;
+  }, [theaterPlay]);
 
   const theaterResume = useCallback(() => {
     if (stepsRef.current.length === 0) return;
@@ -287,25 +395,48 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
 
   const submit = useCallback(async () => {
     if (!input.trim()) return;
+    if (mode === "theater") {
+      const trimmed = input.trim();
+      const match = benchmarks.find((b) => b.name === trimmed);
+      if (match) {
+        setSelectedBenchmark(match.name);
+        setInput("");
+      } else {
+        toast.message("Theater mode replays cached runs — pick a benchmark from the dropdown.");
+      }
+      return;
+    }
     if (!status?.reachable) {
       toast.error("GRPO backend not reachable. Check that the SLURM job is running.");
       return;
     }
     const loadedVariants = status.variants.filter((v) => v.loaded).map((v) => v.variant);
     if (loadedVariants.length === 0) {
-      toast.error("No GRPO variants loaded. Edit GRPO_MODEL_DIR_COT / GRPO_MODEL_DIR_NO_COT.");
+      toast.error(
+        "No GRPO models loaded. Set GRPO_MODEL_DIR_COT / GRPO_MODEL_DIR_NO_COT / GRPO_MODEL_DIR_COT_V2.",
+      );
       return;
     }
-    if (!loadedVariants.includes(variant)) {
-      toast.error(`Variant "${variant}" not loaded. Choose ${loadedVariants.join(" or ")}.`);
+    const backendVariant = resolveGrpoVariant(cachedVersion, variant);
+    if (!backendVariant) {
+      toast.error(
+        `${cachedVersion.toUpperCase()} · ${variant === "cot" ? "CoT" : "No-CoT"} is not a valid model combination.`,
+      );
+      return;
+    }
+    if (!loadedVariants.includes(backendVariant)) {
+      toast.error(
+        `Model "${backendVariant}" not loaded. Loaded: ${loadedVariants.join(", ")}.`,
+      );
       return;
     }
 
     const expression = input.trim();
+    const label = `${cachedVersion.toUpperCase()} · ${variant === "cot" ? "CoT" : "No-CoT"}`;
     setMessages((prev) => [
       ...prev,
       newMessage("user", expression),
-      newMessage("assistant", `Running GRPO optimization (${variant}, max_iters=${maxIters})…`, {
+      newMessage("assistant", `Running GRPO optimization (${label}, max_iters=${maxIters})…`, {
         pending: true,
       }),
     ]);
@@ -317,7 +448,7 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
     const streamHandle = openGrpoOptimizeStream(
       {
         expression,
-        variant,
+        variant: backendVariant,
         max_iters: maxIters,
         include_prompts: false,
         include_raw_output: false,
@@ -352,10 +483,31 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
       return [...without, newMessage("assistant", summary)];
     });
     setReplayState("completed");
-  }, [input, status, variant, maxIters]);
+  }, [input, status, variant, cachedVersion, maxIters, mode, setMessages, benchmarks]);
 
   const displayedSteps = steps.slice(0, displayCount);
   const theaterProgress = steps.length > 0 ? displayCount / steps.length : 0;
+
+  // Live-mode availability mirrors the theater toggles' shape so the page
+  // can use the same disable/toast logic against either source. Each entry
+  // marks whether the corresponding (version, kind) pair has its backend
+  // variant currently loaded.
+  const liveAvailableVariants: GrpoCachedVariantInfo[] = ([
+    ["v1", "cot"],
+    ["v1", "no_cot"],
+    ["v2", "cot"],
+  ] as const).map(([version, kind]) => {
+    const backend = resolveGrpoVariant(version, kind);
+    const loaded = backend
+      ? (status?.variants ?? []).some((v) => v.variant === backend && v.loaded)
+      : false;
+    return {
+      version,
+      kind,
+      directory: backend ?? "",
+      available: loaded,
+    };
+  });
 
   return (
     <GrpoSessionContext.Provider
@@ -378,6 +530,11 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         status,
         variant,
         setVariant,
+        cachedVersion,
+        setCachedVersion,
+        cachedVariants,
+        cachedRun,
+        liveAvailableVariants,
         maxIters,
         setMaxIters,
         isRunning,
