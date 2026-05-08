@@ -1,0 +1,23 @@
+[project]
+name = "agentic-pytrs"
+version = "0.1.0"
+description = "Provider-agnostic agentic FHE optimizer using PyTRS rewrite rules and Pydantic AI."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic-ai>=0.0.14",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+openai = ["pydantic-ai-slim[openai]>=0.0.14"]
+groq = ["pydantic-ai-slim[groq]>=0.0.14"]
+ollama = ["pydantic-ai-slim[openai]>=0.0.14"]
+anthropic = ["pydantic-ai-slim[anthropic]>=0.0.14"]
+all = [
+    "pydantic-ai-slim[openai,groq,anthropic]>=0.0.14",
+]
+
+[tool.uv]
+package = false
