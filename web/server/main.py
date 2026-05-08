@@ -17,7 +17,15 @@ load_dotenv(dotenv_path=_ENV_PATH, override=False)
 from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
-from .routes import agent, benchmarks, evolve_stream, grpo, mcp_proxy, replay  # noqa: E402
+from .routes import (  # noqa: E402
+    agent,
+    benchmarks,
+    evolve_stream,
+    grpo,
+    history,
+    mcp_proxy,
+    replay,
+)
 
 app = FastAPI(title="CHEHAB Web API", version="0.1.0")
 
@@ -35,6 +43,7 @@ app.include_router(mcp_proxy.router)
 app.include_router(agent.router)
 app.include_router(evolve_stream.router)
 app.include_router(grpo.router)
+app.include_router(history.router)
 
 
 @app.get("/api/health")

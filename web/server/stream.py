@@ -50,6 +50,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Awaitable, Callable
 
+from .sessions import RecordRequest, SessionRecorder
+
 log = logging.getLogger(__name__)
 
 
@@ -156,6 +158,7 @@ async def stream_iter(
     produce: EventProducer,
     is_client_disconnected: Callable[[], Awaitable[bool]] | None = None,
     keepalive_seconds: float = 15.0,
+    record: RecordRequest | None = None,
 ) -> AsyncIterator[bytes]:
     """Drive one SSE stream end-to-end.
 
@@ -166,11 +169,30 @@ async def stream_iter(
       - cancellation via the registry OR client disconnect,
       - conversion of provider errors into a ``error`` + terminal ``done``
         event rather than raising out of the generator (raising mid-stream
-        produces an ugly socket-level reset for the client).
+        produces an ugly socket-level reset for the client),
+      - optional persistence of every event to ``results/sessions/{solution}/
+        {run_id}/`` when ``record`` is supplied. Recording failures are
+        logged but never break the live stream.
     """
     handle = await registry.register(agent=agent_name, request_id=request_id)
     rid = handle.request_id
-    yield sse_event("start", {"request_id": rid, "agent": agent_name})
+    recorder: SessionRecorder | None = None
+    if record is not None:
+        try:
+            recorder = SessionRecorder(
+                solution=record.solution, agent=agent_name, request=record
+            )
+            await recorder.begin()
+        except Exception:  # noqa: BLE001
+            log.exception("session recorder failed to start; continuing without history")
+            recorder = None
+    start_payload: dict[str, Any] = {"request_id": rid, "agent": agent_name}
+    if recorder is not None:
+        start_payload["session_id"] = recorder.run_id
+        start_payload["solution"] = recorder.meta.solution
+    yield sse_event("start", start_payload)
+    if recorder is not None:
+        await _record(recorder, "start", start_payload)
     last_sent = time.monotonic()
     reason = "completed"
     pending: asyncio.Task[tuple[str, Any]] | None = None
@@ -207,6 +229,10 @@ async def stream_iter(
                 break
             pending = None
             yield sse_event(event_name, payload)
+            if recorder is not None:
+                await _record(recorder, event_name, payload)
+            if event_name == "error":
+                reason = "error"
             last_sent = time.monotonic()
             if handle.cancel_event.is_set():
                 reason = "cancelled"
@@ -221,6 +247,12 @@ async def stream_iter(
             yield sse_event("done", {"reason": "cancelled"})
         except Exception:
             pass
+        if recorder is not None:
+            await _record(recorder, "done", {"reason": "cancelled"})
+            try:
+                await recorder.finalize(status="cancelled")
+            except Exception:  # noqa: BLE001
+                log.exception("session recorder failed to finalize on cancel")
         raise
     except Exception as exc:  # noqa: BLE001
         log.exception("stream producer crashed")
@@ -228,6 +260,8 @@ async def stream_iter(
             "error",
             {"message": str(exc), "kind": exc.__class__.__name__},
         )
+        if recorder is not None:
+            await _record(recorder, "error", {"message": str(exc), "kind": exc.__class__.__name__})
         reason = "error"
     finally:
         if pending is not None and not pending.done():
@@ -242,6 +276,19 @@ async def stream_iter(
             pass
         await registry.release(rid)
     yield sse_event("done", {"reason": reason})
+    if recorder is not None:
+        await _record(recorder, "done", {"reason": reason})
+        try:
+            await recorder.finalize(status=reason)
+        except Exception:  # noqa: BLE001
+            log.exception("session recorder failed to finalize")
+
+
+async def _record(recorder: SessionRecorder, event_name: str, payload: Any) -> None:
+    try:
+        await recorder.write_event(event_name, payload)
+    except Exception:  # noqa: BLE001
+        log.exception("session recorder failed to write %s", event_name)
 
 
 async def _anext(it: AsyncIterator[tuple[str, Any]]) -> tuple[str, Any]:

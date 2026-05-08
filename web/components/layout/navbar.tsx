@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HistoryDrawer } from "@/components/history/history-drawer";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -118,6 +119,8 @@ export function Navbar() {
               </div>
             )}
           </div>
+
+          <HistoryDrawer />
 
           <Button
             variant={pathname === "/compare" ? "secondary" : "ghost"}

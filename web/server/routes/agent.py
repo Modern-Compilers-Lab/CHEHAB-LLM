@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 from ..config import WORKSPACE_ROOT
 from ..stream import registry as stream_registry
+from ..sessions import RecordRequest
 from ..stream import stream_iter
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
@@ -642,6 +643,12 @@ async def stream_explain(req: StreamExplainRequest, request: Request) -> Streami
             request_id=req.request_id,
             produce=_produce,
             is_client_disconnected=_is_disconnected,
+            record=RecordRequest(
+                solution="1-mcp",
+                agent="explainer",
+                prompt=req.question,
+                model=req.model,
+            ),
         ):
             yield chunk
 
@@ -788,6 +795,19 @@ async def stream_optimize_llm(
             request_id=req.request_id,
             produce=_produce,
             is_client_disconnected=_is_disconnected,
+            record=RecordRequest(
+                solution="1-mcp",
+                agent="optimize_llm",
+                prompt=req.expression,
+                slot_count=req.slot_count,
+                model=req.model,
+                extra={
+                    "max_iterations": req.max_iterations,
+                    "max_candidates": req.max_candidates,
+                    "use_smt": req.use_smt,
+                    "measure_execution": req.measure_execution,
+                },
+            ),
         ):
             yield chunk
 
@@ -969,6 +989,15 @@ async def stream_run_agentic(
             request_id=req.request_id,
             produce=_produce,
             is_client_disconnected=_is_disconnected,
+            record=RecordRequest(
+                solution="3-agentic",
+                agent=f"agentic:{req.provider}",
+                prompt=expression,
+                benchmark=req.benchmark,
+                model=req.model,
+                provider=req.provider,
+                extra={"full_auto": req.full_auto},
+            ),
         ):
             yield chunk
 
@@ -1065,6 +1094,15 @@ async def stream_resume_agentic(
             request_id=req.request_id,
             produce=_produce,
             is_client_disconnected=_is_disconnected,
+            record=RecordRequest(
+                solution="3-agentic",
+                agent=f"agentic:{req.provider}:resume",
+                prompt=continuation,
+                benchmark=req.benchmark,
+                model=req.model,
+                provider=req.provider,
+                extra={"thread_id": req.thread_id, "resumed": True},
+            ),
         ):
             yield chunk
 

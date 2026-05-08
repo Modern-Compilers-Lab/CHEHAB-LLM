@@ -17,15 +17,20 @@ can render live optimization traces without any re-parsing here.
 
 from __future__ import annotations
 
+import json
+import logging
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from ..config import WORKSPACE_ROOT
+from ..sessions import RecordRequest, SessionRecorder
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/grpo", tags=["grpo"])
 
@@ -78,28 +83,111 @@ async def _forward_json(method: str, path: str, json_body: Any | None = None) ->
     return resp.json()
 
 
-async def _forward_stream(path: str, json_body: dict[str, Any]) -> StreamingResponse:
+async def _forward_stream(
+    path: str,
+    json_body: dict[str, Any],
+    *,
+    record: RecordRequest | None = None,
+) -> StreamingResponse:
     url = f"{GRPO_URL}{path}"
     headers: dict[str, str] = {"accept": "text/event-stream"}
     token = os.environ.get("CHEHAB_GRPO_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
-    async def _gen():
-        async with httpx.AsyncClient(timeout=GRPO_TIMEOUT) as client:
-            try:
-                async with client.stream("POST", url, json=json_body, headers=headers) as resp:
-                    if resp.status_code >= 400:
-                        body = await resp.aread()
-                        yield f"event: error\ndata: {body.decode(errors='replace')}\n\n".encode()
-                        return
-                    async for chunk in resp.aiter_raw():
-                        if chunk:
+    recorder: SessionRecorder | None = None
+    if record is not None:
+        try:
+            recorder = SessionRecorder(
+                solution=record.solution, agent=record.agent or "grpo", request=record
+            )
+            await recorder.begin()
+        except Exception:  # noqa: BLE001
+            log.exception("grpo: session recorder failed to start")
+            recorder = None
+
+    async def _gen() -> AsyncIterator[bytes]:
+        terminal = "completed"
+        try:
+            async with httpx.AsyncClient(timeout=GRPO_TIMEOUT) as client:
+                try:
+                    async with client.stream(
+                        "POST", url, json=json_body, headers=headers
+                    ) as resp:
+                        if resp.status_code >= 400:
+                            body = await resp.aread()
+                            chunk = f"event: error\ndata: {body.decode(errors='replace')}\n\n".encode()
+                            terminal = "error"
+                            if recorder is not None:
+                                await recorder.write_event(
+                                    "error",
+                                    {"message": body.decode(errors="replace"), "kind": "proxy_error"},
+                                )
                             yield chunk
-            except httpx.HTTPError as exc:
-                yield f"event: error\ndata: {{\"error\":\"proxy_error\",\"detail\":\"{exc}\"}}\n\n".encode()
+                            return
+                        if recorder is not None:
+                            async for chunk in _tee_sse(resp.aiter_raw(), recorder):
+                                yield chunk
+                        else:
+                            async for chunk in resp.aiter_raw():
+                                if chunk:
+                                    yield chunk
+                except httpx.HTTPError as exc:
+                    terminal = "error"
+                    msg = f"event: error\ndata: {{\"error\":\"proxy_error\",\"detail\":\"{exc}\"}}\n\n".encode()
+                    if recorder is not None:
+                        await recorder.write_event(
+                            "error", {"message": str(exc), "kind": "proxy_error"}
+                        )
+                    yield msg
+        finally:
+            if recorder is not None:
+                try:
+                    await recorder.finalize(status=terminal)
+                except Exception:  # noqa: BLE001
+                    log.exception("grpo: session recorder failed to finalize")
 
     return StreamingResponse(_gen(), media_type="text/event-stream")
+
+
+async def _tee_sse(
+    raw_chunks: AsyncIterator[bytes], recorder: SessionRecorder
+) -> AsyncIterator[bytes]:
+    """Forward raw SSE bytes verbatim while parsing event/data pairs into the recorder."""
+
+    buf = b""
+    async for chunk in raw_chunks:
+        if not chunk:
+            continue
+        yield chunk
+        buf += chunk
+        while True:
+            sep_idx = buf.find(b"\n\n")
+            if sep_idx < 0:
+                # leave incomplete frame in buffer
+                break
+            frame = buf[:sep_idx].decode("utf-8", errors="replace")
+            buf = buf[sep_idx + 2 :]
+            event_name = "message"
+            data_lines: list[str] = []
+            for line in frame.split("\n"):
+                if line.startswith(":"):
+                    continue
+                if line.startswith("event:"):
+                    event_name = line[6:].strip()
+                elif line.startswith("data:"):
+                    data_lines.append(line[5:].lstrip(" "))
+            if not data_lines:
+                continue
+            data = "\n".join(data_lines)
+            try:
+                payload = json.loads(data)
+            except json.JSONDecodeError:
+                payload = {"raw": data}
+            try:
+                await recorder.write_event(event_name, payload)
+            except Exception:  # noqa: BLE001
+                log.exception("grpo: tee failed to record %s", event_name)
 
 
 # --------------------------------------------------------------------------- #
@@ -176,7 +264,19 @@ async def predict(request: Request) -> dict[str, Any]:
 @router.post("/predict/stream")
 async def predict_stream(request: Request):
     body = await request.json()
-    return await _forward_stream("/v1/predict/stream", body)
+    return await _forward_stream(
+        "/v1/predict/stream",
+        body,
+        record=RecordRequest(
+            solution="2-grpo",
+            agent="grpo:predict",
+            prompt=body.get("expression") if isinstance(body, dict) else None,
+            benchmark=body.get("benchmark") if isinstance(body, dict) else None,
+            slot_count=body.get("slot_count") if isinstance(body, dict) else None,
+            model=body.get("variant") if isinstance(body, dict) else None,
+            extra={k: v for k, v in (body.items() if isinstance(body, dict) else []) if k in {"max_steps", "temperature"}},
+        ),
+    )
 
 
 @router.post("/optimize")
@@ -188,4 +288,16 @@ async def optimize(request: Request) -> dict[str, Any]:
 @router.post("/optimize/stream")
 async def optimize_stream(request: Request):
     body = await request.json()
-    return await _forward_stream("/v1/optimize/stream", body)
+    return await _forward_stream(
+        "/v1/optimize/stream",
+        body,
+        record=RecordRequest(
+            solution="2-grpo",
+            agent="grpo:optimize",
+            prompt=body.get("expression") if isinstance(body, dict) else None,
+            benchmark=body.get("benchmark") if isinstance(body, dict) else None,
+            slot_count=body.get("slot_count") if isinstance(body, dict) else None,
+            model=body.get("variant") if isinstance(body, dict) else None,
+            extra={k: v for k, v in (body.items() if isinstance(body, dict) else []) if k in {"max_steps", "temperature"}},
+        ),
+    )

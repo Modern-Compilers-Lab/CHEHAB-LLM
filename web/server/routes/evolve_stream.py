@@ -38,6 +38,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from ..config import RESULTS_DIR, WORKSPACE_ROOT
+from ..sessions import RecordRequest
 from ..stream import registry as stream_registry
 from ..stream import stream_iter
 from ._evolve_checkpoint import find_latest_checkpoint_dir
@@ -158,6 +159,18 @@ async def stream_evolve(req: RunEvolveStreamRequest, request: Request) -> Stream
                     request_id=rid,
                     produce=lambda cancel: _produce(req, rid, cancel),
                     is_client_disconnected=_is_disconnected,
+                    record=RecordRequest(
+                        solution="4-evolve",
+                        agent="fhe-evolve",
+                        prompt=req.expression,
+                        benchmark=req.benchmark,
+                        model=req.model,
+                        extra={
+                            "iterations": req.iterations,
+                            "target_score": req.target_score,
+                            "keep_output": req.keep_output,
+                        },
+                    ),
                 ):
                     yield chunk
             finally:

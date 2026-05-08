@@ -2,6 +2,7 @@
 
 import { DnaIcon, WrenchIcon, SparklesIcon, CogIcon, BookOpenIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { RecentRuns } from "@/components/shared/recent-runs";
 import { cn } from "@/lib/utils";
 
 export type FunctionalityId =
@@ -85,6 +86,7 @@ export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
           </Card>
         ))}
       </div>
+      <RecentRuns solution="1-mcp" className="w-full max-w-2xl text-left" />
     </div>
   );
 }
