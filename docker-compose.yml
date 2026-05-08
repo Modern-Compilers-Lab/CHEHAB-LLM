@@ -40,6 +40,11 @@ services:
     environment:
       CHEHAB_WORKSPACE_ROOT: /app
       CHEHAB_MCP_URL: http://mcp:8765/mcp
+      # GRPO inference backend — runs on Jubail (SLURM), reached locally via
+      # an SSH tunnel that listens on 0.0.0.0:8100 so the docker bridge can
+      # see it. host.docker.internal resolves to the bridge gateway thanks
+      # to the extra_hosts entry below.
+      CHEHAB_GRPO_URL: http://host.docker.internal:8100
     # Pin DNS to public resolvers. The default chain goes through Docker's
     # embedded resolver to whatever the host router advertises (e.g.
     # 192.168.1.1), and that path has been observed to hiccup mid-stream

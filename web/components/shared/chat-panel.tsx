@@ -14,7 +14,8 @@ interface ChatPanelProps {
   className?: string;
 }
 
-function looksLikeExpression(content: string) {
+function looksLikeExpression(content: string | null | undefined) {
+  if (typeof content !== "string") return false;
   const trimmed = content.trim();
   return trimmed.startsWith("(") && trimmed.endsWith(")") && trimmed.length > 6;
 }

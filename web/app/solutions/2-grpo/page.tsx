@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { SolutionHeader } from "@/components/shared/solution-header";
-import { ChatPanel } from "@/components/shared/chat-panel";
 import { ExpressionInput } from "@/components/shared/expression-input";
 import { ModeToggle } from "@/components/shared/mode-toggle";
 import { PlaybackControls } from "@/components/shared/playback-controls";
@@ -12,6 +10,14 @@ import { GroupedBenchmarkSelector } from "@/components/shared/grouped-benchmark-
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { RuleStepCard } from "@/components/solutions/2-grpo/rule-step-card";
 import { useGrpoSession } from "./context";
@@ -28,7 +34,6 @@ export default function Solution2Page() {
     mode,
     setMode,
     replayState,
-    messages,
     steps,
     displayedSteps,
     displayCount,
@@ -66,43 +71,25 @@ export default function Solution2Page() {
   const activeVariants: GrpoCachedVariantInfo[] =
     mode === "live" ? liveAvailableVariants : cachedVariants;
 
+  // Flat list of every (version, kind) the UI knows about, in display order.
+  // V2·No-CoT was never trained, so it's omitted from the picker entirely.
+  const ALL_COMBOS: Array<{
+    version: GrpoCachedVersion;
+    kind: GrpoPromptKind;
+    label: string;
+  }> = [
+    { version: "v1", kind: "cot", label: "V1 · CoT" },
+    { version: "v1", kind: "no_cot", label: "V1 · No-CoT" },
+    { version: "v2", kind: "cot", label: "V2 · CoT" },
+  ];
+  const comboKey = (version: GrpoCachedVersion, kind: GrpoPromptKind) =>
+    `${version}-${kind}`;
   const isComboAvailable = (version: GrpoCachedVersion, kind: GrpoPromptKind) =>
     activeVariants.some(
       (v) => v.version === version && v.kind === kind && v.available,
     );
-  const allVersions: GrpoCachedVersion[] = ["v1", "v2"];
 
   const [allExprsExpanded, setAllExprsExpanded] = useState(false);
-
-  const unavailableMsg = (label: string) =>
-    mode === "live"
-      ? `${label} is not loaded on the GRPO backend.`
-      : `${label} is not available in cached runs.`;
-
-  const tryPickVariant = (next: GrpoPromptKind) => {
-    if (next === variant) return;
-    if (!isComboAvailable(cachedVersion, next)) {
-      toast.message(
-        unavailableMsg(
-          `${cachedVersion.toUpperCase()} · ${next === "no_cot" ? "No-CoT" : "CoT"}`,
-        ),
-      );
-      return;
-    }
-    setVariant(next);
-  };
-  const tryPickVersion = (next: GrpoCachedVersion) => {
-    if (next === cachedVersion) return;
-    if (!isComboAvailable(next, variant)) {
-      toast.message(
-        unavailableMsg(
-          `${next.toUpperCase()} · ${variant === "no_cot" ? "No-CoT" : "CoT"}`,
-        ),
-      );
-      return;
-    }
-    setCachedVersion(next);
-  };
 
   const shownSteps = mode === "theater" ? displayedSteps : steps;
 
@@ -118,33 +105,57 @@ export default function Solution2Page() {
               key="model-toggles"
               className="flex items-center gap-2 animate-in fade-in duration-200"
             >
-              <PillToggle
-                label="Version"
-                options={allVersions.map((v) => ({
-                  value: v,
-                  label: v.toUpperCase(),
-                  disabled: !isComboAvailable(v, variant),
-                }))}
-                value={cachedVersion}
-                onChange={(v) => tryPickVersion(v as GrpoCachedVersion)}
-              />
-              <PillToggle
-                label="Prompt"
-                options={[
-                  {
-                    value: "cot",
-                    label: "CoT",
-                    disabled: !isComboAvailable(cachedVersion, "cot"),
-                  },
-                  {
-                    value: "no_cot",
-                    label: "No-CoT",
-                    disabled: !isComboAvailable(cachedVersion, "no_cot"),
-                  },
-                ]}
-                value={variant}
-                onChange={(v) => tryPickVariant(v as GrpoPromptKind)}
-              />
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Model
+              </span>
+              <Select
+                value={comboKey(cachedVersion, variant)}
+                onValueChange={(v) => {
+                  if (!v) return;
+                  const combo = ALL_COMBOS.find(
+                    (c) => comboKey(c.version, c.kind) === v,
+                  );
+                  if (!combo) return;
+                  setCachedVersion(combo.version);
+                  setVariant(combo.kind);
+                }}
+              >
+                <SelectTrigger className="h-8 w-44">
+                  <SelectValue placeholder="Select a model…">
+                    {ALL_COMBOS.find(
+                      (c) => c.version === cachedVersion && c.kind === variant,
+                    )?.label}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {ALL_COMBOS.map((c) => {
+                    const avail = isComboAvailable(c.version, c.kind);
+                    const status = avail
+                      ? "ready"
+                      : mode === "live"
+                        ? "not loaded"
+                        : "no cache";
+                    return (
+                      <SelectItem
+                        key={comboKey(c.version, c.kind)}
+                        value={comboKey(c.version, c.kind)}
+                        disabled={!avail}
+                      >
+                        <span
+                          className={cn(
+                            "inline-block size-1.5 rounded-full",
+                            avail ? "bg-emerald-500" : "bg-muted-foreground/40",
+                          )}
+                        />
+                        <span className="font-medium">{c.label}</span>
+                        <span className="ml-auto text-[10px] text-muted-foreground">
+                          {status}
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
             </div>
             <ModeToggle
               mode={mode}
@@ -216,29 +227,7 @@ export default function Solution2Page() {
         </div>
       </div>
 
-      <div
-        className={cn(
-          "mx-auto grid min-h-0 w-full max-w-7xl flex-1 gap-0",
-          mode === "live"
-            ? "grid-cols-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
-            : "grid-cols-1",
-        )}
-      >
-        {mode === "live" && (
-          <div className="flex min-h-0 flex-col border-r">
-            <ChatPanel messages={messages}>
-              <ExpressionInput
-                value={input}
-                onChange={setInput}
-                onSubmit={submit}
-                isRunning={isRunning}
-                onStop={cancel}
-                placeholder="(Vec (+ (* o1 c1) (* o2 c2)))"
-              />
-            </ChatPanel>
-          </div>
-        )}
-
+      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 gap-0">
         <div className="flex min-h-0 flex-col">
           <div className="flex items-center justify-between gap-2 border-b bg-muted/30 px-4 py-2">
             <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -282,7 +271,10 @@ export default function Solution2Page() {
                   kind={variant}
                 />
               )}
-              {shownSteps.length === 0 && (
+              {shownSteps.length === 0 && mode === "live" && isRunning && (
+                <PendingStepSkeleton label="Generating step 1…" />
+              )}
+              {shownSteps.length === 0 && !(mode === "live" && isRunning) && (
                 <Card className="p-8 text-center text-sm text-muted-foreground">
                   {mode === "theater"
                     ? steps.length > 0
@@ -300,11 +292,52 @@ export default function Solution2Page() {
                   expressionsExpanded={allExprsExpanded}
                 />
               ))}
+              {mode === "live" && isRunning && shownSteps.length > 0 && (
+                <PendingStepSkeleton
+                  label={`Generating step ${shownSteps.length + 1}…`}
+                />
+              )}
             </div>
           </ScrollArea>
+          {mode === "live" && (
+            <div className="border-t bg-background/80 p-3 backdrop-blur">
+              <ExpressionInput
+                value={input}
+                onChange={setInput}
+                onSubmit={submit}
+                isRunning={isRunning}
+                onStop={cancel}
+                placeholder="(Vec (+ (* o1 c1) (* o2 c2)))"
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Streaming placeholder for a step the GRPO backend hasn't produced yet.
+ *  Mirrors the rough shape of a ``RuleStepCard`` (header row + action +
+ *  before/after expressions) so the layout doesn't shift when the real
+ *  step arrives. The animated dot signals it's actively waiting on the
+ *  model rather than just an empty card. */
+function PendingStepSkeleton({ label }: { label: string }) {
+  return (
+    <Card className="p-3">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="inline-block size-2 animate-pulse rounded-full bg-primary" />
+        <span className="font-mono text-xs text-muted-foreground">{label}</span>
+      </div>
+      <div className="mb-2 flex items-center gap-2">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-4 w-24" />
+      </div>
+      <div className="grid grid-cols-1 gap-2">
+        <Skeleton className="h-7 w-full" />
+        <Skeleton className="h-7 w-full" />
+      </div>
+    </Card>
   );
 }
 
@@ -447,52 +480,3 @@ function BackendStatusBanner({ status }: { status: GrpoStatus }) {
   );
 }
 
-interface PillToggleOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
-
-function PillToggle({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: PillToggleOption[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
-      <div className="inline-flex rounded-md border bg-background p-0.5">
-        {options.map((o) => {
-          const isActive = value === o.value;
-          return (
-            <Button
-              key={o.value}
-              type="button"
-              size="sm"
-              variant="ghost"
-              className={cn(
-                "h-7 rounded-sm px-2.5 text-xs",
-                isActive && "bg-primary text-primary-foreground hover:bg-primary/90",
-                // Visually muted but still clickable — the parent intercepts
-                // the click to surface a "not available" toast.
-                o.disabled && "opacity-40",
-              )}
-              onClick={() => onChange(o.value)}
-              title={o.disabled ? `${o.label} not available` : undefined}
-            >
-              {o.label}
-            </Button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}

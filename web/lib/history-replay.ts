@@ -159,6 +159,7 @@ export function applyEvent(state: ReducerState, ev: HistoryEnvelope, ts = Date.n
       });
       return true;
     case "selection":
+      if (typeof ev.chosen_expression !== "string") return false;
       pushMessage(state, {
         id: `selection`,
         role: "assistant",
@@ -168,6 +169,11 @@ export function applyEvent(state: ReducerState, ev: HistoryEnvelope, ts = Date.n
       });
       return true;
     case "result":
+      // GRPO sessions also emit a ``result`` event but with a different
+      // shape (``final_expression`` instead of ``chosen_expression``). We
+      // skip those here — feeding ``content: undefined`` into ChatPanel
+      // would crash on ``.trim()``.
+      if (typeof ev.chosen_expression !== "string") return false;
       pushMessage(state, {
         id: `result`,
         role: "assistant",
