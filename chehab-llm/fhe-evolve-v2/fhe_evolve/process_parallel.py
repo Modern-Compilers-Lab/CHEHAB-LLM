@@ -2988,22 +2988,39 @@ class ProcessParallelController:
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
 
+        ideas = None
+
+        # Try 1: complete JSON array.
         json_match = re.search(r"\[[\s\S]*\]", cleaned)
-        if not json_match:
+        if json_match:
+            try:
+                ideas = _json.loads(json_match.group())
+            except _json.JSONDecodeError:
+                pass
+
+        # Try 2: truncated array (response cut off before closing ]).
+        # Find the opening bracket, then close after the last complete object.
+        if ideas is None:
+            bracket_start = cleaned.find("[")
+            if bracket_start != -1:
+                partial = cleaned[bracket_start:]
+                last_close = partial.rfind("}")
+                if last_close != -1:
+                    candidate = partial[: last_close + 1] + "]"
+                    try:
+                        ideas = _json.loads(candidate)
+                        logger.info(
+                            "Guidance JSON repaired from truncated array | iteration=%d ideas=%d",
+                            iteration, len(ideas),
+                        )
+                    except _json.JSONDecodeError:
+                        pass
+
+        if ideas is None:
             preview = response.strip().replace("\n", " | ")[:300]
             logger.warning(
-                "Guidance response did not contain a JSON array | preview=%r",
+                "Guidance response did not contain a parseable JSON array | preview=%r",
                 preview,
-            )
-            return None
-
-        try:
-            ideas = _json.loads(json_match.group())
-        except _json.JSONDecodeError as exc:
-            preview = json_match.group()[:300].replace("\n", " | ")
-            logger.warning(
-                "Guidance JSON parse failed: %s | preview=%r",
-                exc, preview,
             )
             return None
 

@@ -7,8 +7,9 @@ description: Vectorize matrix-product expressions by packing column-broadcast an
 benchmarks:
 - matrix_mul_3
 - matrix_mul_4
+- matrix_mul_5
 best_execution_time_ms: 457.79566666666665
-evidence_count: 8
+evidence_count: 11
 author: curator
 ---
 
@@ -116,3 +117,18 @@ Benchmark: `matrix_mul_3`  ·  execution_time_ms = 1007.59
 
 > Same outer-product vectorisation template at size 3
 Observed on `matrix_mul_3` at iteration 3: parent execution_time 1108 ms, child 1008 ms (9.1% improvement). raw_weighted_cost delta -4816, raw_total_ops delta -35.
+## Evidence — 2026-05-04T19:35:56Z
+Benchmark: `matrix_mul_5`  ·  execution_time_ms = 1117.70
+
+> Existing mat_vec_outer_product_broadcast pattern exactly describes this K-outer-product SIMD packing of matmul; adding evidence at a new size.
+Applied to matrix_mul_5 (5x5 × 5x5 matmul): parent scalar sum-of-products expression (125 scalar ct×ct multiplies) was restructured into 5 VecMul operations over length-25 vectors (one per shared k-index of the inner product) followed by 4 VecAdd reductions. Each VecMul broadcasts a_i_k across the 5 output columns of row i and tiles b_k_j across j=0..4, matching the outer-product-by-k layout. Weighted cost dropped from ~25100 to ~1004 while preserving mul_depth=1. Execution time improved 1252.60ms → 1117.70ms (10.77%). Confirms the pattern generalizes from smaller matmul sizes to 5x5.
+## Evidence — 2026-05-04T19:36:27Z
+Benchmark: `matrix_mul_5`  ·  execution_time_ms = 956.21
+
+> Same outer-product-broadcast matmul vectorization already captured by existing pattern; adds scaling evidence at K=5.
+On matrix_mul_5 (5×5 × 5×5), lifting the scalar inner-product form into 5 `VecMul`s (broadcasting each `a_i_k` five times across rows and tiling `b_k_j` across columns) plus a 4-deep `VecAdd` reduction reduced execution time from 1252.60ms → 956.21ms (23.66% speed-up). Confirms the pattern scales to K=5: the outer-product-over-k decomposition yields exactly K vector multiplies of length N·M regardless of matrix size, keeping `mul_depth` at 1.
+## Evidence — 2026-05-04T20:56:53Z
+Benchmark: `matrix_mul_5`  ·  execution_time_ms = 1027.70
+
+> The child converts the remaining scalar-multiplication Vec literals (k=3, k=4 slices) into VecMul broadcast+tiled form — exactly the existing mat_vec_outer_product_broadcast pattern, so this is additional evidence rather than a new pattern.
+On matrix_mul_5, lifting the last two scalar-`*` Vec literals into proper `VecMul` broadcast/tiled forms (promoting the remaining `(Vec (* a_i_3 b_3_j) ...)` and `(Vec (* a_i_4 b_4_j) ...)` terms to `(VecMul (Vec a_i_3...) (Vec b_3_j...))` and the k=4 counterpart) reduced execution time from 1738.35ms → 1027.70ms (40.88% speed-up). Confirms that every k-slice of the K-reduction should be expressed as a broadcast×tiled `VecMul`, never as a `Vec` of scalar products, even when some slices were already vectorised.

@@ -1,0 +1,21 @@
+## Mode Context: Exploration
+
+This parent was chosen to push into new regions of the search space.
+
+Guidance:
+- Try a structurally different expression family, not just a local tweak.
+- Consider changing the vectorization strategy (scalar ↔ SIMD) or the rotation
+  pattern — these determine which archive cell the rewrite lands in.
+- A rewrite in a NEW cell (different vec_ratio or rotation_share) fills an empty
+  niche in the archive, even if its objectives are not the absolute best.
+- Explore alternative trade-offs: e.g. lower depth at higher cost, or vice versa.
+- Prefer novel forms that still preserve exact semantics and strict syntax validity.
+- Avoid risky forms that may trigger execution failure (e.g., noise budget collapse).
+
+Parent metrics:
+```
+{metrics}
+```
+
+Objective: discover a new high-potential structure, ideally in an under-explored
+region of the archive (different vectorization ratio or rotation share).
