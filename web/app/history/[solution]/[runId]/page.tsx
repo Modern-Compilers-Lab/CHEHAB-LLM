@@ -6,6 +6,12 @@ import { ArrowRightIcon, RefreshCwIcon } from "lucide-react";
 import { ChatPanel } from "@/components/shared/chat-panel";
 import { SolutionHeader } from "@/components/shared/solution-header";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  RuleStepCard,
+  type RuleStep,
+} from "@/components/solutions/2-grpo/rule-step-card";
 import {
   formatDuration,
   formatRelativeTime,
@@ -209,24 +215,77 @@ export default function HistoryRunPage() {
           </div>
         )}
         <div className="h-[calc(100vh-14rem)]">
-          <ChatPanel
-            messages={messages}
-            emptyState={
-              loading ? (
-                <div className="flex flex-col gap-2">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="h-12 rounded-md border bg-muted/30 animate-pulse" />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-sm text-muted-foreground">
-                  No events were captured for this run.
-                </div>
-              )
-            }
-          />
+          {sol === "2-grpo" ? (
+            <GrpoTrace messages={messages} loading={loading} />
+          ) : (
+            <ChatPanel
+              messages={messages}
+              emptyState={
+                loading ? (
+                  <div className="flex flex-col gap-2">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div key={i} className="h-12 rounded-md border bg-muted/30 animate-pulse" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-sm text-muted-foreground">
+                    No events were captured for this run.
+                  </div>
+                )
+              }
+            />
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** GRPO-specific replay layout. Step events from the reducer carry the
+ *  full RuleStep payload as metadata, so this component just walks the
+ *  message list, picks out grpo_step rows, and renders them as the same
+ *  ``RuleStepCard`` the live page uses. The grpo_result row gets a
+ *  one-line summary banner pinned at the top of the trace. */
+function GrpoTrace({
+  messages,
+  loading,
+}: {
+  messages: ChatMessage[];
+  loading: boolean;
+}) {
+  const summary = messages.find((m) => m.metadata?.kind === "grpo_result");
+  const steps = messages
+    .filter((m) => m.metadata?.kind === "grpo_step")
+    .map((m) => m.metadata!.step as RuleStep);
+
+  if (loading && steps.length === 0) {
+    return (
+      <ScrollArea className="h-full">
+        <div className="flex flex-col gap-2 p-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-24 rounded-md border bg-muted/30 animate-pulse" />
+          ))}
+        </div>
+      </ScrollArea>
+    );
+  }
+  if (steps.length === 0 && !summary) {
+    return (
+      <div className="p-4 text-sm text-muted-foreground">
+        No events were captured for this run.
+      </div>
+    );
+  }
+  return (
+    <ScrollArea className="h-full">
+      <div className="flex flex-col gap-3 p-4">
+        {summary && (
+          <Card className="px-4 py-3 text-xs font-medium">{summary.content}</Card>
+        )}
+        {steps.map((s) => (
+          <RuleStepCard key={s.step} step={s} />
+        ))}
+      </div>
+    </ScrollArea>
   );
 }

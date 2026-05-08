@@ -99,6 +99,39 @@ export type AgentStreamEvent =
       total_iterations: number;
       elapsed_seconds: number;
       cancelled: boolean;
+    }
+  // --- 2-grpo per-step + summary events (replayed from disk by the
+  //     history page; not produced by an SSE endpoint). The same ``result``
+  //     event name is used here as in loop-2 above — disambiguated by
+  //     payload shape (``final_expression`` vs ``chosen_expression``).
+  | {
+      type: "step";
+      step: number;
+      rule: string;
+      target_id?: number;
+      direction?: string;
+      expr_before: string;
+      expr_after: string;
+      cost_before: number | null;
+      cost_after: number | null;
+      prompt?: string | null;
+      raw_output?: string | null;
+      think?: string | null;
+      parsed_action_index?: number | null;
+      generate_seconds?: number | null;
+    }
+  | {
+      type: "result";
+      variant: string;
+      prompt_include_cot: boolean;
+      initial_expression: string;
+      final_expression: string;
+      initial_cost: number | null;
+      final_cost: number | null;
+      cost_delta: number | null;
+      steps_taken: number;
+      stopped_reason: string;
+      total_seconds?: number;
     };
 
 export interface WorkflowObjective {

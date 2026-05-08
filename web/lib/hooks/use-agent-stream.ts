@@ -380,6 +380,10 @@ export function useAgentStream(): UseAgentStreamResult {
             break;
           }
           case "result": {
+            // ``result`` is shared between loop-2 (chosen_expression + counts)
+            // and GRPO (final_expression + cost stats). This hook only feeds
+            // the loop-2 workflow panel, so skip the GRPO shape.
+            if (!("chosen_expression" in ev)) break;
             workflowRef.current.result = {
               chosenExpression: ev.chosen_expression,
               verifiedCount: ev.verified_count,
