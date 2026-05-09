@@ -1,0 +1,7 @@
+interface:
+  display_name: "FHE VecLang Optimizer (Symbolic-Only)"
+  short_description: "Optimize VecLang FHE circuits using only symbolic objectives (no real HE execution, no MCP)"
+  default_prompt: "Use $fhe-optimizer-symbolic to optimize this VecLang expression: minimize multiplicative_depth and weighted_proxy_cost using only the local tools in tools/ (parser, semantics, metrics, contracts, verify). Do NOT perform real HE execution: there is no veclang_runner module in this skill, do not invoke cmake, veclang_runtime, or any compiled binary, and do not call any chehab.* MCP tool. Rank candidates symbolically and set metrics.execution.before/after to {execution_time_ms: null, remaining_noise_budget: null} in the output JSON."
+
+policy:
+  allow_implicit_invocation: true

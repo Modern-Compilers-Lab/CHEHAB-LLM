@@ -1,0 +1,96 @@
+# FHE Optimization Metrics
+
+## Two Objectives (Both Minimised)
+
+### Objective 1: multiplicative_depth
+
+Maximum number of multiplication nodes (`*`, `VecMul`, `VecMulRot`) on any
+path from a leaf to the root.
+
+**Why it matters:** In FHE, each multiplication consumes noise budget. The
+multiplicative depth determines the minimum encryption parameters needed,
+directly affecting performance. A depth reduction from 3 to 2 can mean
+2-4x smaller parameters and proportionally faster execution of every operation.
+
+### Objective 2: weighted_proxy_cost
+
+FHE-calibrated proxy for actual execution time. Sums per-operation weights
+calibrated from SEAL BFV benchmarks:
+
+| Operation | Weight | FHE reality |
+| --- | --- | --- |
+| `+`, `-`, `VecAdd`, `VecMinus`, `VecNeg` | **1** | Polynomial addition — cheapest |
+| `*`, `VecMul` (ct x ct) | **200** | Polynomial multiplication + relinearization |
+| `*`, `VecMul` (x constant) | **15** | `multiply_plain` — no relinearization |
+| `<<` | **150** | Key switching — comparable to multiplication |
+| `VecAddRot`, `VecMinusRot` | **151** | Rotation + addition |
+| `VecMulRot` (ct x ct) | **350** | Rotation + multiplication |
+| `Vec` | **0** | Plaintext packing (setup cost) |
+
+Key insights:
+
+- **Scalar and vector additions cost the same** (`+` and `VecAdd` both compile
+  to `evaluator.add()` in SEAL).
+- **Multiplications are 200x more expensive than additions.** Removing one
+  multiplication is worth removing 200 additions.
+- **Rotations are 150x more expensive than additions** and comparable to
+  multiplications. Do not add rotations to save additions.
+- **Multiplying by a constant is 13x cheaper** than multiplying two encrypted
+  values (no relinearization needed).
+- **Rotation amount does not affect cost:** `(<< v 1)` and `(<< v 100)` cost
+  the same — one key-switching operation.
+
+## Supporting Metrics
+
+### expression_depth
+
+Maximum tree depth of the expression (counting all operator types).
+Leaves have depth **1**, so a single variable has depth 1.
+
+### total_operations
+
+Count of all operator nodes (any node with children), including `Vec` and
+vector ops.
+
+### operation_counts
+
+Per-operator breakdown. Example:
+
+```json
+{
+  "+": 12, "*": 4, "-": 2, "<<": 1,
+  "Vec": 3, "VecAdd": 2, "VecMul": 1, "VecAddRot": 1
+}
+```
+
+### rotation_count
+
+Count of rotation-like operators (`<<`, `VecAddRot`, `VecMinusRot`, `VecMulRot`).
+
+## Ranking
+
+The two objectives (`multiplicative_depth`, `weighted_proxy_cost`) are equal
+in priority — a candidate that improves both dominates and replaces weaker
+solutions. Trade-offs (better on one, worse on the other) should both be kept
+alive until measured evidence separates them.
+
+When actual execution metrics are available:
+
+- `execution_time_ms` is a secondary validation signal for finalist ranking.
+- `remaining_noise_budget` is a validity gate: reject or penalize candidates
+  where the budget is exhausted, but do not treat it as an optimization
+  objective.
+
+## Interpreting Tradeoffs
+
+1. A transformation that increases `total_operations` but reduces `multiplicative_depth`
+   is almost always an improvement — take it.
+2. A transformation that removes multiplications (weight 200) or rotations (weight 150)
+   at the expense of adding additions (weight 1) is a clear win on weighted cost.
+3. Multiplying by a constant (weight 15) is much cheaper than multiplying two
+   ciphertexts (weight 200). Restructuring to expose constant operands helps.
+4. Temporary regressions in `expression_depth` or `total_operations` can be
+   worthwhile if they set up a follow-up improvement that reduces
+   `multiplicative_depth`.
+5. Layout-changing rewrites are valid candidates. Do not penalize layout changes
+   directly; penalize only measured or proxy cost regressions.
