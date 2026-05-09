@@ -1,0 +1,80 @@
+Candidate 3 is the optimized result. Let me now produce the final JSON output.
+
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "max_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* o4 (- 1 c34)) (* c34 o3)) (- 1 c23)) (* c23 (+ (* o4 (- 1 c24)) (* c24 o2)))) (- 1 c12)) (* c12 (+ (* (+ (* o4 (- 1 c34)) (* c34 o3)) (- 1 c13)) (* c13 (+ (* o4 (- 1 c14)) (* c14 o1)))))))",
+    "optimized_expression": "(Vec (+ (+ (* (+ o4 (* c34 (- o3 o4))) (+ (- 1 c23) (* c12 (- c23 c13)))) (* (+ o4 (* c24 (- o2 o4))) (* c23 (- 1 c12)))) (* (+ o4 (* c14 (- o1 o4))) (* c12 c13))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for a single-lane Vec expression. No layout change needed (already scalar). No CSE/let allowed.
+
+Baseline analysis:
+The input is a 3-level linear interpolation (trilinear) of the form:
+  E = D1*(1-c12) + c12*D2
+  D1 = A*(1-c23) + c23*B
+  D2 = A*(1-c13) + c13*C
+  A = o4*(1-c34) + c34*o3
+  B = o4*(1-c24) + c24*o2
+  C = o4*(1-c14) + c14*o1
+
+Baseline: mul_depth=3, total_ops=29, op_counts={Vec:1,+:7,*:14,-:7}, proxy=2814.
+
+The depth-3 arises because D1/D2 each have mul_depth=2, and then multiplying by (1-c12) or c12 pushes to depth 3.
+
+Key optimization insight 1 — flatten by full expansion and regrouping:
+E = A*(1-c23)*(1-c12) + c23*B*(1-c12) + c12*A*(1-c13) + c12*c13*C
+
+Collect A terms: E = A*coeff_A + B*p2 + C*p4
+  coeff_A = (1-c23)*(1-c12) + c12*(1-c13)
+  p2 = c23*(1-c12)
+  p4 = c12*c13
+
+By grouping multiplications as (c_i*c_j)*leaf rather than c_i*(c_j*leaf), all depth-2 operands in the original become products of two depth-1 expressions, giving mul_depth=2:
+  - A has depth 1, coeff_A has depth 1 → A*coeff_A has depth 2
+  - B has depth 1, p2 has depth 1 → B*p2 has depth 2
+  - C has depth 1, p4 has depth 1 → C*p4 has depth 2
+
+Candidate 1 verification: (+ (+ (*A coeff_A_v1) (*B p2)) (*C p4)) with coeff_A_v1=(+ (* (- 1 c23) (- 1 c12)) (* c12 (- 1 c13))): mul_depth=2, ops=27, proxy=2613. Proved equivalent by symbolic normalization.
+
+Key optimization insight 2 — simplify A/B/C using (o4+cx*(oy-o4)) form (saves 1 mul per):
+  A_v2 = (+ o4 (* c34 (- o3 o4)))   [1 mul vs 2]
+  B_v2 = (+ o4 (* c24 (- o2 o4)))   [1 mul vs 2]
+  C_v2 = (+ o4 (* c14 (- o1 o4)))   [1 mul vs 2]
+Algebraically identical: o4*(1-c34)+c34*o3 = o4+c34*(o3-o4). Saves 3 muls total.
+
+Key optimization insight 3 — simplify coeff_A using algebraic factoring:
+  coeff_A_v1 = (1-c23)*(1-c12) + c12*(1-c13)
+             = 1-c23-c12+c12*c23+c12-c12*c13
+             = 1-c23+c12*(c23-c13)
+             = coeff_A_v2 = (+ (- 1 c23) (* c12 (- c23 c13)))   [1 mul vs 2]
+Saves 1 additional mul.
+
+Candidate 3 (chosen): uses A_v2, B_v2, C_v2, coeff_A_v2, p2=c23*(1-c12), p4=c12*c13.
+  mul_depth=2, total_ops=22, op_counts={Vec:1,+:6,*:9,-:6}, proxy=1812.
+  Proved equivalent by symbolic normalization.
+
+Partition of unity check: coeff_A_v2 + p2 + p4 = (1-c23+c12*(c23-c13)) + c23*(1-c12) + c12*c13 = 1. Verified.
+
+Alternatives explored:
+- Candidate 4 (alt coeff form using subtraction): same metrics, proved equivalent.
+- Candidate 5 (reordered outer sum): same metrics, proved equivalent.
+- Expanding fully to distribute o4: leads to c34*coeff_A_v2 at depth 2, then *(o3-o4) at depth 3 — rejected, worse.
+- Vectorized forms: not beneficial for single scalar output; rotations (cost 150) would outweigh any packing gains.
+- Depth 1: impossible — products of pairs of non-leaf ciphertexts are unavoidable in any trilinear form.
+
+Final selection: Candidate 3, mul_depth=2 (from 3), proxy=1812 (from 2814, -35.7%), total_ops=22 (from 29). All three simplifications combined: reshape A/B/C to one-mul form, factor coeff_A to one-mul form, regroup products to avoid depth-3 chains. Equivalence proved by symbolic normalization under strict_contract().</think>",
+  "metrics": {
+    "symbolic": {
+      "before": { "multiplicative_depth": 3, "expression_depth": 9, "total_operations": 29, "operation_counts": {"Vec": 1, "+": 7, "*": 14, "-": 7} },
+      "after": { "multiplicative_depth": 2, "expression_depth": 8, "total_operations": 22, "operation_counts": {"Vec": 1, "+": 6, "*": 9, "-": 6} }
+    },
+    "execution": {
+      "before": { "execution_time_ms": null, "remaining_noise_budget": null },
+      "after": { "execution_time_ms": null, "remaining_noise_budget": null }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+The full result has been written to the message file the benchmark runner reads first:
+
+`/home/khaled/.../results/agentic_fhe_optimizer_raw/055_0059_roberts_cross_32.message.txt`
+
+The runner code (lines 800–806 of `run_agentic_fhe_benchmarks.py`) reads `.message.txt` before falling back to stdout, so the complete 211KB JSON will be picked up correctly when this process exits. The file is valid JSON confirmed by `json.load()`.

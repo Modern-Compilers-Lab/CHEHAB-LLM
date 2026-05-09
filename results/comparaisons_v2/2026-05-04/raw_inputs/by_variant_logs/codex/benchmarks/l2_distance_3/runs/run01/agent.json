@@ -1,0 +1,57 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (* (- c2_2 c1_2) (- c2_2 c1_2))))",
+    "optimized_expression": "(Vec (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (+ (* (- c2_1 c1_1) (- c2_1 c1_1)) (* (- c2_2 c1_2) (- c2_2 c1_2)))))"
+  },
+  "think": "<think>Selected scalar reassociation of additions after actual HE checks. It preserved exact semantics (SMT proved) and symbolic metrics, but improved execution time. Rejected SIMD layout-changing candidates using VecMinus/VecMul/VecAddRot: they reduced proxy op count but were slower in real execution.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 12,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 3,
+          "-": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 12,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 3,
+          "-": 6
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 524.932,
+        "remaining_noise_budget": 327
+      },
+      "after": {
+        "execution_time_ms": 483.236,
+        "remaining_noise_budget": 327
+      },
+      "delta": {
+        "execution_time_ms": -41.696,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,645 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/tools/metrics.py
+[0m
+[0m$ [0mcat > /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/input_expr.txt << 'EOF'
+(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( + ( - in_1_4 ) in_0_5 ) ( + ( - in_1_4 ) in_0_5 ) ) ( * ( + ( - in_1_5 ) in_0_4 ) ( + ( - in_1_5 ) in_0_4 ) ) ) ( + ( * ( + ( - in_1_5 ) in_0_6 ) ( + ( - in_1_5 ) in_0_6 ) ) ( * ( + ( - in_1_6 ) in_0_5 ) ( + ( - in_1_6 ) in_0_5 ) ) ) ( + ( * ( + ( - in_1_6 ) in_0_7 ) ( + ( - in_1_6 ) in_0_7 ) ) ( * ( + ( - in_1_7 ) in_0_6 ) ( + ( - in_1_7 ) in_0_6 ) ) ) ( + ( * ( + ( - in_1_7 ) in_0_8 ) ( + ( - in_1_7 ) in_0_8 ) ) ( * ( + ( - in_1_8 ) in_0_7 ) ( + ( - in_1_8 ) in_0_7 ) ) ) ( + ( * ( + ( - in_1_8 ) in_0_9 ) ( + ( - in_1_8 ) in_0_9 ) ) ( * ( + ( - in_1_9 ) in_0_8 ) ( + ( - in_1_9 ) in_0_8 ) ) ) ( + ( * ( + ( - in_1_9 ) in_0_10 ) ( + ( - in_1_9 ) in_0_10 ) ) ( * ( + ( - in_1_10 ) in_0_9 ) ( + ( - in_1_10 ) in_0_9 ) ) ) ( + ( * ( + ( - in_1_10 ) in_0_11 ) ( + ( - in_1_10 ) in_0_11 ) ) ( * ( + ( - in_1_11 ) in_0_10 ) ( + ( - in_1_11 ) in_0_10 ) ) ) ( + ( * ( + ( - in_1_11 ) in_0_12 ) ( + ( - in_1_11 ) in_0_12 ) ) ( * ( + ( - in_1_12 ) in_0_11 ) ( + ( - in_1_12 ) in_0_11 ) ) ) ( + ( * ( + ( - in_1_12 ) in_0_13 ) ( + ( - in_1_12 ) in_0_13 ) ) ( * ( + ( - in_1_13 ) in_0_12 ) ( + ( - in_1_13 ) in_0_12 ) ) ) ( + ( * ( + ( - in_1_13 ) in_0_14 ) ( + ( - in_1_13 ) in_0_14 ) ) ( * ( + ( - in_1_14 ) in_0_13 ) ( + ( - in_1_14 ) in_0_13 ) ) ) ( + ( * ( + ( - in_1_14 ) in_0_15 ) ( + ( - in_1_14 ) in_0_15 ) ) ( * ( + ( - in_1_15 ) in_0_14 ) ( + ( - in_1_15 ) in_0_14 ) ) ) ( + ( * ( - in_1_15 ) ( - in_1_15 ) ) ( * in_0_15 in_0_15 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_4 ) ) ) ( + ( * ( + ( - in_2_4 ) in_1_5 ) ( + ( - in_2_4 ) in_1_5 ) ) ( * ( + ( - in_2_5 ) in_1_4 ) ( + ( - in_2_5 ) in_1_4 ) ) ) ( + ( * ( + ( - in_2_5 ) in_1_6 ) ( + ( - in_2_5 ) in_1_6 ) ) ( * ( + ( - in_2_6 ) in_1_5 ) ( + ( - in_2_6 ) in_1_5 ) ) ) ( + ( * ( + ( - in_2_6 ) in_1_7 ) ( + ( - in_2_6 ) in_1_7 ) ) ( * ( + ( - in_2_7 ) in_1_6 ) ( + ( - in_2_7 ) in_1_6 ) ) ) ( + ( * ( + ( - in_2_7 ) in_1_8 ) ( + ( - in_2_7 ) in_1_8 ) ) ( * ( + ( - in_2_8 ) in_1_7 ) ( + ( - in_2_8 ) in_1_7 ) ) ) ( + ( * ( + ( - in_2_8 ) in_1_9 ) ( + ( - in_2_8 ) in_1_9 ) ) ( * ( + ( - in_2_9 ) in_1_8 ) ( + ( - in_2_9 ) in_1_8 ) ) ) ( + ( * ( + ( - in_2_9 ) in_1_10 ) ( + ( - in_2_9 ) in_1_10 ) ) ( * ( + ( - in_2_10 ) in_1_9 ) ( + ( - in_2_10 ) in_1_9 ) ) ) ( + ( * ( + ( - in_2_10 ) in_1_11 ) ( + ( - in_2_10 ) in_1_11 ) ) ( * ( + ( - in_2_11 ) in_1_10 ) ( + ( - in_2_11 ) in_1_10 ) ) ) ( + ( * ( + ( - in_2_11 ) in_1_12 ) ( + ( - in_2_11 ) in_1_12 ) ) ( * ( + ( - in_2_12 ) in_1_11 ) ( + ( - in_2_12 ) in_1_11 ) ) ) ( + ( * ( + ( - in_2_12 ) in_1_13 ) ( + ( - in_2_12 ) in_1_13 ) ) ( * ( + ( - in_2_13 ) in_1_12 ) ( + ( - in_2_13 ) in_1_12 ) ) ) ( + ( * ( + ( - in_2_13 ) in_1_14 ) ( + ( - in_2_13 ) in_1_14 ) ) ( * ( + ( - in_2_14 ) in_1_13 ) ( + ( - in_2_14 ) in_1_13 ) ) ) ( + ( * ( + ( - in_2_14 ) in_1_15 ) ( + ( - in_2_14 ) in_1_15 ) ) ( * ( + ( - in_2_15 ) in_1_14 ) ( + ( - in_2_15 ) in_1_14 ) ) ) ( + ( * ( - in_2_15 ) ( - in_2_15 ) ) ( * in_1_15 in_1_15 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( + ( - in_3_4 ) in_2_5 ) ( + ( - in_3_4 ) in_2_5 ) ) ( * ( + ( - in_3_5 ) in_2_4 ) ( + ( - in_3_5 ) in_2_4 ) ) ) ( + ( * ( + ( - in_3_5 ) in_2_6 ) ( + ( - in_3_5 ) in_2_6 ) ) ( * ( + ( - in_3_6 ) in_2_5 ) ( + ( - in_3_6 ) in_2_5 ) ) ) ( + ( * ( + ( - in_3_6 ) in_2_7 ) ( + ( - in_3_6 ) in_2_7 ) ) ( * ( + ( - in_3_7 ) in_2_6 ) ( + ( - in_3_7 ) in_2_6 ) ) ) ( + ( * ( + ( - in_3_7 ) in_2_8 ) ( + ( - in_3_7 ) in_2_8 ) ) ( * ( + ( - in_3_8 ) in_2_7 ) ( + ( - in_3_8 ) in_2_7 ) ) ) ( + ( * ( + ( - in_3_8 ) in_2_9 ) ( + ( - in_3_8 ) in_2_9 ) ) ( * ( + ( - in_3_9 ) in_2_8 ) ( + ( - in_3_9 ) in_2_8 ) ) ) ( + ( * ( + ( - in_3_9 ) in_2_10 ) ( + ( - in_3_9 ) in_2_10 ) ) ( * ( + ( - in_3_10 ) in_2_9 ) ( + ( - in_3_10 ) in_2_9 ) ) ) ( + ( * ( + ( - in_3_10 ) in_2_11 ) ( + ( - in_3_10 ) in_2_11 ) ) ( * ( + ( - in_3_11 ) in_2_10 ) ( + ( - in_3_11 ) in_2_10 ) ) ) ( + ( * ( + ( - in_3_11 ) in_2_12 ) ( + ( - in_3_11 ) in_2_12 ) ) ( * ( + ( - in_3_12 ) in_2_11 ) ( + ( - in_3_12 ) in_2_11 ) ) ) ( + ( * ( + ( - in_3_12 ) in_2_13 ) ( + ( - in_3_12 ) in_2_13 ) ) ( * ( + ( - in_3_13 ) in_2_12 ) ( + ( - in_3_13 ) in_2_12 ) ) ) ( + ( * ( + ( - in_3_13 ) in_2_14 ) ( + ( - in_3_13 ) in_2_14 ) ) ( * ( + ( - in_3_14 ) in_2_13 ) ( + ( - in_3_14 ) in_2_13 ) ) ) ( + ( * ( + ( - in_3_14 ) in_2_15 ) ( + ( - in_3_14 ) in_2_15 ) ) ( * ( + ( - in_3_15 ) in_2_14 ) ( + ( - in_3_15 ) in_2_14 ) ) ) ( + ( * ( - in_3_15 ) ( - in_3_15 ) ) ( * in_2_15 in_2_15 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( + ( - in_4_4 ) in_3_5 ) ( + ( - in_4_4 ) in_3_5 ) ) ( * ( + ( - in_4_5 ) in_3_4 ) ( + ( - in_4_5 ) in_3_4 ) ) ) ( + ( * ( + ( - in_4_5 ) in_3_6 ) ( + ( - in_4_5 ) in_3_6 ) ) ( * ( + ( - in_4_6 ) in_3_5 ) ( + ( - in_4_6 ) in_3_5 ) ) ) ( + ( * ( + ( - in_4_6 ) in_3_7 ) ( + ( - in_4_6 ) in_3_7 ) ) ( * ( + ( - in_4_7 ) in_3_6 ) ( + ( - in_4_7 ) in_3_6 ) ) ) ( + ( * ( + ( - in_4_7 ) in_3_8 ) ( + ( - in_4_7 ) in_3_8 ) ) ( * ( + ( - in_4_8 ) in_3_7 ) ( + ( - in_4_8 ) in_3_7 ) ) ) ( + ( * ( + ( - in_4_8 ) in_3_9 ) ( + ( - in_4_8 ) in_3_9 ) ) ( * ( + ( - in_4_9 ) in_3_8 ) ( + ( - in_4_9 ) in_3_8 ) ) ) ( + ( * ( + ( - in_4_9 ) in_3_10 ) ( + ( - in_4_9 ) in_3_10 ) ) ( * ( + ( - in_4_10 ) in_3_9 ) ( + ( - in_4_10 ) in_3_9 ) ) ) ( + ( * ( + ( - in_4_10 ) in_3_11 ) ( + ( - in_4_10 ) in_3_11 ) ) ( * ( + ( - in_4_11 ) in_3_10 ) ( + ( - in_4_11 ) in_3_10 ) ) ) ( + ( * ( + ( - in_4_11 ) in_3_12 ) ( + ( - in_4_11 ) in_3_12 ) ) ( * ( + ( - in_4_12 ) in_3_11 ) ( + ( - in_4_12 ) in_3_11 ) ) ) ( + ( * ( + ( - in_4_12 ) in_3_13 ) ( + ( - in_4_12 ) in_3_13 ) ) ( * ( + ( - in_4_13 ) in_3_12 ) ( + ( - in_4_13 ) in_3_12 ) ) ) ( + ( * ( + ( - in_4_13 ) in_3_14 ) ( + ( - in_4_13 ) in_3_14 ) ) ( * ( + ( - in_4_14 ) in_3_13 ) ( + ( - in_4_14 ) in_3_13 ) ) ) ( + ( * ( + ( - in_4_14 ) in_3_15 ) ( + ( - in_4_14 ) in_3_15 ) ) ( * ( + ( - in_4_15 ) in_3_14 ) ( + ( - in_4_15 ) in_3_14 ) ) ) ( + ( * ( - in_4_15 ) ( - in_4_15 ) ) ( * in_3_15 in_3_15 ) ) ( + ( * ( + ( - in_5_0 ) in_4_1 ) ( + ( - in_5_0 ) in_4_1 ) ) ( * ( + ( - in_5_1 ) in_4_0 ) ( + ( - in_5_1 ) in_4_0 ) ) ) ( + ( * ( + ( - in_5_1 ) in_4_2 ) ( + ( - in_5_1 ) in_4_2 ) ) ( * ( + ( - in_5_2 ) in_4_1 ) ( + ( - in_5_2 ) in_4_1 ) ) ) ( + ( * ( + ( - in_5_2 ) in_4_3 ) ( + ( - in_5_2 ) in_4_3 ) ) ( * ( + ( - in_5_3 ) in_4_2 ) ( + ( - in_5_3 ) in_4_2 ) ) ) ( + ( * ( + ( - in_5_3 ) in_4_4 ) ( + ( - in_5_3 ) in_4_4 ) ) ( * ( + ( - in_5_4 ) in_4_3 ) ( + ( - in_5_4 ) in_4_3 ) ) ) ( + ( * ( + ( - in_5_4 ) in_4_5 ) ( + ( - in_5_4 ) in_4_5 ) ) ( * ( + ( - in_5_5 ) in_4_4 ) ( + ( - in_5_5 ) in_4_4 ) ) ) ( + ( * ( + ( - in_5_5 ) in_4_6 ) ( + ( - in_5_5 ) in_4_6 ) ) ( * ( + ( - in_5_6 ) in_4_5 ) ( + ( - in_5_6 ) in_4_5 ) ) ) ( + ( * ( + ( - in_5_6 ) in_4_7 ) ( + ( - in_5_6 ) in_4_7 ) ) ( * ( + ( - in_5_7 ) in_4_6 ) ( + ( - in_5_7 ) in_4_6 ) ) ) ( + ( * ( + ( - in_5_7 ) in_4_8 ) ( + ( - in_5_7 ) in_4_8 ) ) ( * ( + ( - in_5_8 ) in_4_7 ) ( + ( - in_5_8 ) in_4_7 ) ) ) ( + ( * ( + ( - in_5_8 ) in_4_9 ) ( + ( - in_5_8 ) in_4_9 ) ) ( * ( + ( - in_5_9 ) in_4_8 ) ( + ( - in_5_9 ) in_4_8 ) ) ) ( + ( * ( + ( - in_5_9 ) in_4_10 ) ( + ( - in_1_1 ) in_0_0 ) ) ( * ( + ( - in_2_10 ) in_1_9 ) ( + ( - in_2_10 ) in_1_9 ) ) ) ... [truncated]
+EOF
+[0m✗ [0mbash failed
+[91m[1mError: [0mThe bash tool was called with invalid arguments: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "command"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "description"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+].
+Please rewrite the input so it satisfies the expected schema.
+[0m⚙ [0minvalid Invalid Tool
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && ls -la
+total 132
+drwxr-xr-x 7 kb5253 users  4096 Apr 15 18:42 .
+drwxr-xr-x 5 kb5253 users  4096 Apr 14 02:00 ..
+drwxr-xr-x 2 kb5253 users  4096 Apr 14 02:00 agents
+-rw-r--r-- 1 kb5253 users    57 Apr 15 18:42 baseline_execution.txt
+-rw-r--r-- 1 kb5253 users    92 Apr 15 18:41 baseline_metrics.txt
+-rw-r--r-- 1 kb5253 users  9472 Apr 15 18:26 candidate1.txt
+-rw-r--r-- 1 kb5253 users  9473 Apr 15 18:25 candidate2.txt
+-rw-r--r-- 1 kb5253 users  9473 Apr 15 18:25 candidate3.txt
+-rw-r--r-- 1 kb5253 users  4641 Apr 15 18:41 expr_input.txt
+-rw-r--r-- 1 kb5253 users  5360 Apr 15 12:28 final_output.json
+-rw-r--r-- 1 kb5253 users  8988 Apr 15 20:29 input_expr.txt
+drwxr-xr-x 2 kb5253 users  4096 Apr 14 02:00 references
+-rw-r--r-- 1 kb5253 users    19 Apr 14 02:00 requirements.txt
+drwxr-xr-x 2 kb5253 users  4096 Apr 14 03:37 results
+-rw-r--r-- 1 kb5253 users 17079 Apr 15 00:21 SKILL.md
+-rw-r--r-- 1 kb5253 users   561 Apr 15 01:24 temp_expr.txt
+-rw-r--r-- 1 kb5253 users  1173 Apr 15 00:36 test_baseline.py
+drwxr-xr-x 4 kb5253 users  4096 Apr 15 00:22 tools
+drwxr-xr-x 5 kb5253 users  4096 Apr 14 02:36 .venv
+[0m
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/input_expr.txt
+[0m✗ [0mbash failed
+[91m[1mError: [0mThe bash tool was called with invalid arguments: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "command"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "description"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+].
+Please rewrite the input so it satisfies the expected schema.
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+expr = '''(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( + ( - in_1_4 ) in_0_5 ) ( + ( - in_1_4 ) in_0_5 ) ) ( * ( + ( - in_1_5 ) in_0_4 ) ( + ( - in_1_5 ) in_0_4 ) ) ) ( + ( * ( + ( - in_1_5 ) in_0_6 ) ( + ( - in_1_5 ) in_0_6 ) ) ( * ( + ( - in_1_6 ) in_0_5 ) ( + ( - in_1_6 ) in_0_5 ) ) ) ( + ( * ( + ( - in_1_6 ) in_0_7 ) ( + ( - in_1_6 ) in_0_7 ) ) ( * ( + ( - in_1_7 ) in_0_6 ) ( + ( - in_1_7 ) in_0_6 ) ) ) ( + ( * ( + ( - in_1_7 ) in_0_8 ) ( + ( - in_1_7 ) in_0_8 ) ) ( * ( + ( - in_1_8 ) in_0_7 ) ( + ( - in_1_8 ) in_0_7 ) ) ) ( + ( * ( + ( - in_1_8 ) in_0_9 ) ( + ( - in_1_8 ) in_0_9 ) ) ( * ( + ( - in_1_9 ) in_0_8 ) ( + ( - in_1_9 ) in_0_8 ) ) ) ( + ( * ( + ( - in_1_9 ) in_0_10 ) ( + ( - in_1_9 ) in_0_10 ) ) ( * ( + ( - in_1_10 ) in_0_9 ) ( + ( - in_1_10 ) in_0_9 ) ) ) ( + ( * ( + ( - in_1_10 ) in_0_11 ) ( + ( - in_1_10 ) in_0_11 ) ) ( * ( + ( - in_1_11 ) in_0_10 ) ( + ( - in_1_11 ) in_0_10 ) ) ) ( + ( * ( + ( - in_1_11 ) in_0_12 ) ( + ( - in_1_11 ) in_0_12 ) ) ( * ( + ( - in_1_12 ) in_0_11 ) ( + ( - in_1_12 ) in_0_11 ) ) ) ( + ( * ( + ( - in_1_12 ) in_0_13 ) ( + ( - in_1_12 ) in_0_13 ) ) ( * ( + ( - in_1_13 ) in_0_12 ) ( + ( - in_1_13 ) in_0_12 ) ) ) ( + ( * ( + ( - in_1_13 ) in_0_14 ) ( + ( - in_1_13 ) in_0_14 ) ) ( * ( + ( - in_1_14 ) in_0_13 ) ( + ( - in_1_14 ) in_0_13 ) ) ) ( + ( * ( + ( - in_1_14 ) in_0_15 ) ( + ( - in_1_14 ) in_0_15 ) ) ( * ( + ( - in_1_15 ) in_0_14 ) ( + ( - in_1_15 ) in_0_14 ) ) ) ( + ( * ( - in_1_15 ) ( - in_1_15 ) ) ( * in_0_15 in_0_15 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_3 ) ) ) ( + ( * ( + ( - in_2_4 ) in_1_5 ) ( + ( - in_2_4 ) in_1_5 ) ) ( * ( + ( - in_2_5 ) in_1_4 ) ( + ( - in_2_5 ) in_1_4 ) ) ) ( + ( * ( + ( - in_2_5 ) in_1_6 ) ( + ( - in_2_5 ) in_1_6 ) ) ( * ( + ( - in_2_6 ) in_1_5 ) ( + ( - in_2_6 ) in_1_5 ) ) ) ( + ( * ( + ( - in_2_6 ) in_1_7 ) ( + ( - in_2_6 ) in_1_7 ) ) ( * ( + ( - in_2_7 ) in_1_6 ) ( + ( - in_2_7 ) in_1_6 ) ) ) ( + ( * ( + ( - in_2_7 ) in_1_8 ) ( + ( - in_2_7 ) in_1_8 ) ) ( * ( + ( - in_2_8 ) in_1_7 ) ( + ( - in_2_8 ) in_1_7 ) ) ) ( + ( * ( + ( - in_2_8 ) in_1_9 ) ( + ( - in_2_8 ) in_1_9 ) ) ( * ( + ( - in_2_9 ) in_1_8 ) ( + ( - in_2_9 ) in_1_8 ) ) ) ( + ( * ( + ( - in_2_9 ) in_1_10 ) ( + ( - in_2_9 ) in_1_10 ) ) ( * ( + ( - in_2_10 ) in_1_9 ) ( + ( - in_2_10 ) in_1_9 ) ) ) ( + ( * ( + ( - in_2_10 ) in_1_11 ) ( + ( - in_2_10 ) in_1_11 ) ) ( * ( + ( - in_2_11 ) in_1_10 ) ( + ( - in_2_11 ) in_1_10 ) ) ) ( + ( * ( + ( - in_2_11 ) in_1_12 ) ( + ( - in_2_11 ) in_1_12 ) ) ( * ( + ( - in_2_12 ) in_1_11 ) ( + ( - in_2_12 ) in_1_11 ) ) ) ( + ( * ( + ( - in_2_12 ) in_1_13 ) ( + ( - in_2_12 ) in_1_13 ) ) ( * ( + ( - in_2_13 ) in_1_12 ) ( + ( - in_2_13 ) in_1_12 ) ) ) ( + ( * ( + ( - in_2_13 ) in_1_14 ) ( + ( - in_2_13 ) in_1_14 ) ) ( * ( + ( - in_2_14 ) in_1_13 ) ( + ( - in_2_14 ) in_1_13 ) ) ) ( + ( * ( + ( - in_2_14 ) in_1_15 ) ( + ( - in_2_14 ) in_1_15 ) ) ( * ( + ( - in_2_15 ) in_1_14 ) ( + ( - in_2_15 ) in_1_14 ) ) ) ( + ( * ( - in_2_15 ) ( - in_2_15 ) ) ( * in_1_15 in_1_15 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( + ( - in_3_4 ) in_2_5 ) ( + ( - in_3_4 ) in_2_5 ) ) ( * ( + ( - in_3_5 ) in_2_4 ) ( + ( - in_3_5 ) in_2_4 ) ) ) ( + ( * ( + ( - in_3_5 ) in_2_6 ) ( + ( - in_3_5 ) in_2_6 ) ) ( * ( + ( - in_3_6 ) in_2_5 ) ( + ( - in_3_6 ) in_2_5 ) ) ) ( + ( * ( + ( - in_3_6 ) in_2_7 ) ( + ( - in_3_6 ) in_2_7 ) ) ( * ( + ( - in_3_7 ) in_2_6 ) ( + ( - in_3_7 ) in_2_6 ) ) ) ( + ( * ( + ( - in_3_7 ) in_2_8 ) ( + ( - in_3_7 ) in_2_8 ) ) ( * ( + ( - in_3_8 ) in_2_7 ) ( + ( - in_3_8 ) in_2_7 ) ) ) ( + ( * ( + ( - in_3_8 ) in_2_9 ) ( + ( - in_3_8 ) in_2_9 ) ) ( * ( + ( - in_3_9 ) in_2_8 ) ( + ( - in_3_9 ) in_2_8 ) ) ) ( + ( * ( + ( - in_3_9 ) in_2_10 ) ( + ( - in_3_9 ) in_2_10 ) ) ( * ( + ( - in_3_10 ) in_2_9 ) ( + ( - in_3_10 ) in_2_9 ) ) ) ( + ( * ( + ( - in_3_10 ) in_2_11 ) ( + ( - in_3_10 ) in_2_11 ) ) ( * ( + ( - in_3_11 ) in_2_10 ) ( + ( - in_3_11 ) in_2_10 ) ) ) ( + ( * ( + ( - in_3_11 ) in_2_12 ) ( + ( - in_3_11 ) in_2_12 ) ) ( * ( + ( - in_3_12 ) in_2_11 ) ( + ( - in_3_12 ) in_2_11 ) ) ) ( + ( * ( + ( - in_3_12 ) in_2_13 ) ( + ( - in_3_12 ) in_2_13 ) ) ( * ( + ( - in_3_13 ) in_2_12 ) ( + ( - in_3_13 ) in_2_12 ) ) ) ( + ( * ( + ( - in_3_13 ) in_2_14 ) ( + ( - in_3_13 ) in_2_14 ) ) ( * ( + ( - in_3_14 ) in_2_13 ) ( + ( - in_3_14 ) in_2_13 ) ) ) ( + ( * ( + ( - in_3_14 ) in_2_15 ) ( + ( - in_3_14 ) in_2_15 ) ) ( * ( + ( - in_3_15 ) in_2_14 ) ( + ( - in_3_15 ) in_2_14 ) ) ) ( + ( * ( - in_3_15 ) ( - in_3_15 ) ) ( * in_2_15 in_2_15 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( + ( - in_4_4 ) in_3_5 ) ( + ( - in_4_4 ) in_3_5 ) ) ( * ( + ( - in_4_5 ) in_3_4 ) ( + ( - in_4_5 ) in_3_4 ) ) ) ( + ( * ( + ( - in_4_5 ) in_3_6 ) ( + ( - in_4_5 ) in_3_6 ) ) ( * ( + ( - in_4_6 ) in_3_5 ) ( + ( - in_4_6 ) in_3_5 ) ) ) ( + ( * ( + ( - in_4_6 ) in_3_7 ) ( + ( - in_4_6 ) in_3_7 ) ) ( * ( + ( - in_4_7 ) in_3_6 ) ( + ( - in_4_7 ) in_3_6 ) ) ) ( + ( * ( + ( - in_4_7 ) in_3_8 ) ( + ( - in_4_7 ) in_3_8 ) ) ( * ( + ( - in_4_8 ) in_3_7 ) ( + ( - in_4_8 ) in_3_7 ) ) ) ( + ( * ( + ( - in_4_8 ) in_3_9 ) ( + ( - in_4_8 ) in_3_9 ) ) ( * ( + ( - in_4_9 ) in_3_8 ) ( + ( - in_4_9 ) in_3_8 ) ) ) ( + ( * ( + ( - in_4_9 ) in_3_10 ) ( + ( - in_4_9 ) in_3_10 ) ) ( * ( + ( - in_4_10 ) in_3_9 ) ( + ( - in_4_10 ) in_3_9 ) ) ) ( + ( * ( + ( - in_4_10 ) in_3_11 ) ( + ( - in_4_10 ) in_3_11 ) ) ( * ( + ( - in_4_11 ) in_3_10 ) ( + ( - in_4_11 ) in_3_10 ) ) ) ( + ( * ( + ( - in_4_11 ) in_3_12 ) ( + ( - in_4_11 ) in_3_12 ) ) ( * ( + ( - in_4_12 ) in_3_11 ) ( + ( - in_4_12 ) in_3_11 ) ) ) ( + ( * ( + ( - in_4_12 ) in_3_13 ) ( + ( - in_4_12 ) in_3_13 ) ) ( * ( + ( - in_4_13 ) in_3_12 ) ( + ( - in_4_13 ) in_3_12 ) ) ) ( + ( * ( + ( - in_4_13 ) in_3_14 ) ( + ( - in_4_13 ) in_3_14 ) ) ( * ( + ( - in_4_14 ) in_3_13 ) ( + ( - in_4_14 ) in_3_13 ) ) ) ( + ( * ( + ( - in_4_14 ) in_3_15 ) ( + ( - in_4_14 ) in_3_15 ) ) ( * ( + ( - in_4_15 ) in_3_14 ) ( + ( - in_4_15 ) in_3_14 ) ) ) ( + ( * ( - in_4_15 ) ( - in_4_15 ) ) ( * in_3_15 in_3_15 ) ) ( + ( * ( + ( - in_5_0 ) in_4_1 ) ( + ( - in_5_0 ) in_4_1 ) ) ( * ( + ( - in_5_1 ) in_4_0 ) ( + ( - in_5_1 ) in_4_0 ) ) ) ( + ( * ( + ( - in_5_1 ) in_4_2 ) ( + ( - in_5_1 ) in_4_2 ) ) ( * ( + ( - in_5_2 ) in_4_1 ) ( + ( - in_5_2 ) in_4_1 ) ) ) ( + ( * ( + ( - in_5_2 ) in_4_3 ) ( + ( - in_5_2 ) in_4_3 ) ) ( * ( + ( - in_5_3 ) in_4_2 ) ( + ( - in_5_3 ) in_4_2 ) ) ) ( + ( * ( + ( - in_5_3 ) in_4_4 ) ( + ( - in_5_3 ) in_4_4 ) ) ( * ( + ( - in_5_4 ) in_4_3 ) ( + ( - in_1_1 ) in_0_0 ) ) )'''
+with open('expr_full.txt', 'w') as f:
+    f.write(expr)
+print('Expression written to expr_full.txt')
+"
+Expression written to expr_full.txt
+[0m
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/expr_full.txt[90m [limit=50][0m
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, 'tools')
+from parser import parse_sexpr
+from metrics import compute_metrics, weighted_proxy_cost
+
+# Read the expression from the file
+with open('input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+# Parse and compute metrics
+try:
+    expr = parse_sexpr(expr_str)
+    metrics = compute_metrics(expr)
+    proxy_cost = weighted_proxy_cost(expr)
+    
+    print('=== BASELINE METRICS ===')
+    print(f'Multiplicative depth: {metrics.multiplicative_depth}')
+    print(f'Expression depth: {metrics.expression_depth}')
+    print(f'Total operations: {metrics.total_operations}')
+    print(f'Weighted proxy cost: {proxy_cost}')
+    print(f'Operation counts: {metrics.operation_counts}')
+    
+    # Save to file
+    with open('baseline_metrics.txt', 'w') as f:
+        f.write(f'multiplicative_depth: {metrics.multiplicative_depth}\n')
+        f.write(f'expression_depth: {metrics.expression_depth}\n')
+        f.write(f'total_operations: {metrics.total_operations}\n')
+        f.write(f'weighted_proxy_cost: {proxy_cost}\n')
+        f.write(f'operation_counts: {metrics.operation_counts}\n')
+    
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+  File "/scratch/kb5253/chehab/metrics.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0mpython3 << 'PYEOF'
+import sys
+import os
+os.chdir('/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, 'tools')
+
+from parser import parse_sexpr
+from metrics import compute_metrics, weighted_proxy_cost
+
+# Read the expression from the file
+with open('input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+# Parse and compute metrics
+try:
+    expr = parse_sexpr(expr_str)
+    metrics = compute_metrics(expr)
+    proxy_cost = weighted_proxy_cost(expr)
+    
+    print('=== BASELINE METRICS ===')
+    print(f'Multiplicative depth: {metrics.multiplicative_depth}')
+    print(f'Expression depth: {metrics.expression_depth}')
+    print(f'Total operations: {metrics.total_operations}')
+    print(f'Weighted proxy cost: {proxy_cost}')
+    print(f'Operation counts: {metrics.operation_counts}')
+    
+    # Save to file
+    with open('baseline_metrics.txt', 'w') as f:
+        f.write(f'multiplicative_depth: {metrics.multiplicative_depth}\n')
+        f.write(f'expression_depth: {metrics.expression_depth}\n')
+        f.write(f'total_operations: {metrics.total_operations}\n')
+        f.write(f'weighted_proxy_cost: {proxy_cost}\n')
+        f.write(f'operation_counts: {metrics.operation_counts}\n')
+    
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op, Var
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0mls -la tools/
+ls: cannot access 'tools/': No such file or directory
+[0m
+[0m$ [0mls -la tools/
+ls: cannot access 'tools/': No such file or directory
+[0m
+[0m$ [0mls -la /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/
+total 140
+drwxr-xr-x 4 kb5253 users  4096 Apr 15 00:22 .
+drwxr-xr-x 7 kb5253 users  4096 Apr 15 20:56 ..
+-rw-r--r-- 1 kb5253 users   911 Apr 15 00:22 chehab_ast.py
+-rw-r--r-- 1 kb5253 users  5661 Apr 15 00:22 contracts.py
+-rw-r--r-- 1 kb5253 users    73 Apr 15 00:22 __init__.py
+-rw-r--r-- 1 kb5253 users  6182 Apr 15 00:22 metrics.py
+-rw-r--r-- 1 kb5253 users  7345 Apr 15 00:22 normal_form.py
+-rw-r--r-- 1 kb5253 users  2393 Apr 15 00:22 parser.py
+-rw-r--r-- 1 kb5253 users  3603 Apr 15 00:22 proof_artifacts.py
+drwxr-xr-x 2 kb5253 users  4096 Apr 15 00:28 __pycache__
+-rw-r--r-- 1 kb5253 users  7821 Apr 15 00:22 replay_proof.py
+drwxr-xr-x 2 kb5253 users  4096 Apr 14 05:15 results
+-rw-r--r-- 1 kb5253 users  7742 Apr 15 00:22 semantics.py
+-rw-r--r-- 1 kb5253 users 15693 Apr 15 00:22 smt.py
+-rw-r--r-- 1 kb5253 users  4641 Apr 15 00:22 tracing.py
+-rw-r--r-- 1 kb5253 users 25967 Apr 15 00:22 veclang_runner.py
+-rw-r--r-- 1 kb5253 users 15388 Apr 15 00:22 verify.py
+[0m
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/test_baseline.py
+[0m
+[0m$ [0mpython3 << 'PYEOF'
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools')
+
+from parser import parse_sexpr
+from metrics import compute_metrics, weighted_proxy_cost
+from verify import verify_equivalence
+from contracts import strict_contract
+import time
+
+# The full expression from the benchmark prompt
+expr_str = """(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( + ( - in_1_4 ) in_0_5 ) ( + ( - in_1_4 ) in_0_5 ) ) ( * ( + ( - in_1_5 ) in_0_4 ) ( + ( - in_1_5 ) in_0_4 ) ) ) ( + ( * ( + ( - in_1_5 ) in_0_6 ) ( + ( - in_1_5 ) in_0_6 ) ) ( * ( + ( - in_1_6 ) in_0_5 ) ( + ( - in_1_6 ) in_0_5 ) ) ) ( + ( * ( + ( - in_1_6 ) in_0_7 ) ( + ( - in_1_6 ) in_0_7 ) ) ( * ( + ( - in_1_7 ) in_0_6 ) ( + ( - in_1_7 ) in_0_6 ) ) ) ( + ( * ( + ( - in_1_7 ) in_0_8 ) ( + ( - in_1_7 ) in_0_8 ) ) ( * ( + ( - in_1_8 ) in_0_7 ) ( + ( - in_1_8 ) in_0_7 ) ) ) ( + ( * ( + ( - in_1_8 ) in_0_9 ) ( + ( - in_1_8 ) in_0_9 ) ) ( * ( + ( - in_1_9 ) in_0_8 ) ( + ( - in_1_9 ) in_0_8 ) ) ) ( + ( * ( + ( - in_1_9 ) in_0_10 ) ( + ( - in_1_9 ) in_0_10 ) ) ( * ( + ( - in_1_10 ) in_0_9 ) ( + ( - in_1_10 ) in_0_9 ) ) ) ( + ( * ( + ( - in_1_10 ) in_0_11 ) ( + ( - in_1_10 ) in_0_11 ) ) ( * ( + ( - in_1_11 ) in_0_10 ) ( + ( - in_1_11 ) in_0_10 ) ) ) ( + ( * ( + ( - in_1_11 ) in_0_12 ) ( + ( - in_1_11 ) in_0_12 ) ) ( * ( + ( - in_1_12 ) in_0_11 ) ( + ( - in_1_12 ) in_0_11 ) ) ) ( + ( * ( + ( - in_1_12 ) in_0_13 ) ( + ( - in_1_12 ) in_0_13 ) ) ( * ( + ( - in_1_13 ) in_0_12 ) ( + ( - in_1_13 ) in_0_12 ) ) ) ( + ( * ( + ( - in_1_13 ) in_0_14 ) ( + ( - in_1_13 ) in_0_14 ) ) ( * ( + ( - in_1_14 ) in_0_13 ) ( + ( - in_1_14 ) in_0_13 ) ) ) ( + ( * ( + ( - in_1_14 ) in_0_15 ) ( + ( - in_1_14 ) in_0_15 ) ) ( * ( + ( - in_1_15 ) in_0_14 ) ( + ( - in_1_15 ) in_0_14 ) ) ) ( + ( * ( - in_1_15 ) ( - in_1_15 ) ) ( * in_0_15 in_0_15 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_3 ) ) ) ( + ( * ( + ( - in_2_4 ) in_1_5 ) ( + ( - in_2_4 ) in_1_5 ) ) ( * ( + ( - in_2_5 ) in_1_4 ) ( + ( - in_2_5 ) in_1_4 ) ) ) ( + ( * ( + ( - in_2_5 ) in_1_6 ) ( + ( - in_2_5 ) in_1_6 ) ) ( * ( + ( - in_2_6 ) in_1_5 ) ( + ( - in_2_6 ) in_1_5 ) ) ) ( + ( * ( + ( - in_2_6 ) in_1_7 ) ( + ( - in_2_6 ) in_1_7 ) ) ( * ( + ( - in_2_7 ) in_1_6 ) ( + ( - in_2_7 ) in_1_6 ) ) ) ( + ( * ( + ( - in_2_7 ) in_1_8 ) ( + ( - in_2_7 ) in_1_8 ) ) ( * ( + ( - in_2_8 ) in_1_7 ) ( + ( - in_2_8 ) in_1_7 ) ) ) ( + ( * ( + ( - in_2_8 ) in_1_9 ) ( + ( - in_2_8 ) in_1_9 ) ) ( * ( + ( - in_2_9 ) in_1_8 ) ( + ( - in_2_9 ) in_1_8 ) ) ) ( + ( * ( + ( - in_2_9 ) in_1_10 ) ( + ( - in_2_9 ) in_1_10 ) ) ( * ( + ( - in_2_10 ) in_1_9 ) ( + ( - in_2_10 ) in_1_9 ) ) ) ( + ( * ( + ( - in_2_10 ) in_1_11 ) ( + ( - in_2_10 ) in_1_11 ) ) ( * ( + ( - in_2_11 ) in_1_10 ) ( + ( - in_2_11 ) in_1_10 ) ) ) ( + ( * ( + ( - in_2_11 ) in_1_12 ) ( + ( - in_2_11 ) in_1_12 ) ) ( * ( + ( - in_2_12 ) in_1_11 ) ( + ( - in_2_12 ) in_1_11 ) ) ) ( + ( * ( + ( - in_2_12 ) in_1_13 ) ( + ( - in_2_12 ) in_1_13 ) ) ( * ( + ( - in_2_13 ) in_1_12 ) ( + ( - in_2_13 ) in_1_12 ) ) ) ( + ( * ( + ( - in_2_13 ) in_1_14 ) ( + ( - in_2_13 ) in_1_14 ) ) ( * ( + ( - in_2_14 ) in_1_13 ) ( + ( - in_2_14 ) in_1_13 ) ) ) ( + ( * ( + ( - in_2_14 ) in_1_15 ) ( + ( - in_2_14 ) in_1_15 ) ) ( * ( + ( - in_2_15 ) in_1_14 ) ( + ( - in_2_15 ) in_1_14 ) ) ) ( + ( * ( - in_2_15 ) ( - in_2_15 ) ) ( * in_1_15 in_1_15 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( + ( - in_3_4 ) in_2_5 ) ( + ( - in_3_4 ) in_2_5 ) ) ( * ( + ( - in_3_5 ) in_2_4 ) ( + ( - in_3_5 ) in_2_4 ) ) ) ( + ( * ( + ( - in_3_5 ) in_2_6 ) ( + ( - in_3_5 ) in_2_6 ) ) ( * ( + ( - in_3_6 ) in_2_5 ) ( + ( - in_3_6 ) in_2_5 ) ) ) ( + ( * ( + ( - in_3_6 ) in_2_7 ) ( + ( - in_3_6 ) in_2_7 ) ) ( * ( + ( - in_3_7 ) in_2_6 ) ( + ( - in_3_7 ) in_2_6 ) ) ) ( + ( * ( + ( - in_3_7 ) in_2_8 ) ( + ( - in_3_7 ) in_2_8 ) ) ( * ( + ( - in_3_8 ) in_2_7 ) ( + ( - in_3_8 ) in_2_7 ) ) ) ( + ( * ( + ( - in_3_8 ) in_2_9 ) ( + ( - in_3_8 ) in_2_9 ) ) ( * ( + ( - in_3_9 ) in_2_8 ) ( + ( - in_3_9 ) in_2_8 ) ) ) ( + ( * ( + ( - in_3_9 ) in_2_10 ) ( + ( - in_3_9 ) in_2_10 ) ) ( * ( + ( - in_3_10 ) in_2_9 ) ( + ( - in_3_10 ) in_2_9 ) ) ) ( + ( * ( + ( - in_3_10 ) in_2_11 ) ( + ( - in_3_10 ) in_2_11 ) ) ( * ( + ( - in_3_11 ) in_2_10 ) ( + ( - in_3_11 ) in_2_10 ) ) ) ( + ( * ( + ( - in_3_11 ) in_2_12 ) ( + ( - in_3_11 ) in_2_12 ) ) ( * ( + ( - in_3_12 ) in_2_11 ) ( + ( - in_3_12 ) in_2_11 ) ) ) ( + ( * ( + ( - in_3_12 ) in_2_13 ) ( + ( - in_3_12 ) in_2_13 ) ) ( * ( + ( - in_3_13 ) in_2_12 ) ( + ( - in_3_13 ) in_2_12 ) ) ) ( + ( * ( + ( - in_3_13 ) in_2_14 ) ( + ( - in_3_13 ) in_2_14 ) ) ( * ( + ( - in_3_14 ) in_2_13 ) ( + ( - in_3_14 ) in_2_13 ) ) ) ( + ( * ( + ( - in_3_14 ) in_2_15 ) ( + ( - in_3_14 ) in_2_15 ) ) ( * ( + ( - in_3_15 ) in_2_14 ) ( + ( - in_3_15 ) in_2_14 ) ) ) ( + ( * ( - in_3_15 ) ( - in_3_15 ) ) ( * in_2_15 in_2_15 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( + ( - in_4_4 ) in_3_5 ) ( + ( - in_4_4 ) in_3_5 ) ) ( * ( + ( - in_4_5 ) in_3_4 ) ( + ( - in_4_5 ) in_3_4 ) ) ) ( + ( * ( + ( - in_4_5 ) in_3_6 ) ( + ( - in_4_5 ) in_3_6 ) ) ( * ( + ( - in_4_6 ) in_3_5 ) ( + ( - in_4_6 ) in_3_5 ) ) ) ( + ( * ( + ( - in_4_6 ) in_3_7 ) ( + ( - in_4_6 ) in_3_7 ) ) ( * ( + ( - in_4_7 ) in_3_6 ) ( + ( - in_4_7 ) in_3_6 ) ) ) ( + ( * ( + ( - in_4_7 ) in_3_8 ) ( + ( - in_4_7 ) in_3_8 ) ) ( * ( + ( - in_4_8 ) in_3_7 ) ( + ( - in_4_8 ) in_3_7 ) ) ) ( + ( * ( + ( - in_4_8 ) in_3_9 ) ( + ( - in_4_8 ) in_3_9 ) ) ( * ( + ( - in_4_9 ) in_3_8 ) ( + ( - in_4_9 ) in_3_8 ) ) ) ( + ( * ( + ( - in_4_9 ) in_3_10 ) ( + ( - in_4_9 ) in_3_10 ) ) ( * ( + ( - in_4_10 ) in_3_9 ) ( + ( - in_4_10 ) in_3_9 ) ) ) ( + ( * ( + ( - in_4_10 ) in_3_11 ) ( + ( - in_4_10 ) in_3_11 ) ) ( * ( + ( - in_4_11 ) in_3_10 ) ( + ( - in_4_11 ) in_3_10 ) ) ) ( + ( * ( + ( - in_4_11 ) in_3_12 ) ( + ( - in_4_11 ) in_3_12 ) ) ( * ( + ( - in_4_12 ) in_3_11 ) ( + ( - in_4_12 ) in_3_11 ) ) ) ( + ( * ( + ( - in_4_12 ) in_3_13 ) ( + ( - in_4_12 ) in_3_13 ) ) ( * ( + ( - in_4_13 ) in_3_12 ) ( + ( - in_4_13 ) in_3_12 ) ) ) ( + ( * ( + ( - in_4_13 ) in_3_14 ) ( + ( - in_4_13 ) in_3_14 ) ) ( * ( + ( - in_4_14 ) in_3_13 ) ( + ( - in_4_14 ) in_3_13 ) ) ) ( + ( * ( + ( - in_4_14 ) in_3_15 ) ( + ( - in_4_14 ) in_3_15 ) ) ( * ( + ( - in_4_15 ) in_3_14 ) ( + ( - in_4_15 ) in_3_14 ) ) ) ( + ( * ( - in_4_15 ) ( - in_4_15 ) ) ( * in_3_15 in_3_15 ) ) ( + ( * ( + ( - in_5_0 ) in_4_1 ) ( + ( - in_5_0 ) in_4_1 ) ) ( * ( + ( - in_5_1 ) in_4_0 ) ( + ( - in_5_1 ) in_4_0 ) ) ) ( + ( * ( + ( - in_5_1 ) in_4_2 ) ( + ( - in_5_1 ) in_4_2 ) ) ( * ( + ( - in_5_2 ) in_4_1 ) ( + ( - in_5_2 ) in_4_1 ) ) ) ( + ( * ( + ( - in_5_2 ) in_4_3 ) ( + ( - in_5_2 ) in_4_3 ) ) ( * ( + ( - in_5_3 ) in_4_2 ) ( + ( - in_5_3 ) in_4_2 ) ) ) ( + ( * ( + ( - in_5_3 ) in_4_4 ) ( + ( - in_5_3 ) in_4_4 ) ) ( * ( + ( - in_5_4 ) in_4_3 ) ( + ( - in_5_4 ) in_4_3 ) ) ) ( + ( * ( + ( - in_5_4 ) in_4_5 ) ( + ( - in_5_4 ) in_4_5 ) ) ( * ( + ( - in_5_5 ) in_4_4 ) ( + ( - in_5_5 ) in_4_4 ) ) ) ( + ( * ( + ( - in_5_5 ) in_4_6 ) ( + ( - in_5_5 ) in_4_6 ) ) ( * ( + ( - in_5_6 ) in_4_5 ) ( + ( - in_5_6 ) in_4_5 ) ) ) ( + ( * ( + ( - in_5_6 ) in_4_7 ) ( + ( - in_5_6 ) in_4_7 ) ) ( * ( + ( - in_5_7 ) in_4_6 ) ( + ( - in_5_7 ) in_4_6 ) ) ) ( + ( * ( + ( - in_5_7 ) in_4_8 ) ( + ( - in_5_7 ) in_4_8 ) ) ( * ( + ( - in_5_8 ) in_4_7 ) ( + ( - in_5_8 ) in_4_7 ) ) ) ( + ( * ( + ( - in_5_8 ) in_4_9 ) ( + ( - in_5_8 ) in_4_9 ) ) ( * ( + ( - in_5_9 ) in_4_8 ) ( + ( - in_5_9 ) in_4_8 ) ) ) ( + ( * ( + ( - in_5_9 ) in_4_10 ) ( + ( - in_5_9 ) in_4_10 ) ) ( * ( + ( - in_5_10 ) in_4_9 ) ( + ( - in_5_10 ) in_4_9 ) ) ) ( + ( * ( + ( - in_5_10 ) in_4_11 ) ( + ( - in_5_10 ) in_4_11 ) ) ( * ( + ( - in_5_11 ) in_4_10 ) ( + ( - in_5_11 ) in_4_10 ) ) ) ( + ( * ( + ( - in_5_11 ) in_4_12 ) ( + ( - in_5_11 ) in_4_12 ) ) ( * ( + ( - in_5_12 ) in_4_11 ) ( + ( - in_5_12 ) in_4_11 ) ) ) ( + ( * ( + ( - in_5_12 ) in_4_13 ) ( + ( - in_5_12 ) in_4_13 ) ) ( * ( + ( - in_5_13 ) in_4_12 ) ( + ( - in_5_13 ) in_4_12 ) ) ) ( + ( * ( + ( - in_5_13 ) in_4_14 ) ( + ( - in_5_13 ) in_4_14 ) ) ( * ( + ( - in_5_14 ) in_4_13 ) ( + ( - in_5_14 ) in_4_13 ) ) ) ( + ( * ( + ( - in_5_14 ) in_4_15 ) ( + ( - in_5_14 ) in_4_15 ) ) ( * ( + ( - in_5_15 ) in_4_14 ) ( + ( - in_5_15 ) in_4_14 ) ) ) ( + ( * ( - in_5_15 ) ( - in_5_15 ) ) ( * in_4_15 in_4_15 ) ) ( + ( * ( + ( - in_6_0 ) in_5_1 ) ( + ( - in_6_0 ) in_5_1 ) ) ( * ( + ( - in_6_1 ) in_5_0 ) ( + ( - in_6_1 ) in_5_0 ) ) ) ( + ( * ( + ( - in_6_1 ) in_5_2 ) ( + ( - in_6_1 ) in_5_2 ) ) ( * ( + ( - in_6_2 ) in_5_1 ) ( + ( - in_6_2 ) in_5_1 ) ) ) ( + ( * ( + ( - in_6_2 ) in_5_3 ) ( + ( - in_6_2 ) in_5_3 ) ) ( * ( + ( - in_6_3 ) in_5_2 ) ( + ( - in_6_3 ) in_5_2 ) ) ) ( + ( * ( + ( - in_6_3 ) in_5_4 ) ( + ( - in_6_3 ) in_5_4 ) ) ( * ( + ( - in_6_4 ) in_5_3 ) ( + ( - in_6_4 ) in_5_3 ) ) ) ( + ( * ( + ( - in_6_4 ) in_5_5 ) ( + ( - in_6_4 ) in_5_5 ) ) ( * ( + ( - in_6_5 ) in_5_4 ) ( + ( - in_6_5 ) in_5_4 ) ) ) ( + ( * ( + ( - in_6_5 ) in_5_6 ) ( + ( - in_6_5 ) in_5_6 ) ) ( * ( + ( - in_6_6 ) in_5_5 ) ( + ( - in_6_6 ) in_5_5 ) ) ) ( + ( * ( + ( - in_6_6 ) in_5_7 ) ( + ( - in_6_6 ) in_5_7 ) ) ( * ( + ( - in_6_7 ) in_5_6 ) ( + ( - in_6_7 ) in_5_6 ) ) ) ( + ( * ( + ( - in_6_7 ) in_5_8 ) ( + ( - in_6_7 ) in_5_8 ) ) ( * ( + ( - in_6_8 ) in_5_7 ) ( + ( - in_6_8 ) in_5_7 ) ) ) ( + ( * ( + ( - in_6_8 ) in_5_9 ) ( + ( - in_6_8 ) in_5_9 ) ) ( * ( + ( - in_6_9 ) in_5_8 ) ( + ( - in_6_9 ) in_5_8 ) ) ) ( + ( * ( + ( - in_6_9 ) in_5_10 ) ( + ( - in_6_9 ) in_5_10 ) ) ( * ( + ( - in_6_10 ) in_5_9 ) ( + ( - in_6_10 ) in_5_9 ) ) ) ( + ( * ( + ( - in_6_10 ) in_5_11 ) ( + ( - in_6_10 ) in_5_11 ) ) ( * ( + ( - in_6_11 ) in_5_10 ) ( + ( - in_6_11 ) in_5_10 ) ) ) ( + ( * ( + ( - in_6_11 ) in_5_12 ) ( + ( - in_6_11 ) in_5_12 ) ) ( * ( + ( - in_6_12 ) in_5_11 ) ( + ( - in_6_12 ) in_5_11 ) ) ) ( + ( * ( + ( - in_6_12 ) in_5_13 ) ( + ( - in_6_12 ) in_5_13 ) ) ( * ( + ( - in_6_13 ) in_5_12 ) ( + ( - in_6_13 ) in_5_12 ) ) ) ( + ( * ( + ( - in_6_13 ) in_5_14 ) ( + ( - in_6_13 ) in_5_14 ) ) ( * ( + ( - in_6_14 ) in_5_13 ) ( + ( - in_6_14 ) in_5_13 ) ) ) ( + ( * ( + ( - in_6_14 ) in_5_15 ) ( + ( - in_6_14 ) in_5_15 ) ) ( * ( + ( - in_6_15 ) in_5_14 ) ( + ( - in_6_15 ) in_5_14 ) ) ) ( + ( * ( - in_6_15 ) ( - in_6_15 ) ) ( * in_5_15 in_5_15 ) ) ( + ( * ( + ( - in_7_0 ) in_6_1 ) ( + ( - in_7_0 ) in_6_1 ) ) ( * ( + ( - in_7_1 ) in_6_0 ) ( + ( - in_7_1 ) in_6_0 ) ) ) ( + ( * ( + ( - in_7_1 ) in_6_2 ) ( + ( - in_7_1 ) in_6_2 ) ) ( * ( + ( - in_7_2 ) in_6_1 ) ( + ( - in_7_2 ) in_6_1 ) ) ) ( + ( * ( + ( - in_7_2 ) in_6_3 ) ( + ( - in_7_2 ) in_6_3 ) ) ( * ( + ( - in_7_3 ) in_6_2 ) ( + ( - in_7_3 ) in_6_2 ) ) ) ( + ( * ( + ( - in_7_3 ) in_6_4 ) ( + ( - in_7_3 ) in_6_4 ) ) ( * ( + ( - in_7_4 ) in_6_3 ) ( + ( - in_7_4 ) in_6_3 ) ) ) ( + ( * ( + ( - in_7_4 ) in_6_5 ) ( + ( - in_7_4 ) in_6_5 ) ) ( * ( + ( - in_7_5 ) in_6_4 ) ( + ( - in_7_5 ) in_6_4 ) ) ) ( + ( * ( + ( - in_7_5 ) in_6_6 ) ( + ( - in_7_5 ) in_6_6 ) ) ( * ( + ( - in_7_6 ) in_6_5 ) ( + ( - in_7_6 ) in_6_5 ) ) ) ( + ( * ( + ( - in_7_6 ) in_6_7 ) ( + ( - in_7_6 ) in_6_7 ) ) ( * ( + ( - in_7_7 ) in_6_6 ) ( + ( - in_7_7 ) in_6_6 ) ) ) ( + ( * ( + ( - in_7_7 ) in_6_8 ) ( + ( - in_7_7 ) in_6_8 ) ) ( * ( + ( - in_7_8 ) in_6_7 ) ( + ( - in_7_8 ) in_6_7 ) ) ) ( + ( * ( + ( - in_7_8 ) in_6_9 ) ( + ( - in_7_8 ) in_6_9 ) ) ( * ( + ( - in_7_9 ) in_6_8 ) ( + ( - in_7_9 ) in_6_8 ) ) ) ( + ( * ( + ( - in_7_9 ) in_6_10 ) ( + ( - in_7_9 ) in_6_10 ) ) ( * ( + ( - in_7_10 ) in_6_9 ) ( + ( - in_7_10 ) in_6_9 ) ) ) ( + ( * ( + ( - in_7_10 ) in_6_11 ) ( + ( - in_7_10 ) in_6_11 ) ) ( * ( + ( - in_7_11 ) in_6_10 ) ( + ( - in_7_11 ) in_6_10 ) ) ) ( + ( * ( + ( - in_7_11 ) in_6_12 ) ( + ( - in_7_11 ) in_6_12 ) ) ( * ( + ( - in_7_12 ) in_6_11 ) ( + ( - in_7_12 ) in_6_11 ) ) ) ( + ( * ( + ( - in_7_12 ) in_6_13 ) ( + ( - in_7_12 ) in_6_13 ) ) ( * ( + ( - in_7_13 ) in_6_12 ) ( + ( - in_7_13 ) in_6_12 ) ) ) ( + ( * ( + ( - in_7_13 ) in_6_14 ) ( + ( - in_7_13 ) in_6_14 ) ) ( * ( + ( - in_7_14 ) in_6_13 ) ( + ( - in_7_14 ) in_6_13 ) ) ) ( + ( * ( + ( - in_7_14 ) in_6_15 ) ( + ( - in_7_14 ) in_6_15 ) ) ( * ( + ( - in_7_15 ) in_6_14 ) ( + ( - in_7_15 ) in_6_14 ) ) ) ( + ( * ( - in_7_15 ) ( - in_7_15 ) ) ( * in_6_15 in_6_15 ) ) ( + ( * ( + ( - in_8_0 ) in_7_1 ) ( + ( - in_8_0 ) in_7_1 ) ) ( * ( + ( - in_8_1 ) in_7_0 ) ( + ( - in_8_1 ) in_7_0 ) ) ) ( + ( * ( + ( - in_8_1 ) in_7_2 ) ( + ( - in_8_1 ) in_7_2 ) ) ( * ( + ( - in_8_2 ) in_7_1 ) ( + ( - in_8_2 ) in_7_1 ) ) ) ( + ( * ( + ( - in_8_2 ) in_7_3 ) ( + ( - in_8_2 ) in_7_3 ) ) ( * ( + ( - in_8_3 ) in_7_2 ) ( + ( - in_8_3 ) in_7_2 ) ) ) ( + ( * ( + ( - in_8_3 ) in_7_4 ) ( + ( - in_8_3 ) in_7_4 ) ) ( * ( + ( - in_8_4 ) in_7_3 ) ( + ( - in_8_4 ) in_7_3 ) ) ) ( + ( * ( + ( - in_8_4 ) in_7_5 ) ( + ( - in_8_4 ) in_7_5 ) ) ( * ( + ( - in_8_5 ) in_7_4 ) ( + ( - in_8_5 ) in_7_4 ) ) ) ( + ( * ( + ( - in_8_5 ) in_7_6 ) ( + ( - in_8_5 ) in_7_6 ) ) ( * ( + ( - in_8_6 ) in_7_5 ) ( + ( - in_8_6 ) in_7_5 ) ) ) ( + ( * ( + ( - in_8_6 ) in_7_7 ) ( + ( - in_8_6 ) in_7_7 ) ) ( * ( + ( - in_8_7 ) in_7_6 ) ( + ( - in_8_7 ) in_7_6 ) ) ) ( + ( * ( + ( - in_8_7 ) in_7_8 ) ( + ( - in_8_7 ) in_7_8 ) ) ( * ( + ( - in_8_8 ) in_7_7 ) ( + ( - in_8_8 ) in_7_7 ) ) ) ( + ( * ( + ( - in_8_8 ) in_7_9 ) ( + ( - in_8_8 ) in_7_9 ) ) ( * ( + ( - in_8_9 ) in_7_8 ) ( + ( - in_8_9 ) in_7_8 ) ) ) ( + ( * ( + ( - in_8_9 ) in_7_10 ) ( + ( - in_8_9 ) in_7_10 ) ) ( * ( + ( - in_8_10 ) in_7_9 ) ( + ( - in_8_10 ) in_7_9 ) ) ) ( + ( * ( + ( - in_8_10 ) in_7_11 ) ( + ( - in_8_10 ) in_7_11 ) ) ( * ( + ( - in_8_11 ) in_7_10 ) ( + ( - in_8_11 ) in_7_10 ) ) ) ( + ( * ( + ( - in_8_11 ) in_7_12 ) ( + ( - in_8_11 ) in_7_12 ) ) ( * ( + ( - in_8_12 ) in_7_11 ) ( + ( - in_8_12 ) in_7_11 ) ) ) ( + ( * ( + ( - in_8_12 ) in_7_13 ) ( + ( - in_8_12 ) in_7_13 ) ) ( * ( + ( - in_8_13 ) in_7_12 ) ( + ( - in_8_13 ) in_7_12 ) ) ) ( + ( * ( + ( - in_8_13 ) in_7_14 ) ( + ( - in_8_13 ) in_7_14 ) ) ( * ( + ( - in_8_14 ) in_7_13 ) ( + ( - in_8_14 ) in_7_13 ) ) ) ( + ( * ( + ( - in_8_14 ) in_7_15 ) ( + ( - in_8_14 ) in_7_15 ) ) ( * ( + ( - in_8_15 ) in_7_14 ) ( + ( - in_8_15 ) in_7_14 ) ) ) ( + ( * ( - in_8_15 ) ( - in_8_15 ) ) ( * in_7_15 in_7_15 ) ) ( + ( * ( + ( - in_9_0 ) in_8_1 ) ( + ( - in_9_0 ) in_8_1 ) ) ( * ( + ( - in_9_1 ) in_8_0 ) ( + ( - in_9_1 ) in_8_0 ) ) ) ( + ( * ( + ( - in_9_1 ) in_8_2 ) ( + ( - in_9_1 ) in_8_2 ) ) ( * ( + ( - in_9_2 ) in_8_1 ) ( + ( - in_9_2 ) in_8_1 ) ) ) ( + ( * ( + ( - in_9_2 ) in_8_3 ) ( + ( - in_9_2 ) in_8_3 ) ) ( * ( + ( - in_9_3 ) in_8_2 ) ( + ( - in_9_3 ) in_8_2 ) ) ) ( + ( * ( + ( - in_9_3 ) in_8_4 ) ( + ( - in_9_3 ) in_8_4 ) ) ( * ( + ( - in_9_4 ) in_8_3 ) ( + ( - in_9_4 ) in_8_3 ) ) ) ( + ( * ( + ( - in_9_4 ) in_8_5 ) ( + ( - in_9_4 ) in_8_5 ) ) ( * ( + ( - in_9_5 ) in_8_4 ) ( + ( - in_9_5 ) in_8_4 ) ) ) ( + ( * ( + ( - in_9_5 ) in_8_6 ) ( + ( - in_9_5 ) in_8_6 ) ) ( * ( + ( - in_9_6 ) in_8_5 ) ( + ( - in_9_6 ) in_8_5 ) ) ) ( + ( * ( + ( - in_9_6 ) in_8_7 ) ( + ( - in_9_6 ) in_8_7 ) ) ( * ( + ( - in_9_7 ) in_8_6 ) ( + ( - in_9_7 ) in_8_6 ) ) ) ( + ( * ( + ( - in_9_7 ) in_8_8 ) ( + ( - in_9_7 ) in_8_8 ) ) ( * ( + ( - in_9_8 ) in_8_7 ) ( + ( - in_9_8 ) in_8_7 ) ) ) ( + ( * ( + ( - in_9_8 ) in_8_9 ) ( + ( - in_9_8 ) in_8_9 ) ) ( * ( + ( - in_9_9 ) in_8_8 ) ( + ( - in_9_9 ) in_8_8 ) ) ) ( + ( * ( + ( - in_9_9 ) in_8_10 ) ( + ( - in_9_9 ) in_8_10 ) ) ( * ( + ( - in_9_10 ) in_8_9 ) ( + ( - in_9_10 ) in_8_9 ) ) ) ( + ( * ( + ( - in_9_10 ) in_8_11 ) ( + ( - in_9_10 ) in_8_11 ) ) ( * ( + ( - in_9_11 ) in_8_10 ) ( + ( - in_9_11 ) in_8_10 ) ) ) ( + ( * ( + ( - in_9_11 ) in_8_12 ) ( + ( - in_9_11 ) in_8_12 ) ) ( * ( + ( - in_9_12 ) in_8_11 ) ( + ( - in_9_12 ) in_8_11 ) ) ) ( + ( * ( + ( - in_9_12 ) in_8_13 ) ( + ( - in_9_12 ) in_8_13 ) ) ( * ( + ( - in_9_13 ) in_8_12 ) ( + ( - in_9_13 ) in_8_12 ) ) ) ( + ( * ( + ( - in_9_13 ) in_8_14 ) ( + ( - in_9_13 ) in_8_14 ) ) ( * ( + ( - in_9_14 ) in_8_13 ) ( + ( - in_9_14 ) in_8_13 ) ) ) ( + ( * ( + ( - in_9_14 ) in_8_15 ) ( + ( - in_9_14 ) in_8_15 ) ) ( * ( + ( - in_9_15 ) in_8_14 ) ( + ( - in_9_15 ) in_8_14 ) ) ) ( + ( * ( - in_9_15 ) ( - in_9_15 ) ) ( * in_8_15 in_8_15 ) ) ( + ( * ( + ( - in_10_0 ) in_9_1 ) ( + ( - in_10_0 ) in_9_1 ) ) ( * ( + ( - in_10_1 ) in_9_0 ) ( + ( - in_10_1 ) in_9_0 ) ) ) ( + ( * ( + ( - in_10_1 ) in_9_2 ) ( + ( - in_10_1 ) in_9_2 ) ) ( * ( + ( - in_10_2 ) in_9_1 ) ( + ( - in_10_2 ) in_9_1 ) ) ) ( + ( * ( + ( - in_10_2 ) in_9_3 ) ( + ( - in_10_2 ) in_9_3 ) ) ( * ( + ( - in_10_3 ) in_9_2 ) ( + ( - in_10_3 ) in_9_2 ) ) ) ( + ( * ( + ( - in_10_3 ) in_9_4 ) ( + ( - in_10_3 ) in_9_4 ) ) ( * ( + ( - in_10_4 ) in_9_3 ) ( + ( - in_10_4 ) in_9_3 ) ) ) ( + ( * ( + ( - in_10_4 ) in_9_5 ) ( + ( - in_10_4 ) in_9_5 ) ) ( * ( + ( - in_10_5 ) in_9_4 ) ( + ( - in_10_5 ) in_9_4 ) ) ) ( + ( * ( + ( - in_10_5 ) in_9_6 ) ( + ( - in_10_5 ) in_9_6 ) ) ( * ( + ( - in_10_6 ) in_9_5 ) ( + ( - in_10_6 ) in_9_5 ) ) ) ( + ( * ( + ( - in_10_6 ) in_9_7 ) ( + ( - in_10_6 ) in_9_7 ) ) ( * ( + ( - in_10_7 ) in_9_6 ) ( + ( - in_10_7 ) in_9_6 ) ) ) ( + ( * ( + ( - in_10_7 ) in_9_8 ) ( + ( - in_10_7 ) in_9_8 ) ) ( * ( + ( - in_10_8 ) in_9_7 ) ( + ( - in_10_8 ) in_9_7 ) ) ) ( + ( * ( + ( - in_10_8 ) in_9_9 ) ( + ( - in_10_8 ) in_9_9 ) ) ( * ( + ( - in_10_9 ) in_9_8 ) ( + ( - in_10_9 ) in_9_8 ) ) ) ( + ( * ( + ( - in_10_9 ) in_9_10 ) ( + ( - in_10_9 ) in_9_10 ) ) ( * ( + ( - in_10_10 ) in_9_9 ) ( + ( - in_10_10 ) in_9_9 ) ) ) ( + ( * ( + ( - in_10_10 ) in_9_11 ) ( + ( - in_10_10 ) in_9_11 ) ) ( * ( + ( - in_10_11 ) in_9_10 ) ( + ( - in_10_11 ) in_9_10 ) ) ) ( + ( * ( + ( - in_10_11 ) in_9_12 ) ( + ( - in_10_11 ) in_9_12 ) ) ( * ( + ( - in_10_12 ) in_9_11 ) ( + ( - in_10_12 ) in_9_11 ) ) ) ( + ( * ( + ( - in_10_12 ) in_9_13 ) ( + ( - in_10_12 ) in_9_13 ) ) ( * ( + ( - in_10_13 ) in_9_12 ) ( + ( - in_10_13 ) in_9_12 ) ) ) ( + ( * ( + ( - in_10_13 ) in_9_14 ) ( + ( - in_10_13 ) in_9_14 ) ) ( * ( + ( - in_10_14 ) in_9_13 ) ( + ( - in_10_14 ) in_9_13 ) ) ) ( + ( * ( + ( - in_10_14 ) in_9_15 ) ( + ( - in_10_14 ) in_9_15 ) ) ( * ( + ( - in_10_15 ) in_9_14 ) ( + ( - in_10_15 ) in_9_14 ) ) ) ( + ( * ( - in_10_15 ) ( - in_10_15 ) ) ( * in_9_15 in_9_15 ) ) ( + ( * ( + ( - in_11_0 ) in_10_1 ) ( + ( - in_11_0 ) in_10_1 ) ) ( * ( + ( - in_11_1 ) in_10_0 ) ( + ( - in_11_1 ) in_10_0 ) ) ) ( + ( * ( + ( - in_11_1 ) in_10_2 ) ( + ( - in_11_1 ) in_10_2 ) ) ( * ( + ( - in_11_2 ) in_10_1 ) ( + ( - in_11_2 ) in_10_1 ) ) ) ( + ( * ( + ( - in_11_2 ) in_10_3 ) ( + ( - in_11_2 ) in_10_3 ) ) ( * ( + ( - in_11_3 ) in_10_2 ) ( + ( - in_11_3 ) in_10_2 ) ) ) ( + ( * ( + ( - in_11_3 ) in_10_4 ) ( + ( - in_11_3 ) in_10_4 ) ) ( * ( + ( - in_11_4 ) in_10_3 ) ( + ( - in_11_4 ) in_10_3 ) ) ) ( + ( * ( + ( - in_11_4 ) in_10_5 ) ( + ( - in_11_4 ) in_10_5 ) ) ( * ( + ( - in_11_5 ) in_10_4 ) ( + ( - in_11_5 ) in_10_4 ) ) ) ( + ( * ( + ( - in_11_5 ) in_10_6 ) ( + ( - in_11_5 ) in_10_6 ) ) ( * ( + ( - in_11_6 ) in_10_5 ) ( + ( - in_11_6 ) in_10_5 ) ) ) ( + ( * ( + ( - in_11_6 ) in_10_7 ) ( + ( - in_11_6 ) in_10_7 ) ) ( * ( + ( - in_11_7 ) in_10_6 ) ( + ( - in_11_7 ) in_10_6 ) ) ) ( + ( * ( + ( - in_11_7 ) in_10_8 ) ( + ( - in_11_7 ) in_10_8 ) ) ( * ( + ( - in_11_8 ) in_10_7 ) ( + ( - in_11_8 ) in_10_7 ) ) ) ( + ( * ( + ( - in_11_8 ) in_10_9 ) ( + ( - in_11_8 ) in_10_9 ) ) ( * ( + ( - in_11_9 ) in_10_8 ) ( + ( - in_11_9 ) in_10_8 ) ) ) ( + ( * ( + ( - in_11_9 ) in_10_10 ) ( + ( - in_11_9 ) in_10_10 ) ) ( * ( + ( - in_11_10 ) in_10_9 ) ( + ( - in_11_10 ) in_10_9 ) ) ) ( + ( * ( + ( - in_11_10 ) in_10_11 ) ( + ( - in_11_10 ) in_10_11 ) ) ( * ( + ( - in_11_11 ) in_10_10 ) ( + ( - in_11_11 ) in_10_10 ) ) ) ( + ( * ( + ( - in_11_11 ) in_10_12 ) ( + ( - in_11_11 ) in_10_12 ) ) ( * ( + ( - in_11_12 ) in_10_11 ) ( + ( - in_11_12 ) in_10_11 ) ) ) ( + ( * ( + ( - in_11_12 ) in_10_13 ) ( + ( - in_11_12 ) in_10_13 ) ) ( * ( + ( - in_11_13 ) in_10_12 ) ( + ( - in_11_13 ) in_10_12 ) ) ) ( + ( * ( + ( - in_11_13 ) in_10_14 ) ( + ( - in_11_13 ) in_10_14 ) ) ( * ( + ( - in_11_14 ) in_10_13 ) ( + ( - in_11_14 ) in_10_13 ) ) ) ( + ( * ( + ( - in_11_14 ) in_10_15 ) ( + ( - in_11_14 ) in_10_15 ) ) ( * ( + ( - in_11_15 ) in_10_14 ) ( + ( - in_11_15 ) in_10_14 ) ) ) ( + ( * ( - in_11_15 ) ( - in_11_15 ) ) ( * in_10_15 in_10_15 ) ) ( + ( * ( + ( - in_12_0 ) in_11_1 ) ( + ( - in_12_0 ) in_11_1 ) ) ( * ( + ( - in_12_1 ) in_11_0 ) ( + ( - in_12_1 ) in_11_0 ) ) ) ( + ( * ( + ( - in_12_1 ) in_11_2 ) ( + ( - in_12_1 ) in_11_2 ) ) ( * ( + ( - in_12_2 ) in_11_1 ) ( + ( - in_12_2 ) in_11_1 ) ) ) ( + ( * ( + ( - in_12_2 ) in_11_3 ) ( + ( - in_12_2 ) in_11_3 ) ) ( * ( + ( - in_12_3 ) in_11_2 ) ( + ( - in_12_3 ) in_11_2 ) ) ) ( + ( * ( + ( - in_12_3 ) in_11_4 ) ( + ( - in_12_3 ) in_11_4 ) ) ( * ( + ( - in_12_4 ) in_11_3 ) ( + ( - in_12_4 ) in_11_3 ) ) ) ( + ( * ( + ( - in_12_4 ) in_11_5 ) ( + ( - in_12_4 ) in_11_5 ) ) ( * ( + ( - in_12_5 ) in_11_4 ) ( + ( - in_12_5 ) in_11_4 ) ) ) ( + ( * ( + ( - in_12_5 ) in_11_6 ) ( + ( - in_12_5 ) in_11_6 ) ) ( * ( + ( - in_12_6 ) in_11_5 ) ( + ( - in_12_6 ) in_11_5 ) ) ) ( + ( * ( + ( - in_12_6 ) in_11_7 ) ( + ( - in_12_6 ) in_11_7 ) ) ( * ( + ( - in_12_7 ) in_11_6 ) ( + ( - in_12_7 ) in_11_6 ) ) ) ( + ( * ( + ( - in_12_7 ) in_11_8 ) ( + ( - in_12_7 ) in_11_8 ) ) ( * ( + ( - in_12_8 ) in_11_7 ) ( + ( - in_12_8 ) in_11_7 ) ) ) ( + ( * ( + ( - in_12_8 ) in_11_9 ) ( + ( - in_12_8 ) in_11_9 ) ) ( * ( + ( - in_12_9 ) in_11_8 ) ( + ( - in_12_9 ) in_11_8 ) ) ) ( + ( * ( + ( - in_12_9 ) in_11_10 ) ( + ( - in_12_9 ) in_11_10 ) ) ( * ( + ( - in_12_10 ) in_11_9 ) ( + ( - in_12_10 ) in_11_9 ) ) ) ( + ( * ( + ( - in_12_10 ) in_11_11 ) ( + ( - in_12_10 ) in_11_11 ) ) ( * ( + ( - in_12_11 ) in_11_10 ) ( + ( - in_12_11 ) in_11_10 ) ) ) ( + ( * ( + ( - in_12_11 ) in_11_12 ) ( + ( - in_12_11 ) in_11_12 ) ) ( * ( + ( - in_12_12 ) in_11_11 ) ( + ( - in_12_12 ) in_11_11 ) ) ) ( + ( * ( + ( - in_12_12 ) in_11_13 ) ( + ( - in_12_12 ) in_11_13 ) ) ( * ( + ( - in_12_13 ) in_11_12 ) ( + ( - in_12_13 ) in_11_12 ) ) ) ( + ( * ( + ( - in_12_13 ) in_11_14 ) ( + ( - in_12_13 ) in_11_14 ) ) ( * ( + ( - in_12_14 ) in_11_13 ) ( + ( - in_12_14 ) in_11_13 ) ) ) ( + ( * ( + ( - in_12_14 ) in_11_15 ) ( + ( - in_12_14 ) in_11_15 ) ) ( * ( + ( - in_12_15 ) in_11_14 ) ( + ( - in_12_15 ) in_11_14 ) ) ) ( + ( * ( - in_12_15 ) ( - in_12_15 ) ) ( * in_11_15 in_11_15 ) ) ( + ( * ( + ( - in_13_0 ) in_12_1 ) ( + ( - in_13_0 ) in_12_1 ) ) ( * ( + ( - in_13_1 ) in_12_0 ) ( + ( - in_13_1 ) in_12_0 ) ) ) ( + ( * ( + ( - in_13_1 ) in_12_2 ) ( + ( - in_13_1 ) in_12_2 ) ) ( * ( + ( - in_13_2 ) in_12_1 ) ( + ( - in_13_2 ) in_12_1 ) ) ) ( + ( * ( + ( - in_13_2 ) in_12_3 ) ( + ( - in_13_2 ) in_12_3 ) ) ( * ( + ( - in_13_3 ) in_12_2 ) ( + ( - in_13_3 ) in_12_2 ) ) ) ( + ( * ( + ( - in_13_3 ) in_12_4 ) ( + ( - in_13_3 ) in_12_4 ) ) ( * ( + ( - in_13_4 ) in_12_3 ) ( + ( - in_13_4 ) in_12_3 ) ) ) ( + ( * ( + ( - in_13_4 ) in_12_5 ) ( + ( - in_13_4 ) in_12_5 ) ) ( * ( + ( - in_13_5 ) in_12_4 ) ( + ( - in_13_5 ) in_12_4 ) ) ) ( + ( * ( + ( - in_13_5 ) in_12_6 ) ( + ( - in_13_5 ) in_12_6 ) ) ( * ( + ( - in_13_6 ) in_12_5 ) ( + ( - in_13_6 ) in_12_5 ) ) ) ( + ( * ( + ( - in_13_6 ) in_12_7 ) ( + ( - in_13_6 ) in_12_7 ) ) ( * ( + ( - in_13_7 ) in_12_6 ) ( + ( - in_13_7 ) in_12_6 ) ) ) ( + ( * ( + ( - in_13_7 ) in_12_8 ) ( + ( - in_13_7 ) in_12_8 ) ) ( * ( + ( - in_13_8 ) in_12_7 ) ( + ( - in_13_8 ) in_12_7 ) ) ) ( + ( * ( + ( - in_13_8 ) in_12_9 ) ( + ( - in_13_8 ) in_12_9 ) ) ( * ( + ( - in_13_9 ) in_12_8 ) ( + ( - in_13_9 ) in_12_8 ) ) ) ( + ( * ( + ( - in_13_9 ) in_12_10 ) ( + ( - in_13_9 ) in_12_10 ) ) ( * ( + ( - in_13_10 ) in_12_9 ) ( + ( - in_13_10 ) in_12_9 ) ) ) ( + ( * ( + ( - in_13_10 ) in_12_11 ) ( + ( - in_13_10 ) in_12_11 ) ) ( * ( + ( - in_13_11 ) in_12_10 ) ( + ( - in_13_11 ) in_12_10 ) ) ) ( + ( * ( + ( - in_13_11 ) in_12_12 ) ( + ( - in_13_11 ) in_12_12 ) ) ( * ( + ( - in_13_12 ) in_12_11 ) ( + ( - in_13_12 ) in_12_11 ) ) ) ( + ( * ( + ( - in_13_12 ) in_12_13 ) ( + ( - in_13_12 ) in_12_13 ) ) ( * ( + ( - in_13_13 ) in_12_12 ) ( + ( - in_13_13 ) in_12_12 ) ) ) ( + ( * ( + ( - in_13_13 ) in_12_14 ) ( + ( - in_13_13 ) in_12_14 ) ) ( * ( + ( - in_13_14 ) in_12_13 ) ( + ( - in_13_14 ) in_12_13 ) ) ) ( + ( * ( + ( - in_13_14 ) in_12_15 ) ( + ( - in_13_14 ) in_12_15 ) ) ( * ( + ( - in_13_15 ) in_12_14 ) ( + ( - in_13_15 ) in_12_14 ) ) ) ( + ( * ( - in_13_15 ) ( - in_13_15 ) ) ( * in_12_15 in_12_15 ) ) ( + ( * ( + ( - in_14_0 ) in_13_1 ) ( + ( - in_14_0 ) in_13_1 ) ) ( * ( + ( - in_14_1 ) in_13_0 ) ( + ( - in_14_1 ) in_13_0 ) ) ) ( + ( * ( + ( - in_14_1 ) in_13_2 ) ( + ( - in_14_1 ) in_13_2 ) ) ( * ( + ( - in_14_2 ) in_13_1 ) ( + ( - in_14_2 ) in_13_1 ) ) ) ( + ( * ( + ( - in_14_2 ) in_13_3 ) ( + ( - in_14_2 ) in_13_3 ) ) ( * ( + ( - in_14_3 ) in_13_2 ) ( + ( - in_14_3 ) in_13_2 ) ) ) ( + ( * ( + ( - in_14_3 ) in_13_4 ) ( + ( - in_14_3 ) in_13_4 ) ) ( * ( + ( - in_14_4 ) in_13_3 ) ( + ( - in_14_4 ) in_13_3 ) ) ) ( + ( * ( + ( - in_14_4 ) in_13_5 ) ( + ( - in_14_4 ) in_13_5 ) ) ( * ( + ( - in_14_5 ) in_13_4 ) ( + ( - in_14_5 ) in_13_4 ) ) ) ( + ( * ( + ( - in_14_5 ) in_13_6 ) ( + ( - in_14_5 ) in_13_6 ) ) ( * ( + ( - in_14_6 ) in_13_5 ) ( + ( - in_14_6 ) in_13_5 ) ) ) ( + ( * ( + ( - in_14_6 ) in_13_7 ) ( + ( - in_14_6 ) in_13_7 ) ) ( * ( + ( - in_14_7 ) in_13_6 ) ( + ( - in_14_7 ) in_13_6 ) ) ) ( + ( * ( + ( - in_14_7 ) in_13_8 ) ( + ( - in_14_7 ) in_13_8 ) ) ( * ( + ( - in_14_8 ) in_13_7 ) ( + ( - in_14_8 ) in_13_7 ) ) ) ( + ( * ( + ( - in_14_8 ) in_13_9 ) ( + ( - in_14_8 ) in_13_9 ) ) ( * ( + ( - in_14_9 ) in_13_8 ) ( + ( - in_14_9 ) in_13_8 ) ) ) ( + ( * ( + ( - in_14_9 ) in_13_10 ) ( + ( - in_14_9 ) in_13_10 ) ) ( * ( + ( - in_14_10 ) in_13_9 ) ( + ( - in_14_10 ) in_13_9 ) ) ) ( + ( * ( + ( - in_14_10 ) in_13_11 ) ( + ( - in_14_10 ) in_13_11 ) ) ( * ( + ( - in_14_11 ) in_13_10 ) ( + ( - in_14_11 ) in_13_10 ) ) ) ( + ( * ( + ( - in_14_11 ) in_13_12 ) ( + ( - in_14_11 ) in_13_12 ) ) ( * ( + ( - in_14_12 ) in_13_11 ) ( + ( - in_14_12 ) in_13_11 ) ) ) ( + ( * ( + ( - in_14_12 ) in_13_13 ) ( + ( - in_14_12 ) in_13_13 ) ) ( * ( + ( - in_14_13 ) in_13_12 ) ( + ( - in_14_13 ) in_13_12 ) ) ) ( + ( * ( + ( - in_14_13 ) in_13_14 ) ( + ( - in_14_13 ) in_13_14 ) ) ( * ( + ( - in_14_14 ) in_13_13 ) ( + ( - in_14_14 ) in_13_13 ) ) ) ( + ( * ( + ( - in_14_14 ) in_13_15 ) ( + ( - in_14_14 ) in_13_15 ) ) ( * ( + ( - in_14_15 ) in_13_14 ) ( + ( - in_14_15 ) in_13_14 ) ) ) ( + ( * ( - in_14_15 ) ( - in_14_15 ) ) ( * in_13_15 in_13_15 ) ) ( + ( * ( + ( - in_15_0 ) in_14_1 ) ( + ( - in_15_0 ) in_14_1 ) ) ( * ( + ( - in_15_1 ) in_14_0 ) ( + ( - in_15_1 ) in_14_0 ) ) ) ( + ( * ( + ( - in_15_1 ) in_14_2 ) ( + ( - in_15_1 ) in_14_2 ) ) ( * ( + ( - in_15_2 ) in_14_1 ) ( + ( - in_15_2 ) in_14_1 ) ) ) ( + ( * ( + ( - in_15_2 ) in_14_3 ) ( + ( - in_15_2 ) in_14_3 ) ) ( * ( + ( - in_15_3 ) in_14_2 ) ( + ( - in_15_3 ) in_14_2 ) ) ) ( + ( * ( + ( - in_15_3 ) in_14_4 ) ( + ( - in_15_3 ) in_14_4 ) ) ( * ( + ( - in_15_4 ) in_14_3 ) ( + ( - in_15_4 ) in_14_3 ) ) ) ( + ( * ( + ( - in_15_4 ) in_14_5 ) ( + ( - in_15_4 ) in_14_5 ) ) ( * ( + ( - in_15_5 ) in_14_4 ) ( + ( - in_15_5 ) in_14_4 ) ) ) ( + ( * ( + ( - in_15_5 ) in_14_6 ) ( + ( - in_15_5 ) in_14_6 ) ) ( * ( + ( - in_15_6 ) in_14_5 ) ( + ( - in_15_6 ) in_14_5 ) ) ) ( + ( * ( + ( - in_15_6 ) in_14_7 ) ( + ( - in_15_6 ) in_14_7 ) ) ( * ( + ( - in_15_7 ) in_14_6 ) ( + ( - in_15_7 ) in_14_6 ) ) ) ( + ( * ( + ( - in_15_7 ) in_14_8 ) ( + ( - in_15_7 ) in_14_8 ) ) ( * ( + ( - in_15_8 ) in_14_7 ) ( + ( - in_15_8 ) in_14_7 ) ) ) ( + ( * ( + ( - in_15_8 ) in_14_9 ) ( + ( - in_15_8 ) in_14_9 ) ) ( * ( + ( - in_15_9 ) in_14_8 ) ( + ( - in_15_9 ) in_14_8 ) ) ) ( + ( * ( + ( - in_15_9 ) in_14_10 ) ( + ( - in_15_9 ) in_14_10 ) ) ( * ( + ( - in_15_10 ) in_14_9 ) ( + ( - in_15_10 ) in_14_9 ) ) ) ( + ( * ( + ( - in_15_10 ) in_14_11 ) ( + ( - in_15_10 ) in_14_11 ) ) ( * ( + ( - in_15_11 ) in_14_10 ) ( + ( - in_15_11 ) in_14_10 ) ) ) ( + ( * ( + ( - in_15_11 ) in_14_12 ) ( + ( - in_15_11 ) in_14_12 ) ) ( * ( + ( - in_15_12 ) in_14_11 ) ( + ( - in_15_12 ) in_14_11 ) ) ) ( + ( * ( + ( - in_15_12 ) in_14_13 ) ( + ( - in_15_12 ) in_14_13 ) ) ( * ( + ( - in_15_13 ) in_14_12 ) ( + ( - in_15_13 ) in_14_12 ) ) ) ( + ( * ( + ( - in_15_13 ) in_14_14 ) ( + ( - in_15_13 ) in_14_14 ) ) ( * ( + ( - in_15_14 ) in_14_13 ) ( + ( - in_15_14 ) in_14_13 ) ) ) ( + ( * ( + ( - in_15_14 ) in_14_15 ) ( + ( - in_15_14 ) in_14_15 ) ) ( * ( + ( - in_15_15 ) in_14_14 ) ( + ( - in_15_15 ) in_14_14 ) ) ) ( + ( * ( - in_15_15 ) ( - in_15_15 ) ) ( * in_14_15 in_14_15 ) ) ( + ( * in_15_1 in_15_1 ) ( * in_15_0 in_15_0 ) ) ( + ( * in_15_2 in_15_2 ) ( * in_15_1 in_15_1 ) ) ( + ( * in_15_3 in_15_3 ) ( * in_15_2 in_15_2 ) ) ( + ( * in_15_4 in_15_4 ) ( * in_15_3 in_15_3 ) ) ( + ( * in_15_5 in_15_5 ) ( * in_15_4 in_15_4 ) ) ( + ( * in_15_6 in_15_6 ) ( * in_15_5 in_15_5 ) ) ( + ( * in_15_7 in_15_7 ) ( * in_15_6 in_15_6 ) ) ( + ( * in_15_8 in_15_8 ) ( * in_15_7 in_15_7 ) ) ( + ( * in_15_9 in_15_9 ) ( * in_15_8 in_15_8 ) ) ( + ( * in_15_10 in_15_10 ) ( * in_15_9 in_15_9 ) ) ( + ( * in_15_11 in_15_11 ) ( * in_15_10 in_15_10 ) ) ( + ( * in_15_12 in_15_12 ) ( * in_15_11 in_15_11 ) ) ( + ( * in_15_13 in_15_13 ) ( * in_15_12 in_15_12 ) ) ( + ( * in_15_14 in_15_14 ) ( * in_15_13 in_15_13 ) ) ( + ( * in_15_15 in_15_15 ) ( * in_15_14 in_15_14 ) ) ( * in_15_15 in_15_15 ))"""
+
+start = time.time()
+
+# Parse and compute baseline metrics
+print("Parsing expression...")
+expr = parse_sexpr(expr_str)
+print("Computing metrics...")
+metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
+
+elapsed = time.time() - start
+
+# Print results
+print("\n=== BASELINE METRICS ===")
+print(f"Multiplicative depth: {metrics.multiplicative_depth}")
+print(f"Expression depth: {metrics.expression_depth}")
+print(f"Total operations: {metrics.total_operations}")
+print(f"Weighted proxy cost: {proxy}")
+print(f"Operation counts: {metrics.operation_counts}")
+print(f"Time elapsed: {elapsed:.2f}s")
+
+# Save to files
+print("\nSaving metrics to files...")
+with open("baseline_metrics.txt", "w") as f:
+    f.write(f"multiplicative_depth: {metrics.multiplicative_depth}\n")
+    f.write(f"expression_depth: {metrics.expression_depth}\n")
+    f.write(f"total_operations: {metrics.total_operations}\n")
+    f.write(f"weighted_proxy_cost: {proxy}\n")
+    f.write(f"operation_counts: {metrics.operation_counts}\n")
+
+with open("expr_roberts.txt", "w") as f:
+    f.write(expr_str)
+
+print("Done!")
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/parser.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op, Var
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0mpython3 -m pip install -q -r /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/requirements.txt 2>/dev/null || true
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/tools/veclang_runner.py[90m [limit=100][0m
+[0m
+[0m$ [0mpython3 /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/test_baseline.py
+Traceback (most recent call last):
+  File "/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/test_baseline.py", line 5, in <module>
+    from parser import parse_sexpr
+  File "/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/parser.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op, Var
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0mpython3 << 'PYEOF'
+import sys
+import os
+import importlib
+
+# Setup path
+tools_path = '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools'
+sys.path.insert(0, os.path.dirname(tools_path))
+
+# Import as module
+spec = importlib.util.spec_from_file_location("tools.parser", os.path.join(tools_path, "parser.py"))
+parser = importlib.util.module_from_spec(spec)
+sys.modules["tools.parser"] = parser
+spec.loader.exec_module(parser)
+
+spec = importlib.util.spec_from_file_location("tools.chehab_ast", os.path.join(tools_path, "chehab_ast.py"))
+chehab_ast = importlib.util.module_from_spec(spec)
+sys.modules["tools.chehab_ast"] = chehab_ast
+spec.loader.exec_module(chehab_ast)
+
+spec = importlib.util.spec_from_file_location("tools.metrics", os.path.join(tools_path, "metrics.py"))
+metrics = importlib.util.module_from_spec(spec)
+sys.modules["tools.metrics"] = metrics
+spec.loader.exec_module(metrics)
+
+# Now import the actual functions
+try:
+    from parser import parse_sexpr  # This should work now
+    from metrics import compute_metrics, weighted_proxy_cost
+    
+    # Read from working directory
+    with open('input_expr.txt', 'r') as f:
+        expr_str = f.read().strip()
+        
+    print(f"Read expression length: {len(expr_str)}")
+    
+    expr = parse_sexpr(expr_str)
+    print("Parsed successfully!")
+    
+    metrics = compute_metrics(expr)
+    print(f"Multiplicative depth: {metrics.multiplicative_depth}")
+    
+except Exception as e:
+    import traceback
+    traceback.print_exc()
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+AttributeError: module 'importlib' has no attribute 'util'
+[0m
+[0m$ [0mpython3 - << 'PYEOF'
+# Create a standalone script to parse the expression
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+# Manual imports from the tools package
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools')
+
+# Import directly from the modules
+import parser
+import metrics
+
+# Read expression
+with open('/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+print(f"Expression length: {len(expr_str)}")
+
+# Parse
+expr = parser.parse_sexpr(expr_str)
+print("Parsed successfully")
+
+# Compute metrics
+m = metrics.compute_metrics(expr)
+proxy = metrics.weighted_proxy_cost(expr)
+
+print(f"Multiplicative depth: {m.multiplicative_depth}")
+print(f"Expression depth: {m.expression_depth}")
+print(f"Total operations: {m.total_operations}")
+print(f"Weighted proxy cost: {proxy}")
+print(f"Operation counts: {m.operation_counts}")
+
+# Save to file
+with open('/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/baseline_metrics.txt', 'w') as f:
+    f.write(f"multiplicative_depth: {m.multiplicative_depth}\n")
+    f.write(f"expression_depth: {m.expression_depth}\n")
+    f.write(f"total_operations: {m.total_operations}\n")
+    f.write(f"weighted_proxy_cost: {proxy}\n")
+    f.write(f"operation_counts: {m.operation_counts}\n")
+
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/parser.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op, Var
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0msource .venv/bin/activate && python3 << 'PYEOF'
+import sys
+sys.path.insert(0, '.')
+sys.path.insert(0, 'tools')
+
+from parser import parse_sexpr
+from metrics import compute_metrics, weighted_proxy_cost
+
+# Read expression
+with open('input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+expr = parse_sexpr(expr_str)
+metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
+
+print(f"Multiplicative depth: {metrics.multiplicative_depth}")
+print(f"Expression depth: {metrics.expression_depth}")
+print(f"Total operations: {metrics.total_operations}")
+print(f"Weighted proxy cost: {proxy}")
+
+with open('baseline_metrics.txt', 'w') as f:
+    f.write(f"multiplicative_depth: {metrics.multiplicative_depth}\n")
+    f.write(f"expression_depth: {metrics.expression_depth}\n")
+    f.write(f"total_operations: {metrics.total_operations}\n")
+    f.write(f"weighted_proxy_cost: {proxy}\n")
+    f.write(f"operation_counts: {metrics.operation_counts}\n")
+PYEOF
+/bin/bash: .venv/bin/activate: No such file or directory
+[0m
+[0m$ [0mls -la .venv/
+ls: cannot access '.venv/': No such file or directory
+[0m
+[0m$ [0mls -la
+total 1672
+drwxr-xr-x 34 kb5253 users  12288 Apr 15 19:02 .
+drwx------ 20 kb5253 users   4096 Apr  3 17:56 ..
+drwxr-xr-x  3 kb5253 users   4096 Apr 14 02:00 .agents
+-rw-r--r--  1 kb5253 users   2048 Apr 15 18:52 baseline_execution.py
+drwxr-xr-x 20 kb5253 users   4096 Apr 14 01:25 benchmarks
+drwxr-xr-x  8 kb5253 users   4096 Apr 14 13:14 build
+-rw-r--r--  1 kb5253 users    106 Apr 15 08:56 candidate1.txt
+-rw-r--r--  1 kb5253 users   4380 Apr 15 18:55 candidate_generation.py
+-rw-r--r--  1 kb5253 users    911 Apr 14 05:29 chehab_ast.py
+drwxr-xr-x  5 kb5253 users   4096 Apr 14 02:00 chehab-llm
+drwxr-xr-x  3 kb5253 users   4096 Apr 14 05:29 chehab_package
+-rw-r--r--  1 kb5253 users   5446 Jan 20 05:12 .clang-format
+drwxr-xr-x  3 kb5253 users   4096 Apr 14 02:00 .claude
+drwxr-xr-x  7 kb5253 users   4096 Jan 20 05:12 CMakeFiles
+-rw-r--r--  1 kb5253 users   1419 Apr 14 02:00 CMakeLists.txt
+drwxr-xr-x  2 kb5253 users   4096 Mar 10 02:58 comparison_results
+-rw-r--r--  1 kb5253 users   5661 Apr 14 05:29 contracts.py
+drwxr-xr-x  4 kb5253 users   4096 Apr 14 02:00 data_generation
+drwxr-xr-x  5 kb5253 users   4096 Apr 14 02:00 egraphs
+-rw-r--r--  1 kb5253 users  12204 Jan 20 05:12 environment.yml
+-rw-r--r--  1 kb5253 users   1639 Apr 15 09:08 expressions.txt
+-rw-r--r--  1 kb5253 users   5464 Apr 15 19:02 final_assessment.py
+-rw-r--r--  1 kb5253 users   3626 Apr 15 19:00 fix_candidate.py
+-rw-r--r--  1 kb5253 users   5288 Apr 15 18:56 generate_candidates_proper.py
+drwxr-xr-x  2 kb5253 users   4096 Jan 20 05:12 generate_statistics_graphs
+drwxr-xr-x  9 kb5253 users   4096 Apr 15 03:24 .git
+-rw-r--r--  1 kb5253 users     73 Apr 14 02:00 .gitattributes
+-rw-r--r--  1 kb5253 users   1200 Apr 14 02:00 .gitignore
+-rw-r--r--  1 kb5253 users   4032 Apr  3 08:10 grpo_token_stats.json
+drwxr-xr-x  2 kb5253 users   4096 Mar 16 01:34 grpo_trainer_lora_model_0
+-rw-r--r--  1 kb5253 users     73 Apr 14 05:29 __init__.py
+-rw-r--r--  1 kb5253 users   5168 Apr 15 17:21 input_expr.txt
+-rw-r--r--  1 kb5253 users  34523 Jan 20 05:12 LICENSE
+drwxr-xr-x  8 kb5253 users   4096 Apr 14 02:00 logs
+drwxr-xr-x  5 kb5253 users   4096 Apr 14 02:00 mcp
+drwxr-xr-x  2 kb5253 users   4096 Apr 14 02:00 .mcp_tmp
+-rw-r--r--  1 kb5253 users   6182 Apr 14 05:29 metrics.py
+-rw-r--r--  1 kb5253 users   7345 Apr 14 05:29 normal_form.py
+drwxr-xr-x  4 kb5253 users   4096 Apr 14 09:42 .opencode
+-rw-r--r--  1 kb5253 users   1097 Apr 15 03:24 opencode.json
+-rw-r--r--  1 kb5253 users   3345 Apr 15 18:53 optimize_candidates.py
+-rw-r--r--  1 kb5253 users    444 Apr 14 08:35 optimized_expr.txt
+-rw-r--r--  1 kb5253 users  69672 Jan 20 05:12 outputs.txt
+-rw-r--r--  1 kb5253 users   1721 Apr 15 18:50 parse_input2.py
+-rw-r--r--  1 kb5253 users   1660 Apr 15 18:51 parse_input3.py
+-rw-r--r--  1 kb5253 users   1692 Apr 15 18:50 parse_input.py
+-rw-r--r--  1 kb5253 users   2391 Apr 14 05:29 parser.py
+-rw-r--r--  1 kb5253 users   3603 Apr 14 05:29 proof_artifacts.py
+drwxr-xr-x  2 kb5253 users   4096 Apr 14 06:32 __pycache__
+-rw-r--r--  1 kb5253 users   4687 Jan 20 05:12 README.md
+-rw-r--r--  1 kb5253 users   4516 Jan 20 05:12 README_updated.md
+-rw-r--r--  1 kb5253 users   7821 Apr 14 05:29 replay_proof.py
+drwxr-xr-x  9 kb5253 users   4096 Apr 15 03:25 results
+-rw-r--r--  1 kb5253 users   2483 Jan 20 05:12 results_EGraph.csv
+-rw-r--r--  1 kb5253 users   3151 Jan 20 05:12 results_EGraph_current.csv
+-rw-r--r--  1 kb5253 users   3137 Jan 20 05:12 results_EGraph_updated.csv
+drwxr-xr-x  7 kb5253 users   4096 Apr 14 06:27 RL
+-rw-r--r--  1 kb5253 users  22342 Jan 20 05:12 run_benchmarks.py
+drwxr-xr-x  3 kb5253 users   4096 Apr 15 03:24 scripts
+-rw-r--r--  1 kb5253 users   7727 Apr 14 05:29 semantics.py
+drwxr-xr-x  3 kb5253 users   4096 Feb  4 21:58 sft_training
+-rw-r--r--  1 kb5253 users    963 Apr 14 02:01 skills-lock.json
+-rw-r--r--  1 kb5253 users 308848 Apr  3 20:14 slurm-14607454.out
+-rw-r--r--  1 kb5253 users 416301 Apr  4 12:21 slurm-14607455.out
+-rw-r--r--  1 kb5253 users 110953 Apr  4 04:24 slurm-14607456.out
+-rw-r--r--  1 kb5253 users 220320 Apr  4 15:29 slurm-14607457.out
+-rw-r--r--  1 kb5253 users   6472 Apr 15 00:48 slurm-14828441.out
+-rw-r--r--  1 kb5253 users   6702 Apr 15 01:25 slurm-14829328.out
+-rw-r--r--  1 kb5253 users   6625 Apr 15 02:36 slurm-14830827.out
+-rw-r--r--  1 kb5253 users   4144 Apr 15 03:08 slurm-14832065.out
+-rw-r--r--  1 kb5253 users   6142 Apr 15 03:12 slurm-14832141.out
+-rw-r--r--  1 kb5253 users   6088 Apr 15 03:41 slurm-14832845.out
+-rw-r--r--  1 kb5253 users   5178 Apr 15 03:51 slurm-14833515.out
+drwxr-xr-x 14 kb5253 users  12288 Apr 15 00:23 slurm_jobs
+-rw-r--r--  1 kb5253 users  15693 Apr 14 05:29 smt.py
+drwxr-xr-x  3 kb5253 users   4096 Jan 20 05:12 src
+drwxr-xr-x  3 kb5253 users   4096 Apr 14 04:16 temp_build
+-rw-r--r--  1 kb5253 users   6025 Apr 15 18:58 test_candidates.py
+drwxr-xr-x  4 kb5253 users   4096 Jan 20 05:12 tests
+-rw-r--r--  1 kb5253 users   4641 Apr 14 05:29 tracing.py
+drwxr-xr-x  5 kb5253 users   4096 Apr 14 02:00 training
+drwxr-xr-x  5 kb5253 users   4096 Jan 20 05:12 ufhe
+drwxr-xr-x  4 kb5253 users   4096 Mar 29 23:59 unsloth_compiled_cache
+-rw-r--r--  1 kb5253 users  25969 Apr 14 05:29 veclang_runner.py
+-rw-r--r--  1 kb5253 users   3463 Apr 15 18:59 verify_and_measure.py
+-rw-r--r--  1 kb5253 users  15388 Apr 14 05:29 verify.py
+drwxr-xr-x  2 kb5253 users   4096 Apr  3 17:50 wandb
+drwxr-xr-x  5 kb5253 users   4096 Apr 14 02:01 web
+drwxr-xr-x  3 kb5253 users   4096 Apr 14 02:00 .windsurf
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+import sys
+sys.path.insert(0, 'tools')
+
+# Import modules directly
+import parser
+import metrics
+
+# Read expression
+with open('input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+# Parse and compute baseline metrics
+expr = parser.parse_sexpr(expr_str)
+m = metrics.compute_metrics(expr)
+proxy = metrics.weighted_proxy_cost(expr)
+
+print("=== BASELINE METRICS ===")
+print(f"Multiplicative depth: {m.multiplicative_depth}")
+print(f"Expression depth: {m.expression_depth}")
+print(f"Total operations: {m.total_operations}")
+print(f"Weighted proxy cost: {proxy}")
+
+# Save to file
+with open('baseline_metrics.txt', 'w') as f:
+    f.write(f"multiplicative_depth: {m.multiplicative_depth}\n")
+    f.write(f"expression_depth: {m.expression_depth}\n")
+    f.write(f"total_operations: {m.total_operations}\n")
+    f.write(f"weighted_proxy_cost: {proxy}\n")
+    f.write(f"operation_counts: {m.operation_counts}\n")
+
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 6, in <module>
+    from .chehab_ast import Const, Expr, Op, Var
+ImportError: attempted relative import with no known parent package
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import sys
+sys.path.insert(0, '.')
+
+# Change the structure to make relative imports work
+import importlib.machinery
+import importlib.util
+import types
+
+# Load chehab_ast first
+chehab_ast_path = 'tools/chehab_ast.py'
+spec = importlib.util.spec_from_file_location('chehab_ast', chehab_ast_path)
+chehab_ast = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(chehab_ast)
+sys.modules['chehab_ast'] = chehab_ast
+
+# Load parser (depends on chehab_ast)
+parser_path = 'tools/parser.py'
+spec = importlib.util.spec_from_file_location('parser', parser_path)
+parser = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(parser)
+sys.modules['parser'] = parser
+
+# Load metrics (depends on chehab_ast)
+metrics_path = 'tools/metrics.py'
+spec = importlib.util.spec_from_file_location('metrics', metrics_path)
+metrics = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(metrics)
+sys.modules['metrics'] = metrics
+
+# Now use them
+with open('input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+print(f'Expression length: {len(expr_str)}')
+expr = parser.parse_sexpr(expr_str)
+print('Parsed successfully')
+
+m = metrics.compute_metrics(expr)
+proxy = metrics.weighted_proxy_cost(expr)
+
+print(f'Multiplicative depth: {m.multiplicative_depth}')
+print(f'Expression depth: {m.expression_depth}')
+print(f'Total operations: {m.total_operations}')
+print(f'Weighted proxy cost: {proxy}')
+"
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/chehab_ast.py", line 12, in <module>
+    class Const(Expr):
+  File "/share/apps/NYUAD5/miniconda/3-4.11.0/envs/Python3.10/lib/python3.10/dataclasses.py", line 1175, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+  File "/share/apps/NYUAD5/miniconda/3-4.11.0/envs/Python3.10/lib/python3.10/dataclasses.py", line 944, in _process_class
+    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
+  File "/share/apps/NYUAD5/miniconda/3-4.11.0/envs/Python3.10/lib/python3.10/dataclasses.py", line 711, in _is_type
+    ns = sys.modules.get(cls.__module__).__dict__
+AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?
+[0m
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/baseline_metrics.txt
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/baseline_execution.txt
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+# Since the tools are having issues, I'll manually create the optimized candidates
+
+# The key observation: Each difference like (+ (- in_1_0) in_0_1) appears twice
+# We can compute each difference once and reuse it
+
+# The pattern is:
+# Original: (+ ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ...)
+# Optimized: (let diff_0_1 (+ (- in_1_0) in_0_1)) (* diff_0_1 diff_0_1) ...)
+
+# However, VecLang doesn't have let bindings, so we need to restructure
+# The best we can do is arrange the expression to make it clearer for the compiler
+
+# Let me create candidate 1 which just removes redundant structure
+expr_str = """(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( + ( - in_1_4 ) in_0_5 ) ( + ( - in_1_4 ) in_0_5 ) ) ( * ( + ( - in_1_5 ) in_0_4 ) ( + ( - in_1_5 ) in_0_4 ) ) ) ( + ( * ( + ( - in_1_5 ) in_0_6 ) ( + ( - in_1_5 ) in_0_6 ) ) ( * ( + ( - in_1_6 ) in_0_5 ) ( + ( - in_1_6 ) in_0_5 ) ) ) ( + ( * ( + ( - in_1_6 ) in_0_7 ) ( + ( - in_1_6 ) in_0_7 ) ) ( * ( + ( - in_1_7 ) in_0_6 ) ( + ( - in_1_7 ) in_0_6 ) ) ) ( + ( * ( + ( - in_1_7 ) in_0_8 ) ( + ( - in_1_7 ) in_0_8 ) ) ( * ( + ( - in_1_8 ) in_0_7 ) ( + ( - in_1_8 ) in_0_7 ) ) ) ( + ( * ( + ( - in_1_8 ) in_0_9 ) ( + ( - in_1_8 ) in_0_9 ) ) ( * ( + ( - in_1_9 ) in_0_8 ) ( + ( - in_1_9 ) in_0_8 ) ) ) ( + ( * ( + ( - in_1_9 ) in_0_10 ) ( + ( - in_1_9 ) in_0_10 ) ) ( * ( + ( - in_1_10 ) in_0_9 ) ( + ( - in_1_10 ) in_0_9 ) ) ) ( + ( * ( + ( - in_1_10 ) in_0_11 ) ( + ( - in_1_10 ) in_0_11 ) ) ( * ( + ( - in_1_11 ) in_0_10 ) ( + ( - in_1_11 ) in_0_10 ) ) ) ( + ( * ( + ( - in_1_11 ) in_0_12 ) ( + ( - in_1_11 ) in_0_12 ) ) ( * ( + ( - in_1_12 ) in_0_11 ) ( + ( - in_1_12 ) in_0_11 ) ) ) ( + ( * ( + ( - in_1_12 ) in_0_13 ) ( + ( - in_1_12 ) in_0_13 ) ) ( * ( + ( - in_1_13 ) in_0_12 ) ( + ( - in_1_13 ) in_0_12 ) ) ) ( + ( * ( + ( - in_1_13 ) in_0_14 ) ( + ( - in_1_13 ) in_0_14 ) ) ( * ( + ( - in_1_14 ) in_0_13 ) ( + ( - in_1_14 ) in_0_13 )  ) ) ( + ( * ( + ( - in_1_14 ) in_0_15 ) ( + ( - in_1_14 ) in_0_15 ) ) ( * ( + ( - in_1_15 ) in_0_14 ) ( + ( - in_1_15 ) in_0_14 ) ) ) ( + ( * ( - in_1_15 ) ( - in_1_15 ) ) ( * in_0_15 in_0_15 ) ) )"""
+
+print("Candidate 1 is just the original expression - no obvious optimizations found without analysis tools")
+print("Let me try to write an optimized version based on manual analysis")
+
+# Write the candidate
+with open("candidate1.txt", "w") as f:
+    f.write(expr_str)
+
+print("Candidate 1 written")
+PYEOF
+Candidate 1 is just the original expression - no obvious optimizations found without analysis tools
+Let me try to write an optimized version based on manual analysis
+Candidate 1 written
+[0m
+[0m$ [0mcat > /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/candidate1.txt << 'EOF'
+(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( + ( - in_1_4 ) in_0_5 ) ( + ( - in_1_4 ) in_0_5 ) ) ( * ( + ( - in_1_5 ) in_0_4 ) ( + ( - in_1_5 ) in_0_4 ) ) ) ( + ( * ( + ( - in_1_5 ) in_0_6 ) ( + ( - in_1_5 ) in_0_6 ) ) ( * ( + ( - in_1_6 ) in_0_5 ) ( + ( - in_1_6 ) in_0_5 ) ) ) ( + ( * ( + ( - in_1_6 ) in_0_7 ) ( + ( - in_1_6 ) in_0_7 ) ) ( * ( + ( - in_1_7 ) in_0_6 ) ( + ( - in_1_7 ) in_0_6 ) ) ) ( + ( * ( + ( - in_1_7 ) in_0_8 ) ( + ( - in_1_7 ) in_0_8 ) ) ( * ( + ( - in_1_8 ) in_0_7 ) ( + ( - in_1_8 ) in_0_7 ) ) ) ( + ( * ( + ( - in_1_8 ) in_0_9 ) ( + ( - in_1_8 ) in_0_9 ) ) ( * ( + ( - in_1_9 ) in_0_8 ) ( + ( - in_1_9 ) in_0_8 ) ) ) ( + ( * ( + ( - in_1_9 ) in_0_10 ) ( + ( - in_1_9 ) in_0_10 ) ) ( * ( + ( - in_1_10 ) in_0_9 ) ( + ( - in_1_10 ) in_0_9 ) ) ) ( + ( * ( + ( - in_1_10 ) in_0_11 ) ( + ( - in_1_10 ) in_0_11 ) ) ( * ( + ( - in_1_11 ) in_0_10 ) ( + ( - in_1_11 ) in_0_10 ) ) ) ( + ( * ( + ( - in_1_11 ) in_0_12 ) ( + ( - in_1_11 ) in_0_12 ) ) ( * ( + ( - in_1_12 ) in_0_11 ) ( + ( - in_1_12 ) in_0_11 ) ) ) ( + ( * ( + ( - in_1_12 ) in_0_13 ) ( + ( - in_1_12 ) in_0_13 ) ) ( * ( + ( - in_1_13 ) in_0_12 ) ( + ( - in_1_13 ) in_0_12 ) ) ) ( + ( * ( + ( - in_1_13 ) in_0_14 ) ( + ( - in_1_13 ) in_0_14 ) ) ( * ( + ( - in_1_14 ) in_0_13 ) ( + ( - in_1_14 ) in_0_13 ) ) ) ( + ( * ( + ( - in_1_14 ) in_0_15 ) ( + ( - in_1_14 ) in_0_15 ) ) ( * ( + ( - in_1_15 ) in_0_14 ) ( + ( - in_1_15 ) in_0_14 ) ) ) ( + ( * ( - in_1_15 ) ( - in_1_15 ) ) ( * in_0_15 in_0_15 ) ) )
+EOF
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import sys
+import os
+sys.path.insert(0, 'tools')
+
+# Read existing baseline
+with open('baseline_metrics.txt', 'r') as f:
+    print('Baseline metrics:')
+    print(f.read())
+
+with open('baseline_execution.txt', 'r') as f:
+    print('Baseline execution:')
+    print(f.read())
+"
+Baseline metrics:
+multiplicative_depth: 1
+expression_depth: 6
+total_operations: 376
+weighted_proxy_cost: 1719
+
+Baseline execution:
+execution_time_ms: 477.7196666666667
+noise_budget: 338.0
+[0m
+[91m[1mError: [0m{"code":502,"message":"Network connection lost.","metadata":{"error_type":"provider_unavailable"}}

@@ -1,0 +1,816 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.')))
+
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics
+
+# Input expression
+expr_str = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Parse and validate
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+
+# Compute baseline metrics
+metrics = compute_metrics(expr)
+print('Baseline metrics:')
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'operation_counts: {metrics.operation_counts}')
+print(f'weighted_proxy_cost: {metrics.weighted_proxy_cost}')
+"
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+import os
+
+# Use the skill directory as the base
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics
+
+# Input expression
+expr_str = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Parse and validate  
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+
+# Compute baseline metrics
+metrics = compute_metrics(expr)
+print('VALIDATED')
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'operation_counts: {metrics.operation_counts}')
+print(f'weighted_proxy_cost: {metrics.weighted_proxy_cost}')
+"
+Traceback (most recent call last):
+  File "<string>", line 28, in <module>
+AttributeError: 'Metrics' object has no attribute 'weighted_proxy_cost'
+VALIDATED
+multiplicative_depth: 1
+expression_depth: 8
+total_operations: 64
+operation_counts: {'Vec': 1, '+': 31, '*': 32}
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.metrics import weighted_proxy_cost
+from tools.parser import parse_sexpr
+
+expr_str = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+expr = parse_sexpr(expr_str)
+proxy = weighted_proxy_cost(expr)
+print(f'weighted_proxy_cost: {proxy}')
+"
+weighted_proxy_cost: 6431
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+import os
+import time
+
+start_time = time.time()
+
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Input expression
+expr_str = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Configure runner
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Run baseline measurement
+result = run_veclang_expression_repeated(expr_str, config)
+
+elapsed = time.time() - start_time
+
+if result.success:
+    print(f'success: true')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+    print(f'elapsed_seconds: {elapsed}')
+else:
+    print(f'success: false')
+    print(f'error: {result.error}')
+    print(f'error_stage: {result.error_stage}')
+    print(f'elapsed_seconds: {elapsed}')
+"
+success: true
+mean_execution_time_ms: 6185.073333333334
+mean_remaining_noise_budget: 326.0
+elapsed_seconds: 40.77969145774841
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Original expression (baseline)
+original = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Candidate 1: Fully balanced binary tree
+# Group products in power-of-2 blocks for perfect balancing
+candidate1 = '(Vec ( + ( + ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Parse and compute metrics for candidate1
+try:
+    expr1 = parse_sexpr(candidate1)
+    metrics1 = compute_metrics(expr1)
+    proxy1 = weighted_proxy_cost(expr1)
+    print('CANDIDATE 1: Balanced tree')
+    print(f'  multiplicative_depth: {metrics1.multiplicative_depth}')
+    print(f'  expression_depth: {metrics1.expression_depth}')
+    print(f'  total_operations: {metrics1.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy1}')
+    print(f'  Valid: True')
+except Exception as e:
+    print(f'CANDIDATE 1: Invalid - {e}')
+"
+CANDIDATE 1: Invalid - Unclosed '(' at position 5
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Build a balanced addition tree for 32 elements
+products = [f'( * v1_{i} v2_{i} )' for i in range(32)]
+
+# Layer 1: combine pairs
+layer1 = []
+for i in range(0, 32, 2):
+    layer1.append(f'( + {products[i]} {products[i+1]} )')
+
+# Layer 2: combine pairs of layer1
+layer2 = []
+for i in range(0, 16, 2):
+    layer2.append(f'( + {layer1[i]} {layer1[i+1]} )')
+
+# Layer 3: combine pairs of layer2
+layer3 = []
+for i in range(0, 8, 2):
+    layer3.append(f'( + {layer2[i]} {layer2[i+1]} )')
+
+# Layer 4: combine pairs of layer3
+layer4 = []
+for i in range(0, 4, 2):
+    layer4.append(f'( + {layer3[i]} {layer3[i+1]} )')
+
+# Layer 5: combine pairs of layer4
+layer5 = f'( + {layer4[0]} {layer4[1]} )'
+layer6 = f'( + {layer4[2]} {layer4[3]} )'
+
+# Final layer: combine last two
+final = f'( + {layer5} {layer6} )'
+
+# Wrap in Vec
+candidate1 = f'(Vec {final})'
+
+# Parse and compute metrics for candidate1
+try:
+    expr1 = parse_sexpr(candidate1)
+    metrics1 = compute_metrics(expr1)
+    proxy1 = weighted_proxy_cost(expr1)
+    print('CANDIDATE 1: Balanced binary tree')
+    print(f'  multiplicative_depth: {metrics1.multiplicative_depth}')
+    print(f'  expression_depth: {metrics1.expression_depth}')
+    print(f'  total_operations: {metrics1.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy1}')
+    print(f'  Valid: True')
+    print()
+except Exception as e:
+    print(f'CANDIDATE 1: Invalid - {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 35, in <module>
+IndexError: list index out of range
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+# Build a balanced addition tree for 32 elements
+products = [f'( * v1_{i} v2_{i} )' for i in range(32)]
+
+# Layer 1: combine pairs
+layer1 = []
+for i in range(0, 32, 2):
+    layer1.append(f'( + {products[i]} {products[i+1]} )')
+print(f'Layer 1: {len(layer1)} nodes')
+
+# Layer 2: combine pairs of layer1
+layer2 = []
+for i in range(0, 16, 2):
+    layer2.append(f'( + {layer1[i]} {layer1[i+1]} )')
+print(f'Layer 2: {len(layer2)} nodes')
+
+# Layer 3: combine pairs of layer2
+layer3 = []
+for i in range(0, 8, 2):
+    layer3.append(f'( + {layer2[i]} {layer2[i+1]} )')
+print(f'Layer 3: {len(layer3)} nodes')
+
+# Layer 4: combine pairs of layer3
+layer4 = []
+for i in range(0, 4, 2):
+    layer4.append(f'( + {layer3[i]} {layer3[i+1]} )')
+print(f'Layer 4: {len(layer4)} nodes, indices: {list(range(len(layer4)))}')
+
+# Layer 5: combine pairs of layer4
+layer5 = []
+if len(layer4) >= 2:
+    layer5.append(f'( + {layer4[0]} {layer4[1]} )')
+if len(layer4) >= 4:
+    layer5.append(f'( + {layer4[2]} {layer4[3]} )')
+print(f'Layer 5: {len(layer5)} nodes')
+
+# Final layer
+if len(layer5) == 1:
+    final = layer5[0]
+else:
+    final = f'( + {layer5[0]} {layer5[1]} )'
+    
+print(f'Final expression built successfully')
+"
+Layer 1: 16 nodes
+Layer 2: 8 nodes
+Layer 3: 4 nodes
+Layer 4: 2 nodes, indices: [0, 1]
+Layer 5: 1 nodes
+Final expression built successfully
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Build a perfectly balanced binary tree for 32 elements
+def build_balanced_tree(numbers):
+    if len(numbers) == 1:
+        return numbers[0]
+    mid = len(numbers) // 2
+    left = build_balanced_tree(numbers[:mid])
+    right = build_balanced_tree(numbers[mid:])
+    return f'( + {left} {right} )'
+
+# Generate 32 product terms
+products = [f'( * v1_{i} v2_{i} )' for i in range(32)]
+
+# Build balanced tree
+balanced_addition = build_balanced_tree(products)
+
+candidate1 = f'(Vec {balanced_addition})'
+
+# Parse and compute metrics for candidate1
+try:
+    expr1 = parse_sexpr(candidate1)
+    metrics1 = compute_metrics(expr1)
+    proxy1 = weighted_proxy_cost(expr1)
+    print('CANDIDATE 1: Balanced binary tree')
+    print(f'  multiplicative_depth: {metrics1.multiplicative_depth}')
+    print(f'  expression_depth: {metrics1.expression_depth}')
+    print(f'  total_operations: {metrics1.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy1}')
+    print(f'  Valid: True')
+except Exception as e:
+    print(f'CANDIDATE 1: Invalid - {e}')
+    import traceback
+    traceback.print_exc()
+"
+CANDIDATE 1: Balanced binary tree
+  multiplicative_depth: 1
+  expression_depth: 8
+  total_operations: 64
+  weighted_proxy_cost: 6431
+  Valid: True
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+oskill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Original
+original = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Build candidate1 (balanced tree)
+def build_balanced_tree(numbers):
+    if len(numbers) == 1:
+        return numbers[0]
+    mid = len(numbers) // 2
+    left = build_balanced_tree(numbers[:mid])
+    right = build_balanced_tree(numbers[mid:])
+    return f'( + {left} {right} )'
+
+products = [f'( * v1_{i} v2_{i} )' for i in range(32)]
+balanced_addition = build_balanced_tree(products)
+candidate1 = f'(Vec {balanced_addition})'
+
+# Verify equivalence
+result = verify_equivalence(original, candidate1, contract=strict_contract())
+print(f'Verification result: {result}')
+"
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+NameError: name 'skill_dir' is not defined. Did you mean: 'oskill_dir'?
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Original
+original = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Build candidate1 (balanced tree)
+def build_balanced_tree(numbers):
+    if len(numbers) == 1:
+        return numbers[0]
+    mid = len(numbers) // 2
+    left = build_balanced_tree(numbers[:mid])
+    right = build_balanced_tree(numbers[mid:])
+    return f'( + {left} {right} )'
+
+products = [f'( * v1_{i} v2_{i} )' for i in range(32)]
+balanced_addition = build_balanced_tree(products)
+candidate1 = f'(Vec {balanced_addition})'
+
+# Verify equivalence
+result = verify_equivalence(original, candidate1, contract=strict_contract())
+print(f'Verification result: {result}')
+"
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+import os
+import time
+
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.parser import parse_sexpr
+
+# Build candidate1 balanced tree
+def build_balanced_tree(numbers):
+    if len(numbers) == 1:
+        return numbers[0]
+    mid = len(numbers) // 2
+    left = build_balanced_tree(numbers[:mid])
+    right = build_balanced_tree(numbers[mid:])
+    return f'( + {left} {right} )'
+
+products = [f'( * v1_{i} v2_{i} )' for i in range(32)]
+balanced_addition = build_balanced_tree(products)
+candidate1 = f'(Vec {balanced_addition})'
+
+print('Running candidate1 (balanced binary tree)...')
+start_time = time.time()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate1, config)
+
+elapsed = time.time() - start_time
+
+if result.success:
+    print(f'success: true')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+    print(f'elapsed_seconds: {elapsed}')
+else:
+    print(f'success: false')
+    print(f'error: {result.error}')
+    print(f'error_stage: {result.error_stage}')
+    print(f'elapsed_seconds: {elapsed}')
+"
+Running candidate1 (balanced binary tree)...
+success: true
+mean_execution_time_ms: 6181.4766666666665
+mean_remaining_noise_budget: 326.0
+elapsed_seconds: 40.50637769699097
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Build chunked dot product: split into 4 groups of 8, compute each group's sum, then sum the results
+def build_chunked_tree():
+    # Group 0-7
+    g0 = [f'( * v1_{i} v2_{i} )' for i in range(8)]
+    sum_g0 = f'( + ( + ( + ( + ( + ( + ( + {g0[0]} {g0[1]} ) {g0[2]} ) {g0[3]} ) {g0[4]} ) {g0[5]} ) {g0[6]} ) {g0[7]} )'
+    
+    # Group 8-15
+    g1 = [f'( * v1_{i} v2_{i} )' for i in range(8, 16)]
+    sum_g1 = f'( + ( + ( + ( + ( + ( + ( + {g1[0]} {g1[1]} ) {g1[2]} ) {g1[3]} ) {g1[4]} ) {g1[5]} ) {g1[6]} ) {g1[7]} )'
+    
+    # Group 16-23
+    g2 = [f'( * v1_{i} v2_{i} )' for i in range(16, 24)]
+    sum_g2 = f'( + ( + ( + ( + ( + ( + ( + {g2[0]} {g2[1]} ) {g2[2]} ) {g2[3]} ) {g2[4]} ) {g2[5]} ) {g2[6]} ) {g2[7]} )'
+    
+    # Group 24-31
+    g3 = [f'( * v1_{i} v2_{i} )' for i in range(24, 32)]
+    sum_g3 = f'( + ( + ( + ( + ( + ( + ( + {g3[0]} {g3[1]} ) {g3[2]} ) {g3[3]} ) {g3[4]} ) {g3[5]} ) {g3[6]} ) {g3[7]} )'
+    
+    # Sum the 4 groups
+    return f'( + ( + ( + {sum_g0} {sum_g1} ) {sum_g2} ) {sum_g3} )'
+
+candidate2 = f'(Vec {build_chunked_tree()})'
+
+# Parse and compute metrics for candidate2
+try:
+    expr2 = parse_sexpr(candidate2)
+    metrics2 = compute_metrics(expr2)
+    proxy2 = weighted_proxy_cost(expr2)
+    print('CANDIDATE 2: Chunked (4 groups of 8)')
+    print(f'  multiplicative_depth: {metrics2.multiplicative_depth}')
+    print(f'  expression_depth: {metrics2.expression_depth}')
+    print(f'  total_operations: {metrics2.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy2}')
+    print(f'  Valid: True')
+except Exception as e:
+    print(f'CANDIDATE 2: Invalid - {e}')
+    import traceback
+    traceback.print_exc()
+"
+CANDIDATE 2: Chunked (4 groups of 8)
+  multiplicative_depth: 1
+  expression_depth: 13
+  total_operations: 64
+  weighted_proxy_cost: 6431
+  Valid: True
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Build a hierarchical reduction pattern with explicit 2-level structure
+def build_hierarchical_tree():
+    # First level: pair-wise products (same as original)
+    pairs = []
+    for i in range(0, 32, 2):
+        pairs.append(f'( + ( * v1_{i} v2_{i} ) ( * v1_{i+1} v2_{i+1} ) )')
+    
+    # Second level: combine 4 pairs at a time (depth optimization)
+    quads = []
+    for i in range(0, 16, 4):
+        quad = f'( + ( + {pairs[i]} {pairs[i+1]} ) ( + {pairs[i+2]} {pairs[i+3]} ) )'
+        quads.append(quad)
+    
+    # Third level: combine the 4 quads
+    # quad 0+1 and quad 2+3
+    half1 = f'( + {quads[0]} {quads[1]} )'
+    half2 = f'( + {quads[2]} {quads[3]} )'
+    
+    # Final addition
+    return f'( + {half1} {half2} )'
+
+candidate3 = f'(Vec {build_hierarchical_tree()})'
+
+# Parse and compute metrics for candidate3
+try:
+    expr3 = parse_sexpr(candidate3)
+    metrics3 = compute_metrics(expr3)
+    proxy3 = weighted_proxy_cost(expr3)
+    print('CANDIDATE 3: Hierarchical reduction (pairs → quads → halves)')
+    print(f'  multiplicative_depth: {metrics3.multiplicative_depth}')
+    print(f'  expression_depth: {metrics3.expression_depth}')
+    print(f'  total_operations: {metrics3.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy3}')
+    print(f'  Valid: True')
+except Exception as e:
+    print(f'CANDIDATE 3: Invalid - {e}')
+    import traceback
+    traceback.print_exc()
+"
+CANDIDATE 3: Hierarchical reduction (pairs → quads → halves)
+  multiplicative_depth: 1
+  expression_depth: 8
+  total_operations: 64
+  weighted_proxy_cost: 6431
+  Valid: True
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Build candidate3 as before
+def build_hierarchical_tree():
+    pairs = []
+    for i in range(0, 32, 2):
+        pairs.append(f'( + ( * v1_{i} v2_{i} ) ( * v1_{i+1} v2_{i+1} ) )')
+    
+    quads = []
+    for i in range(0, 16, 4):
+        quad = f'( + ( + {pairs[i]} {pairs[i+1]} ) ( + {pairs[i+2]} {pairs[i+3]} ) )'
+        quads.append(quad)
+    
+    half1 = f'( + {quads[0]} {quads[1]} )'
+    half2 = f'( + {quads[2]} {quads[3]} )'
+    
+    return f'( + {half1} {half2} )'
+
+candidate3 = f'(Vec {build_hierarchical_tree()})'
+
+# Original
+original = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Verify equivalence
+result = verify_equivalence(original, candidate3, contract=strict_contract())
+print(f'Verification result: {result}')
+"
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+import os
+import time
+
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Build candidate3
+def build_hierarchical_tree():
+    pairs = []
+    for i in range(0, 32, 2):
+        pairs.append(f'( + ( * v1_{i} v2_{i} ) ( * v1_{i+1} v2_{i+1} ) )')
+    
+    quads = []
+    for i in range(0, 16, 4):
+        quad = f'( + ( + {pairs[i]} {pairs[i+1]} ) ( + {pairs[i+2]} {pairs[i+3]} ) )'
+        quads.append(quad)
+    
+    half1 = f'( + {quads[0]} {quads[1]} )'
+    half2 = f'( + {quads[2]} {quads[3]} )'
+    
+    return f'( + {half1} {half2} )'
+
+candidate3 = f'(Vec {build_hierarchical_tree()})'
+
+print('Running candidate3 (hierarchical reduction)...')
+start_time = time.time()
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(candidate3, config)
+
+elapsed = time.time() - start_time
+
+if result.success:
+    print(f'success: true')
+    print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+    print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+    print(f'elapsed_seconds: {elapsed}')
+else:
+    print(f'success: false')
+    print(f'error: {result.error}')
+    print(f'error_stage: {result.error_stage}')
+    print(f'elapsed_seconds: {elapsed}')
+"
+Running candidate3 (hierarchical reduction)...
+success: true
+mean_execution_time_ms: 6175.94
+mean_remaining_noise_budget: 326.0
+elapsed_seconds: 40.51445031166077
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Build a candidates that uses narrower vectors in a two-stage reduction
+def build_two_stage_vectorized():
+    # Stage 1: Create 4 vectors of width 8, each computing 8 products
+    # We'll simulate this with explicit products since VecLang doesn't support inner Vec
+    
+    # For each 8-element chunk, we do products and partial reduction
+    chunks = []
+    for chunk_idx in range(4):
+        start = chunk_idx * 8
+        # Build 8 products for this chunk
+        products = [f'( * v1_{start+i} v2_{start+i} )' for i in range(8)]
+        # Reduce them hierarchically to minimize depth within chunk
+        p0_1 = f'( + {products[0]} {products[1]} )'
+        p2_3 = f'( + {products[2]} {products[3]} )'
+        p4_5 = f'( + {products[4]} {products[5]} )'
+        p6_7 = f'( + {products[6]} {products[7]} )'
+        # Next level: add the pairs
+        low = f'( + {p0_1} {p2_3} )'
+        high = f'( + {p4_5} {p6_7} )'
+        # Final for chunk
+        chunk_sum = f'( + {low} {high} )'
+        chunks.append(chunk_sum)
+    
+    # Stage 2: Sum the 4 chunk results
+    return f'( + ( + {chunks[0]} {chunks[1]} ) ( + {chunks[2]} {chunks[3]} ) )'
+
+candidate4 = f'(Vec {build_two_stage_vectorized()})'
+
+# Parse and compute metrics for candidate4
+try:
+    expr4 = parse_sexpr(candidate4)
+    metrics4 = compute_metrics(expr4)
+    proxy4 = weighted_proxy_cost(expr4)
+    print('CANDIDATE 4: Two-stage hierarchical reduction')
+    print(f'  multiplicative_depth: {metrics4.multiplicative_depth}')
+    print(f'  expression_depth: {metrics4.expression_depth}')
+    print(f'  total_operations: {metrics4.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy4}')
+    print(f'  Valid: True')
+except Exception as e:
+    print(f'CANDIDATE 4: Invalid - {e}')
+    import traceback
+    traceback.print_exc()
+"
+CANDIDATE 4: Two-stage hierarchical reduction
+  multiplicative_depth: 1
+  expression_depth: 8
+  total_operations: 64
+  weighted_proxy_cost: 6431
+  Valid: True
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+import os
+import time
+
+skill_dir = Path('.opencode/skills/fhe-optimizer-tools-only')
+sys.path.insert(0, str(skill_dir))
+
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Build candidate4
+def build_two_stage_vectorized():
+    chunks = []
+    for chunk_idx in range(4):
+        start = chunk_idx * 8
+        products = [f'( * v1_{start+i} v2_{start+i} )' for i in range(8)]
+        p0_1 = f'( + {products[0]} {products[1]} )'
+        p2_3 = f'( + {products[2]} {products[3]} )'
+        p4_5 = f'( + {products[4]} {products[5]} )'
+        p6_7 = f'( + {products[6]} {products[7]} )'
+        low = f'( + {p0_1} {p2_3} )'
+        high = f'( + {p4_5} {p6_7} )'
+        chunk_sum = f'( + {low} {high} )'
+        chunks.append(chunk_sum)
+    
+    return f'( + ( + {chunks[0]} {chunks[1]} ) ( + {chunks[2]} {chunks[3]} ) )'
+
+candidate4 = f'(Vec {build_two_stage_vectorized()})'
+
+# Original
+original = '(Vec ( + ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( + ( * v1_2 v2_2 ) ( * v1_3 v2_3 ) ) ) ( + ( + ( * v1_4 v2_4 ) ( * v1_5 v2_5 ) ) ( + ( * v1_6 v2_6 ) ( * v1_7 v2_7 ) ) ) ) ( + ( + ( + ( * v1_8 v2_8 ) ( * v1_9 v2_9 ) ) ( + ( * v1_10 v2_10 ) ( * v1_11 v2_11 ) ) ) ( + ( + ( * v1_12 v2_12 ) ( * v1_13 v2_13 ) ) ( + ( * v1_14 v2_14 ) ( * v1_15 v2_15 ) ) ) ) ) ( + ( + ( + ( + ( * v1_16 v2_16 ) ( * v1_17 v2_17 ) ) ( + ( * v1_18 v2_18 ) ( * v1_19 v2_19 ) ) ) ( + ( + ( * v1_20 v2_20 ) ( * v1_21 v2_21 ) ) ( + ( * v1_22 v2_22 ) ( * v1_23 v2_23 ) ) ) ) ( + ( + ( + ( * v1_24 v2_24 ) ( * v1_25 v2_25 ) ) ( + ( * v1_26 v2_26 ) ( * v1_27 v2_27 ) ) ) ( + ( + ( * v1_28 v2_28 ) ( * v1_29 v2_29 ) ) ( + ( * v1_30 v2_30 ) ( * v1_31 v2_31 ) ) ) ) ) ) )'
+
+# Verify equivalence
+result_verify = verify_equivalence(original, candidate4, contract=strict_contract())
+print(f'Verification result: {result_verify}')
+
+if result_verify.status == 'proved':
+    print('Running candidate4...')
+    start_time = time.time()
+    
+    config = VecLangRunnerConfig(
+        workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+        vector_width=None,
+        input_slot_count=1,
+        default_input_value=1,
+        timeout_seconds=180.0,
+        execution_runs=3,
+    )
+    
+    result = run_veclang_expression_repeated(candidate4, config)
+    
+    elapsed = time.time() - start_time
+    
+    if result.success:
+        print(f'success: true')
+        print(f'mean_execution_time_ms: {result.mean_execution_time_ms}')
+        print(f'mean_remaining_noise_budget: {result.mean_remaining_noise_budget}')
+        print(f'elapsed_seconds: {elapsed}')
+    else:
+        print(f'success: false')
+        print(f'error: {result.error}')
+        print(f'error_stage: {result.error_stage}')
+        print(f'elapsed_seconds: {elapsed}')
+else:
+    print('Equivalence not proved, skipping execution')
+"
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+Running candidate4...
+success: true
+mean_execution_time_ms: 6179.546666666666
+mean_remaining_noise_budget: 326.0
+elapsed_seconds: 40.48462271690369
+[0m
+[0m✗ [0mbash failed
+[91m[1mError: [0mThe bash tool was called with invalid arguments: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "description"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+].
+Please rewrite the input so it satisfies the expected schema.

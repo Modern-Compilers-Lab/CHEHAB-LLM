@@ -1,0 +1,53 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_16",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.855,
+  "artifact_path": "matrix_mul_16_result_verified.json",
+  "expressions": {
+    "actual_expression": "same as provided input expression",
+    "optimized_expression": "stored in matrix_mul_16_result_verified.json",
+    "optimized_expression_summary": "Balanced VecAdd tree over 16 VecMul terms. For each k in 0..15, build A_k as a width-256 Vec where each a_i_k is repeated across the 16 output columns of row i, build B_k as a width-256 Vec by tiling b_k_0..b_k_15 across the 16 output rows, compute VecMul(A_k,B_k), then sum the 16 product vectors with a balanced VecAdd tree."
+  },
+  "think": "<think>Objective: minimize multiplicative depth and weighted proxy cost for the provided 16x16 matrix-multiply VecLang tree while preserving full 256-lane output semantics. Constraints: keep valid prefix VecLang, keep binary operators, no let/CSE, and use only local tools. Baseline analysis: the input is a width-256 Vec of scalar dot products, with 4096 scalar multiplications and 3840 scalar additions; symbolic metrics are multiplicative_depth=1, expression_depth=7, total_operations=7937, weighted_proxy_cost=823040. Candidate exploration: the winning rewrite vectorizes across all 256 output cells at once. For each summation index k in 0..15, build one width-256 A vector by repeating a_i_k across the 16 columns of row i, build one width-256 B vector by tiling b_k_0..b_k_15 across the 16 rows, compute one VecMul for that k, then sum the 16 product vectors with a balanced VecAdd tree. This preserves multiplicative depth 1 while collapsing 4096 scalar multiplies into the information-theoretic minimum of 16 elementwise vector multiplies, one per k. Selected rewrite metrics: multiplicative_depth=1, expression_depth=7, total_operations=63, weighted_proxy_cost=3215. Strongest rejected alternatives: keeping the scalar tree preserves semantics but is strictly dominated on total operations and proxy cost; using rotation-based layouts could reduce explicit Vec literals but introduces rotation cost, which is much more expensive than zero-cost Vec construction and therefore loses on the primary weighted-cost objective. Verification: validated both expressions as width-256 vectors, then proved strict equivalence with the local verifier under strict_contract(); the result was proved by symbolic normalization with no counterexample. Execution metrics were not collected because CHEHAB_WORKSPACE_ROOT is unset in this environment, so runtime and remaining noise budget remain null. Final decision: keep the fully vectorized 16-VecMul/15-VecAdd formulation because it matches the baseline exactly, preserves multiplicative depth, and reduces weighted proxy cost from 823040 to 3215.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 7937,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 3840,
+          "*": 4096
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 63,
+        "operation_counts": {
+          "VecAdd": 15,
+          "VecMul": 16,
+          "Vec": 32
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  },
+  "verification": {
+    "status": "proved",
+    "method": "symbolic normalization under strict_contract",
+    "counterexample": null
+  }
+}

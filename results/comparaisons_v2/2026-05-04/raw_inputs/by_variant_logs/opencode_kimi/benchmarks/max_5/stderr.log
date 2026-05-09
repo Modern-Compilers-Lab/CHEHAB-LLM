@@ -1,0 +1,67 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( * ( + ( * ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c34 ) ) ( * c34 ( + ( * o5 ( - 1 c35 ) ) ( * c35 o3 ) ) ) ) ( - 1 c23 ) ) ( * c23 ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c24 ) ) ( * c24 ( + ( * o5 ( - 1 c25 ) ) ( * c25 o2 ) ) ) ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c34 ) ) ( * c34 ( + ( * o5 ( - 1 c35 ) ) ( * c35 o3 ) ) ) ) ( - 1 c13 ) ) ( * c13 ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c14 ) ) ( * c14 ( + ( * o5 ( - 1 c15 ) ) ( * c25 o1 ) ) ) ) ) ) ) ) )'
+
+print('Parsing expression...')
+expr = parse_sexpr(expr_str)
+print('Validating expression...')
+validate_chehab(expr)
+print('Computing metrics...')
+metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
+
+print('\n=== BASELINE METRICS ===')
+print(f'Multiplicative depth: {metrics[\"multiplicative_depth\"]}')
+print(f'Expression depth: {metrics[\"expression_depth\"]}')
+print(f'Total operations: {metrics[\"total_operations\"]}')
+print(f'Weighted proxy cost: {proxy}')
+print(f'Operation counts: {metrics[\"operation_counts\"]}')
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( * ( + ( * ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c34 ) ) ( * c34 ( + ( * o5 ( - 1 c35 ) ) ( * c35 o3 ) ) ) ) ( - 1 c23 ) ) ( * c23 ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c24 ) ) ( * c24 ( + ( * o5 ( - 1 c25 ) ) ( * c25 o2 ) ) ) ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c34 ) ) ( * c34 ( + ( * o5 ( - 1 c35 ) ) ( * c35 o3 ) ) ) ) ( - 1 c13 ) ) ( * c13 ( + ( * ( + ( * o5 ( - 1 c45 ) ) ( * c45 o4 ) ) ( - 1 c14 ) ) ( * c14 ( + ( * o5 ( - 1 c15 ) ) ( * c15 o1 ) ) ) ) ) ) ) )'
+
+print('Parsing expression...')
+expr = parse_sexpr(expr_str)
+print('Validating expression...')
+validate_chehab(expr)
+print('Computing metrics...')
+metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
+
+print('\n=== BASELINE METRICS ===')
+print(f'Multiplicative depth: {metrics[\"multiplicative_depth\"]}')
+print(f'Expression depth: {metrics[\"expression_depth\"]}')
+print(f'Total operations: {metrics[\"total_operations\"]}')
+print(f'Weighted proxy cost: {proxy}')
+print(f'Operation counts: {metrics[\"operation_counts\"]}')
+"
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 65, in _parse_tokens
+    arg, idx = _parse_tokens(tokens, idx)
+  File "/scratch/kb5253/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 5
+Parsing expression...
+[0m
+[91m[1mError: [0m{"code":502,"message":"Network connection lost.","metadata":{"error_type":"provider_unavailable"}}
