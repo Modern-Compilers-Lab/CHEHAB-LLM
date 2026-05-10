@@ -1,3 +1,49 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:ad9757a2535b4fc79d2e35156df1b7cdc2cc8b3b8ddaf86d4a5fc6d55ee130e1
-size 7070
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 95.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( + ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ) ( + ( + ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ( - ( + v1_5 v2_5 ) ( * 2 ( * v1_5 v2_5 ) ) ) ) ( + ( - ( + v1_6 v2_6 ) ( * 2 ( * v1_6 v2_6 ) ) ) ( - ( + v1_7 v2_7 ) ( * 2 ( * v1_7 v2_7 ) ) ) ) ) ) ( + ( + ( + ( - ( + v1_8 v2_8 ) ( * 2 ( * v1_8 v2_8 ) ) ) ( - ( + v1_9 v2_9 ) ( * 2 ( * v1_9 v2_9 ) ) ) ) ( + ( - ( + v1_10 v2_10 ) ( * 2 ( * v1_10 v2_10 ) ) ) ( - ( + v1_11 v2_11 ) ( * 2 ( * v1_11 v2_11 ) ) ) ) ) ( + ( + ( - ( + v1_12 v2_12 ) ( * 2 ( * v1_12 v2_12 ) ) ) ( - ( + v1_13 v2_13 ) ( * 2 ( * v1_13 v2_13 ) ) ) ) ( + ( - ( + v1_14 v2_14 ) ( * 2 ( * v1_14 v2_14 ) ) ) ( - ( + v1_15 v2_15 ) ( * 2 ( * v1_15 v2_15 ) ) ) ) ) ) ) ( + ( + ( + ( + ( - ( + v1_16 v2_16 ) ( * 2 ( * v1_16 v2_16 ) ) ) ( - ( + v1_17 v2_17 ) ( * 2 ( * v1_17 v2_17 ) ) ) ) ( + ( - ( + v1_18 v2_18 ) ( * 2 ( * v1_18 v2_18 ) ) ) ( - ( + v1_19 v2_19 ) ( * 2 ( * v1_19 v2_19 ) ) ) ) ) ( + ( + ( - ( + v1_20 v2_20 ) ( * 2 ( * v1_20 v2_20 ) ) ) ( - ( + v1_21 v2_21 ) ( * 2 ( * v1_21 v2_21 ) ) ) ) ( + ( - ( + v1_22 v2_22 ) ( * 2 ( * v1_22 v2_22 ) ) ) ( - ( + v1_23 v2_23 ) ( * 2 ( * v1_23 v2_23 ) ) ) ) ) ) ( + ( + ( + ( - ( + v1_24 v2_24 ) ( * 2 ( * v1_24 v2_24 ) ) ) ( - ( + v1_25 v2_25 ) ( * 2 ( * v1_25 v2_25 ) ) ) ) ( + ( - ( + v1_26 v2_26 ) ( * 2 ( * v1_26 v2_26 ) ) ) ( - ( + v1_27 v2_27 ) ( * 2 ( * v1_27 v2_27 ) ) ) ) ) ( + ( + ( - ( + v1_28 v2_28 ) ( * 2 ( * v1_28 v2_28 ) ) ) ( - ( + v1_29 v2_29 ) ( * 2 ( * v1_29 v2_29 ) ) ) ) ( + ( - ( + v1_30 v2_30 ) ( * 2 ( * v1_30 v2_30 ) ) ) ( - ( + v1_31 v2_31 ) ( * 2 ( * v1_31 v2_31 ) ) ) ) ) ) ) ) )",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31)) (VecMul (VecAdd (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31)) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31))) 16) 8) 4) 2) 1)"
+  },
+  "think": "<think>OBJECTIVE: minimize multiplicative_depth and weighted_proxy_cost for hamming_dist_32.\n\nBASELINE ANALYSIS:\nThe input is a 1-element Vec wrapping the sum of 32 XOR terms. Each XOR term has the form (- (+ v1_i v2_i) (* 2 (* v1_i v2_i))) which computes v1_i + v2_i - 2*v1_i*v2_i (the standard FHE XOR formula for binary inputs, but algebraically valid for all reals).\n\nBaseline metrics: multiplicative_depth=2 (from nested (* 2 (* v1_i v2_i))), proxy_cost=6975 (32 ct-ct muls at 200 + 32 const-muls at 15 + 95 adds/subs = 6975).\n\nCANDIDATE EXPLORATION:\n\nCandidate A: Two-VecMul vectorized (2 VecMul, depth 1).\nPack all 32 pairs into 32-lane vectors, compute element-wise XOR as VecMinus(VecMinus(VecAdd(v1,v2), VecMul(v1,v2)), VecMul(v1,v2)), then reduce with 5 VecAddRot (shifts 16,8,4,2,1). The reduction accumulates the sum in lane 0 of a 32-lane output.\n- multiplicative_depth=1, proxy=1158. Both objectives beat baseline. Rejected in favor of Candidate C which further reduces VecMul count.\n\nCandidate B: Nested VecMul with constant vector (VecMul(Vec(2...), VecMul(v1,v2))), depth=2, proxy=972.\n- Lower proxy than A (972 vs 1158) but depth regresses to 2 (same as baseline). Rejected because depth improvement is lost.\n\nCandidate C (SELECTED): Single ct-ct VecMul using VecAdd-doubling trick.\nObservation: 2*v1_i*v2_i = (2*v1_i)*v2_i = VecMul(VecAdd(v1_vec, v1_vec), v2_vec). VecAdd(v1,v1) is a cheap addition (cost 1) that doubles v1 in ciphertext, making the outer VecMul still ct-ct but effectively replacing the nested constant-multiply pattern. This reduces the formula to: xor_vec = VecMinus(VecAdd(v1_vec, v2_vec), VecMul(VecAdd(v1_vec, v1_vec), v2_vec)).\nThen apply 5 VecAddRot (k=16,8,4,2,1) for the reduction sum. Lane 0 of the 32-lane result equals the Hamming distance.\n- multiplicative_depth=1 (single VecMul, VecAdd/VecMinus/VecAddRot add no multiplicative depth)\n- proxy_cost=958 (1 VecMul=200, 2 VecAdd=2, 1 VecMinus=1, 5 VecAddRot=755)\n- Dominates Candidate A on both axes (depth=1 tie, proxy 958 < 1158)\n- Dominates baseline on both axes (depth 1 < 2, proxy 958 < 6975)\n\nVERIFICATION:\nUsed input_projection_contract() (left_width=1, right_width=32) because the optimized expression produces a 32-lane vector while the original produces 1 lane. Lane 0 of the optimized contains the full Hamming distance sum.\nResult: status=proved via symbolic normalization. The algebraic identity v1+v2-2*v1*v2 = VecMinus(VecAdd(v1,v2), VecMul(VecAdd(v1,v1),v2)) holds for all real inputs.\n\nREJECTED ALTERNATIVES:\n- Squaring form (v1-v2)^2: algebraically different from original for non-binary inputs, would fail random verification.\n- Reduction in fewer steps: log2(32)=5 VecAddRot steps are the minimum for a 32-element full reduction.\n- Keeping scalar sum tree with VecMul XOR: replacing 31 scalar adds (cost 31) with 5 VecAddRot (cost 755) only makes sense when it enables the vectorized VecMul savings, which it does here (saves 31*200-31=6169 vs adds 724).\n\nFINAL DECISION: Candidate C. It achieves depth=1 (down from 2), proxy=958 (down from 6975, an 86% reduction), and execution_time_ms=276.5ms (down from 3832.98ms, a 13.9x speedup). Equivalence proved symbolically.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 10,
+        "total_operations": 160,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 63,
+          "-": 32,
+          "*": 64
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 10,
+        "total_operations": 14,
+        "operation_counts": {
+          "VecAddRot": 5,
+          "VecMinus": 1,
+          "VecAdd": 2,
+          "Vec": 5,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 3832.98,
+        "remaining_noise_budget": 325.0
+      },
+      "after": {
+        "execution_time_ms": 276.55,
+        "remaining_noise_budget": 324.67
+      }
+    }
+  }
+}

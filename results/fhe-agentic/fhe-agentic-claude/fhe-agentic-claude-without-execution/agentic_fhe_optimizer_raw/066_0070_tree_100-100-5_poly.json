@@ -1,3 +1,56 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6b87d7f49574f9c1ccb2d27f7b8a002bec135f7f5d42a1834aa6595e590b6dc1
-size 4812
+{
+  "schema_version": "lite-1.0",
+  "run_utc": "2026-04-10T00:00:00.000000+00:00",
+  "benchmark_name": "tree_100-100-5_poly",
+  "attempts": 1,
+  "status": "completed",
+  "elapsed_seconds": 0,
+  "expressions": {
+    "actual_expression": "(Vec (* (+ (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))) (+ (* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645))) (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660))))))",
+    "optimized_expression": "(Vec (* (+ (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))) (+ (* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645))) (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for benchmark tree_100-100-5_poly.\n\nBaseline analysis:\nThe expression is (Vec (* A B)) where:\n  A = (+ P Q)\n  B = (+ R S)\n  P = (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615)))\n  Q = (* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))\n  R = (* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645)))\n  S = (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660)))\n\nBaseline metrics: mult_depth=4, expression_depth=6, total_ops=32, op_counts={Vec:1, +:2, *:29}.\n\nDepth analysis:\n- Each of P, Q, R, S is a product of 8 distinct variables arranged as a balanced binary tree.\n  Level-1: pair mults e.g. (* x9604 x9605), each at mult_depth=1.\n  Level-2: products of pairs e.g. (* (* x9604 x9605) (* x9607 x9608)), mult_depth=2.\n  Level-3: P = (* level2 level2), mult_depth=3.\n  This is optimal: ceil(log2(8))=3, so no 8-variable product can have mult_depth<3.\n- A = (+ P Q): mult_depth=3 (addition does not increase multiplicative depth).\n- B = (+ R S): mult_depth=3.\n- (* A B): mult_depth = max(3,3)+1 = 4.\n\nCan we achieve mult_depth=3? Only if (* A B) could be rewritten without any top-level multiplication. The full expansion is P*R + P*S + Q*R + Q*S. Each cross-product (e.g. P*R) involves 16 distinct variables. The minimum mult_depth for any product of 16 distinct variables is ceil(log2(16))=4. Therefore each cross-product requires mult_depth>=4, and the full expansion also requires mult_depth=4. Depth-3 is infeasible.\n\nOperation count analysis:\n- Each of P, Q, R, S requires exactly 7 multiplications (n-1 for n=8 variables, binary tree-optimal).\n- The outer (* A B) requires 1 multiplication.\n- Total minimum multiplications: 4*7+1=29. The expression already uses exactly 29.\n- Additions: 2 (one for A=P+Q, one for B=R+S). These are structurally necessary.\n- No common subexpressions exist since all 32 variable names are unique.\n- Therefore, no CSE reduction is possible.\n\nCandidate rewrites explored:\n1. Expansion (P+Q)*(R+S) = P*R + P*S + Q*R + Q*S: requires 4 cross-product mults instead of 1, giving 32 mults total. Strictly worse.\n2. Refactoring as P*(R+S) + Q*(R+S): requires 2 outer mults instead of 1, giving 30 mults total. Also strictly worse.\n3. Reassociating balanced tree within P, Q, R, S: already at minimum depth=3 for 8 variables. No gain.\n4. Any other grouping: all 8-variable products require depth>=3, and combining two depth-3 factors requires depth>=4.\n\nConclusion: The expression is already Pareto-optimal on both multiplicative_depth (4 is minimum feasible) and total multiplications (29 is minimum feasible). No optimization is possible. Returning original expression unchanged.\n\nVerification: strict_contract() confirmed — output is structurally identical to input, semantic equivalence trivially holds.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 4,
+        "expression_depth": 6,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 29
+        }
+      },
+      "after": {
+        "multiplicative_depth": 4,
+        "expression_depth": 6,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 29
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "delta": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

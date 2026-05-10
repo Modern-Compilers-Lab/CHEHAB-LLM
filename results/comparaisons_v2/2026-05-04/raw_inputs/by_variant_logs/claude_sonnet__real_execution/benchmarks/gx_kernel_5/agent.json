@@ -1,3 +1,47 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:d02236be9046af235f20e9665f24cda73ab4648789cba53b203d62008bf5800e
-size 7209
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gx_kernel_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_0_3 2 ) ( * in_0_1 -2 ) ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_0_4 2 ) ( * in_0_2 -2 ) ) ) ( + ( - in_1_3 ) ( * in_0_3 -2 ) ) ( + in_2_1 ( + in_0_1 ( * in_1_1 2 ) ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( + in_0_2 ( - in_0_0 ) ) ( + ( * in_1_2 2 ) ( * in_1_0 -2 ) ) ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( + in_0_3 ( - in_0_1 ) ) ( + ( * in_1_3 2 ) ( * in_1_1 -2 ) ) ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( + in_0_4 ( - in_0_2 ) ) ( + ( * in_1_4 2 ) ( * in_1_2 -2 ) ) ) ) ( + ( - in_2_3 ) ( + ( - in_0_3 ) ( * in_1_3 -2 ) ) ) ( + in_3_1 ( + in_1_1 ( * in_2_1 2 ) ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_2_3 2 ) ( * in_2_1 -2 ) ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_2_4 2 ) ( * in_2_2 -2 ) ) ) ) ( + ( - in_3_3 ) ( + ( - in_1_3 ) ( * in_2_3 -2 ) ) ) ( + in_4_1 ( + in_2_1 ( * in_3_1 2 ) ) ) ( + ( + in_4_2 ( - in_4_0 ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( * in_3_2 2 ) ( * in_3_0 -2 ) ) ) ) ( + ( + in_4_3 ( - in_4_1 ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( * in_3_3 2 ) ( * in_3_1 -2 ) ) ) ) ( + ( + in_4_4 ( - in_4_2 ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( * in_3_4 2 ) ( * in_3_2 -2 ) ) ) ) ( + ( - in_4_3 ) ( + ( - in_2_3 ) ( * in_3_3 -2 ) ) ) ( + in_3_1 ( * in_4_1 2 ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( * in_4_2 2 ) ( * in_4_0 -2 ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( * in_4_3 2 ) ( * in_4_1 -2 ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( * in_4_4 2 ) ( * in_4_2 -2 ) ) ) ( + ( - in_3_3 ) ( * in_4_3 -2 ) ) )",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_0_1 in_0_1)) (+ (+ in_1_2 (- in_1_0)) (+ (+ in_0_2 in_0_2) (- (+ in_0_0 in_0_0)))) (+ (+ in_1_3 (- in_1_1)) (+ (+ in_0_3 in_0_3) (- (+ in_0_1 in_0_1)))) (+ (+ in_1_4 (- in_1_2)) (+ (+ in_0_4 in_0_4) (- (+ in_0_2 in_0_2)))) (- (+ in_1_3 (+ in_0_3 in_0_3))) (+ in_2_1 (+ in_0_1 (+ in_1_1 in_1_1))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (+ in_1_2 in_1_2) (- (+ in_1_0 in_1_0))))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (+ in_1_3 in_1_3) (- (+ in_1_1 in_1_1))))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (+ in_1_4 in_1_4) (- (+ in_1_2 in_1_2))))) (- (+ in_2_3 (+ in_0_3 (+ in_1_3 in_1_3)))) (+ in_3_1 (+ in_1_1 (+ in_2_1 in_2_1))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (+ in_2_2 in_2_2) (- (+ in_2_0 in_2_0))))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (+ in_2_3 in_2_3) (- (+ in_2_1 in_2_1))))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (+ in_2_4 in_2_4) (- (+ in_2_2 in_2_2))))) (- (+ in_3_3 (+ in_1_3 (+ in_2_3 in_2_3)))) (+ in_4_1 (+ in_2_1 (+ in_3_1 in_3_1))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_3_2 in_3_2) (- (+ in_3_0 in_3_0))))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_3_3 in_3_3) (- (+ in_3_1 in_3_1))))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_3_4 in_3_4) (- (+ in_3_2 in_3_2))))) (- (+ in_4_3 (+ in_2_3 (+ in_3_3 in_3_3)))) (+ in_3_1 (+ in_4_1 in_4_1)) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_4_2 in_4_2) (- (+ in_4_0 in_4_0)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_4_3 in_4_3) (- (+ in_4_1 in_4_1)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_4_4 in_4_4) (- (+ in_4_2 in_4_2)))) (- (+ in_3_3 (+ in_4_3 in_4_3))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for gx_kernel_5, a 25-element Vec of purely linear combinations.\n\nBaseline analysis:\n- multiplicative_depth=1, rotation_count=0, expression_depth=6, total_operations=152\n- operation_counts: Vec=1, +=79, *=40, -=32\n- weighted_proxy_cost=711 (dominated by 40 constant multiplications at cost 15 each = 600)\n- The expression is a Sobel-like gx convolution kernel. All 40 multiplications are by integer constants (2 or -2). There are zero variable-variable multiplications.\n\nKey insight: In FHE, a constant multiplication (* x 2) costs 15 (mul-by-constant), while addition (* x x equivalent: (+ x x)) costs only 1. So replacing (* x 2) with (+ x x) reduces cost from 15 to 1 per occurrence, a 93% reduction per operation. Similarly (* x -2) = -(2*x) can be written as (- (+ x x)) at cost 2 vs 15.\n\nAdditional optimization: Several elements have the form (+ (- a) (* b -2)) = -a + (-2b) = -(a + 2b). By factoring out the negation, we use (- (+ a (+ b b))) which saves one negation node compared to (+ (- a) (- (+ b b))). Applied to elements 4, 9, 14, 19, 24 (the last element of each group of 5).\n\nTransformation applied uniformly:\n- (* x 2) -> (+ x x): 20 occurrences, cost 15->1 each\n- (* x -2) -> (- (+ x x)): 20 occurrences, cost 15->2 each\n- Factor negation for fully-negated sums: elements 4,9,14,19,24 get outer (- ...) wrapping\n\nNo other transformations were needed since there are no variable-variable multiplications to restructure and no rotations.\n\nRejected alternatives:\n- Keeping the original (* x 2) form: dominated by the addition form on all metrics\n- Using (+ (- x) (- x)) for (* x -2) instead of (- (+ x x)): costs 3 vs 2, dominated\n- Rearranging element order / data layout: no benefit since there are no rotations and no structural sharing available without CSE\n\nOptimized metrics: multiplicative_depth=0 (eliminated all constant mults), expression_depth=7 (slight increase due to expanded additions), total_operations=164 (+: 119, -: 44), weighted_proxy_cost=163.\n\nVerification: verify_equivalence(orig, opt, contract=strict_contract()) returned status=proved via symbolic normalization. Full shape preserved (25 elements, same variable semantics).\n\nExecution metrics: baseline 198.18ms / noise_budget=335; optimized 179.71ms / noise_budget=359. The optimized version is ~9.3% faster at runtime and has 7.2% higher remaining noise budget, consistent with eliminating expensive constant-multiplication HE operations.\n\nFinal selection: the const-mul elimination candidate is the only explored family (no other structural transformations available for a purely linear expression). It dominates on all metrics: depth 1->0, proxy cost 711->163 (77% reduction), runtime 198ms->180ms, noise budget 335->359.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 152,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 79,
+          "*": 40,
+          "-": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 7,
+        "total_operations": 164,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 119,
+          "-": 44
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 198.18,
+        "remaining_noise_budget": 335.0
+      },
+      "after": {
+        "execution_time_ms": 179.71,
+        "remaining_noise_budget": 359.0
+      }
+    }
+  }
+}

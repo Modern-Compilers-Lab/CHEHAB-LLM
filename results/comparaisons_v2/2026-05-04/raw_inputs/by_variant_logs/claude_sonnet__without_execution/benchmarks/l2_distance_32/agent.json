@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6fd5174781673698dd377e9a24c986f763c66efcf85b9a0eec98367700201512
-size 7132
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( + ( + ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ( * ( - c2_5 c1_5 ) ( - c2_5 c1_5 ) ) ) ( + ( * ( - c2_6 c1_6 ) ( - c2_6 c1_6 ) ) ( * ( - c2_7 c1_7 ) ( - c2_7 c1_7 ) ) ) ) ) ( + ( + ( + ( * ( - c2_8 c1_8 ) ( - c2_8 c1_8 ) ) ( * ( - c2_9 c1_9 ) ( - c2_9 c1_9 ) ) ) ( + ( * ( - c2_10 c1_10 ) ( - c2_10 c1_10 ) ) ( * ( - c2_11 c1_11 ) ( - c2_11 c1_11 ) ) ) ) ( + ( + ( * ( - c2_12 c1_12 ) ( - c2_12 c1_12 ) ) ( * ( - c2_13 c1_13 ) ( - c2_13 c1_13 ) ) ) ( + ( * ( - c2_14 c1_14 ) ( - c2_14 c1_14 ) ) ( * ( - c2_15 c1_15 ) ( - c2_15 c1_15 ) ) ) ) ) ) ( + ( + ( + ( + ( * ( - c2_16 c1_16 ) ( - c2_16 c1_16 ) ) ( * ( - c2_17 c1_17 ) ( - c2_17 c1_17 ) ) ) ( + ( * ( - c2_18 c1_18 ) ( - c2_18 c1_18 ) ) ( * ( - c2_19 c1_19 ) ( - c2_19 c1_19 ) ) ) ) ( + ( + ( * ( - c2_20 c1_20 ) ( - c2_20 c1_20 ) ) ( * ( - c2_21 c1_21 ) ( - c2_21 c1_21 ) ) ) ( + ( * ( - c2_22 c1_22 ) ( - c2_22 c1_22 ) ) ( * ( - c2_23 c1_23 ) ( - c2_23 c1_23 ) ) ) ) ) ( + ( + ( + ( * ( - c2_24 c1_24 ) ( - c2_24 c1_24 ) ) ( * ( - c2_25 c1_25 ) ( - c2_25 c1_25 ) ) ) ( + ( * ( - c2_26 c1_26 ) ( - c2_26 c1_26 ) ) ( * ( - c2_27 c1_27 ) ( - c2_27 c1_27 ) ) ) ) ( + ( + ( * ( - c2_28 c1_28 ) ( - c2_28 c1_28 ) ) ( * ( - c2_29 c1_29 ) ( - c2_29 c1_29 ) ) ) ( + ( * ( - c2_30 c1_30 ) ( - c2_30 c1_30 ) ) ( * ( - c2_31 c1_31 ) ( - c2_31 c1_31 ) ) ) ) ) ) ) )",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec ( - c2_0 c1_0 ) ( - c2_1 c1_1 ) ( - c2_2 c1_2 ) ( - c2_3 c1_3 ) ( - c2_4 c1_4 ) ( - c2_5 c1_5 ) ( - c2_6 c1_6 ) ( - c2_7 c1_7 ) ( - c2_8 c1_8 ) ( - c2_9 c1_9 ) ( - c2_10 c1_10 ) ( - c2_11 c1_11 ) ( - c2_12 c1_12 ) ( - c2_13 c1_13 ) ( - c2_14 c1_14 ) ( - c2_15 c1_15 ) ( - c2_16 c1_16 ) ( - c2_17 c1_17 ) ( - c2_18 c1_18 ) ( - c2_19 c1_19 ) ( - c2_20 c1_20 ) ( - c2_21 c1_21 ) ( - c2_22 c1_22 ) ( - c2_23 c1_23 ) ( - c2_24 c1_24 ) ( - c2_25 c1_25 ) ( - c2_26 c1_26 ) ( - c2_27 c1_27 ) ( - c2_28 c1_28 ) ( - c2_29 c1_29 ) ( - c2_30 c1_30 ) ( - c2_31 c1_31 )) (Vec ( - c2_0 c1_0 ) ( - c2_1 c1_1 ) ( - c2_2 c1_2 ) ( - c2_3 c1_3 ) ( - c2_4 c1_4 ) ( - c2_5 c1_5 ) ( - c2_6 c1_6 ) ( - c2_7 c1_7 ) ( - c2_8 c1_8 ) ( - c2_9 c1_9 ) ( - c2_10 c1_10 ) ( - c2_11 c1_11 ) ( - c2_12 c1_12 ) ( - c2_13 c1_13 ) ( - c2_14 c1_14 ) ( - c2_15 c1_15 ) ( - c2_16 c1_16 ) ( - c2_17 c1_17 ) ( - c2_18 c1_18 ) ( - c2_19 c1_19 ) ( - c2_20 c1_20 ) ( - c2_21 c1_21 ) ( - c2_22 c1_22 ) ( - c2_23 c1_23 ) ( - c2_24 c1_24 ) ( - c2_25 c1_25 ) ( - c2_26 c1_26 ) ( - c2_27 c1_27 ) ( - c2_28 c1_28 ) ( - c2_29 c1_29 ) ( - c2_30 c1_30 ) ( - c2_31 c1_31 ))) 1) 2) 4) 8) 16)"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost for the l2_distance_32 benchmark.\n\nBASELINE ANALYSIS:\nThe input is a 1-lane (Vec ...) containing the scalar sum of 32 squared differences: sum_{i=0..31} (c2_i - c1_i)^2.\nEach term (* (- c2_i c1_i) (- c2_i c1_i)) requires 2 subtraction ops (no CSE allowed) and 1 multiplication.\nBaseline metrics (confirmed by tools):\n  multiplicative_depth = 1\n  expression_depth = 9\n  total_operations = 128  {Vec:1, +:31, *:32, -:64}\n  weighted_proxy_cost = 6495  (32*200 + 64*1 + 31*1 = 6400+64+31)\n\nKEY INSIGHT: The baseline uses 32 scalar multiplications to square each difference term. These are the dominant cost. Vectorization can replace all 32 scalar muls with a single VecMul, then use a 5-round VecAddRot reduction (log2(32)=5) to accumulate the lane sums.\n\nCANDIDATE EXPLORATION:\n\nCandidate A (selected): Vectorized squaring + rotate-and-add reduction\n  - Pack all 32 differences into two 32-lane Vec arguments for VecMul:\n    d = (Vec (- c2_0 c1_0) ... (- c2_31 c1_31))\n    d_sq = (VecMul d d)  -- element-wise squaring, 1 VecMul\n  - Since CSE is forbidden, d must be written twice in VecMul args: 64 subtraction ops total\n  - 5-round VecAddRot reduction:\n    t1 = (VecAddRot d_sq 1)   -- lane i gets sq[i]+sq[i+1]\n    t2 = (VecAddRot t1 2)     -- lane i gets sq[i]+sq[i+1]+sq[i+2]+sq[i+3]\n    t3 = (VecAddRot t2 4)     -- 8 partial sums per lane\n    t4 = (VecAddRot t3 8)     -- 16 partial sums per lane\n    t5 = (VecAddRot t4 16)    -- lane 0 = full sum of all 32 squared diffs\n  - Output: 32-lane vector; lane 0 holds the L2 squared distance\n  - Layout change is permitted by default policy\n  - Metrics: mul_depth=1, WPC=1019, total_ops=72, op_counts={VecAddRot:5, VecMul:1, Vec:2, -:64}\n  - WPC breakdown: 64*1 + 1*200 + 5*151 = 64+200+755 = 1019\n\nCandidate B (rejected): VecMulRot(d, 0) for squaring without repeating Vec\n  - (VecMulRot (Vec ...) 0) costs 350 (rotation + ct*ct mul)\n  - Only 32 subs needed (one Vec expansion)\n  - WPC = 32 + 350 + 5*151 = 32+350+755 = 1137 > 1019\n  - Rejected: higher cost than Candidate A despite fewer subtractions\n\nCandidate C (rejected): Split into two 16-element vectors\n  - 2 VecMul + 8 VecAddRot + 1 VecAdd\n  - WPC = 64 + 2*200 + 8*151 + 1 = 64+400+1208+1 = 1673\n  - Rejected: higher cost, more operations\n\nCandidate D (rejected): Scalar additions with no vectorization\n  - Baseline is already optimal for scalar layout; no improvement possible here\n  - Rejected: WPC = 6495\n\nSELECTED: Candidate A with WPC=1019 dominates all others on both objectives (same mul_depth=1, much lower WPC).\n\nEQUIVALENCE VERIFICATION:\n- Verification method: input_projection_contract() since optimized output is 32-wide but original is 1-wide\n- Contract: project lane 0 of both outputs; original lane 0 must equal optimized lane 0\n- Tools result: verify_equivalence(baseline, optimized, contract=input_projection_contract()) -> status='proved', 'Symbolic normalization proved contract equivalence'\n- The VecAddRot chain correctness: after 5 rounds of doubling rotation offsets (1,2,4,8,16), lane 0 accumulates all 32 squared differences. This is a standard parallel prefix sum.\n\nFINAL DECISION:\nAccept Candidate A. Reduction in WPC: 6495 -> 1019 (84% reduction). Multiplicative depth unchanged at 1. The transformation is proved equivalent under input_projection_contract().</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 9,
+        "total_operations": 128,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "*": 32,
+          "-": 64
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 9,
+        "total_operations": 72,
+        "operation_counts": {
+          "VecAddRot": 5,
+          "VecMul": 1,
+          "Vec": 2,
+          "-": 64
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

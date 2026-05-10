@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:654df521563c26cca26351f7f874243b946b21cdc44c1b9d2233849203ad759b
-size 8985
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ( * a_0_4 b_4_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ( * a_0_4 b_4_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ( * a_0_4 b_4_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ( * a_0_4 b_4_3 ) ) ) ( + ( + ( * a_0_0 b_0_4 ) ( * a_0_1 b_1_4 ) ) ( + ( + ( * a_0_2 b_2_4 ) ( * a_0_3 b_3_4 ) ) ( * a_0_4 b_4_4 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ( * a_1_4 b_4_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ( * a_1_4 b_4_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ( * a_1_4 b_4_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ( * a_1_4 b_4_3 ) ) ) ( + ( + ( * a_1_0 b_0_4 ) ( * a_1_1 b_1_4 ) ) ( + ( + ( * a_1_2 b_2_4 ) ( * a_1_3 b_3_4 ) ) ( * a_1_4 b_4_4 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ( * a_2_4 b_4_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ( * a_2_4 b_4_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ( * a_2_4 b_4_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ( * a_2_4 b_4_3 ) ) ) ( + ( + ( * a_2_0 b_0_4 ) ( * a_2_1 b_1_4 ) ) ( + ( + ( * a_2_2 b_2_4 ) ( * a_2_3 b_3_4 ) ) ( * a_2_4 b_4_4 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ( * a_3_4 b_4_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ( * a_3_4 b_4_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ( * a_3_4 b_4_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ( * a_3_4 b_4_3 ) ) ) ( + ( + ( * a_3_0 b_0_4 ) ( * a_3_1 b_1_4 ) ) ( + ( + ( * a_3_2 b_2_4 ) ( * a_3_3 b_3_4 ) ) ( * a_3_4 b_4_4 ) ) ) ( + ( + ( * a_4_0 b_0_0 ) ( * a_4_1 b_1_0 ) ) ( + ( + ( * a_4_2 b_2_0 ) ( * a_4_3 b_3_0 ) ) ( * a_4_4 b_4_0 ) ) ) ( + ( + ( * a_4_0 b_0_1 ) ( * a_4_1 b_1_1 ) ) ( + ( + ( * a_4_2 b_2_1 ) ( * a_4_3 b_3_1 ) ) ( * a_4_4 b_4_1 ) ) ) ( + ( + ( * a_4_0 b_0_2 ) ( * a_4_1 b_1_2 ) ) ( + ( + ( * a_4_2 b_2_2 ) ( * a_4_3 b_3_2 ) ) ( * a_4_4 b_4_2 ) ) ) ( + ( + ( * a_4_0 b_0_3 ) ( * a_4_1 b_1_3 ) ) ( + ( + ( * a_4_2 b_2_3 ) ( * a_4_3 b_3_3 ) ) ( * a_4_4 b_4_3 ) ) ) ( + ( + ( * a_4_0 b_0_4 ) ( * a_4_1 b_1_4 ) ) ( + ( + ( * a_4_2 b_2_4 ) ( * a_4_3 b_3_4 ) ) ( * a_4_4 b_4_4 ) ) ) )",
+    "optimized_expression": "(VecAdd (VecAdd (VecAdd (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_1_0 a_1_0 a_2_0 a_2_0 a_2_0 a_2_0 a_2_0 a_3_0 a_3_0 a_3_0 a_3_0 a_3_0 a_4_0 a_4_0 a_4_0 a_4_0 a_4_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3 b_0_4 b_0_0 b_0_1 b_0_2 b_0_3 b_0_4 b_0_0 b_0_1 b_0_2 b_0_3 b_0_4 b_0_0 b_0_1 b_0_2 b_0_3 b_0_4 b_0_0 b_0_1 b_0_2 b_0_3 b_0_4)) (VecMul (Vec a_0_1 a_0_1 a_0_1 a_0_1 a_0_1 a_1_1 a_1_1 a_1_1 a_1_1 a_1_1 a_2_1 a_2_1 a_2_1 a_2_1 a_2_1 a_3_1 a_3_1 a_3_1 a_3_1 a_3_1 a_4_1 a_4_1 a_4_1 a_4_1 a_4_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3 b_1_4 b_1_0 b_1_1 b_1_2 b_1_3 b_1_4 b_1_0 b_1_1 b_1_2 b_1_3 b_1_4 b_1_0 b_1_1 b_1_2 b_1_3 b_1_4 b_1_0 b_1_1 b_1_2 b_1_3 b_1_4))) (VecMul (Vec a_0_2 a_0_2 a_0_2 a_0_2 a_0_2 a_1_2 a_1_2 a_1_2 a_1_2 a_1_2 a_2_2 a_2_2 a_2_2 a_2_2 a_2_2 a_3_2 a_3_2 a_3_2 a_3_2 a_3_2 a_4_2 a_4_2 a_4_2 a_4_2 a_4_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3 b_2_4 b_2_0 b_2_1 b_2_2 b_2_3 b_2_4 b_2_0 b_2_1 b_2_2 b_2_3 b_2_4 b_2_0 b_2_1 b_2_2 b_2_3 b_2_4 b_2_0 b_2_1 b_2_2 b_2_3 b_2_4))) (VecMul (Vec a_0_3 a_0_3 a_0_3 a_0_3 a_0_3 a_1_3 a_1_3 a_1_3 a_1_3 a_1_3 a_2_3 a_2_3 a_2_3 a_2_3 a_2_3 a_3_3 a_3_3 a_3_3 a_3_3 a_3_3 a_4_3 a_4_3 a_4_3 a_4_3 a_4_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3 b_3_4 b_3_0 b_3_1 b_3_2 b_3_3 b_3_4 b_3_0 b_3_1 b_3_2 b_3_3 b_3_4 b_3_0 b_3_1 b_3_2 b_3_3 b_3_4 b_3_0 b_3_1 b_3_2 b_3_3 b_3_4))) (VecMul (Vec a_0_4 a_0_4 a_0_4 a_0_4 a_0_4 a_1_4 a_1_4 a_1_4 a_1_4 a_1_4 a_2_4 a_2_4 a_2_4 a_2_4 a_2_4 a_3_4 a_3_4 a_3_4 a_3_4 a_3_4 a_4_4 a_4_4 a_4_4 a_4_4 a_4_4) (Vec b_4_0 b_4_1 b_4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4 b_4_0 b_4_1 b_4_2 b_4_3 b_4_4)))"
+  },
+  "think": "<think>OBJECTIVE AND CONSTRAINTS:\nMinimize multiplicative_depth (primary) and weighted_proxy_cost (primary) for the 5x5 matrix multiplication expression. Layout changes allowed. No CSE or let bindings. All operators must be strictly binary where applicable.\n\nBASELINE ANALYSIS:\nThe input is a (Vec ...) with 25 scalar lane expressions, one per output element C[i,j] = sum_{k=0}^{4} a_i_k * b_k_j.\nEach lane: (+ (+ (* a_i_0 b_0_j) (* a_i_1 b_1_j)) (+ (+ (* a_i_2 b_2_j) (* a_i_3 b_3_j)) (* a_i_4 b_4_j)))\n- 5 scalar * per lane, 4 scalar + per lane\n- 25 lanes total: 125 scalar *, 100 scalar +, 1 Vec\n- multiplicative_depth=1 (all muls are leaf*leaf, no chained muls)\n- expression_depth=6 (leaf->*->+->+->/+->Vec)\n- total_operations=226\n- weighted_proxy_cost = 125*200 + 100*1 = 25100\nSince mult_depth is already 1 (minimum), the primary optimization opportunity is reducing weighted_proxy_cost by reducing the number of expensive multiplication nodes.\n\nCANDIDATE EXPLORATION:\nCandidate A (rejected): Keep baseline. Cost 25100.\n\nCandidate B (rejected): Per-row vectorization. For each row i of output (5 rows), pack C[i,0]..C[i,4] as a 5-element vector per k-step. Would need 5 rows * 5 VecMuls = 25 VecMuls. Same cost as baseline if done naively. Rejected.\n\nCandidate C (selected): Full 25-lane vectorization by k-index. Key insight: for a fixed k (0..4), the partial contributions a_i_k * b_k_j for all (i,j) can be computed in a single VecMul of two 25-element Vec operands:\n  Left:  (Vec a_0_k a_0_k a_0_k a_0_k a_0_k  a_1_k a_1_k a_1_k a_1_k a_1_k  ... a_4_k x5)  -- a_i_k broadcast 5 times per row\n  Right: (Vec b_k_0 b_k_1 b_k_2 b_k_3 b_k_4  b_k_0 ... b_k_4  ... x5)  -- b_k row cycled 5 times\nLane i*5+j = a_i_k * b_k_j, which is exactly the partial product needed.\nDoing this for k=0..4 gives 5 VecMuls, summed with 4 VecAdds.\nLayout preserved: lane i*5+j still corresponds to C[i,j], same as baseline.\nMetrics: 5 VecMul * 200 + 4 VecAdd * 1 + 10 Vec * 0 = 1004. total_operations=19. mult_depth=1 (VecMul operands are both Vec(leaves)).\n\nCandidate D (considered, rejected): Use VecMulRot or rotation-based summation. This would add rotations (cost 150 each), which would increase cost. Not beneficial here since all 25 lanes are independent output positions. Rejected.\n\nSELECTED TRANSFORMATION:\nCandidate C: vectorize over k. Replace the 25 independent scalar dot-product lanes with 5 VecMuls (one per k) summed via 4 VecAdds. Output layout preserved: lane i*5+j = C[i,j]. This reduces weighted_proxy_cost from 25100 to 1004 (96% reduction) and total_operations from 226 to 19. Multiplicative depth stays at 1.\n\nSTRONGEST REJECTED ALTERNATIVE:\nCandidate B (per-row, partial vectorization): Would achieve 5 VecMuls per k-round per row = still 25 VecMuls if not combining rows. Candidate C strictly dominates by combining all 5 rows into one 25-lane vector per k, cutting to 5 VecMuls total.\n\nVERIFICATION:\nCalled verify_equivalence(baseline, optimized, contract=strict_contract()). Result: status='proved', message='Symbolic normalization proved contract equivalence'. Same 25-lane output, same layout, lane-wise equality confirmed symbolically. Strict contract applies (same shape, no projection needed).\n\nFINAL DECISION:\nOptimized candidate C selected. Objectives: mult_depth 1->1 (no regression), weighted_proxy_cost 25100->1004 (-96%). expression_depth 6->7 (minor regression, acceptable). total_operations 226->19. Proof: symbolic normalization, strict_contract proved.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 226,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 100,
+          "*": 125
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 19,
+        "operation_counts": {
+          "VecAdd": 4,
+          "VecMul": 5,
+          "Vec": 10
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

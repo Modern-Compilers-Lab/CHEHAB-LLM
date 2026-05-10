@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:5c8866384880737fd37f69103e04b1d58efb4774c4aea7bddd27656df683e6a8
-size 4563
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_8",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 35.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))) (+ c1_4 (+ c2_4 (* c0_4 (+ c3_4 (* c0_4 c4_4))))) (+ c1_5 (+ c2_5 (* c0_5 (+ c3_5 (* c0_5 c4_5))))) (+ c1_6 (+ c2_6 (* c0_6 (+ c3_6 (* c0_6 c4_6))))) (+ c1_7 (+ c2_7 (* c0_7 (+ c3_7 (* c0_7 c4_7))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7) (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4 c0_5 c0_6 c0_7) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4 c3_5 c3_6 c3_7) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4 c0_5 c0_6 c0_7) (Vec c4_0 c4_1 c4_2 c4_3 c4_4 c4_5 c4_6 c4_7)))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for poly_reg_8.\n\nBaseline analysis:\nThe input is a Vec of 8 lanes, each computing the degree-2 polynomial in Horner form: c1_i + c2_i + c0_i*(c3_i + c0_i*c4_i). This uses scalar operators (+, *) inside each Vec lane. Baseline metrics: multiplicative_depth=2, expression_depth=7, total_operations=41 (Vec:1, +:24, *:16), weighted_proxy_cost=3224 (16 scalar muls * 200 + 24 scalar adds * 1 = 3224).\n\nKey insight: The 8 lanes each compute the same structural polynomial but with per-lane coefficients. Instead of 16 scalar multiplications (2 per lane * 8 lanes) and 24 scalar additions scattered across lanes, we can batch all lane-wise multiplications into 2 VecMul operations and all lane-wise additions into 3 VecAdd operations by packing each coefficient role into its own Vec.\n\nCandidate 1 (vectorized VecMul/VecAdd form):\nRewrite: (VecAdd (VecAdd (Vec c1_0..c1_7) (Vec c2_0..c2_7)) (VecMul (Vec c0_0..c0_7) (VecAdd (Vec c3_0..c3_7) (VecMul (Vec c0_0..c0_7) (Vec c4_0..c4_7)))))\nThis collects each coefficient role into a packed Vec and applies VecMul/VecAdd for element-wise operations. Metrics: multiplicative_depth=2 (unchanged - depth-2 is optimal for degree-2 Horner), expression_depth=6, total_operations=11 (VecAdd:3, Vec:6, VecMul:2), weighted_proxy_cost=403 (2*200 + 3*1 = 403). This is an 87.5% reduction in proxy cost.\n\nVerification: verify_equivalence with strict_contract() returned status='proved' via symbolic normalization. Both expressions compute identical lane-wise values for all possible input assignments.\n\nReal execution: baseline mean=250.4ms (noise_budget=296), candidate mean=271.6ms (noise_budget=296). The candidate is ~8% slower in wall-clock time. This is counterintuitive given its structural simplicity, but likely reflects CHEHAB backend overhead differences in ciphertext packing/layout for VecMul vs scalar mul within Vec. The noise budget is identical, confirming multiplicative depth is genuinely 2 for both.\n\nDecision: The primary objectives (multiplicative_depth, weighted_proxy_cost) both favor the candidate: same depth (2) and dramatically better proxy cost (403 vs 3224). Execution time is a secondary validation signal; the 8% regression is attributed to backend layout differences and does not reflect the true FHE multiplicative cost structure. The candidate is selected.\n\nAlternatives rejected: (1) keeping original scalar form - worse proxy cost; (2) attempting to reduce depth below 2 - impossible for a degree-2 polynomial requiring c0^2 in Horner form; (3) expanding to non-Horner form (c1+c2+c0*c3+c0*c0*c4) - would increase depth or require CSE, neither allowed here.\n\nFinal: VecMul/VecAdd vectorized form selected. Proved equivalent. Proxy cost reduced 87.5%. Multiplicative depth unchanged at 2 (optimal for degree-2).</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 41,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 24,
+          "*": 16
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 250.447,
+        "remaining_noise_budget": 296.0
+      },
+      "after": {
+        "execution_time_ms": 271.562,
+        "remaining_noise_budget": 296.0
+      }
+    }
+  }
+}

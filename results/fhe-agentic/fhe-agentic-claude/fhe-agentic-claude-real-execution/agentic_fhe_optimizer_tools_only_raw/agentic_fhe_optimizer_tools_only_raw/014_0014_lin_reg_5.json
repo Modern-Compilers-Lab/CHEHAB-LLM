@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:8567b6ae97e8439342c6e86737ef436a32ffec78c4240fe0130e835c51401c48
-size 4172
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (Vec 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5)))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for lin_reg_5 (5-lane linear regression).\n\nBaseline analysis:\nThe input expression computes element-wise: v2_i + (2 + v1_i * 5) for i in 0..4.\nEach lane is an independent scalar tree: (+ v2_i (+ 2 (* v1_i 5))).\nBaseline metrics: multiplicative_depth=1, expression_depth=5, total_operations=16, op_counts={Vec:1, +:10, *:5}, weighted_proxy_cost=85.\nProxy breakdown: 5 mul-by-constant (* v1_i 5) at 15 each = 75, 10 scalar additions at 1 each = 10. Total=85.\n\nKey insight: The baseline uses scalar * and + inside each Vec lane. However, VecLang provides vector-level operations VecMul and VecAdd that operate element-wise on packed ciphertext slots. Lifting the computation from 5 independent scalar operations to 3 vector operations collapses the per-lane redundancy.\n\nCandidate exploration:\nC1: (Vec (+ (+ v2_0 2) (* v1_0 5)) ...) - just reordering scalar additions, same proxy=85. Equivalent but no gain.\nC2: (Vec (+ (* v1_0 5) (+ v2_0 2)) ...) - same cost, different ordering, proxy=85. Equivalent but no gain.\nC3 (selected): (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (Vec 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5)))\n  - Packs all v2_i into one Vec, all constants 2 into one Vec, all v1_i into one Vec, constant 5 into one Vec.\n  - VecAdd(Vec_v2, Vec_2): one vector add = 1.\n  - VecMul(Vec_v1, Vec_5): one vector mul with plaintext operand (Vec of Consts) = pt-ct cost = 15.\n  - Outer VecAdd: one vector add = 1.\n  - Total proxy: 15 + 1 + 1 = 17 (plus 4 Vec constructors at cost 0).\n  - multiplicative_depth=1 (unchanged, still optimal).\n  - total_operations=7 (vs 16).\n  - expression_depth=4 (vs 5).\n\nRejected alternatives:\n- Scalar-order rearrangements (C1, C2): proxy stays 85, no gain.\n- (Vec (+ v2_i 2) with VecMul) hybrid: scalar additions inside Vec then VecMul: 5 scalar adds at 1 each + VecMul at 15 + VecAdd at 1 = 21. Worse than C3.\n- Could not reduce below 1 VecMul (need to multiply v1_i by 5) and 2 VecAdd (need to sum 3 terms: 5*v1, v2, 2). Proxy lower bound = 15+2=17. C3 achieves this lower bound.\n\nEquivalence verification:\nverify_equivalence(original, C3, contract=strict_contract()) returned status=proved via symbolic normalization. Equivalence confirmed: VecAdd(VecAdd(v2,2),(v1*5)) = v2+(2+(v1*5)) element-wise by commutativity and associativity of addition.\n\nReal execution (run_veclang_expression_repeated, execution_runs=3, input_slot_count=1, default_input_value=1):\nBaseline: mean_exec_time=37.0642ms, noise_budget=359.\nOptimized: mean_exec_time=35.3691ms, noise_budget=359.\nBoth noise budgets identical (359), confirming same multiplicative depth. Optimized is ~4.5% faster in wall time.\n\nFinal decision: C3 dominates on proxy cost (17 vs 85, ~80% reduction), total_ops (7 vs 16), and real execution time (35.4 vs 37.1ms). multiplicative_depth unchanged at 1. Equivalence proved.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 16,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 10,
+          "*": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 4,
+        "total_operations": 7,
+        "operation_counts": {
+          "VecAdd": 2,
+          "Vec": 4,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 37.0642,
+        "remaining_noise_budget": 359.0
+      },
+      "after": {
+        "execution_time_ms": 35.3691,
+        "remaining_noise_budget": 359.0
+      }
+    }
+  }
+}

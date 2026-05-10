@@ -1,3 +1,44 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:7fc78ece9cb4f410e1a5de1faf6630f67ecd2b7739573f901e5f166515d4b98c
-size 4819
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "box_blur_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ in_1_2 in_1_1) (+ in_0_2 in_0_1)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_2 in_2_1) (+ in_1_2 in_1_1)) (+ in_0_2 in_0_1)) (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ (+ (+ in_2_2 in_2_1) (+ in_2_0 in_1_2)) (+ in_1_1 in_1_0)) (+ (+ in_2_2 in_2_1) (+ in_1_2 in_1_1)))",
+    "optimized_expression": "(VecAdd (VecAdd (VecAdd (VecAdd (Vec in_0_0 in_0_0 0 in_0_0 in_0_0 0 0 0 0) (Vec in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 0 0 0)) (VecAdd (Vec 0 in_0_2 in_0_2 0 in_0_2 in_0_2 0 0 0) (Vec in_1_0 in_1_0 0 in_1_0 in_1_0 0 in_1_0 in_1_0 0))) (VecAdd (VecAdd (Vec in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1) (Vec 0 in_1_2 in_1_2 0 in_1_2 in_1_2 0 in_1_2 in_1_2)) (VecAdd (Vec 0 0 0 in_2_0 in_2_0 0 in_2_0 in_2_0 0) (Vec 0 0 0 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1)))) (Vec 0 0 0 0 in_2_2 in_2_2 0 in_2_2 in_2_2))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost.\n\nBaseline analysis:\nThe input is a 9-lane Vec with only scalar + operations (no multiplications), so multiplicative_depth=0. Baseline metrics: multiplicative_depth=0, expression_depth=6, total_operations=41 (1 Vec + 40 scalar +), weighted_proxy_cost=40.\n\nThe expression computes a 3x3 box blur: each lane is a partial sum of a sub-region of the 3x3 input grid (in_r_c for r,c in 0..2). Since there are no multiplications, the only improvement target is weighted_proxy_cost via reducing the number of costly operator nodes.\n\nKey insight: VecAdd (weight=1) operates element-wise on entire vectors, so one VecAdd replaces N scalar additions. Converting scalar-per-lane additions into vector-level additions dramatically reduces total operator count while keeping the same semantic result.\n\nStrategy: Decompose the 9-lane output as a sum of 9 'layer' vectors, one per input variable, where each layer packs the input variable in exactly the lanes where it contributes and 0 elsewhere. Then sum all 9 layers using a balanced tree of VecAdds (8 VecAdds total).\n\nLayer assignment (which lanes each input contributes to):\n- in_0_0: lanes 0,1,3,4 -> (Vec in_0_0 in_0_0 0 in_0_0 in_0_0 0 0 0 0)\n- in_0_1: lanes 0,1,2,3,4,5 -> (Vec in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 in_0_1 0 0 0)\n- in_0_2: lanes 1,2,4,5 -> (Vec 0 in_0_2 in_0_2 0 in_0_2 in_0_2 0 0 0)\n- in_1_0: lanes 0,1,3,4,6,7 -> (Vec in_1_0 in_1_0 0 in_1_0 in_1_0 0 in_1_0 in_1_0 0)\n- in_1_1: all 9 lanes -> (Vec in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1 in_1_1)\n- in_1_2: lanes 1,2,4,5,7,8 -> (Vec 0 in_1_2 in_1_2 0 in_1_2 in_1_2 0 in_1_2 in_1_2)\n- in_2_0: lanes 3,4,6,7 -> (Vec 0 0 0 in_2_0 in_2_0 0 in_2_0 in_2_0 0)\n- in_2_1: lanes 3,4,5,6,7,8 -> (Vec 0 0 0 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1 in_2_1)\n- in_2_2: lanes 4,5,7,8 -> (Vec 0 0 0 0 in_2_2 in_2_2 0 in_2_2 in_2_2)\n\nBalanced tree sum (8 VecAdds):\n((L0+L1)+(L2+L3)) + ((L4+L5)+(L6+L7)) + L8\n\nCorrectness verified by hand for all 9 lanes and confirmed by tools/verify.py using strict_contract() (status: proved via symbolic normalization).\n\nOptimized metrics: multiplicative_depth=0 (unchanged, was already minimal), expression_depth=6 (same), total_operations=17 (9 Vec + 8 VecAdd), weighted_proxy_cost=8 (down from 40, 5x improvement).\n\nRejected alternatives:\n- Keep original scalar structure: no improvement.\n- Use VecAddRot/rotation-based approach: would add rotation costs (weight 150 each), far worse.\n- Fewer layers with partial sums shared across lanes: would require CSE/let bindings which are not allowed.\n\nThe layer-decomposition + VecAdd tree is optimal for this add-only benchmark: 9 input variables require 9 layers, needing exactly 8 VecAdds minimum to combine them. The weighted_proxy_cost floor is 8 for this structure.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 0,
+        "expression_depth": 6,
+        "total_operations": 41,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 40
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 6,
+        "total_operations": 17,
+        "operation_counts": {
+          "VecAdd": 8,
+          "Vec": 9
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

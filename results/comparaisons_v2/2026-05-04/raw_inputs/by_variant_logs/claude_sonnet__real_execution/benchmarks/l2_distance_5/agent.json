@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:02d6883f6009e6e91bb73d369fc0acda1d8f809a658109a6bbefab7fee1c0cca
-size 4996
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3))) (* (- c2_4 c1_4) (- c2_4 c1_4)))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecMul (Vec (- c2_0 c1_0) (- c2_1 c1_1) (- c2_2 c1_2) (- c2_3 c1_3) (- c2_4 c1_4) 0 0 0) (Vec (- c2_0 c1_0) (- c2_1 c1_1) (- c2_2 c1_2) (- c2_3 c1_3) (- c2_4 c1_4) 0 0 0)) 4) 2) 1)"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost while preserving the L2 squared distance computation for a 5D vector pair.\n\nBaseline analysis:\nThe input expression computes sum_i (c2_i - c1_i)^2 for i=0..4 using 5 independent scalar multiplications (* di di) where di = (- c2_i c1_i). These are summed with 4 additions in an unbalanced tree. Metrics: multiplicative_depth=1, expression_depth=7, total_operations=20, op_counts={Vec:1, +:4, *:5, -:10}, proxy_cost=1014 (5*200 + 4*1 + 10*1). Real HE execution: 518.776 ms, noise budget 326.\n\nKey optimization insight:\nThe five scalar multiplications (* di di) can be replaced by a single VecMul operation if all differences are packed into a Vec. One VecMul costs 200 (proxy) instead of 5*200=1000. The trade-off is that we then need to sum 5 elements from the resulting vector, requiring rotations (VecAddRot, 151 each).\n\nVectorization design:\nPack differences into an 8-wide Vec (padded with literal 0 for slots 5,6,7): (Vec (- c2_0 c1_0) ... (- c2_4 c1_4) 0 0 0). After VecMul of this Vec with itself, the result is [d0^2, d1^2, d2^2, d3^2, d4^2, 0, 0, 0]. The 8-wide padding (next power of 2 above 5) allows exact summation via 3 VecAddRot operations:\n- VecAddRot by 4: slot[i] += slot[(i+4)%8]. Slot 0 becomes d0^2+d4^2; slots 1-3 remain d1^2,d2^2,d3^2 (since their +4 slots hold 0).\n- VecAddRot by 2: slot[i] += slot[(i+2)%8]. Slot 0 becomes (d0^2+d4^2)+d2^2 = d0^2+d2^2+d4^2; slot 1 becomes d1^2+d3^2.\n- VecAddRot by 1: slot[i] += slot[(i+1)%8]. Slot 0 becomes (d0^2+d2^2+d4^2)+(d1^2+d3^2) = d0^2+d1^2+d2^2+d3^2+d4^2 (exact sum).\nResult: slot 0 holds the exact L2 squared distance. Output is Vec-8 (shape change); only slot 0 is observed under input_projection_contract.\n\nCost analysis (candidate):\n- VecMul: 1 * 200 = 200\n- VecAddRot: 3 * 151 = 453\n- Vec: 2 * 0 = 0 (no CSE, both copies appear; Vec cost is 0)\n- Subtractions: 10 * 1 = 10\n- Total proxy: 663 (vs 1014 baseline, -34.6%)\n- multiplicative_depth: 1 (VecMul is depth-1; VecAddRot does not count toward multiplicative depth)\n\nRejected alternatives:\n1. Scalar tree rebalancing: rearranging the addition tree does not change op counts or proxy cost (still 1014). Rejected as no improvement.\n2. 5-wide VecMul + VecAddRot on 5 elements: For n=5, rotations wrap modulo 5. After VecAddRot by 1 then by 2, slot 0 holds sum of 4 elements (d0+d1+d2+d3), but adding the 5th (d4) via any VecAddRot by 4 wraps slot 4 back and double-counts d0,d1,d2. Cannot achieve exact 5-element sum without padding. Rejected.\n3. Hybrid 4-wide VecMul + 1 scalar mul: Summing 4 elements from a Vec-4 (3 VecAddRot or 2 VecAddRot) and adding d4^2 as a scalar mul requires extracting slot 0 from the vector result, which is not a VecLang operation. Rejected (no depack operator).\n\nEquivalence verification:\nUsed input_projection_contract (left_width=1 <= right_width=8). Verification outcome: proved via symbolic normalization. Contract checks that the first slot of the optimized 8-wide output matches the sole slot of the baseline 1-wide output. No counterexample found.\n\nReal HE execution (3 runs each):\nBaseline: mean 518.776 ms, noise budget 326.\nCandidate: mean 216.514 ms, noise budget 326.\nSpeedup: ~58.3% faster. Noise budget unchanged, confirming depth-1 parameters are sufficient for both.\n\nFinal decision: the VecMul+3xVecAddRot candidate dominates the baseline on proxy cost (663 vs 1014) and real execution time (216.5 ms vs 518.8 ms), with identical multiplicative depth (1) and same noise budget (326). Selected as optimized result.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 20,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 4,
+          "*": 5,
+          "-": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 16,
+        "operation_counts": {
+          "VecAddRot": 3,
+          "VecMul": 1,
+          "Vec": 2,
+          "-": 10
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 518.776,
+        "remaining_noise_budget": 326
+      },
+      "after": {
+        "execution_time_ms": 216.514,
+        "remaining_noise_budget": 326
+      }
+    }
+  }
+}

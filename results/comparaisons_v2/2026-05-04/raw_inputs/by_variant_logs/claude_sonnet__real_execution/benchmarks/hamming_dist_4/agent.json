@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:2bbfb7c568b4a34d4bce9cfab31a72c204453ef020e9834dc8b3ee79d74b7a6e
-size 4507
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3))))))",
+    "optimized_expression": "(Vec (- (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ (+ v1_2 v2_2) (+ v1_3 v2_3))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3)))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost (co-primary, equal priority); execution_time_ms is a secondary validation signal; noise budget must remain positive.\n\nBaseline analysis:\nThe input expression computes the 4-bit Hamming distance as sum of four XOR terms, each written as a+b-2*a*b. The structure groups XOR(v1_0,v2_0)+XOR(v1_1,v2_1) and XOR(v1_2,v2_2)+XOR(v1_3,v2_3), then adds the two groups. Baseline metrics: multiplicative_depth=2, expression_depth=7, total_operations=20, op_counts={Vec:1, +:7, -:4, *:8}, weighted_proxy_cost=871. The proxy decomposition is: 4 ct*ct muls at 200 each (800) + 4 pt*ct muls by scalar 2 at 15 each (60) + 11 add/sub at 1 each (11) = 871.\n\nKey insight: Each XOR pair independently multiplies its product by 2, yielding four separate pt*ct operations. By factoring distributively, the sum of all four products can be multiplied by 2 ONCE instead of four times: sum_i(v1_i + v2_i - 2*v1_i*v2_i) = (sum_i v1_i + v2_i) - 2*(sum_i v1_i*v2_i). This replaces 4 pt*ct multiplications with 1, saving 3*15=45 in proxy cost.\n\nCandidate exploration:\n- Candidate A (left-skewed tree): (Vec (- (+ (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ v1_2 v2_2)) (+ v1_3 v2_3)) (* 2 (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)) (* v1_3 v2_3))))). Metrics: depth=2, proxy=826, total_ops=17, expression_depth=8. HE execution: 520ms, noise=326.\n- Candidate A-balanced (selected): (Vec (- (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ (+ v1_2 v2_2) (+ v1_3 v2_3))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3)))))). Same op counts and proxy (826), expression_depth=7 (same as baseline). HE execution: 459ms, noise=326.\n- Considered (a-b)^2 squaring trick: For binary inputs, (v1_i - v2_i)^2 = v1_i + v2_i - 2*v1_i*v2_i. This would give depth=1 and proxy=807. Rejected because it is only valid for binary {0,1} inputs and verification with strict_contract() (random real-value testing) would disprove it. Not a pure algebraic equivalence.\n- Considered pairing: group pairs (XOR_01, XOR_23) with one pt*ct each, giving proxy=841. Dominated by A-balanced (841 > 826).\n\nSelected candidate: A-balanced. Operation reduction: 4 ct*ct (same), 1 pt*ct (vs 4), 10 add (vs 7), 1 sub (vs 4). multiplicative_depth unchanged at 2 (ct*ct products at depth 1, * 2 applied to depth-1 product sum gives depth 2). Proxy: 4*200 + 1*15 + 11 = 826.\n\nVerification: verify_equivalence(baseline, A-balanced, contract=strict_contract()) returned status='proved' via symbolic normalization. The rewrite is pure algebraic manipulation (associativity/commutativity of addition, distributivity of scalar multiply over addition), valid for all real-valued inputs.\n\nExecution metrics: Baseline 426.6ms/noise=327. A-balanced 459.3ms/noise=326. Execution time regressed ~7.5%, which is a secondary-metric regression. The co-primary proxy cost improves 5.2% (871→826) and depth is maintained. Noise budget is healthy in both cases (~326-327 >> 0). Final decision: A-balanced selected as it achieves the primary objective of reducing proxy cost with proved equivalence, at the cost of a modest secondary-metric regression in execution time.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 20,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 7,
+          "-": 4,
+          "*": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 17,
+        "operation_counts": {
+          "Vec": 1,
+          "-": 1,
+          "+": 10,
+          "*": 5
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 426.55,
+        "remaining_noise_budget": 327.0
+      },
+      "after": {
+        "execution_time_ms": 459.32,
+        "remaining_noise_budget": 326.33
+      }
+    }
+  }
+}

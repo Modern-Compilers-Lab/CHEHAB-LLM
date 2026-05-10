@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:36c3def15806b2f858ce116ff675a92e32d7b758eebfed5854df1771b2875241
-size 4166
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "max_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 95.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* o3 (- 1 c23)) (* c23 o2)) (- 1 c12)) (* c12 (+ (* o3 (- 1 c13)) (* c13 o1)))))",
+    "optimized_expression": "(Vec (+ (+ o3 (* (* c23 (- o2 o3)) (- 1 c12))) (* (* c12 c13) (- o1 o3))))"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost for max_3, a 3-way conditional selection (FHE-oblivious max) expressed as nested linear interpolations.\n\nBASELINE ANALYSIS:\nInput: (Vec (+ (* (+ (* o3 (- 1 c23)) (* c23 o2)) (- 1 c12)) (* c12 (+ (* o3 (- 1 c13)) (* c13 o1)))))\nStructure: result = lerp(o3,o2,c23)*(1-c12) + c12*lerp(o3,o1,c13)\n  where A = o3*(1-c23) + c23*o2 and B = o3*(1-c13) + c13*o1\n  result = A*(1-c12) + c12*B\nMetrics: multiplicative_depth=2, total_operations=13, op_counts={Vec:1, +:3, *:6, -:3}, proxy_cost=1206\n\nKEY INSIGHT — algebraic factoring:\nExpanding the original fully:\n  result = o3*(1-c23)*(1-c12) + c23*o2*(1-c12) + c12*o3*(1-c13) + c12*c13*o1\nGrouping by collecting all o3 contributions and factoring:\n  result = o3*(1 - c23 + c12*c23 - c12*c13) + c23*(1-c12)*o2 + c12*c13*o1\nNote that 1-c23+c12*c23-c12*c13 = 1 - c23 - c12*c13 + c12*c23.\nRearranging: treat o3 as the base and compute deltas from o2 and o1:\n  result = o3 + c23*(o2-o3)*(1-c12) + c12*c13*(o1-o3)\nVerification:\n  o3 + c23*(o2-o3)*(1-c12) + c12*c13*(o1-o3)\n  = o3 + c23*o2 - c23*o3 - c12*c23*o2 + c12*c23*o3 + c12*c13*o1 - c12*c13*o3\n  = o3*(1 - c23 + c12*c23 - c12*c13) + c23*o2*(1-c12) + c12*c13*o1\n  Same as original expanded. EQUIVALENT.\n\nCANDIDATE: (Vec (+ (+ o3 (* (* c23 (- o2 o3)) (- 1 c12))) (* (* c12 c13) (- o1 o3))))\nMetrics: multiplicative_depth=2, total_operations=10, op_counts={Vec:1, +:2, *:4, -:3}, proxy_cost=805\nMul reduction: 6->4 (33% fewer multiplications)\nProxy cost reduction: 1206->805 (33% improvement)\n\nREJECTED ALTERNATIVES:\n1. o3 + c23*(o2-o3) + c12*(c13*(o1-o3) - c23*(o2-o3)): algebraically valid but requires c23*(o2-o3) twice in the tree (no CSE), giving 4 muls total — same as selected candidate but worse structure for pipelining.\n2. Per-output-symbol grouping (o3*coeff_o3 + o2*coeff_o2 + o1*coeff_o1): computing coeff_o3 = 1-c23+c12*(c23-c13) needs one mul, coeff_o2 = c23*(1-c12) needs one mul, coeff_o1 = c12*c13 needs one mul, then 3 outer muls = 6 muls total — no improvement.\n3. Depth-reduction to 1: impossible because the expression has depth-2 polynomial terms (products of products of ciphertexts) that cannot be eliminated algebraically.\n4. 3-mul form: requires CSE (reusing c23*(o2-o3) or c12*c13 across branches), which VecLang forbids; without CSE 4 muls is the minimum achievable.\n\nVERIFICATION: verify_equivalence with strict_contract() returned status='proved' via symbolic normalization. Both expressions normalize to the same canonical polynomial over the 6 variables.\n\nEXECUTION RESULTS:\n  Original: mean_time=724.78ms, mean_noise_budget=295.0\n  Optimized: mean_time=544.56ms, mean_noise_budget=295.67\n  Speedup: ~24.9% faster, noise budget preserved.\n\nFINAL SELECTION: The 4-mul formulation o3 + c23*(o2-o3)*(1-c12) + c12*c13*(o1-o3) achieves the best proxy cost (805 vs 1206) with the same multiplicative depth (2), verified equivalent, and confirmed faster in real HE execution.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 13,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 3,
+          "*": 6,
+          "-": 3
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 10,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 4,
+          "-": 3
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 724.78,
+        "remaining_noise_budget": 295.0
+      },
+      "after": {
+        "execution_time_ms": 544.56,
+        "remaining_noise_budget": 295.67
+      }
+    }
+  }
+}

@@ -1,3 +1,47 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:58dd5acaf7dad2f6085ea5e8f69749bf041092858330a86d592a2c36567fabba
-size 4851
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)) (+ in_1_1 (* in_1_2 2)) (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))) (+ (+ (- in_0_2) (+ (* in_0_1 -2) (- in_0_0))) (+ in_2_2 (+ (* in_2_1 2) in_2_0))) (+ (+ (- in_0_1) (* in_0_2 -2)) (+ in_2_1 (* in_2_2 2))) (+ (- in_1_1) (* in_1_0 -2)) (+ (- in_1_2) (+ (* in_1_1 -2) (- in_1_0))) (+ (- in_1_1) (* in_1_2 -2)))",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_1 (+ in_1_2 in_1_2)) (+ (+ (- in_0_1) (- (+ in_0_0 in_0_0))) (+ in_2_1 (+ in_2_0 in_2_0))) (+ (+ (- in_0_2) (+ (- (+ in_0_1 in_0_1)) (- in_0_0))) (+ in_2_2 (+ (+ in_2_1 in_2_1) in_2_0))) (+ (+ (- in_0_1) (- (+ in_0_2 in_0_2))) (+ in_2_1 (+ in_2_2 in_2_2))) (+ (- in_1_1) (- (+ in_1_0 in_1_0))) (+ (- in_1_2) (+ (- (+ in_1_1 in_1_1)) (- in_1_0))) (+ (- in_1_1) (- (+ in_1_2 in_1_2))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth (primary) and weighted_proxy_cost (secondary), while preserving semantic equivalence under strict_contract (same 9-lane shape).\n\nBaseline analysis:\n- The expression is a 9-lane Vec. All multiplications are by integer constants: (* x 2) or (* x -2). No ct-ct multiplications.\n- Baseline: multiplicative_depth=1 (each lane has at most one * node at the innermost level), expression_depth=6, total_ops=40, op counts={Vec:1, +:19, *:12, -:8}, weighted_proxy_cost=207 (12 mul-by-const * 15 = 180, 19 adds * 1 = 19, 8 negs * 1 = 8 = 207).\n\nKey insight: All 12 multiplications are by the constant 2 or -2. Since doubling can be expressed as self-addition:\n  (* x 2)  -> (+ x x)           : removes 1 mul-const (cost 15), adds 1 add (cost 1). Net gain: 14 per occurrence.\n  (* x -2) -> (- (+ x x))       : removes 1 mul-const (cost 15), adds 1 add (cost 1) + 1 neg (cost 1). Net gain: 13 per occurrence.\nThis eliminates ALL multiplications, dropping multiplicative_depth from 1 to 0.\n\nTransformation applied lane by lane:\n  Lane 0: (* in_1_0 2) -> (+ in_1_0 in_1_0)\n  Lane 1: (* in_1_1 2) -> (+ in_1_1 in_1_1)\n  Lane 2: (* in_1_2 2) -> (+ in_1_2 in_1_2)\n  Lane 3: (* in_0_0 -2) -> (- (+ in_0_0 in_0_0)), (* in_2_0 2) -> (+ in_2_0 in_2_0)\n  Lane 4: (* in_0_1 -2) -> (- (+ in_0_1 in_0_1)), (* in_2_1 2) -> (+ in_2_1 in_2_1)\n  Lane 5: (* in_0_2 -2) -> (- (+ in_0_2 in_0_2)), (* in_2_2 2) -> (+ in_2_2 in_2_2)\n  Lane 6: (* in_1_0 -2) -> (- (+ in_1_0 in_1_0))\n  Lane 7: (* in_1_1 -2) -> (- (+ in_1_1 in_1_1))\n  Lane 8: (* in_1_2 -2) -> (- (+ in_1_2 in_1_2))\n\nOptimized metrics: multiplicative_depth=0, expression_depth=7, total_ops=46, op counts={Vec:1, +:31, -:14}, weighted_proxy_cost=45.\n\nCandidate exploration:\n- Candidate A (applied): replace all (* x 2) and (* x -2) with addition-based equivalents. Result: mul_depth=0, cost=45. Dominant improvement on both objectives.\n- Candidate B (rejected): keep baseline as-is. mul_depth=1, cost=207. Strictly dominated.\n- Candidate C (considered): partially replace only some multiplications. This would yield mixed depth and intermediate cost. Strictly dominated by Candidate A which replaces all.\n- Candidate D (considered): vectorize rows (pack row 1, row 0, row 2 into separate Vec and use VecAdd/VecNeg). This could reduce total operations but would require rotations (cost 150 each) to combine, adding significant cost and not reducing mul_depth below 0. Rejected as worse on cost.\n\nVerification: verify_equivalence(baseline, optimized, contract=strict_contract()) returned status='proved' via symbolic normalization. Same 9-lane shape, strict lane-wise equality confirmed.\n\nFinal decision: Candidate A is the clear winner. It eliminates all multiplications (multiplicative_depth 1->0, the maximum possible improvement), reduces weighted_proxy_cost from 207 to 45 (78% reduction), at the negligible cost of increasing total_operations from 40 to 46 and expression_depth from 6 to 7. Equivalence is proved.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 40,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 19,
+          "*": 12,
+          "-": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 7,
+        "total_operations": 46,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "-": 14
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

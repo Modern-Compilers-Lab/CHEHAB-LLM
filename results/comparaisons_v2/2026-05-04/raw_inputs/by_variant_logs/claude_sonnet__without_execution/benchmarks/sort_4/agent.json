@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c38316522f07da4446cd528191f238d6f46ffdd0e1c1b92b8bc6402a9c36c9c2
-size 6239
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* o3214 (- 1 c34)) (* c34 (+ (* (+ (* o4321 (- 1 c34)) (* c34 o3421)) (- 1 c24)) (* c24 (+ (* o3241 (- 1 c14)) (* c14 o3214)))))) (- 1 c23)) (* c23 (+ (* (+ (* o2314 (- 1 c24)) (* c24 (+ (* (- 1 c34) (+ (* o4231 (- 1 c24)) (* c24 o2431))) (* c34 (+ (* o2341 (- 1 c14)) (* c14 o2314)))))) (- 1 c13)) (* c13 (+ (* o2134 (- 1 c24)) (* c24 (+ (* (- 1 c14) (+ (* o4213 (- 1 c24)) (* c24 o2413))) (* c14 (+ (* o2143 (- 1 c34)) (* c34 o2134)))))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ (* o3124 (- 1 c34)) (* c34 (+ (* (- 1 c14) (+ (* o4312 (- 1 c34)) (* c34 o3412))) (* c14 (+ (* o3142 (- 1 c24)) (* c24 o3124))))))) (* c13 (+ (* (- 1 c23) (+ (* o1324 (- 1 c14)) (* c14 (+ (* (- 1 c34) (+ (* o4132 (- 1 c14)) (* c14 o1432))) (* c34 (+ (* o1342 (- 1 c24)) (* c24 o1324))))))) (* c23 (+ (* o1234 (- 1 c14)) (* c14 (+ (* (- 1 c24) (+ (* o4123 (- 1 c14)) (* c14 o1423))) (* c24 (+ (* o1243 (- 1 c34)) (* c34 o1234)))))))))))))))",
+    "optimized_expression": "(Vec (+ (* (+ (* (+ o3214 (* c34 (- (+ (* (+ o4321 (* c34 (- o3421 o4321))) (- 1 c24)) (* c24 (+ o3241 (* c14 (- o3214 o3241))))) o3214))) (- 1 c23)) (* c23 (+ (* (+ o2314 (* c24 (- (+ (* (- 1 c34) (+ o4231 (* c24 (- o2431 o4231)))) (* c34 (+ o2341 (* c14 (- o2314 o2341))))) o2314))) (- 1 c13)) (* c13 (+ o2134 (* c24 (- (+ (* (- 1 c14) (+ o4213 (* c24 (- o2413 o4213)))) (* c14 (+ o2143 (* c34 (- o2134 o2143))))) o2134))))))) (- 1 c12)) (* c12 (+ (* (- 1 c13) (+ o3124 (* c34 (- (+ (* (- 1 c14) (+ o4312 (* c34 (- o3412 o4312)))) (* c14 (+ o3142 (* c24 (- o3124 o3142))))) o3124)))) (* c13 (+ (* (- 1 c23) (+ o1324 (* c14 (- (+ (* (- 1 c34) (+ o4132 (* c14 (- o1432 o4132)))) (* c34 (+ o1342 (* c24 (- o1324 o1342))))) o1324)))) (* c23 (+ o1234 (* c14 (- (+ (* (- 1 c24) (+ o4123 (* c14 (- o1423 o4123)))) (* c24 (+ o1243 (* c34 (- o1234 o1243))))) o1234)))))))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for sort_4.\n\nBaseline analysis:\n- multiplicative_depth=6, expression_depth=15, total_operations=117\n- operation_counts: Vec=1, +=29, *=58, -=29\n- weighted_proxy_cost=11658 (58*200 + 58 = 11658)\n\nThe expression is a 1-lane Vec containing a scalar decision-tree over 6 pairwise comparisons (c12,c13,c14,c23,c24,c34) for a 4-element sort. The tree consists of nested blend nodes: blend(A, B, c) = A*(1-c) + c*B.\n\nKey transformation: blend(A, B, c) = A*(1-c) + c*B = A + c*(B-A).\nIn VecLang: (+ (* A (- 1 c)) (* c B)) -> (+ A (* c (- B A))).\nThis saves 1 multiplication (200 proxy cost) per occurrence when A is a leaf (no duplication overhead).\nWhen A is not a leaf, duplicating A incurs the cost of A again, which offsets the 1-mul saving at the top.\n\nIdentified 18 transformable blend nodes where A is a leaf symbol:\n\n12 leaf-leaf blends (both A and B are symbols):\n1. blend(o4321, o3421, c34) -> (+ o4321 (* c34 (- o3421 o4321)))\n2. blend(o3241, o3214, c14) -> (+ o3241 (* c14 (- o3214 o3241)))\n3. blend(o4231, o2431, c24) -> (+ o4231 (* c24 (- o2431 o4231)))\n4. blend(o2341, o2314, c14) -> (+ o2341 (* c14 (- o2314 o2341)))\n5. blend(o4213, o2413, c24) -> (+ o4213 (* c24 (- o2413 o4213)))\n6. blend(o2143, o2134, c34) -> (+ o2143 (* c34 (- o2134 o2143)))\n7. blend(o4312, o3412, c34) -> (+ o4312 (* c34 (- o3412 o4312)))\n8. blend(o3142, o3124, c24) -> (+ o3142 (* c24 (- o3124 o3142)))\n9. blend(o4132, o1432, c14) -> (+ o4132 (* c14 (- o1432 o4132)))\n10. blend(o1342, o1324, c24) -> (+ o1342 (* c24 (- o1324 o1342)))\n11. blend(o4123, o1423, c14) -> (+ o4123 (* c14 (- o1423 o4123)))\n12. blend(o1243, o1234, c34) -> (+ o1243 (* c34 (- o1234 o1243)))\n\n6 leaf-complex blends (A is a leaf symbol, B is a complex subtree):\n13. blend(o3214, COMPLEX_1, c34): (+ o3214 (* c34 (- COMPLEX_1 o3214)))\n14. blend(o2314, COMPLEX_2, c24): (+ o2314 (* c24 (- COMPLEX_2 o2314)))\n15. blend(o2134, COMPLEX_3, c24): (+ o2134 (* c24 (- COMPLEX_3 o2134)))\n16. blend(o3124, COMPLEX_4, c34): (+ o3124 (* c34 (- COMPLEX_4 o3124)))\n17. blend(o1324, COMPLEX_5, c14): (+ o1324 (* c14 (- COMPLEX_5 o1324)))\n18. blend(o1234, COMPLEX_6, c14): (+ o1234 (* c14 (- COMPLEX_6 o1234)))\n\nRejected candidates:\n- Transforming intermediate blends where A is a 1-mul expression: saves 1 mul (200) but duplicating A costs 1 mul (200) + ~2 ops. Net: ~0 or slightly negative. Rejected.\n- Transforming top-level blends (c12, c23, c13): A is a large subtree (20+ muls). Duplicating A would add ~20*200 = 4000 cost. Rejected.\n- Sum-of-products rewrite: would expand 24 paths each of depth 6, not reducing depth and massively increasing ops. Rejected.\n\nAll 18 transformations reduce only the * count at leaf or near-leaf positions, with no CSE violations. The (- 1 c) sub-expressions in the original become (- B A) sub-expressions; subtraction count stays at 29 (18 old subs removed, 18 new subs added).\n\nEquivalence verification: strict_contract() used (same shape: 1-lane Vec). Result: proved via symbolic normalization. The algebraic identity A*(1-c)+c*B = A+c*(B-A) is exact for all ring values.\n\nFinal metrics:\n- multiplicative_depth: 6 (unchanged - depth is structural, not reducible by this class of transformations)\n- weighted_proxy_cost: 8058 (down from 11658, saving 3600 = 18 muls x 200)\n- total_operations: 99 (down from 117)\n- muls: 40 (down from 58)</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 6,
+        "expression_depth": 15,
+        "total_operations": 117,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 29,
+          "*": 58,
+          "-": 29
+        }
+      },
+      "after": {
+        "multiplicative_depth": 6,
+        "expression_depth": 16,
+        "total_operations": 99,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 29,
+          "*": 40,
+          "-": 29
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:dd03c8e55842891e646206c80d4968d27f6fc0dc54be4c7d55211818da8617c8
-size 5337
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_8",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.2,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecMul (Vec (- c2_0 c1_0) (- c2_1 c1_1) (- c2_2 c1_2) (- c2_3 c1_3) (- c2_4 c1_4) (- c2_5 c1_5) (- c2_6 c1_6) (- c2_7 c1_7)) (Vec (- c2_0 c1_0) (- c2_1 c1_1) (- c2_2 c1_2) (- c2_3 c1_3) (- c2_4 c1_4) (- c2_5 c1_5) (- c2_6 c1_6) (- c2_7 c1_7))) 1) 2) 4)"
+  },
+  "think": "<think>OBJECTIVE: Minimize multiplicative_depth and weighted_proxy_cost for the L2-squared computation over 8 dimensions. Output shape changes are allowed (input_projection_contract applies).\n\nBASELINE ANALYSIS:\nThe input expression is a 1-lane Vec containing the scalar sum: sum_{i=0}^{7} (c2_i - c1_i)^2.\nEach squared term (c2_i - c1_i)^2 is written as (* (- c2_i c1_i) (- c2_i c1_i)) with the subtraction duplicated (no CSE allowed).\nBaseline metrics: multiplicative_depth=1, rotation_count=0, expression_depth=7, total_operations=32, op_counts={Vec:1, +:7, *:8, -:16}, weighted_proxy_cost=1623.\nReal execution baseline: mean_execution_time_ms=858.6, remaining_noise_budget=326.\n\nKEY OBSERVATION: All 8 multiplications are at depth 1 and are independent. They share the same structure (squaring). This is a classic candidate for SIMD vectorization: pack all 8 differences into a single 8-lane ciphertext, compute element-wise squaring with one VecMul, then reduce with log2(8)=3 rotation-add steps.\n\nCANDIDATE EXPLORATION:\n\nCandidate 1 (SELECTED): VecMul + VecAddRot halving reduction\nPack differences into (Vec d0 d1 ... d7). Compute squares with (VecMul diff diff). Reduce with (VecAddRot (VecAddRot (VecAddRot sq 1) 2) 4).\nResult is 8-lane; lane 0 = d0^2+d1^2+...+d7^2.\nMetrics: multiplicative_depth=1, rotation_count=3, expression_depth=7, total_operations=22, op_counts={VecAddRot:3, VecMul:1, Vec:2, -:16}, weighted_proxy_cost=669.\nProxy cost breakdown: 1*200 + 3*151 + 2*0 + 16*1 = 200 + 453 + 0 + 16 = 669.\nReal execution: mean_execution_time_ms=216.5, remaining_noise_budget=326. 4x speedup.\n\nCandidate 2 (REJECTED): VecMulRot k=0 + VecAddRot halving reduction\nUse (VecMulRot diff 0) instead of (VecMul diff diff), which avoids duplicating the Vec. However VecMulRot counts as a rotation (rotation_count includes the internal fused rotation), costing 200+150=350 instead of VecMul's 200.\nMetrics: multiplicative_depth=1, rotation_count=4, total_operations=13, weighted_proxy_cost=811.\nRejected because proxy cost 811 > 669 of Candidate 1, even though total_operations is lower. The VecMulRot rotation overhead dominates.\n\nCandidate 3 (REJECTED): Keep scalar structure as-is\nBaseline proxy cost 1623. Clearly dominated by Candidate 1.\n\nOther alternatives considered: partial vectorization (4-lane pairs then combine) would require more rotations and add complexity without benefit. Different summation order for the final reduction does not change cost since all three VecAddRot ops are equivalent in cost.\n\nSELECTED TRANSFORMATION: Candidate 1.\nRationale: VecMul replaces 8 scalar multiplications (8*200=1600) with 1 VecMul (200). The 3 VecAddRot ops (3*151=453) replace 7 scalar additions (7*1=7) but enable the vectorized reduction. Net effect: proxy cost 669 vs 1623 (59% reduction). Multiplicative depth unchanged at 1 (optimal). Real execution 4x faster: 216.5ms vs 858.6ms. Noise budget unchanged at 326.\n\nThe output is 8-lane instead of 1-lane. Lane 0 contains the correct L2-squared value. Verification uses input_projection_contract (left width=1, right width=8, projects right side to lane 0).\n\nVERIFICATION:\nCalled verify_equivalence(baseline, optimized, contract=input_projection_contract()).\nResult: status='proved', message='Symbolic normalization proved contract equivalence'.\nNo counterexample. No SMT needed (symbolic normalization was sufficient).\n\nFINAL DECISION: Candidate 1 is the selected optimized expression. It is proved equivalent under input_projection_contract, achieves multiplicative_depth=1 (same as baseline, optimal), proxy cost 669 (59% reduction from 1623), and real HE execution time 216.5ms (75% reduction from 858.6ms) with unchanged noise budget.\n</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 7,
+          "*": 8,
+          "-": 16
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 22,
+        "operation_counts": {
+          "VecAddRot": 3,
+          "VecMul": 1,
+          "Vec": 2,
+          "-": 16
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 858.6163333333334,
+        "remaining_noise_budget": 326.0
+      },
+      "after": {
+        "execution_time_ms": 216.521,
+        "remaining_noise_budget": 326.0
+      }
+    }
+  }
+}

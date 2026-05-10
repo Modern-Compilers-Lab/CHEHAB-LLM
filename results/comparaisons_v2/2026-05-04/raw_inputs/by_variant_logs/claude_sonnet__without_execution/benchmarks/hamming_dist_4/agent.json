@@ -1,3 +1,48 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:372bd9acba4e94ad187a1601105c6c29a404386ab89df6b44485fe134057332b
-size 4794
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3))))))",
+    "optimized_expression": "(Vec (- (+ (+ (+ v1_0 v1_1) (+ v1_2 v1_3)) (+ (+ v2_0 v2_1) (+ v2_2 v2_3))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost (equal priority) for the hamming_dist_4 benchmark.\n\nBaseline analysis:\nThe input expression computes the 4-bit Hamming distance as a sum of binary XOR terms:\n  sum_i (v1_i + v2_i - 2*v1_i*v2_i)  for i in {0,1,2,3}\nEach term uses the identity XOR(a,b) = a+b-2ab for binary inputs.\nBaseline metrics: mul_depth=2, expression_depth=7, total_operations=20, weighted_proxy_cost=871.\nOperation breakdown: Vec=1, +=7, -=4, *=8 (4 ctxt*ctxt at depth-1, 4 mul-by-const *2 at depth-2).\nProxy cost: 4*200 + 4*15 + 11*1 = 800 + 60 + 11 = 871.\n\nCandidate exploration:\n\nCandidate 2 (factored sum): Factor the distributive law over the four XOR terms:\n  sum(v1) + sum(v2) - 2 * dot(v1,v2)\n= (v1_0+v1_1+v1_2+v1_3) + (v2_0+v2_1+v2_2+v2_3) - 2*(v1_0*v2_0+v1_1*v2_1+v1_2*v2_2+v1_3*v2_3)\nExpression: (Vec (- (+ (+ (+ v1_0 v1_1) (+ v1_2 v1_3)) (+ (+ v2_0 v2_1) (+ v2_2 v2_3))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))))))\nMetrics: mul_depth=2, expression_depth=7, total_operations=17, cost=826.\nOp breakdown: Vec=1, +=10, -=1, *=5 (4 ctxt*ctxt + 1 mul-by-const).\nProxy cost: 4*200 + 1*15 + 11*1 = 826.\nImpact: The four per-term multiply-by-2 operations collapse into a single multiply-by-2 applied to the entire dot product, saving 3*15=45 proxy cost units. Multiplicative depth stays at 2 (the single (* 2 ...) sits atop the depth-1 ctxt*ctxt products).\n\nCandidate 3 (depth-1 rewrite): Use v1*(1-v2)+v2*(1-v1) = v1+v2-2*v1*v2 per term:\n  (+ (* v1_i (- 1 v2_i)) (* v2_i (- 1 v1_i)))\nEach multiplication has only leaves and non-mul nodes as descendants, so mul_depth=1.\nExpression: (Vec (+ (+ (+ (* v1_0 (- 1 v2_0)) (* v2_0 (- 1 v1_0))) (+ (* v1_1 (- 1 v2_1)) (* v2_1 (- 1 v1_1)))) (+ (+ (* v1_2 (- 1 v2_2)) (* v2_2 (- 1 v1_2))) (+ (* v1_3 (- 1 v2_3)) (* v2_3 (- 1 v1_3))))))\nMetrics: mul_depth=1, expression_depth=7, total_operations=24, cost=1615.\nProxy cost: 8*200 + 15*1 = 1615.\nImpact: Depth goes from 2 to 1 (a meaningful FHE parameter reduction), but cost increases by 789 units (+91%) because 4 mul-by-const are replaced by 4 additional ctxt*ctxt multiplications (no CSE allowed means dot product must be duplicated to double it).\n\nRejected alternative: Candidate 3 is rejected. While depth-1 is valuable in practice for noise budget reasons, the proxy cost nearly doubles (871→1615 for baseline, 826→1615 vs optimized baseline). According to the skill decision priorities, both objectives carry equal weight, and an 89% cost increase to save 1 depth level is not justified. No evidence from execution metrics (MCP not used) to override the proxy signal. Keeping cand2 which strictly dominates baseline on cost while preserving depth.\n\nEquivalence verification:\n- cand2 vs baseline: strict_contract(), status=proved via symbolic normalization.\n- cand3 vs baseline: strict_contract(), status=proved via symbolic normalization.\nBoth candidates are mathematically equivalent to the input expression.\n\nFinal decision: Select Candidate 2 (factored form).\n- Proxy cost improvement: 871 → 826 (-45, -5.2%)\n- Multiplicative depth: 2 (unchanged)\n- Total operations: 20 → 17 (-3)\n- Key insight: Distributing the summation allows sharing the single *2 constant multiplication across all four dot-product terms instead of paying for four separate mul-by-const operations. The transformation is algebraically exact and verified proved under strict_contract().</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 20,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 7,
+          "-": 4,
+          "*": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 17,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 10,
+          "-": 1,
+          "*": 5
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

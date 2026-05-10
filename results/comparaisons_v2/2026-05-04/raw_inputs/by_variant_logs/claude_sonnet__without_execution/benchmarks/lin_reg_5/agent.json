@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:65311aaa00fd3303f8d9db831795c9ae1b7cc494d347f3fd45c8ecfee5510f8c
-size 3077
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 12.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))))",
+    "optimized_expression": "(VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (Vec 2 2 2 2 2) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost.\n\nBaseline analysis:\nThe input is a 5-lane Vec where each lane computes (+ v2_i (+ 2 (* v1_i 5))).\nThis is v2_i + 2 + v1_i*5 — a linear function with constant coefficient 5 and bias 2.\nBaseline metrics: multiplicative_depth=1, expression_depth=5, total_operations=16, operation_counts={Vec:1, +:10, *:5}, weighted_proxy_cost = 10*1 + 5*15 = 85.\nThe 5 scalar mul-by-constant (* v1_i 5) each cost 15; the 10 additions cost 1 each.\n\nKey insight: the 5 identical scalar lanes can be lifted into a single VecMul (by constant plaintext vector), replacing 5 scalar multiplications (cost 75) with one VecMul against a constant Vec (cost 15), and the 10 scalar additions with 2 VecAdd operations (cost 2). Total: 17.\n\nCandidate 1 (vectorized):\n(VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (Vec 2 2 2 2 2) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5))))\nmetrics: multiplicative_depth=1, expression_depth=5, total_operations=7, operation_counts={VecAdd:2, Vec:4, VecMul:1}, weighted_proxy_cost=17.\nValidation: validate_chehab passed.\nEquivalence: verify_equivalence(baseline, candidate1, contract=strict_contract()) => proved (symbolic normalization).\n\nRejected alternatives:\n- Re-associating the VecAdds: (VecAdd (VecAdd V2 C2) (VecMul V1 C5)) — same operation set, same cost; not better.\n- Keeping scalar form: no vectorization, cost stays at 85.\n- Eliminating the multiplicative_depth to 0 is impossible since v1*5 is a required computation.\n\nFinal selection: Candidate 1 dominates — same multiplicative_depth (1, already minimal), proxy_cost reduced from 85 to 17 (80% reduction). Vectorization collapses 5 scalar mul-by-const into 1 VecMul-by-const and 10 scalar adds into 2 VecAdds.\nVerification: proved via symbolic normalization with strict_contract().</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 16,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 10,
+          "*": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 7,
+        "operation_counts": {
+          "VecAdd": 2,
+          "Vec": 4,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

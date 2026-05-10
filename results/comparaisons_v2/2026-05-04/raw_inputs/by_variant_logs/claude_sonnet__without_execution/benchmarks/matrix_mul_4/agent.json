@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:7d953b1a0a1d6e84d1c673d7aa7999e40e04b8111ea1ec52b05373333ccc0930
-size 5901
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ) )",
+    "optimized_expression": "(VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_1_0 a_2_0 a_2_0 a_2_0 a_2_0 a_3_0 a_3_0 a_3_0 a_3_0) (Vec b_0_0 b_0_1 b_0_2 b_0_3 b_0_0 b_0_1 b_0_2 b_0_3 b_0_0 b_0_1 b_0_2 b_0_3 b_0_0 b_0_1 b_0_2 b_0_3)) (VecAdd (VecMul (Vec a_0_1 a_0_1 a_0_1 a_0_1 a_1_1 a_1_1 a_1_1 a_1_1 a_2_1 a_2_1 a_2_1 a_2_1 a_3_1 a_3_1 a_3_1 a_3_1) (Vec b_1_0 b_1_1 b_1_2 b_1_3 b_1_0 b_1_1 b_1_2 b_1_3 b_1_0 b_1_1 b_1_2 b_1_3 b_1_0 b_1_1 b_1_2 b_1_3)) (VecAdd (VecMul (Vec a_0_2 a_0_2 a_0_2 a_0_2 a_1_2 a_1_2 a_1_2 a_1_2 a_2_2 a_2_2 a_2_2 a_2_2 a_3_2 a_3_2 a_3_2 a_3_2) (Vec b_2_0 b_2_1 b_2_2 b_2_3 b_2_0 b_2_1 b_2_2 b_2_3 b_2_0 b_2_1 b_2_2 b_2_3 b_2_0 b_2_1 b_2_2 b_2_3)) (VecMul (Vec a_0_3 a_0_3 a_0_3 a_0_3 a_1_3 a_1_3 a_1_3 a_1_3 a_2_3 a_2_3 a_2_3 a_2_3 a_3_3 a_3_3 a_3_3 a_3_3) (Vec b_3_0 b_3_1 b_3_2 b_3_3 b_3_0 b_3_1 b_3_2 b_3_3 b_3_0 b_3_1 b_3_2 b_3_3 b_3_0 b_3_1 b_3_2 b_3_3)))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for a 4x4 matrix multiplication expressed as a 16-lane Vec of scalar dot products.\n\nBaseline analysis (tool-measured):\n- multiplicative_depth: 1 (all 64 scalar multiplications are independent leaves; no chained muls)\n- expression_depth: 5\n- total_operations: 113 (Vec:1, +:48, *:64)\n- weighted_proxy_cost: 12848 (64*200 + 48*1 = 12848)\n\nSince multiplicative_depth is already 1 (optimal), the main optimization lever is weighted_proxy_cost via vectorization — replacing 64 scalar * (cost 200 each = 12800) with VecMul operations (cost 200 each but covering all 16 lanes simultaneously).\n\nKey structural observation: Lane 4i+j of the output is C[i,j] = sum_{k=0}^{3} a_{i,k} * b_{k,j}. This is a standard outer-product accumulation. We can exploit this by packing:\n- A_k_broadcast[lane=4i+j] = a_{i,k} (each row-element of A broadcast across 4 consecutive lanes)\n- B_k_tiled[lane=4i+j] = b_{k,j} (each row of B tiled 4 times)\nThen VecMul(A_k_broadcast, B_k_tiled)[4i+j] = a_{i,k} * b_{k,j}, and summing over k=0..3 with VecAdd gives the full result.\n\nCandidate 1 (selected): vectorized form\n(VecAdd (VecMul A0 B0) (VecAdd (VecMul A1 B1) (VecAdd (VecMul A2 B2) (VecMul A3 B3))))\nwhere A_k = (Vec a_0_k a_0_k a_0_k a_0_k a_1_k ... a_3_k a_3_k a_3_k a_3_k) [16 elems]\nand   B_k = (Vec b_k_0 b_k_1 b_k_2 b_k_3 b_k_0 b_k_1 b_k_2 b_k_3 ...) [16 elems, tiled x4]\nTool-measured metrics: multiplicative_depth=1, expression_depth=6, total_operations=15 (VecMul:4, VecAdd:3, Vec:8), weighted_proxy_cost=803.\nImprovement: proxy cost from 12848 to 803 (93.7% reduction). Depth unchanged at 1.\n\nRejected alternative: keeping the scalar form. No improvement possible within same topology since mul depth is already 1 and all 64 scalar muls must remain if we do not vectorize.\n\nAlternative vectorization orderings (e.g., row-major tiling of B vs column-major of A) produce the same cost; the chosen layout maps the output to lane 4i+j = C[i,j] matching the original layout, so strict_contract applies.\n\nEquivalence verification (tool result): verify_equivalence(baseline, optimized, contract=strict_contract()) returned status='proved' via symbolic normalization. The same-shape 16-lane output allows strict_contract (full lane-wise equality). No counterexample found.\n\nFinal selection: Candidate 1 (vectorized). Proxy cost reduction is 93.7%, multiplicative depth unchanged. Expression depth regressed by 1 (5->6) but this is dominated by the massive cost savings. No MCP execution data available; null for execution metrics.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 113,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 48,
+          "*": 64
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 15,
+        "operation_counts": {
+          "VecAdd": 3,
+          "VecMul": 4,
+          "Vec": 8
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

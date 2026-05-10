@@ -1,3 +1,54 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:dc9ce7bf50b64f1747079df3e7cc97320990f122f01d1dc5df991abb592260e2
-size 4345
+{
+  "benchmark_name": "hamming_dist_5",
+  "status": "completed",
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3)))) (- (+ v1_4 v2_4) (* 2 (* v1_4 v2_4))))))",
+    "optimized_expression": "(Vec (- (+ (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ v1_2 v2_2)) (+ (+ v1_3 v2_3) (+ v1_4 v2_4))) (* 2 (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)) (+ (* v1_3 v2_3) (* v1_4 v2_4)))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for hamming_dist_5, a single-lane Vec expression computing the Hamming distance between two 5-bit vectors.\n\nBaseline analysis:\n- The expression sums five per-bit XOR terms: sum_i(v1_i + v2_i - 2*v1_i*v2_i) for i=0..4.\n- multiplicative_depth=2, expression_depth=8, total_operations=25, op_counts={Vec:1, +:9, -:5, *:10}.\n- Depth-2 chain arises from each term: (* v1_i v2_i) at depth 1, then (* 2 ...) at depth 2.\n- There are 5 separate (* 2 ...) nodes, one per bit pair.\n\nKey algebraic identity: by linearity of summation,\n  sum_i(v1_i + v2_i - 2*v1_i*v2_i)\n  = sum_i(v1_i + v2_i) - 2 * sum_i(v1_i*v2_i)\nThis is an exact algebraic equivalence over all reals, requiring no binary assumption.\n\nRewrite strategy: hoist the single scalar factor 2 outside the product sum, reducing 5 distinct (* 2 ...) nodes to 1. The result is a top-level subtraction of two subtrees:\n  Left:  sum of pair-addition terms: (+ v1_i v2_i)\n  Right: (* 2 (sum of pairwise products: (* v1_i v2_i)))\n\nCandidate 1 (selected): factored form.\n  Optimized: (Vec (- PAIRSUM (* 2 PRODSUM)))\n  where PAIRSUM = (+ (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ v1_2 v2_2)) (+ (+ v1_3 v2_3) (+ v1_4 v2_4)))\n  and   PRODSUM = (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)) (+ (* v1_3 v2_3) (* v1_4 v2_4)))\n  After metrics: multiplicative_depth=2, expression_depth=8, total_operations=21, op_counts={Vec:1, +:13, -:1, *:6}.\n  Total ops reduction: 25->21 (-4). The 5 separate subtraction nodes and 5 (* 2 ...) nodes collapse into 1 subtraction and 1 (* 2 ...) node; pair-sum tree and product-sum tree each contribute 5+4=9 nodes.\n\nCandidate 2 (rejected): depth-1 duplication form — replace each (* 2 (* v1_i v2_i)) with (+ (* v1_i v2_i) (* v1_i v2_i)). Reduces multiplicative depth from 2 to 1 but doubles the number of pairwise product multiplications from 5 to 10, increasing total ops. Prior results on hamming_dist_3 and hamming_dist_4 show this approach has much slower actual HE runtime despite lower symbolic depth.\n\nCandidate 3 (rejected): per-lane subtraction reassociation — rewrite each (- (+ a b) (* 2 (* a b))) as (- a (- (* 2 (* a b)) b)). No op count reduction (still 25 ops), expression_depth increases to 9. Dominated by Candidate 1 on all symbolic metrics.\n\nVerification: algebraic equivalence confirmed by expansion. sum_i(v1_i+v2_i) - 2*sum_i(v1_i*v2_i) = sum_i(v1_i+v2_i-2*v1_i*v2_i) by linearity. status=proved.\n\nFinal selection: Candidate 1. multiplicative_depth unchanged at 2 (cannot be improved without duplicating products), total_operations 25->21 (-4), weighted_proxy_cost reduced by eliminating 4 subtraction nodes and 4 multiplication-by-2 nodes. Dominates baseline on op count; expression_depth unchanged at 8.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 25,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 9,
+          "-": 5,
+          "*": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 13,
+          "-": 1,
+          "*": 6
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": -4
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "delta": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

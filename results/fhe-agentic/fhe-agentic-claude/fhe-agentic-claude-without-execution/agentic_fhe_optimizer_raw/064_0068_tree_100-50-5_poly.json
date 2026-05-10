@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:9d4cc5dd38f23499beea3eae216908c7d4e9eb465b925daf512deba95c2a99d0
-size 4792
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_100-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 12.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630)))) (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660))))))",
+    "optimized_expression": "(Vec (+ (+ (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630)))) (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for this single-lane Vec expression.\n\nBaseline metrics (computed via tools/metrics.py):\n- multiplicative_depth: 3\n- expression_depth: 7\n- total_operations: 32\n- operation_counts: {Vec:1, +:16, *:15}\n- weighted_proxy_cost: 3016 (15*200 + 16*1)\n\nExpression structure analysis:\nThe single output lane is A1 + B1 + C1 where:\n- A1 = (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))): mul_depth=2, 2 muls\n- B1 = (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630))): mul_depth=3, 6 muls\n- C1 = (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660)))): mul_depth=2, 7 muls\n\nBottleneck analysis:\nB1 is the multiplicative depth bottleneck (depth 3). B1 computes the product of 7 leaf factors: x9619, x9620, x9622, x9623, (x9626+x9627), x9629, x9630. The minimum multiplicative depth for a product of N factors using binary multiplication trees is ceil(log2(N)). For N=7: ceil(log2(7)) = 3. The current B1 tree is already a balanced binary product tree achieving this minimum depth of 3. No reordering of B1 can reduce its depth below 3.\n\nWeighted proxy cost analysis:\nThe 15 multiplications are the minimum needed to compute this function (no shared sub-expressions exist across A1, B1, C1 since all variable names are unique). Expanding any product-of-sums (e.g., distributing A1 or C1) would increase the multiplication count, raising cost. Factoring opportunities do not exist as no common factors appear across the summands. All operands are ciphertexts (variables), so no ct*constant savings (weight 15) are applicable.\n\nVectorization/layout analysis:\nThe outer Vec has 1 lane. Packing multiple terms into wider vectors would not reduce operation count since all variable names are distinct with no shared sub-computations. VecMulRot patterns require repeated use of the same vector rotated against itself, which does not apply here.\n\nCandidate exploration:\n1. Rearrange B1 balanced product tree: (* (* x9619 (* x9620 (+ x9626 x9627))) (* (* x9622 x9623) (* x9629 x9630))) - same depth 3, same 6 muls, no improvement. Rejected.\n2. Distribute C1 into sum of products: increases muls from 7 to ~15+, depth stays 2. Cost increases by ~1600. Rejected.\n3. Distribute A1: increases muls from 2 to ~8. Rejected.\n4. Alternative addition grouping: (+ A1 (+ B1 C1)) vs (+ (+ A1 B1) C1) - identical cost and depth since additions cost 1. No improvement.\n5. Vectorization: no shared structure to exploit with VecAddRot or VecMulRot.\n\nVerification: The baseline expression is valid (validate_chehab passed). Since no transformation was applied, equivalence is trivially preserved.\n\nConclusion: multiplicative_depth=3 is the theoretical minimum for this computation (B1 requires a 7-factor product tree of depth ceil(log2(7))=3). The 15 multiplications are also minimal. The weighted_proxy_cost=3016 cannot be reduced without changing the computation semantics. Returning no_more_actions with the original expression as both actual and optimized.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 16,
+          "*": 15
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 16,
+          "*": 15
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

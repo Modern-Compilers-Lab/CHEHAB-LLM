@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e1c014763154d7c3678f309d27a9ecfa7c45d5cf955ed29aa5e2ef0bc993b789
-size 5690
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_50-50-10_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))",
+    "optimized_expression": "(Vec (* (+ (+ x10121 (* (+ (+ (* (* x10132 x10133) (* (+ x10135 x10136) (+ (* x10139 x10140) x10142))) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))) x10125)) (+ x10181 x10183)) (* (+ (* (* x10106 x10108) x10110) x10112) (* (* x10117 x10119) x10115))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth (primary) and weighted_proxy_cost (primary) for the single-element Vec expression. No rotations present, all variables are ciphertexts.\n\nBaseline metrics: multiplicative_depth=5, expression_depth=13, total_operations=33, op_counts={Vec:1, *:16, +:16}, weighted_proxy_cost=3216.\n\nCritical path analysis:\n- A-branch: (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) — chain: x10106*x10108 (d=1) → *x10110 (d=2) → +x10112 (d=2, no change) → *x10115 (d=3) → *(x10117*x10119) where right branch depth=1, so d=max(3,1)+1=4. A depth=4.\n- B-branch: (* x10125 C) where C contains term1=(* (* (* x10132 x10133)(+ x10135 x10136))(+ (* x10139 x10140) x10142)) — chain: x10132*x10133 (d=1) → *(x10135+x10136) (d=2) → *(x10139*x10140+x10142) (d=3). C depth=3, so x10125*C depth=4. B depth=4.\n- Outer (* A B) = max(4,4)+1=5.\n\nDepth lower bound reasoning: term1 has three chained multiplications with sequential dependencies (result of first feeds second, result of second feeds third). All pairings of the three factor-groups (F1=x10132*x10133, F2=x10135+x10136, F3=x10139*x10140+x10142) yield depth 3: (F1*F2)*F3 → d=3; F1*(F2*F3) → d=max(1,2)+1=3; (F1*F3)*F2 → d=max(1+1,0)+1=3. Minimum depth for term1=3 is irreducible. Hence C depth=3 is irreducible, B depth=4, and overall depth=5 is irreducible.\n\nProxy cost lower bound: The expression has exactly 16 multiplications and 16 additions at its minimum. No algebraic factoring can reduce the operator count since all variables are distinct and no sub-expression appears more than once. Proxy cost 3216 is irreducible.\n\nCandidates explored (15 total across 5 rounds):\n\nRound 1 — A-branch balancing:\n- Cand1: Restructured A to A'=(* (+(* (* x10106 x10108) x10110) x10112) (* (* x10117 x10119) x10115)). Left branch depth=2, right branch depth=2, outer=max(2,2)+1=3. A' depth=3 (vs original A depth=4). However overall expression depth still=5 since B bottleneck=4. Proxy cost unchanged=3216. Verified proved via symbolic normalization.\n- Cand2: Added balanced term1=(* (* x10132 x10133)(*(+ x10135 x10136)(+ (* x10139 x10140) x10142))). Same depth=5 and cost=3216. Verified proved.\n\nRound 2 — Operand ordering (outer *):\n- Cand3: Swapped outer * to (* B A'), combined with balanced term1 and A'. Execution 1975ms (3-run). Verified proved.\n- Cand6: Swapped outer * with original unbalanced A. 2064ms.\n\nRound 3 — Commutativity inside B:\n- Cand7: Based on Cand3 but used (* C x10125) instead of (* x10125 C). Single-run measurement 1953ms (best single-run). Verified proved.\n- Cand8: Different B-addition structure (x10181+x10183 first). 2143ms — worse.\n- Cand9: Swapped term2 operands. 2079ms.\n\nRound 4 — Further variations:\n- Cand10: Swapped A' operands in outer. 2017ms.\n- Cand11: Swapped term1/term2 order in C. 2084ms.\n- Cand12: Swapped term3 operands. 2073ms.\n- Cand13: C_right first, C_left second. 2041ms.\n- Cand14: Different B-addition structure. 2108ms.\n- Cand15: (+ x10183 x10181) swap. 2126ms.\n\nConfirmation runs (5-run for reliability):\n- Baseline 5-run: 2071.15ms, noise=197.80\n- Cand7 5-run: 2074.63ms, noise=198.20\n- Difference: -0.2% (Cand7 marginally worse than baseline within noise)\n\nAll tested finalists fall within the 3% noise margin. The structural rearrangements (balanced A', balanced term1, commutativity swaps) do not produce measurable execution improvements.\n\nVerification: All 15 candidates were verified equivalent to baseline via strict_contract() with symbolic normalization (status=proved for all).\n\nFinal selection: Returning Cand7 as optimized expression because it represents the most structurally balanced form (A' with depth 3 branches, balanced term1, proved equivalent). Status=no_more_actions since no candidate achieved >3% runtime improvement over baseline. Both symbolic metrics (depth=5, cost=3216) are at their proven lower bounds for this expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 5,
+        "expression_depth": 13,
+        "total_operations": 33,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 16,
+          "+": 16
+        }
+      },
+      "after": {
+        "multiplicative_depth": 5,
+        "expression_depth": 13,
+        "total_operations": 33,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 16,
+          "+": 16
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 2071.15,
+        "remaining_noise_budget": 197.8
+      },
+      "after": {
+        "execution_time_ms": 2074.63,
+        "remaining_noise_budget": 198.2
+      }
+    }
+  }
+}

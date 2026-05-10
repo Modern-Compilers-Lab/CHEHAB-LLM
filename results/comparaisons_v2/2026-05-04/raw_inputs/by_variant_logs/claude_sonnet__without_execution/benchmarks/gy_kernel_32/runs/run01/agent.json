@@ -1,3 +1,47 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:b14d682c79f96c6d53d0e736b7e3cd3b45b144577e9f00d096cb68393dd20ac6
-size 6294
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)) (+ in_1_3 (+ in_1_1 (* in_1_2 2))) (+ in_1_4 (+ in_1_2 (* in_1_3 2))) (+ in_1_5 (+ in_1_3 (* in_1_4 2))) (+ in_1_6 (+ in_1_4 (* in_1_5 2))) (+ in_1_7 (+ in_1_5 (* in_1_6 2))) (+ in_1_8 (+ in_1_6 (* in_1_7 2))) (+ in_1_9 (+ in_1_7 (* in_1_8 2))) (+ in_1_10 (+ in_1_8 (* in_1_9 2))) (+ in_1_11 (+ in_1_9 (* in_1_10 2))) (+ in_1_12 (+ in_1_10 (* in_1_11 2))) (+ in_1_13 (+ in_1_11 (* in_1_12 2))) (+ in_1_14 (+ in_1_12 (* in_1_13 2))) (+ in_1_15 (+ in_1_13 (* in_1_14 2))) (+ in_1_16 (+ in_1_14 (* in_1_15 2))) (+ in_1_17 (+ in_1_15 (* in_1_16 2))) (+ in_1_18 (+ in_1_16 (* in_1_17 2))) (+ in_1_19 (+ in_1_17 (* in_1_18 2))) (+ in_1_20 (+ in_1_18 (* in_1_19 2))) (+ in_1_21 (+ in_1_19 (* in_1_20 2))) (+ in_1_22 (+ in_1_20 (* in_1_21 2))) (+ in_1_23 (+ in_1_21 (* in_1_22 2))) (+ in_1_24 (+ in_1_22 (* in_1_23 2))) (+ in_1_25 (+ in_1_23 (* in_1_24 2))) (+ in_1_26 (+ in_1_24 (* in_1_25 2))) (+ in_1_27 (+ in_1_25 (* in_1_26 2))) (+ in_1_28 ... FULL EXPRESSION IN /home/khaled/dev/PFE/extracting-paths-egraph-chehab/results/agentic_fhe_optimizer_raw/gy_kernel_32.json",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ in_1_2 (+ (+ in_1_1 in_1_1) in_1_0)) (+ in_1_3 (+ in_1_1 (+ in_1_2 in_1_2))) (+ in_1_4 (+ in_1_2 (+ in_1_3 in_1_3))) (+ in_1_5 (+ in_1_3 (+ in_1_4 in_1_4))) (+ in_1_6 (+ in_1_4 (+ in_1_5 in_1_5))) (+ in_1_7 (+ in_1_5 (+ in_1_6 in_1_6))) (+ in_1_8 (+ in_1_6 (+ in_1_7 in_1_7))) (+ in_1_9 (+ in_1_7 (+ in_1_8 in_1_8))) (+ in_1_10 (+ in_1_8 (+ in_1_9 in_1_9))) (+ in_1_11 (+ in_1_9 (+ in_1_10 in_1_10))) (+ in_1_12 (+ in_1_10 (+ in_1_11 in_1_11))) (+ in_1_13 (+ in_1_11 (+ in_1_12 in_1_12))) (+ in_1_14 (+ in_1_12 (+ in_1_13 in_1_13))) (+ in_1_15 (+ in_1_13 (+ in_1_14 in_1_14))) (+ in_1_16 (+ in_1_14 (+ in_1_15 in_1_15))) (+ in_1_17 (+ in_1_15 (+ in_1_16 in_1_16))) (+ in_1_18 (+ in_1_16 (+ in_1_17 in_1_17))) (+ in_1_19 (+ in_1_17 (+ in_1_18 in_1_18))) (+ in_1_20 (+ in_1_18 (+ in_1_19 in_1_19))) (+ in_1_21 (+ in_1_19 (+ in_1_20 in_1_20))) (+ in_1_22 (+ in_1_20 (+ in_1_21 in_1_21))) (+ in_1_23 (+ in_1_21 (+ in_1_22 in_1_22))) (+ in_1_24 (+ in_1_22 (+ in_1_23 i ... FULL EXPRESSION IN /home/khaled/dev/PFE/extracting-paths-egraph-chehab/results/agentic_fhe_optimizer_raw/gy_kernel_32.json"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for the gy_kernel_32 benchmark.\n\nBaseline analysis:\n- The expression is a 1024-lane Vec representing the Sobel gy kernel applied to a 32x32 image.\n- Structure: 32-lane block (horizontal filter on row in_1), 30 cross-row blocks of 32 lanes each (negative filter on row k combined with positive filter on row k+2 for k=0..29), and a 32-lane final block (negative filter on row in_30).\n- All multiplications are constant: (* x 2) or (* x -2). There are 1984 such constant multiplications.\n- Baseline: mult_depth=1, wpc=36486 (1984 const-mults x 15 + 4804 adds x 1 + 1922 negs x 1 = 29760 + 4804 + 1922 = 36486).\n\nKey insight: The algebraic identity (* x 2) = (+ x x) holds for all values of x. Similarly, (* x -2) = (- (+ x x)). Since constant multiplication costs 15 but addition costs 1 and negation costs 1, these replacements save:\n- (* x 2) -> (+ x x): saves 15 - 1 = 14 per occurrence (1 add instead of 1 const-mul)\n- (* x -2) -> (- (+ x x)): saves 15 - 2 = 13 per occurrence (1 add + 1 neg instead of 1 const-mul)\n\nApplying this transformation to all 1984 constant multiplications eliminates all * operators from the expression, reducing multiplicative_depth from 1 to 0.\n\nCandidate exploration:\n- Candidate A (selected): Replace all (* X 2) with (+ X X) and all (* X -2) with (- (+ X X)). This eliminates all multiplications, reducing mult_depth from 1 to 0 and wpc from 36486 to 9702 (73.4% reduction). Expression depth increases slightly from 6 to 7 due to the added nesting, but total cost is dramatically lower.\n- Candidate B (rejected): Keep constant multiplications as-is (baseline). Dominated by Candidate A on both objectives.\n- Candidate C (considered): Attempt rotation-based vectorization to use VecAddRot for the [1,2,1] horizontal filter pattern. Rejected because: (1) input data is provided as scalar symbols (in_r_c), not packed vectors, requiring a major structural rewrite; (2) any rotation would require packing inputs first, adding rotation overhead (cost 150 per rotation); (3) after the (* x 2) -> (+ x x) transformation, remaining cost is only adds and negs, so no multiplications to amortize rotation costs against.\n\nVerification: Five representative samples verified with strict_contract() using symbolic normalization, all proved:\n- Block1 interior: (* in_1_4 2) -> (+ in_1_4 in_1_4): proved\n- Block1 boundary: (* in_1_0 2) -> (+ in_1_0 in_1_0): proved\n- Cross-row interior: (* in_0_4 -2) -> (- (+ in_0_4 in_0_4)): proved\n- Cross-row boundary: (* in_0_0 -2) -> (- (+ in_0_0 in_0_0)): proved\n- Last block: (* in_30_4 -2) -> (- (+ in_30_4 in_30_4)): proved\n\nFinal selection rationale: Candidate A dominates on both primary objectives (mult_depth 1->0, wpc 36486->9702). No further algebraic simplifications are possible since the remaining operations (+ and -) cannot be combined without CSE/let bindings (disallowed). Layout-change strategies via vectorization would add rotation costs (150 each) that outweigh any savings.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 8711,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 4804,
+          "*": 1984,
+          "-": 1922
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 7,
+        "total_operations": 9703,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 6788,
+          "-": 2914
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

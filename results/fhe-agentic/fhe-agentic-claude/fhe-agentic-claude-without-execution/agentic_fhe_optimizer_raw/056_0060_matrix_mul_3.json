@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:8514da7768f28311976ddc049bac61a58cd2a63cffafb8a264afb163eeb7ad6b
-size 4863
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "matrix_mul_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 35.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* a_0_0 b_0_0) (* a_0_1 b_1_0)) (* a_0_2 b_2_0)) (+ (+ (* a_0_0 b_0_1) (* a_0_1 b_1_1)) (* a_0_2 b_2_1)) (+ (+ (* a_0_0 b_0_2) (* a_0_1 b_1_2)) (* a_0_2 b_2_2)) (+ (+ (* a_1_0 b_0_0) (* a_1_1 b_1_0)) (* a_1_2 b_2_0)) (+ (+ (* a_1_0 b_0_1) (* a_1_1 b_1_1)) (* a_1_2 b_2_1)) (+ (+ (* a_1_0 b_0_2) (* a_1_1 b_1_2)) (* a_1_2 b_2_2)) (+ (+ (* a_2_0 b_0_0) (* a_2_1 b_1_0)) (* a_2_2 b_2_0)) (+ (+ (* a_2_0 b_0_1) (* a_2_1 b_1_1)) (* a_2_2 b_2_1)) (+ (+ (* a_2_0 b_0_2) (* a_2_1 b_1_2)) (* a_2_2 b_2_2)))",
+    "optimized_expression": "(VecAdd (VecAdd (VecMul (Vec a_0_0 a_0_0 a_0_0 a_1_0 a_1_0 a_1_0 a_2_0 a_2_0 a_2_0) (Vec b_0_0 b_0_1 b_0_2 b_0_0 b_0_1 b_0_2 b_0_0 b_0_1 b_0_2)) (VecMul (Vec a_0_1 a_0_1 a_0_1 a_1_1 a_1_1 a_1_1 a_2_1 a_2_1 a_2_1) (Vec b_1_0 b_1_1 b_1_2 b_1_0 b_1_1 b_1_2 b_1_0 b_1_1 b_1_2))) (VecMul (Vec a_0_2 a_0_2 a_0_2 a_1_2 a_1_2 a_1_2 a_2_2 a_2_2 a_2_2) (Vec b_2_0 b_2_1 b_2_2 b_2_0 b_2_1 b_2_2 b_2_0 b_2_1 b_2_2)))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for the 3x3 matrix multiplication expression with vector width 9.\n\nBaseline analysis:\n- multiplicative_depth=1: each multiplication in the expression is of the form (* a_i_k b_k_j) where both operands are leaf variables. There are no nested multiplications, so depth is already 1 — the theoretical minimum for any computation requiring multiplication.\n- weighted_proxy_cost=5418: 27 scalar multiplications * 200 + 18 scalar additions * 1 = 5400 + 18 = 5418.\n- total_operations=46: 27 (*), 18 (+), 1 (Vec).\n- Since multiplicative_depth is already optimal (1), the main optimization target is weighted_proxy_cost, which is dominated by the 27 scalar multiplications.\n\nKey insight — partial product vectorization:\nThe 9 output lanes are C[i,j] = sum_{k=0}^{2} a_{i,k} * b_{k,j}. The sum can be split into three partial products by k:\n- P0[i,j] = a_{i,0} * b_{0,j}\n- P1[i,j] = a_{i,1} * b_{1,j}\n- P2[i,j] = a_{i,2} * b_{2,j}\n- C[i,j] = P0[i,j] + P1[i,j] + P2[i,j]\n\nFor each k, packing all 9 a_{i,k} and b_{k,j} values into vectors (with a_{i,k} repeated across the column stride, and b_{k,j} repeated across the row stride) allows one VecMul to compute all 9 partial products at once:\n- V_A_k = (Vec a_{0,k} a_{0,k} a_{0,k} a_{1,k} a_{1,k} a_{1,k} a_{2,k} a_{2,k} a_{2,k}) [row-block repetition]\n- V_B_k = (Vec b_{k,0} b_{k,1} b_{k,2} b_{k,0} b_{k,1} b_{k,2} b_{k,0} b_{k,1} b_{k,2}) [column cycle]\n- VecMul(V_A_k, V_B_k) yields all 9 P_k values in lane-major order matching the original Vec layout\n\nThis replaces 27 scalar multiplications (cost 5400) with 3 VecMul (cost 600), and 18 scalar additions (cost 18) with 2 VecAdd (cost 2). Same shape (width 9), same lane ordering (row-major: C[0,0], C[0,1], C[0,2], C[1,0], ...).\n\nCandidate 1 metrics:\n- multiplicative_depth=1 (VecMul has leaf Vec arguments — depth 1)\n- weighted_proxy_cost=602 (3*200 + 2*1)\n- total_operations=11 (3 VecMul + 2 VecAdd + 6 Vec)\n- expression_depth=5\n\nOther candidates considered and rejected:\n- Keeping scalar form with reassociation (e.g., Horner-like): no benefit since all multiplications are already at depth 1 and there is no shared factor to extract in the scalar domain.\n- Using partial VecMul for fewer lanes: no benefit over full 9-lane vectorization.\n- Strassen-like algorithms: would introduce nested multiplications, increasing multiplicative_depth above 1 — a regression on the primary objective.\n\nVerification: strict_contract() was used (same output width 9, lane-wise equality required). verify_equivalence() returned status='proved' via symbolic normalization. No counterexample found. The equivalence holds exactly for all variable assignments.\n\nFinal selection: Candidate 1 dominates the baseline on both objectives — weighted_proxy_cost drops from 5418 to 602 (89% reduction) while multiplicative_depth remains 1. No other candidate achieves a better or comparable result.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 46,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 18,
+          "*": 27
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 2,
+          "VecMul": 3,
+          "Vec": 6
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

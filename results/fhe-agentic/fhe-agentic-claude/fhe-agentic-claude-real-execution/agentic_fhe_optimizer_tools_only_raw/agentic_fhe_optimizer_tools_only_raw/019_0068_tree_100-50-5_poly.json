@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c69021cbe25d71d299b9dede6ac2aa3f1308624231fb56e95cb6d5219e1bd129
-size 5620
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_100-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 58.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630)))) (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660))))))",
+    "optimized_expression": "(Vec (+ (+ (* (+ (* x9604 x9605) (+ x9607 x9608)) (+ (+ x9611 x9612) (+ x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (+ x9626 x9627) (* x9629 x9630)))) (* (+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))) (+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660)))))))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost while preserving semantics.\n\nBaseline analysis:\nThe expression is a Vec of one element: the sum of three terms.\n- Term1 = (* A B) where A=(+ (* x9604 x9605) (+ x9607 x9608)), B=(+ (+ x9611 x9612) (+ x9614 x9615))\n- Term2 = (* C D) where C=(* (* x9619 x9620) (* x9622 x9623)), D=(* (+ x9626 x9627) (* x9629 x9630))\n- Term3 = (* E F) where E=(+ (+ (* x9634 x9635) (+ x9637 x9638)) (+ (* x9641 x9642) (* x9644 x9645))), F=(+ (* (+ x9649 x9650) (+ x9652 x9653)) (+ (* x9656 x9657) (* x9659 x9660)))\n\nBaseline metrics: multiplicative_depth=3, expression_depth=7, total_operations=32 (Vec=1, +=16, *=15), weighted_proxy_cost=3016 (15*200 + 16*1).\nReal execution: mean_execution_time_ms=2552.7, mean_remaining_noise_budget=263.0.\n\nMultiplicative depth analysis:\n- Term1: A has mul depth 1 (contains * x9604 x9605), B has mul depth 0. Term1 = (* A B): max(1,0)+1=2.\n- Term2: C = (* (* x9619 x9620) (* x9622 x9623)) has mul depth 2. D = (* (+ x9626 x9627) (* x9629 x9630)) has mul depth 2. Term2 = (* C D): max(2,2)+1=3.\n- Term3: E has mul depth 1, F has mul depth 1. Term3 = (* E F): max(1,1)+1=2.\nOverall: max(2,3,2)=3. The bottleneck is Term2.\n\nCan we reduce Term2's mul depth below 3? Term2 computes x9619*x9620*x9622*x9623*(x9626+x9627)*x9629*x9630 — seven factors to multiply. With a balanced binary tree, ceil(log2(7))=3 levels of multiplication are required. The current balanced arrangement ((*(*ab)(*cd))(*e(*fg))) achieves exactly depth 3. Any alternative balanced arrangement was tested; for example (* (* x9619 (* x9622 (+ x9626 x9627))) (* x9620 (* x9623 (* x9629 x9630)))) gives mul depth 4. The original arrangement is optimal for Term2 at depth 3.\n\nCan we reduce weighted_proxy_cost below 3016? The 15 multiplications are all semantically necessary: each contributes a distinct product to the result, and no variable appears more than once, so no CSE or factoring is possible. Similarly the 16 additions are all necessary — verified by counting the minimum binary additions required to sum each group of terms (A=3 terms needs 2 adds, B=4 terms needs 3 adds, E=5 terms needs 4 adds, F=3 product-terms needs 4 adds including the 2 inner adds of the factor products, outer sum of 3 terms needs 2 adds, plus 1 add inside D). Total confirmed: 15 muls, 16 adds, cost=3016 is the semantic minimum.\n\nCan we reduce expression_depth below 7? The deepest subtree is Term3 (* E F) which is the shallowest outer term (placed at depth 3 from root in current structure). E has 5 additive terms with 3 embedded products — minimum binary tree height is 3 addition levels plus 1 leaf level = depth 4 from E's root; absolute depth = 4+4-1=7. F has similar structure, also reaching depth 7. No restructuring of E or F can reduce their relative depths below 4 given their contents. The outer addition arrangement (+ (+ t1 t2) t3) with t3=Term3 placed at depth 3 is already optimal — any arrangement that puts t3 deeper increases the overall depth to 8.\n\nCandidates explored:\n1. Reorder outer addition to (Vec (+ term3 (+ term1 term2))): same metrics, proved equivalent by SMT normalization. No improvement.\n2. Alternative term2 tree (* (* x9619 (* x9622 (+ x9626 x9627))) (* x9620 (* x9623 (* x9629 x9630)))): mul depth 4, worse. Rejected.\n3. Linear right-skewed trees for term2: mul depth 6, much worse. Rejected.\n4. Various E restructurings: all gave expression depth 5 or worse relative depth from E's root. Rejected.\n\nConclusion: the baseline expression is already at the global proxy-cost and multiplicative-depth minimum for this semantic content. No transformation improves either primary objective. Returning the original expression as the optimized result with status no_more_actions.\n\nVerification: alternative candidate (outer reorder) verified proved-equivalent via symbolic normalization. The baseline itself is valid (validate_chehab confirms TypeInfo vector len=1, no structural issues).</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 16,
+          "*": 15
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 16,
+          "*": 15
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 2552.7,
+        "remaining_noise_budget": 263.0
+      },
+      "after": {
+        "execution_time_ms": 2552.7,
+        "remaining_noise_budget": 263.0
+      }
+    }
+  }
+}

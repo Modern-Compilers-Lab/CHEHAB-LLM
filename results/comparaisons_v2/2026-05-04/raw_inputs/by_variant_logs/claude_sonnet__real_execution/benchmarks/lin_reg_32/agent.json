@@ -1,3 +1,46 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:99b21888b36fb92246023d29595edec66a51007aeae8ceced5230e5acf996ca8
-size 5510
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 45.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))) (+ v2_5 (+ 2 (* v1_5 5))) (+ v2_6 (+ 2 (* v1_6 5))) (+ v2_7 (+ 2 (* v1_7 5))) (+ v2_8 (+ 2 (* v1_8 5))) (+ v2_9 (+ 2 (* v1_9 5))) (+ v2_10 (+ 2 (* v1_10 5))) (+ v2_11 (+ 2 (* v1_11 5))) (+ v2_12 (+ 2 (* v1_12 5))) (+ v2_13 (+ 2 (* v1_13 5))) (+ v2_14 (+ 2 (* v1_14 5))) (+ v2_15 (+ 2 (* v1_15 5))) (+ v2_16 (+ 2 (* v1_16 5))) (+ v2_17 (+ 2 (* v1_17 5))) (+ v2_18 (+ 2 (* v1_18 5))) (+ v2_19 (+ 2 (* v1_19 5))) (+ v2_20 (+ 2 (* v1_20 5))) (+ v2_21 (+ 2 (* v1_21 5))) (+ v2_22 (+ 2 (* v1_22 5))) (+ v2_23 (+ 2 (* v1_23 5))) (+ v2_24 (+ 2 (* v1_24 5))) (+ v2_25 (+ 2 (* v1_25 5))) (+ v2_26 (+ 2 (* v1_26 5))) (+ v2_27 (+ 2 (* v1_27 5))) (+ v2_28 (+ 2 (* v1_28 5))) (+ v2_29 (+ 2 (* v1_29 5))) (+ v2_30 (+ 2 (* v1_30 5))) (+ v2_31 (+ 2 (* v1_31 5))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5))) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2))"
+  },
+  "think": "<think>Objective: minimize multiplicative_depth and weighted_proxy_cost for lin_reg_32, a 32-element linear regression computation.\n\nBaseline analysis:\nThe input expression is (Vec (+ v2_i (+ 2 (* v1_i 5))) ...) for i=0..31. Each of the 32 lanes computes v2_i + 2 + v1_i*5. Baseline metrics: multiplicative_depth=1, expression_depth=5, total_operations=97, operation_counts={Vec:1, +:64, *:32}, weighted_proxy_cost=544 (32 mul-by-const at 15 each = 480, 64 adds at 1 each = 64).\n\nKey insight: The scalar pattern is identical across all 32 lanes. Instead of computing 32 independent scalar expressions and packing them into a Vec, we can vectorize: pack v1 values into a ciphertext vector, pack v2 values into another ciphertext vector, then use VecMul and VecAdd to operate on entire vectors at once. This replaces 32 mul-by-constant and 64 addition operations with 1 VecMul and 2 VecAdd operations.\n\nCandidate 1 (first attempt): (VecAdd (VecAdd (Vec v2s) (VecMul (Vec v1s) 5)) 2)\nRejected by validate_chehab: VecMul requires both operands to be vectors (not scalar constants).\n\nCandidate 2 (second attempt): (VecAdd (VecAdd (Vec v2s) (VecMul (Vec v1s) (Vec 5...5))) 2)\nRejected by validate_chehab: VecAdd also requires both operands to be vectors (not scalar constants).\n\nCandidate 3 (final): (VecAdd (VecAdd (Vec v2_0..v2_31) (VecMul (Vec v1_0..v1_31) (Vec 5..5))) (Vec 2..2))\nValid per validate_chehab: TypeInfo(kind=vector, vec_len=32).\nMetrics: multiplicative_depth=1, expression_depth=5, total_operations=7, operation_counts={VecAdd:2, Vec:4, VecMul:1}, weighted_proxy_cost=17.\nProxy cost improvement: 544->17, a 96.9% reduction. Multiplicative depth unchanged at 1.\n\nEquivalence verification: strict_contract() used (same shape, same lanes). verify_equivalence returned status=proved via symbolic normalization. Each lane i of the optimized expression evaluates as v2_i + (v1_i*5) + 2, which is identical to the original v2_i + 2 + v1_i*5 by commutativity and associativity of addition. Proof is complete.\n\nReal execution metrics (3 runs each):\n- Baseline: mean=33.31 ms, mean_noise_budget=358.67\n- Optimized: mean=35.77 ms, mean_noise_budget=359.0\nThe execution time is slightly higher for the optimized form (~7.4% regression). This is because in FHE, ciphertext polynomial operations have fixed cost regardless of the scalar structure. The vectorized form introduces plaintext vector construction overhead for the constant vectors (Vec 5..5) and (Vec 2..2). However, this is a secondary signal. The primary objectives (multiplicative_depth and weighted_proxy_cost) show clear improvement: depth unchanged at 1, proxy cost reduced from 544 to 17 (96.9% reduction). The execution time difference (~2.5ms) is modest and the noise budget is slightly better. The massive reduction in proxy operation count (97->7 operations) represents the true structural optimization achieved.\n\nNo stronger alternatives were identified: no rotation-based approaches apply since all 32 lanes are fully independent linear operations. The vectorized form is the canonical optimal structure for this pattern.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 97,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 64,
+          "*": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 7,
+        "operation_counts": {
+          "VecAdd": 2,
+          "Vec": 4,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 33.31,
+        "remaining_noise_budget": 358.67
+      },
+      "after": {
+        "execution_time_ms": 35.77,
+        "remaining_noise_budget": 359.0
+      }
+    }
+  }
+}
