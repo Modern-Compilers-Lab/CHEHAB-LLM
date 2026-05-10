@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { BotIcon, UserIcon, WrenchIcon } from "lucide-react";
 import { ExpressionDisplay } from "./expression-display";
 import { ThinkBlock } from "./think-block";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ChatMessage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,6 @@ function roleIcon(role: ChatMessage["role"]) {
 }
 
 export function ChatPanel({ messages, emptyState, children, className }: ChatPanelProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,10 +43,7 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col", className)}>
-      <div
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto overscroll-contain scroll-smooth"
-      >
+      <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col gap-4 p-4">
           {messages.length === 0 && emptyState}
           {messages.map((m) => (
@@ -92,7 +89,7 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
           ))}
           <div ref={endRef} aria-hidden="true" />
         </div>
-      </div>
+      </ScrollArea>
       {children && <div className="border-t bg-background/50 p-3">{children}</div>}
     </div>
   );

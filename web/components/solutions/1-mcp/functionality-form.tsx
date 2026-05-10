@@ -186,7 +186,7 @@ export function FunctionalityForm({
             />
             {benchmarks.length === 0 && (
               <p className="text-[10px] text-muted-foreground">
-                No benchmarks loaded — is the backend running?
+                No benchmarks loaded. Is the backend running?
               </p>
             )}
           </div>

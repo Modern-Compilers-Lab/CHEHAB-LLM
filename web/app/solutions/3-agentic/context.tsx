@@ -6,7 +6,15 @@ import { StreamingAnswer } from "@/components/solutions/1-mcp/streaming-answer";
 import { useAgentStream, type UseAgentStreamResult } from "@/lib/hooks/use-agent-stream";
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { useReplay } from "@/lib/hooks/use-replay";
-import { getResult, agentApi, type ProviderInfo, type BenchmarkSummary } from "@/lib/api";
+import {
+  getResult,
+  agentApi,
+  listAgenticVariants,
+  type ProviderInfo,
+  type BenchmarkSummary,
+  type AgenticVariantId,
+  type AgenticVariantInfo,
+} from "@/lib/api";
 import type { AgenticToolTraceEntry, BenchmarkResult, ChatMessage, ReplayMode } from "@/lib/types";
 import type { VerificationResult } from "@/components/solutions/3-agentic/verification-panel";
 
@@ -61,6 +69,13 @@ interface AgenticSessionContextType {
   progress: number;
   currentProvider: ProviderInfo | undefined;
   resolvedModel: string;
+  // Theater-mode variant catalogue (cached on-disk runs the user can replay).
+  agenticVariant: AgenticVariantId;
+  setAgenticVariant: (v: AgenticVariantId) => void;
+  agenticVariants: AgenticVariantInfo[];
+  activeVariantInfo: AgenticVariantInfo | null;
+  /** Wipe the trace, cancel any in-flight stream, clear the selection. */
+  reset: () => void;
 }
 
 const AgenticSessionContext = createContext<AgenticSessionContextType | null>(null);
@@ -85,15 +100,56 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
   const [providerName, setProviderName] = useState<string>("claude");
   const [modelChoice, setModelChoice] = useState<string>("");
   const [customModel, setCustomModel] = useState<string>("");
+  const [agenticVariant, setAgenticVariantState] =
+    useState<AgenticVariantId>("claude_with_exec");
+  const [agenticVariants, setAgenticVariants] = useState<AgenticVariantInfo[]>([]);
 
-  const { data: benchmarks } = useBenchmarks("3-agentic");
+  const { data: benchmarks } = useBenchmarks("3-agentic", { agenticVariant });
   const stream = useAgentStream();
 
   const replay = useReplay<AgenticToolTraceEntry>({
     solution: "3-agentic",
     benchmark: selected,
     initialSpeed: 3,
+    agenticVariant,
   });
+
+  const activeVariantInfo =
+    agenticVariants.find((v) => v.id === agenticVariant) ?? null;
+
+  // Fetch the variant catalogue once. Filters out anything not present on
+  // disk so the picker can't offer a dead option.
+  useEffect(() => {
+    let cancelled = false;
+    listAgenticVariants()
+      .then((r) => {
+        if (cancelled) return;
+        setAgenticVariants(r.variants);
+        // If the persisted/default variant isn't actually available, fall
+        // back to the server-reported default.
+        if (!r.variants.some((v) => v.id === agenticVariant)) {
+          setAgenticVariantState(r.default);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAgenticVariants([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setAgenticVariant = (v: AgenticVariantId) => {
+    if (v === agenticVariant) return;
+    setAgenticVariantState(v);
+    // Switching variant invalidates the in-flight selection — different
+    // variants have different cached benchmark coverage.
+    setSelected(null);
+    setResult(null);
+    setTheaterMessages([]);
+  };
 
   useEffect(() => {
     agentApi
@@ -115,8 +171,10 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
       return;
     }
     setResult(null);
-    getResult("3-agentic", selected).then(setResult).catch(() => setResult(null));
-  }, [selected, mode]);
+    getResult("3-agentic", selected, undefined, undefined, agenticVariant)
+      .then(setResult)
+      .catch(() => setResult(null));
+  }, [selected, mode, agenticVariant]);
 
   const currentProvider = providers.find((p) => p.name === providerName);
   const resolvedModel =
@@ -219,6 +277,18 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
     else replay.pause();
   };
 
+  const reset = () => {
+    stream.stop();
+    replay.pause();
+    setSelected(null);
+    setResult(null);
+    setLiveMessages([]);
+    setTheaterMessages([]);
+    setStreamingMsgId(null);
+    setTheaterMsgId(null);
+    setInput("");
+  };
+
   const runLive = (name: string) => {
     const modelLabel = resolvedModel || "default model";
     const placeholder = newMessage(
@@ -248,10 +318,24 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
       runLive(name);
     } else {
       const userMsg = newMessage("user", `Replay the cached agentic run of "${name}".`);
-      const agentMsg = newMessage("assistant", "", { pending: true });
-      setTheaterMsgId(agentMsg.id);
-      setTheaterMessages([userMsg, agentMsg]);
-      setTimeout(() => replay.start(), 100);
+      const hasTrace = activeVariantInfo?.has_trace ?? true;
+      if (hasTrace) {
+        const agentMsg = newMessage("assistant", "", { pending: true });
+        setTheaterMsgId(agentMsg.id);
+        setTheaterMessages([userMsg, agentMsg]);
+        setTimeout(() => replay.start(), 100);
+      } else {
+        // Summary-only variant — skip the replay attempt and just show the
+        // saved think + metrics once getResult lands.
+        setTheaterMsgId(null);
+        setTheaterMessages([
+          userMsg,
+          newMessage(
+            "assistant",
+            `${activeVariantInfo?.label ?? "This variant"} has no per-step trace cached. Showing the saved summary.`,
+          ),
+        ]);
+      }
     }
   };
 
@@ -473,6 +557,11 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
         progress,
         currentProvider,
         resolvedModel,
+        agenticVariant,
+        setAgenticVariant,
+        agenticVariants,
+        activeVariantInfo,
+        reset,
       }}
     >
       {children}

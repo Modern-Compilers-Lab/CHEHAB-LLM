@@ -109,6 +109,9 @@ interface GrpoSessionContextType {
   setCachedVersion: (v: GrpoCachedVersion) => void;
   cachedVariants: GrpoCachedVariantInfo[];
   cachedRun: GrpoCachedRun | null;
+  /** Benchmark names with a cached run for the active (version, kind).
+   *  Theater mode uses this to filter the benchmark dropdown. */
+  cachedBenchmarkNames: string[];
   /** Which (version, kind) combos are loaded right now on the SLURM
    *  backend — used by live mode to disable unavailable toggles. */
   liveAvailableVariants: GrpoCachedVariantInfo[];
@@ -117,6 +120,8 @@ interface GrpoSessionContextType {
   isRunning: boolean;
   submit: () => Promise<void>;
   cancel: () => void;
+  /** Wipe the trace, cancel any in-flight stream, and clear the selection. */
+  reset: () => void;
   theaterPlay: () => void;
   theaterPause: () => void;
   theaterResume: () => void;
@@ -166,14 +171,19 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
   const [cachedVersion, setCachedVersion] = useState<GrpoCachedVersion>("v1");
   const [cachedVariants, setCachedVariants] = useState<GrpoCachedVariantInfo[]>([]);
   const [cachedRun, setCachedRun] = useState<GrpoCachedRun | null>(null);
+  const [cachedBenchmarkNames, setCachedBenchmarkNames] = useState<string[]>([]);
   const [maxIters, setMaxIters] = useState<number>(5);
   const abortRef = useRef<(() => void) | null>(null);
   const theaterPlayRef = useRef<(() => void) | null>(null);
+  // Per-benchmark guard so the auto-fire effect runs at most once per
+  // selection. Cleared whenever selectedBenchmark changes.
+  const autoFiredFor = useRef<string | null>(null);
 
   const { data: benchmarks } = useBenchmarks("3-agentic");
 
   useEffect(() => {
     if (!selectedBenchmark) return;
+    autoFiredFor.current = null;
     getResult("3-agentic", selectedBenchmark)
       .then((r) => setInput(r.expressions.actual_expression))
       .catch(() => {});
@@ -184,6 +194,23 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     grpoApi.cachedVariants().then(setCachedVariants).catch(() => setCachedVariants([]));
   }, []);
+
+  // Track which benchmarks have a cached run for the active (version, kind),
+  // so the theater dropdown can hide options that aren't replayable.
+  useEffect(() => {
+    let alive = true;
+    grpoApi
+      .cachedBenchmarks(cachedVersion, variant)
+      .then((r) => {
+        if (alive) setCachedBenchmarkNames(r.benchmarks ?? []);
+      })
+      .catch(() => {
+        if (alive) setCachedBenchmarkNames([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [cachedVersion, variant]);
 
   // No auto-fallback: the page UI keeps both toggles visible, marks
   // unavailable combos as disabled, and surfaces a toast if the user clicks
@@ -391,6 +418,22 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
     setReplayState("idle");
   }, [stopTheaterTimer]);
 
+  const reset = useCallback(() => {
+    abortRef.current?.();
+    abortRef.current = null;
+    stopTheaterTimer();
+    setReplayState("idle");
+    setSteps([]);
+    stepsRef.current = [];
+    setDisplayCount(0);
+    displayCountRef.current = 0;
+    setSelectedBenchmark(null);
+    setCachedRun(null);
+    setInput("");
+    setLiveMessages([]);
+    setTheaterMessages([]);
+  }, [stopTheaterTimer]);
+
   const isRunning = replayState === "playing";
 
   const submit = useCallback(async () => {
@@ -402,7 +445,7 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         setSelectedBenchmark(match.name);
         setInput("");
       } else {
-        toast.message("Theater mode replays cached runs — pick a benchmark from the dropdown.");
+        toast.message("Theater mode replays cached runs. Pick a benchmark from the dropdown.");
       }
       return;
     }
@@ -462,7 +505,7 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         },
         onError: (err) => {
           toast.error(
-            `GRPO error: ${err.error}${err.detail ? ` — ${JSON.stringify(err.detail).slice(0, 200)}` : ""}`,
+            `GRPO error: ${err.error}${err.detail ? `: ${JSON.stringify(err.detail).slice(0, 200)}` : ""}`,
           );
         },
       },
@@ -484,6 +527,27 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
     });
     setReplayState("completed");
   }, [input, status, variant, cachedVersion, maxIters, mode, setMessages, benchmarks]);
+
+  // Auto-fire a live submission when the user picks a benchmark and the
+  // backend is ready. Replaces the old "edit expression in textbox + click
+  // submit" flow — the simplified UI surface is just the benchmark picker.
+  useEffect(() => {
+    if (mode !== "live") return;
+    if (!selectedBenchmark) return;
+    if (autoFiredFor.current === selectedBenchmark) return;
+    if (!input.trim()) return; // wait for fetch to land
+    if (replayState === "playing") return; // already running
+    if (!status?.reachable) return;
+    const backendVariant = resolveGrpoVariant(cachedVersion, variant);
+    if (!backendVariant) return;
+    const loaded = (status.variants ?? [])
+      .filter((v) => v.loaded)
+      .map((v) => v.variant);
+    if (!loaded.includes(backendVariant)) return;
+    autoFiredFor.current = selectedBenchmark;
+    submit();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, selectedBenchmark, input, replayState, status, cachedVersion, variant]);
 
   const displayedSteps = steps.slice(0, displayCount);
   const theaterProgress = steps.length > 0 ? displayCount / steps.length : 0;
@@ -534,12 +598,14 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         setCachedVersion,
         cachedVariants,
         cachedRun,
+        cachedBenchmarkNames,
         liveAvailableVariants,
         maxIters,
         setMaxIters,
         isRunning,
         submit,
         cancel,
+        reset,
         theaterPlay,
         theaterPause,
         theaterResume,

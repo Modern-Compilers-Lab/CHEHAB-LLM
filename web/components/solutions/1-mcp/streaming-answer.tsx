@@ -83,7 +83,7 @@ export function StreamingAnswer({
           <pre className="whitespace-pre-wrap font-mono text-[10px]">{errorMessage}</pre>
           {canResume && (
             <div className="mt-1 text-[10px] text-rose-500/70">
-              Provider session is resumable — Continue picks up where the run stopped.
+              Provider session is resumable. Continue picks up where the run stopped.
             </div>
           )}
         </div>

@@ -1,12 +1,12 @@
 "use client";
 
-import { SolutionHeader } from "@/components/shared/solution-header";
+import { useMemo } from "react";
+import { SparklesIcon } from "lucide-react";
+import { MethodToolbar, PillGroup, ResetButton } from "@/components/shared/method-toolbar";
 import { GroupedBenchmarkSelector } from "@/components/shared/grouped-benchmark-selector";
-import { ModeToggle } from "@/components/shared/mode-toggle";
-import { ModelPill } from "@/components/shared/model-pill";
 import { PlaybackControls } from "@/components/shared/playback-controls";
 import { ChatPanel } from "@/components/shared/chat-panel";
-import { ExpressionInput } from "@/components/shared/expression-input";
+import { EmptyState } from "@/components/shared/empty-state";
 import { MetricsCard } from "@/components/shared/metrics-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { VerificationPanel } from "@/components/solutions/3-agentic/verification-panel";
@@ -19,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAgenticSession, CUSTOM_MODEL_VALUE, DEFAULT_MODEL_VALUE } from "./context";
+import type { AgenticExecMode, AgenticVariantId } from "@/lib/api";
+import { useAgenticSession } from "./context";
 
 export default function Solution3Page() {
   const {
@@ -28,204 +29,232 @@ export default function Solution3Page() {
     selected,
     result,
     messages,
-    input,
-    setInput,
-    stream,
     replay,
-    providers,
-    providerName,
-    setProviderName,
-    modelChoice,
-    setModelChoice,
-    customModel,
-    setCustomModel,
     benchmarks,
     loadBenchmark,
-    submit,
     isRunning,
-    stopAll,
     metricsRows,
     verification,
     compilerRuns,
     progress,
-    currentProvider,
-    resolvedModel,
     liveAnswerJson,
+    stream,
+    agenticVariant,
+    setAgenticVariant,
+    agenticVariants,
+    activeVariantInfo,
+    reset,
   } = useAgenticSession();
+
+  // Group variants by model_id so the model dropdown has one entry per
+  // distinct model (with-exec / no-exec collapse into a single dropdown
+  // option). Variants without model metadata are skipped.
+  const models = useMemo(() => {
+    const map = new Map<string, { id: string; label: string }>();
+    for (const v of agenticVariants) {
+      if (!v.model_id) continue;
+      if (!map.has(v.model_id)) {
+        map.set(v.model_id, { id: v.model_id, label: v.model_label ?? v.model_id });
+      }
+    }
+    return Array.from(map.values());
+  }, [agenticVariants]);
+
+  // Static fallback labels so the toolbar shows a sensible model name
+  // before the /api/agentic/variants response lands. Mirrors the labels
+  // declared in server/config.py.
+  const FALLBACK_MODEL_LABEL: Record<string, string> = {
+    claude_with_exec: "Sonnet 4.6",
+    claude_no_exec: "Sonnet 4.6",
+    haiku_no_exec: "Haiku 4.5",
+    codex_v3: "Codex 5.3",
+    kimi: "Kimi K2",
+  };
+  const FALLBACK_MODEL_ID: Record<string, string> = {
+    claude_with_exec: "claude_sonnet",
+    claude_no_exec: "claude_sonnet",
+    haiku_no_exec: "claude_haiku",
+    codex_v3: "codex",
+    kimi: "kimi",
+  };
+
+  const currentModelId =
+    activeVariantInfo?.model_id ?? FALLBACK_MODEL_ID[agenticVariant] ?? null;
+  const currentModelLabel =
+    activeVariantInfo?.model_label ?? FALLBACK_MODEL_LABEL[agenticVariant] ?? agenticVariant;
+  const currentExecMode: AgenticExecMode =
+    activeVariantInfo?.exec_mode ?? "with_exec";
+
+  // Only enable an exec pill when at least one variant exists for the
+  // current model with that exec mode.
+  const execAvailable = (m: AgenticExecMode): boolean =>
+    agenticVariants.some(
+      (v) => v.model_id === currentModelId && v.exec_mode === m,
+    );
+
+  const pickModel = (modelId: string) => {
+    const candidate =
+      agenticVariants.find(
+        (v) => v.model_id === modelId && v.exec_mode === currentExecMode,
+      ) ?? agenticVariants.find((v) => v.model_id === modelId);
+    if (candidate) setAgenticVariant(candidate.id as AgenticVariantId);
+  };
+  const pickExec = (m: AgenticExecMode) => {
+    const candidate = agenticVariants.find(
+      (v) => v.model_id === currentModelId && v.exec_mode === m,
+    );
+    if (candidate) setAgenticVariant(candidate.id as AgenticVariantId);
+  };
+
+  const hasContent = selected != null || messages.length > 0;
+
+  // Theater mode: drop benchmarks that never produced a measurable run for
+  // the active variant (compile/codegen failures). The backend already
+  // scopes the benchmark list per variant, so we only need to filter out
+  // entries with no metric data.
+  const visibleBenchmarks = useMemo(() => {
+    if (mode === "live") return benchmarks;
+    return benchmarks.filter((b) => {
+      const hasMetric =
+        (b.exec_ms_after != null && Number.isFinite(b.exec_ms_after)) ||
+        (b.mul_depth_after != null && Number.isFinite(b.mul_depth_after)) ||
+        (b.total_ops_after != null && Number.isFinite(b.total_ops_after));
+      return hasMetric;
+    });
+  }, [mode, benchmarks]);
 
   return (
     <div className="flex flex-col">
-      <SolutionHeader
-        number={3}
-        title="FHE-Agentic"
-        tagline="Claude Code with tools, compiler feedback, and SMT verification"
+      <MethodToolbar
+        left={
+          <>
+            <Select
+              value={currentModelId ?? ""}
+              onValueChange={(v) => v && pickModel(v)}
+            >
+              <SelectTrigger className="h-8 w-32 text-xs">
+                <SelectValue placeholder="Model">{currentModelLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {(() => {
+                  if (models.length > 0) return models;
+                  // Brief fallback while /api/agentic/variants resolves.
+                  // Dedup by model_id since claude_sonnet appears twice
+                  // (with-exec / no-exec).
+                  const seen = new Set<string>();
+                  const fallback: Array<{ id: string; label: string }> = [];
+                  for (const variantId of Object.keys(FALLBACK_MODEL_LABEL)) {
+                    const id = FALLBACK_MODEL_ID[variantId];
+                    if (!id || seen.has(id)) continue;
+                    seen.add(id);
+                    fallback.push({ id, label: FALLBACK_MODEL_LABEL[variantId] });
+                  }
+                  return fallback;
+                })().map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <PillGroup<AgenticExecMode>
+              value={currentExecMode}
+              onChange={pickExec}
+              options={[
+                {
+                  value: "with_exec",
+                  label: "With exec",
+                  disabled: !execAvailable("with_exec"),
+                },
+                {
+                  value: "no_exec",
+                  label: "No exec",
+                  disabled: !execAvailable("no_exec"),
+                },
+              ]}
+            />
+            <PillGroup
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "live", label: "Live" },
+                { value: "theater", label: "Theater" },
+              ]}
+            />
+          </>
+        }
+        bottom={
+          mode === "theater" ? (
+            <PlaybackControls
+              state={replay.state}
+              progress={progress}
+              speed={replay.speed}
+              onPlayPause={() =>
+                replay.state === "playing"
+                  ? replay.pause()
+                  : replay.state === "completed"
+                    ? replay.restart()
+                    : replay.resume()
+              }
+              onRestart={replay.restart}
+              onSkipToEnd={replay.skipToEnd}
+              onSpeedChange={replay.setSpeed}
+              onSeek={replay.seek}
+              onStepForward={replay.stepForward}
+              onStepBack={replay.stepBack}
+              stepLabel={
+                replay.totalEntries
+                  ? `${replay.currentIndex} / ${replay.totalEntries}`
+                  : undefined
+              }
+            />
+          ) : null
+        }
         right={
           <>
-            <div
-              key={mode === "live" ? "live-controls" : "theater-pill"}
-              className="flex items-center gap-1.5 animate-in fade-in duration-200"
-            >
-              {mode === "live" ? (
-                <div className="flex items-center gap-1.5 text-[11px]">
-                  <span className="text-muted-foreground">Provider:</span>
-                  <Select
-                    value={providerName}
-                    onValueChange={(v) => v && setProviderName(v)}
-                  >
-                    <SelectTrigger className="h-7 w-36">
-                      <SelectValue placeholder="Pick provider…" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {providers.length === 0 ? (
-                        <SelectItem value="claude">claude</SelectItem>
-                      ) : (
-                        providers.map((p) => (
-                          <SelectItem key={p.name} value={p.name}>
-                            {p.label}
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <span className="text-muted-foreground">Model:</span>
-                  <Select
-                    value={modelChoice}
-                    onValueChange={(v) => setModelChoice(v ?? "")}
-                  >
-                    <SelectTrigger className="h-7 w-52">
-                      <SelectValue placeholder="Pick model…" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={DEFAULT_MODEL_VALUE}>
-                        <span className="font-mono">(CLI default)</span>
-                      </SelectItem>
-                      {(currentProvider?.models ?? []).map((m) => (
-                        <SelectItem key={m.id} value={m.id}>
-                          <span className="font-mono">{m.label}</span>
-                          {m.notes && (
-                            <span className="ml-1 text-muted-foreground">· {m.notes}</span>
-                          )}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value={CUSTOM_MODEL_VALUE}>custom…</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {modelChoice === CUSTOM_MODEL_VALUE && (
-                    <input
-                      type="text"
-                      value={customModel}
-                      onChange={(e) => setCustomModel(e.target.value)}
-                      placeholder="model id (e.g. gpt-5.3)"
-                      className="h-7 w-44 rounded-md border bg-background px-2 font-mono text-[11px]"
-                    />
-                  )}
-                </div>
-              ) : (
-                <ModelPill />
-              )}
+            <div className="w-[22rem]">
+              <GroupedBenchmarkSelector
+                benchmarks={visibleBenchmarks}
+                value={selected}
+                onChange={loadBenchmark}
+              />
             </div>
-            <ModeToggle
-              mode={mode}
-              onChange={setMode}
-              liveActivity={
-                stream.status === "connecting" ||
-                stream.status === "thinking" ||
-                stream.status === "streaming"
-              }
-              theaterActivity={replay.state === "playing" || replay.state === "loading"}
-            />
+            <ResetButton onClick={reset} visible={hasContent} />
           </>
         }
       />
 
-      <div className="border-b bg-muted/40">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2">
-          <div className="min-w-0 flex-1 basis-96">
-            <GroupedBenchmarkSelector
-              benchmarks={benchmarks}
-              value={selected}
-              onChange={loadBenchmark}
-            />
-          </div>
-          {mode === "live" ? (
-            <div
-              key="live-status"
-              className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground animate-in fade-in duration-200"
-            >
-              {stream.status === "connecting" ||
-              stream.status === "streaming" ||
-              stream.status === "thinking" ? (
-                <>
-                  <span className="inline-block size-2 animate-pulse rounded-full bg-red-500" />
-                  <span>
-                    Live · {stream.toolCalls.length} tool call
-                    {stream.toolCalls.length !== 1 ? "s" : ""}
-                  </span>
-                </>
-              ) : stream.status === "completed" ? (
-                <span>
-                  {stream.toolCalls.length} tool call
-                  {stream.toolCalls.length !== 1 ? "s" : ""} · done
-                </span>
-              ) : stream.status === "error" ? (
-                <span className="text-destructive">Error · {stream.errorMessage}</span>
-              ) : selected ? (
-                <span>Select a benchmark to run live</span>
-              ) : null}
-            </div>
-          ) : (
-            <div key="theater-controls" className="min-w-0 flex-1 animate-in fade-in duration-200">
-              <PlaybackControls
-                state={replay.state}
-                progress={progress}
-                speed={replay.speed}
-                onPlayPause={() =>
-                  replay.state === "playing"
-                    ? replay.pause()
-                    : replay.state === "completed"
-                      ? replay.restart()
-                      : replay.resume()
-                }
-                onRestart={replay.restart}
-                onSkipToEnd={replay.skipToEnd}
-                onSpeedChange={replay.setSpeed}
-                onSeek={replay.seek}
-                onStepForward={replay.stepForward}
-                onStepBack={replay.stepBack}
-                stepLabel={
-                  replay.totalEntries
-                    ? `${replay.currentIndex} / ${replay.totalEntries}`
-                    : undefined
-                }
-              />
-            </div>
-          )}
-          <div className="text-xs text-muted-foreground">
-            {mode !== "live" &&
-              (replay.totalEntries
-                ? `${replay.currentIndex} / ${replay.totalEntries} tool calls`
-                : selected
-                  ? "Loading…"
-                  : "")}
+      {mode !== "live" && activeVariantInfo && !activeVariantInfo.has_trace && (
+        <div className="border-b bg-amber-500/5 text-xs text-amber-700 dark:text-amber-400">
+          <div className="mx-auto max-w-7xl px-4 py-2">
+            <span className="font-medium">{activeVariantInfo.label}</span> ships
+            aggregated benchmark results only. No per-step tool trace was captured for this run, so the chat panel will display the saved summary instead of an interactive replay.
           </div>
         </div>
-      </div>
+      )}
 
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-0 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex h-[calc(100vh-14rem)] flex-col border-r">
-          <ChatPanel messages={messages}>
-            <ExpressionInput
-              value={input}
-              onChange={setInput}
-              onSubmit={submit}
-              isRunning={isRunning}
-              onStop={stopAll}
-              placeholder="Type benchmark name (e.g. max_3) or a VecLang expression"
+        <div className="flex h-[calc(100vh-9rem)] flex-col border-r">
+          {messages.length === 0 ? (
+            <EmptyState
+              Icon={SparklesIcon}
+              title={
+                mode === "theater"
+                  ? "Replay an agentic run"
+                  : "Run the agentic pipeline live"
+              }
+              description={
+                mode === "theater"
+                  ? `Pick a benchmark from the dropdown above. Theater mode replays the cached tool trace for the chosen ${activeVariantInfo?.label ?? "variant"}.`
+                  : "Pick a benchmark from the dropdown above. The agent will plan, call tools, verify equivalence, and report metrics."
+              }
             />
-          </ChatPanel>
+          ) : (
+            <ChatPanel messages={messages} />
+          )}
         </div>
 
-        <ScrollArea className="h-[calc(100vh-14rem)]">
+        <ScrollArea className="h-[calc(100vh-9rem)]">
           <div className="flex flex-col gap-3 p-4">
             <VerificationPanel results={verification} />
             <CompilerFeedbackPanel

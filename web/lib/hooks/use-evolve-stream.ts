@@ -68,6 +68,13 @@ export interface UseEvolveStreamResult {
     expression?: string;
     iterations?: number;
     keep_output?: boolean;
+    version?: "v1" | "v2";
+    live_options?: {
+      reflection?: boolean;
+      stagnation_diagnosis?: boolean;
+      breakthrough_guidance?: boolean;
+      skill_memory?: boolean;
+    };
   }) => void;
   stop: () => void;
   reset: () => void;
@@ -309,7 +316,19 @@ export function useEvolveStream(): UseEvolveStreamResult {
   );
 
   const start = useCallback(
-    (req: { benchmark?: string; expression?: string; iterations?: number; keep_output?: boolean }) => {
+    (req: {
+      benchmark?: string;
+      expression?: string;
+      iterations?: number;
+      keep_output?: boolean;
+      version?: "v1" | "v2";
+      live_options?: {
+        reflection?: boolean;
+        stagnation_diagnosis?: boolean;
+        breakthrough_guidance?: boolean;
+        skill_memory?: boolean;
+      };
+    }) => {
       reset();
       setStatus("connecting");
       const controller = new AbortController();

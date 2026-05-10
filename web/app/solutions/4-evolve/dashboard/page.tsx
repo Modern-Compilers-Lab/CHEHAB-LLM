@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeftIcon, BarChart3Icon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,12 +19,21 @@ import {
 } from "@/components/ui/select";
 import { ExpressionDisplay } from "@/components/shared/expression-display";
 import { MetricsCard } from "@/components/shared/metrics-card";
+import { MethodToolbar, PillGroup } from "@/components/shared/method-toolbar";
 import { ConvergenceChart } from "@/components/d3/convergence-chart";
 import { EvolutionTree } from "@/components/d3/evolution-tree";
 import { MapElitesGrid } from "@/components/d3/map-elites-grid";
 import { PerformanceScatter } from "@/components/d3/performance-scatter";
 import { ProgramSidebar, type ProgramNode } from "@/components/solutions/4-evolve/program-sidebar";
-import { getAllResults, getEvolveCheckpoint, type CheckpointData } from "@/lib/api";
+import {
+  getAllResults,
+  getEvolveCheckpoint,
+  getEvolveCachedConfigs,
+  type CheckpointData,
+  type EvolveVersion,
+  type EvolveConfig,
+  type EvolveConfigInfo,
+} from "@/lib/api";
 import type { BenchmarkResult } from "@/lib/types";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -37,11 +47,54 @@ type SortKey =
   | "noise_budget"
   | "elapsed";
 
+// Same naming used by the FHE-Evolve method toolbar. Keep these in sync if
+// the source-of-truth list of v2 ablations grows.
+const DASH_CONFIG_LABEL: Record<EvolveConfig, string> = {
+  c3: "Reflection only",
+  c4: "Reflection + stagnation",
+  c5: "Reflection + breakthrough guidance",
+  c45: "Reflection + stagnation + guidance",
+  c6: "Reflection + skill memory",
+  c7: "Full (all features)",
+};
+
 type HighlightMode = "none" | "top" | "first-gen" | "failed" | "unset" | "archive";
 
+// Wrap the inner component in Suspense because ``useSearchParams`` opts the
+// page into client-only rendering. Without this Next.js 15's static export
+// pass throws when it tries to prerender at build time.
 export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading dashboard…</div>}>
+      <DashboardInner />
+    </Suspense>
+  );
+}
+
+function DashboardInner() {
+  // Read pre-selection from query params (e.g. when arriving from the
+  // method page's "Expand to dashboard" link). Falls back to v2 / c3 / no
+  // benchmark when the params are missing.
+  const sp = useSearchParams();
+  const initialVersion = (sp.get("version") === "v1" ? "v1" : "v2") as EvolveVersion;
+  const validConfigs = ["c3", "c4", "c5", "c6", "c45", "c7"] as const;
+  const initialConfig = (() => {
+    const c = sp.get("config");
+    return validConfigs.includes(c as (typeof validConfigs)[number])
+      ? (c as EvolveConfig)
+      : "c3";
+  })();
+  const initialBench = sp.get("bench");
+  // ``single`` mode hides the benchmark sidebar (used by the per-benchmark
+  // dashboard route at /dashboard/[benchmark]). It still uses the rest of
+  // the dashboard machinery so we don't duplicate ~400 lines of charts.
+  const singleMode = sp.get("single") === "1";
+
+  const [version, setVersion] = useState<EvolveVersion>(initialVersion);
+  const [config, setConfig] = useState<EvolveConfig>(initialConfig);
+  const [availableConfigs, setAvailableConfigs] = useState<EvolveConfigInfo[]>([]);
   const [results, setResults] = useState<BenchmarkResult[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialBench);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({
     key: "combined_score",
@@ -55,21 +108,71 @@ export default function DashboardPage() {
   const [nodeSort, setNodeSort] = useState<"id" | "score" | "generation" | "island">("score");
   const [error, setError] = useState<string | null>(null);
 
+  // Fetch the v2 ablation config catalogue so the picker only shows
+  // configs that actually have an aggregated JSON on disk.
   useEffect(() => {
-    getAllResults("4-evolve")
+    let cancelled = false;
+    getEvolveCachedConfigs(version)
+      .then((res) => {
+        if (cancelled) return;
+        setAvailableConfigs(res.configs);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAvailableConfigs([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+
+  // Reset config to c3 whenever version flips (avoids landing on a config
+  // that only exists for v2 while looking at v1).
+  useEffect(() => {
+    setConfig("c3");
+  }, [version]);
+
+  // Both v1 and v2 ship a rich aggregated results JSON; the backend serves
+  // the right one based on (version, config). When the URL pre-selected a
+  // benchmark we keep it instead of snapping to row 0.
+  useEffect(() => {
+    setError(null);
+    setCheckpoint(null);
+    setSelectedProgramId(null);
+    const cfgArg = version === "v2" ? config : undefined;
+    getAllResults("4-evolve", version, cfgArg)
       .then((r) => {
         setResults(r);
-        if (r.length > 0) setSelected(r[0].benchmark_name);
+        setSelected((prev) => {
+          if (prev && r.some((x) => x.benchmark_name === prev)) return prev;
+          return r[0]?.benchmark_name ?? null;
+        });
       })
       .catch((e) => setError(String(e)));
-  }, []);
+  }, [version, config]);
 
   useEffect(() => {
     if (!selected) return;
+    let cancelled = false;
     setCheckpoint(null);
     setSelectedProgramId(null);
-    getEvolveCheckpoint(selected).then(setCheckpoint).catch(() => setCheckpoint(null));
-  }, [selected]);
+    const cfgArg = version === "v2" ? config : undefined;
+    getEvolveCheckpoint(selected, version, cfgArg)
+      .then((c) => {
+        if (cancelled) return;
+        setCheckpoint(c);
+      })
+      // 404s are expected during transient (selected, version, config) tuples
+      // that don't actually exist together (e.g. mid-config-switch the prior
+      // selection lingers for one render). Silently swallow.
+      .catch(() => {
+        if (cancelled) return;
+        setCheckpoint(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected, version, config]);
 
   const selectedResult = useMemo(
     () => results.find((r) => r.benchmark_name === selected) ?? null,
@@ -210,31 +313,87 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col">
-      <div className="border-b bg-card/50">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-          <Link href="/solutions/4-evolve">
-            <Button variant="ghost" size="sm" className="gap-1 -ml-2">
-              <ArrowLeftIcon className="size-3.5" />
-              Back
-            </Button>
-          </Link>
-          <Separator orientation="vertical" className="h-6" />
-          <BarChart3Icon className="size-5 text-primary" />
-          <h1 className="text-lg font-semibold">FHE-Evolve Dashboard</h1>
-          <span className="hidden text-sm text-muted-foreground md:inline">
-            {results.length} benchmarks
-          </span>
-          <div className="relative ml-auto w-64">
-            <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search benchmarks"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-8 pl-8"
-            />
-          </div>
-        </div>
-      </div>
+      <MethodToolbar
+        left={
+          <>
+            {/* The Back link round-trips bench/version/config so the method
+                page reopens with the same selection still loaded. */}
+            <Link
+              href={(() => {
+                const params = new URLSearchParams();
+                if (selected) params.set("bench", selected);
+                params.set("version", version);
+                if (version === "v2") params.set("config", config);
+                return `/solutions/4-evolve?${params.toString()}`;
+              })()}
+            >
+              <Button variant="ghost" size="sm" className="-ml-2 h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground">
+                <ArrowLeftIcon className="size-3.5" />
+                Back
+              </Button>
+            </Link>
+            <Separator orientation="vertical" className="h-5" />
+            <BarChart3Icon className="size-4 text-primary" />
+            <span className="text-sm font-semibold tracking-tight">
+              {singleMode ? "Run dashboard" : "FHE-Evolve Dashboard"}
+            </span>
+            {singleMode ? (
+              // Per-benchmark dashboard is locked to whatever (version,
+              // config) the user came in with. No version/config picker so
+              // the page can't drift away from "the run we're showing".
+              <span className="ml-2 inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
+                <span className="font-mono uppercase">{version}</span>
+                {version === "v2" && (
+                  <>
+                    <span className="text-muted-foreground/40">·</span>
+                    <span>{DASH_CONFIG_LABEL[config] ?? config}</span>
+                  </>
+                )}
+              </span>
+            ) : (
+              <>
+                <PillGroup<EvolveVersion>
+                  value={version}
+                  onChange={setVersion}
+                  options={[
+                    { value: "v1", label: "V1" },
+                    { value: "v2", label: "V2" },
+                  ]}
+                />
+                {version === "v2" ? (
+                  <Select
+                    value={config}
+                    onValueChange={(v) => v && setConfig(v as EvolveConfig)}
+                    disabled={availableConfigs.length === 0}
+                  >
+                    <SelectTrigger className="h-8 w-56 text-xs">
+                      <SelectValue placeholder="Config">
+                        {DASH_CONFIG_LABEL[config]}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableConfigs.map((c) => (
+                        <SelectItem key={c.label} value={c.label}>
+                          {DASH_CONFIG_LABEL[c.label] ?? c.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Select value="reflection" disabled>
+                    <SelectTrigger className="h-8 w-56 text-xs">
+                      <SelectValue>Reflection only</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="reflection">Reflection only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </>
+            )}
+          </>
+        }
+      />
 
       {error && (
         <div className="mx-auto max-w-7xl px-4 py-4 text-sm text-rose-500">
@@ -242,40 +401,47 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-0 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
-        <ScrollArea className="h-[calc(100vh-7rem)] border-r">
-          <div className="p-2">
-            <div className="mb-2 grid grid-cols-[1fr_auto_auto] items-center gap-2 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              <SortBtn curr={sort} set={setSort} keyName="name" label="Name" />
-              <SortBtn curr={sort} set={setSort} keyName="combined_score" label="Score" />
-              <SortBtn curr={sort} set={setSort} keyName="exec_ms" label="ms" />
+      <div
+        className={cn(
+          "mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-0",
+          !singleMode && "lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)]",
+        )}
+      >
+        {!singleMode && (
+          <ScrollArea className="h-[calc(100vh-7rem)] border-r">
+            <div className="p-2">
+              <div className="mb-2 grid grid-cols-[1fr_auto_auto] items-center gap-2 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <SortBtn curr={sort} set={setSort} keyName="name" label="Name" />
+                <SortBtn curr={sort} set={setSort} keyName="combined_score" label="Score" />
+                <SortBtn curr={sort} set={setSort} keyName="exec_ms" label="ms" />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                {filtered.map((r) => {
+                  const score = r.fhe_evolve_metrics?.combined_score as number | undefined;
+                  const execMs = r.metrics.execution.after.execution_time_ms;
+                  return (
+                    <button
+                      key={r.benchmark_name}
+                      onClick={() => setSelected(r.benchmark_name)}
+                      className={cn(
+                        "grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-md border bg-transparent px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/50",
+                        selected === r.benchmark_name && "border-primary bg-primary/5",
+                      )}
+                    >
+                      <span className="truncate font-mono">{r.benchmark_name}</span>
+                      <span className="font-mono text-muted-foreground tabular-nums">
+                        {formatNumber(score, 1)}
+                      </span>
+                      <span className="font-mono text-muted-foreground tabular-nums">
+                        {formatNumber(execMs, 0)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex flex-col gap-0.5">
-              {filtered.map((r) => {
-                const score = r.fhe_evolve_metrics?.combined_score as number | undefined;
-                const execMs = r.metrics.execution.after.execution_time_ms;
-                return (
-                  <button
-                    key={r.benchmark_name}
-                    onClick={() => setSelected(r.benchmark_name)}
-                    className={cn(
-                      "grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-md border bg-transparent px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/50",
-                      selected === r.benchmark_name && "border-primary bg-primary/5",
-                    )}
-                  >
-                    <span className="truncate font-mono">{r.benchmark_name}</span>
-                    <span className="font-mono text-muted-foreground tabular-nums">
-                      {formatNumber(score, 1)}
-                    </span>
-                    <span className="font-mono text-muted-foreground tabular-nums">
-                      {formatNumber(execMs, 0)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </ScrollArea>
+          </ScrollArea>
+        )}
 
         <div className="flex h-[calc(100vh-7rem)] flex-col overflow-hidden">
           {selectedResult ? (
@@ -389,7 +555,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between border-b px-1 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">
                         <span>{sortedNodes.length} programs</span>
                         <span>
-                          range: {formatNumber(nodeMetricMin, 2)} — {formatNumber(nodeMetricMax, 2)}
+                          range: {formatNumber(nodeMetricMin, 2)} to {formatNumber(nodeMetricMax, 2)}
                         </span>
                       </div>
                       <ScrollArea className="flex-1">

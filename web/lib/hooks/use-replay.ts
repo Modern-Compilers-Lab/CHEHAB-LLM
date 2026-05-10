@@ -9,19 +9,20 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { replayUrl } from "@/lib/api";
+import { replayUrl, type AgenticVariantId } from "@/lib/api";
 import type { ReplayState } from "@/lib/types";
 
 // ms between entries at each speed setting.
 // Speed=1 → one tool call ~every 800 ms; speed=50 → one every 16 ms (one frame).
+// Instant playback is reachable via the dedicated "Skip to end" button, so
+// we don't surface an ∞ option in the speed chips.
 const MS_PER_ENTRY: Record<number, number> = {
   1: 800,
   5: 160,
   10: 80,
   50: 16,
-  0: 0, // instant
 };
-export const SPEED_OPTIONS = [1, 5, 10, 50, 0] as const; // 0 = ∞
+export const SPEED_OPTIONS = [1, 5, 10, 50] as const;
 
 export function msForSpeed(speed: number): number {
   return MS_PER_ENTRY[speed] ?? Math.max(16, 800 / speed);
@@ -31,6 +32,12 @@ interface UseReplayOptions<T> {
   solution: "3-agentic" | "4-evolve";
   benchmark: string | null;
   initialSpeed?: number;
+  /** Which fhe-evolve cached tree to read from. Ignored for 3-agentic. */
+  version?: "v1" | "v2";
+  /** v2 ablation config (c3 default). Ignored for v1 / 3-agentic. */
+  config?: "c3" | "c4" | "c5" | "c6" | "c45" | "c7";
+  /** Which fhe-agentic variant trace to replay. Ignored for 4-evolve. */
+  agenticVariant?: AgenticVariantId;
   onEntry?: (entry: T, index: number, total: number) => void;
 }
 
@@ -56,6 +63,9 @@ export function useReplay<T = unknown>({
   solution,
   benchmark,
   initialSpeed = 5,
+  version,
+  config,
+  agenticVariant,
   onEntry,
 }: UseReplayOptions<T>): UseReplayReturn<T> {
   const [state, setState] = useState<ReplayState>("idle");
@@ -158,7 +168,7 @@ export function useReplay<T = unknown>({
     setStateSynced("loading");
 
     // Fetch all entries at maximum speed (no artificial delays).
-    const url = replayUrl(solution, bm, 10000, 0);
+    const url = replayUrl(solution, bm, 10000, 0, version, config, agenticVariant);
     const es = new EventSource(url);
     esRef.current = es;
     const collected: T[] = [];

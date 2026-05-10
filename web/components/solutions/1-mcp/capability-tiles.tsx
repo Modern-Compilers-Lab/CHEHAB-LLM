@@ -2,7 +2,6 @@
 
 import { DnaIcon, WrenchIcon, SparklesIcon, CogIcon, BookOpenIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { RecentRuns } from "@/components/shared/recent-runs";
 import { cn } from "@/lib/utils";
 
 export type FunctionalityId =
@@ -63,18 +62,16 @@ export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
       <div>
         <h2 className="mb-1 text-xl font-semibold">What can I help you with?</h2>
         <p className="text-sm text-muted-foreground">
-          Pick a capability. The MCP server and Chehab optimization agent handle the rest.
+          Try one of these ready-made prompts, or just type your own question in the box below.
         </p>
       </div>
       <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {FUNCTIONALITIES.map((f, i) => (
+        {FUNCTIONALITIES.map((f) => (
           <Card
             key={f.id}
             onClick={() => onPick(f)}
-            style={{ animationDelay: `${i * 40}ms`, animationFillMode: "both" }}
             className={cn(
               "cursor-pointer p-4 text-left shadow-sm transition-all duration-200",
-              "animate-in fade-in slide-in-from-bottom-2 duration-300",
               "hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-accent/40 hover:shadow-md",
             )}
           >
@@ -86,7 +83,6 @@ export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
           </Card>
         ))}
       </div>
-      <RecentRuns solution="1-mcp" className="w-full max-w-2xl text-left" />
     </div>
   );
 }

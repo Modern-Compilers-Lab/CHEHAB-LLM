@@ -1,6 +1,6 @@
 "use client";
 
-import { SolutionHeader } from "@/components/shared/solution-header";
+import { MethodToolbar, ResetButton } from "@/components/shared/method-toolbar";
 import { ChatPanel } from "@/components/shared/chat-panel";
 import { ExpressionInput } from "@/components/shared/expression-input";
 import {
@@ -29,26 +29,26 @@ export default function Solution1Page() {
     selectedModel,
     setSelectedModel,
     serverDefaultModel,
+    reset,
   } = useMcpSession();
 
   return (
     <div className="flex flex-col">
-      <SolutionHeader
-        number={1}
-        title="FHE-Assistant"
-        tagline="Tool-driven FHE optimization via the Model Context Protocol"
-        tags={["Non-TRS", "Agent"]}
-        right={
+      <MethodToolbar
+        left={
           <ModelSelector
             value={selectedModel}
             onChange={setSelectedModel}
             serverDefault={serverDefaultModel}
           />
         }
+        right={
+          <ResetButton onClick={reset} visible={messages.length > 0} />
+        }
       />
       <ConfigBanner />
 
-      <div className="mx-auto flex h-[calc(100vh-12rem)] w-full max-w-5xl flex-col">
+      <div className="mx-auto flex h-[calc(100vh-9rem)] w-full max-w-5xl flex-col">
         <ChatPanel
           messages={messages}
           emptyState={<CapabilityTiles onPick={pickFromTile} />}

@@ -39,7 +39,7 @@ export interface PlaybackControlsProps {
 }
 
 function speedLabel(s: number) {
-  return s === 0 ? "∞" : `${s}×`;
+  return `${s}×`;
 }
 
 function TipBtn({

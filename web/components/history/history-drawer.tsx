@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ClockIcon, SearchIcon, Trash2Icon } from "lucide-react";
+import { MessageSquareIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -84,8 +84,8 @@ export function HistoryDrawer({ trigger }: { trigger?: React.ReactElement }) {
   }, []);
 
   const fallback = (
-    <Button variant="ghost" size="sm" className="gap-1.5">
-      <ClockIcon className="size-3.5" />
+    <Button variant="ghost" size="sm" className="gap-1.5 text-[13px] font-medium">
+      <MessageSquareIcon className="size-4" />
       History
     </Button>
   );
@@ -98,8 +98,8 @@ export function HistoryDrawer({ trigger }: { trigger?: React.ReactElement }) {
         style={{ width }}
       >
         <ResizeHandle onMouseDown={startResize} />
-        <SheetHeader className="border-b">
-          <SheetTitle>Run history</SheetTitle>
+        <SheetHeader className="border-b px-5 py-4">
+          <SheetTitle className="text-lg font-semibold tracking-tight">History</SheetTitle>
         </SheetHeader>
         <HistoryDrawerBody open={open} onClose={() => setOpen(false)} />
       </SheetContent>
@@ -180,24 +180,34 @@ function HistoryDrawerBody({ open, onClose }: { open: boolean; onClose: () => vo
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 p-5">
       <div className="relative">
-        <SearchIcon className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search prompt, benchmark, model…"
-          className="pl-8 h-9"
+          className="h-10 pl-9 text-sm"
         />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setQuery("")}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <span className="block size-3 leading-none">×</span>
+          </button>
+        )}
       </div>
-      <div className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap gap-1.5">
         {SOLUTION_FILTERS.map((f) => (
           <Button
             key={f.id}
             type="button"
             variant={filter === f.id ? "secondary" : "ghost"}
             size="sm"
-            className="h-7 px-2 text-xs"
+            className="h-8 px-3 text-xs"
             onClick={() => setFilter(f.id)}
           >
             {f.label}
@@ -225,7 +235,7 @@ function HistoryDrawerBody({ open, onClose }: { open: boolean; onClose: () => vo
             No runs match the current filter.
           </div>
         )}
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {visible.map((s, i) => (
             <li
               key={`${s.solution}/${s.run_id}`}
@@ -257,15 +267,15 @@ function HistoryRow({
       href={`/history/${session.solution}/${session.run_id}`}
       onClick={onClick}
       prefetch={false}
-      className="group relative flex flex-col gap-1 rounded-md border border-transparent px-2 py-2 transition-all duration-150 hover:border-border hover:bg-accent hover:translate-x-0.5"
+      className="group relative flex flex-col gap-2 rounded-lg border border-transparent px-3 py-3 transition-all duration-150 hover:border-border hover:bg-accent hover:translate-x-0.5"
     >
       <div className="flex items-center gap-2">
         <SolutionBadge solution={session.solution} />
-        <span className="truncate text-xs text-muted-foreground">
+        <StatusBadge status={session.status} />
+        <span className="ml-auto truncate text-[11px] text-muted-foreground">
           {formatRelativeTime(session.started_at)}
           {duration ? ` · ${duration}` : ""}
         </span>
-        <StatusBadge status={session.status} />
         <button
           type="button"
           aria-label="Delete run"
@@ -274,12 +284,12 @@ function HistoryRow({
             e.stopPropagation();
             onDelete();
           }}
-          className="ml-auto rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive group-hover:opacity-100"
+          className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive group-hover:opacity-100"
         >
           <Trash2Icon className="size-3.5" />
         </button>
       </div>
-      <div className="line-clamp-1 text-sm font-medium">{previewLabel(session)}</div>
+      <div className="line-clamp-2 text-sm font-medium leading-snug">{previewLabel(session)}</div>
       {summary && (
         <div className="line-clamp-1 text-xs text-muted-foreground">{summary}</div>
       )}

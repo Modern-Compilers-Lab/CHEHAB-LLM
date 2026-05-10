@@ -12,8 +12,38 @@ import {
 import { useBenchmarks } from "@/lib/hooks/use-benchmarks";
 import { useReplay } from "@/lib/hooks/use-replay";
 import { useEvolveStream, type UseEvolveStreamResult } from "@/lib/hooks/use-evolve-stream";
-import { getResult, getEvolveCheckpoint, type BenchmarkSummary, type CheckpointData } from "@/lib/api";
+import {
+  getResult,
+  getEvolveCheckpoint,
+  getEvolveCachedBenchmarks,
+  getEvolveCachedConfigs,
+  type BenchmarkSummary,
+  type CheckpointData,
+  type EvolveVersion,
+  type EvolveLiveOptions,
+  type EvolveConfig,
+  type EvolveConfigInfo,
+} from "@/lib/api";
 import type { BenchmarkResult, ChatMessage, EvolutionTraceEntry, ReplayMode } from "@/lib/types";
+
+// Per-version defaults for the live-mode toggles. v1 ignores these (its
+// config schema lacks the fields and reflection is hardcoded on); we still
+// track state for both so the UI can switch versions without losing user
+// selections, and so the picker can show v1 controls disabled.
+const DEFAULT_LIVE_OPTIONS: Record<EvolveVersion, Required<EvolveLiveOptions>> = {
+  v1: {
+    reflection: true, // hardcoded in v1
+    stagnation_diagnosis: false,
+    breakthrough_guidance: false,
+    skill_memory: false,
+  },
+  v2: {
+    reflection: true, // c3 default
+    stagnation_diagnosis: false,
+    breakthrough_guidance: false,
+    skill_memory: false,
+  },
+};
 
 function newMessage(
   role: ChatMessage["role"],
@@ -49,8 +79,25 @@ interface EvolveSessionContextType {
   liveRunning: boolean;
   loadBenchmark: (name: string) => void;
   submit: () => void;
+  /** Wipe the trace, cancel any in-flight stream, clear selection. */
+  reset: () => void;
   metricsRows: MetricRow[];
   progress: number;
+  // Version + live toggles.
+  version: EvolveVersion;
+  setVersion: (v: EvolveVersion) => void;
+  liveOptions: Required<EvolveLiveOptions>;
+  setLiveOption: <K extends keyof EvolveLiveOptions>(
+    key: K,
+    value: NonNullable<EvolveLiveOptions[K]>,
+  ) => void;
+  // v2 ablation config (cached/theater mode only). null when v1 is active.
+  config: EvolveConfig;
+  setConfig: (c: EvolveConfig) => void;
+  availableConfigs: EvolveConfigInfo[];
+  // Cached benchmarks list scoped to the currently selected (version, config).
+  cachedBenchmarks: string[];
+  cachedBenchmarksLoading: boolean;
 }
 
 const EvolveSessionContext = createContext<EvolveSessionContextType | null>(null);
@@ -71,12 +118,103 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
   const [theaterMessages, setTheaterMessages] = useState<ChatMessage[]>([]);
   const messages = mode === "live" ? liveMessages : theaterMessages;
 
+  const [version, setVersionState] = useState<EvolveVersion>("v2");
+  const [config, setConfigState] = useState<EvolveConfig>("c3");
+  const [availableConfigs, setAvailableConfigs] = useState<EvolveConfigInfo[]>([]);
+  const [liveOptionsByVersion, setLiveOptionsByVersion] = useState<
+    Record<EvolveVersion, Required<EvolveLiveOptions>>
+  >(() => ({ v1: { ...DEFAULT_LIVE_OPTIONS.v1 }, v2: { ...DEFAULT_LIVE_OPTIONS.v2 } }));
+  const liveOptions = liveOptionsByVersion[version];
+
+  // Fetch the v2 ablation config catalogue once (and again whenever
+  // version changes — for v1 we get back an empty array and just hide
+  // the picker).
+  useEffect(() => {
+    let cancelled = false;
+    getEvolveCachedConfigs(version)
+      .then((res) => {
+        if (cancelled) return;
+        setAvailableConfigs(res.configs);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAvailableConfigs([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+
+  const setLiveOption: EvolveSessionContextType["setLiveOption"] = (key, value) => {
+    setLiveOptionsByVersion((prev) => ({
+      ...prev,
+      [version]: { ...prev[version], [key]: value },
+    }));
+  };
+
+  // Cached benchmark names keyed by `${version}:${config}` so switching back
+  // and forth between versions/configs doesn't refetch.
+  const cacheKey = version === "v2" ? `v2:${config}` : "v1";
+  const [cachedByKey, setCachedByKey] = useState<Record<string, string[]>>({});
+  const [cachedBenchmarksLoading, setCachedBenchmarksLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setCachedBenchmarksLoading(true);
+    const cfgArg = version === "v2" ? config : undefined;
+    getEvolveCachedBenchmarks(version, cfgArg)
+      .then((res) => {
+        if (cancelled) return;
+        setCachedByKey((prev) => ({ ...prev, [cacheKey]: res.benchmarks }));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCachedByKey((prev) => ({ ...prev, [cacheKey]: [] }));
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setCachedBenchmarksLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [version, config, cacheKey]);
+
+  const cachedBenchmarks = cachedByKey[cacheKey] ?? [];
+
+  const setVersion = (v: EvolveVersion) => {
+    if (v === version) return;
+    setVersionState(v);
+    // Switching version invalidates any in-flight selection because the
+    // cached run set is per-(version,config). Reset to c3 (the demo
+    // baseline) on every version switch.
+    setConfigState("c3");
+    setSelected(null);
+    setResult(null);
+    setCheckpoint(null);
+    setLiveMessages([]);
+    setTheaterMessages([]);
+  };
+
+  const setConfig = (c: EvolveConfig) => {
+    if (c === config) return;
+    setConfigState(c);
+    // Switching config invalidates the selection (different ablation has
+    // a different benchmark coverage).
+    setSelected(null);
+    setResult(null);
+    setCheckpoint(null);
+    setTheaterMessages([]);
+  };
+
   const { data: benchmarks } = useBenchmarks("4-evolve");
 
   const replay = useReplay<EvolutionTraceEntry>({
     solution: "4-evolve",
     benchmark: selected,
     initialSpeed: 50,
+    version,
+    config: version === "v2" ? config : undefined,
     onEntry: (entry) => {
       setTheaterMessages((prev) => {
         const m = entry.metadata ?? {};
@@ -102,9 +240,14 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
     if (!selected) return;
     setResult(null);
     setCheckpoint(null);
-    getResult("4-evolve", selected).then(setResult).catch(() => setResult(null));
-    getEvolveCheckpoint(selected).then(setCheckpoint).catch(() => setCheckpoint(null));
-  }, [selected]);
+    const cfgArg = version === "v2" ? config : undefined;
+    getResult("4-evolve", selected, version, cfgArg)
+      .then(setResult)
+      .catch(() => setResult(null));
+    getEvolveCheckpoint(selected, version, cfgArg)
+      .then(setCheckpoint)
+      .catch(() => setCheckpoint(null));
+  }, [selected, version, config]);
 
   const evolve = useEvolveStream();
   const liveRunning = evolve.status === "connecting" || evolve.status === "streaming";
@@ -159,14 +302,36 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
     const label = args.benchmark
       ? `"${args.benchmark}"`
       : `custom expression (${(args.expression ?? "").slice(0, 40)}…)`;
+    // Build the toggle payload — only fields the version actually supports.
+    // v1 ignores everything; v2 uses all four.
+    const live_options =
+      version === "v2"
+        ? {
+            reflection: liveOptions.reflection,
+            stagnation_diagnosis: liveOptions.stagnation_diagnosis,
+            breakthrough_guidance: liveOptions.breakthrough_guidance,
+            skill_memory: liveOptions.skill_memory,
+          }
+        : undefined;
+    const togglesText =
+      version === "v2"
+        ? ` · ${[
+            liveOptions.reflection ? "reflection" : null,
+            liveOptions.stagnation_diagnosis ? "stagnation" : null,
+            liveOptions.breakthrough_guidance ? "guidance" : null,
+            liveOptions.skill_memory ? "skill-memory" : null,
+          ]
+            .filter(Boolean)
+            .join(" + ") || "bare"}`
+        : "";
     setLiveMessages((prev) => [
       ...prev,
       newMessage(
         "assistant",
-        `Running FHE-Evolve live on ${label}. Progress streams below; this can take a long time.`,
+        `Running FHE-Evolve ${version} live on ${label}${togglesText}. Progress streams below; this can take a long time.`,
       ),
     ]);
-    evolve.start({ ...args, keep_output: true });
+    evolve.start({ ...args, keep_output: true, version, live_options });
   };
 
   const loadBenchmark = (name: string) => {
@@ -201,6 +366,17 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
   const stopAll = () => {
     if (liveRunning) evolve.stop();
     else replay.pause();
+  };
+
+  const reset = () => {
+    if (liveRunning) evolve.stop();
+    else replay.pause();
+    setSelected(null);
+    setResult(null);
+    setCheckpoint(null);
+    setLiveMessages([]);
+    setTheaterMessages([]);
+    setInput("");
   };
 
   const metricsRows = useMemo((): MetricRow[] => {
@@ -258,8 +434,18 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
         liveRunning,
         loadBenchmark,
         submit,
+        reset,
         metricsRows,
         progress,
+        version,
+        setVersion,
+        liveOptions,
+        setLiveOption,
+        config,
+        setConfig,
+        availableConfigs,
+        cachedBenchmarks,
+        cachedBenchmarksLoading,
       }}
     >
       {children}

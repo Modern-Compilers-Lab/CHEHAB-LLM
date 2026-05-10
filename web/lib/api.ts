@@ -28,23 +28,108 @@ export interface BenchmarkSummary {
   noise_before?: number;
 }
 
-export function listBenchmarks() {
-  return jsonFetch<Record<SolutionId, BenchmarkSummary[]>>(`/api/benchmarks`);
+export function listBenchmarks(opts?: { agenticVariant?: AgenticVariantId }) {
+  const qs = opts?.agenticVariant ? `?agentic_variant=${opts.agenticVariant}` : "";
+  return jsonFetch<Record<SolutionId, BenchmarkSummary[]>>(`/api/benchmarks${qs}`);
 }
 
-export function getResult(solution: SolutionId, benchmark: string) {
-  return jsonFetch<BenchmarkResult>(
-    `/api/results/${solution}/${encodeURIComponent(benchmark)}`,
+/** FHE-Agentic theater variant ids — keep in sync with server/config.py
+ *  ``_AGENTIC_VARIANTS`` and routes/benchmarks.py ``_AGENTIC_VARIANT_RE``. */
+export type AgenticVariantId =
+  | "claude_with_exec"
+  | "claude_no_exec"
+  | "haiku_no_exec"
+  | "codex_v3"
+  | "kimi";
+
+export type AgenticExecMode = "with_exec" | "no_exec";
+
+export interface AgenticVariantInfo {
+  id: AgenticVariantId;
+  label: string;
+  /** Stable model identifier (e.g. ``claude_sonnet``); used as the value of
+   *  the model dropdown so two exec variants of the same model collapse into
+   *  one selectable option. */
+  model_id: string | null;
+  /** Display label for the model dropdown (e.g. ``Sonnet 4.6``). */
+  model_label: string | null;
+  exec_mode: AgenticExecMode | null;
+  has_trace: boolean;
+  benchmark_count: number;
+}
+
+export function listAgenticVariants() {
+  return jsonFetch<{ variants: AgenticVariantInfo[]; default: AgenticVariantId }>(
+    `/api/agentic/variants`,
   );
 }
 
-export function getAllResults(solution: SolutionId) {
-  return jsonFetch<BenchmarkResult[]>(`/api/results/${solution}`);
+/** v2 ablation config label. v1 has no equivalent (only one tree). */
+export type EvolveConfig = "c3" | "c4" | "c5" | "c6" | "c45" | "c7";
+
+function _evolveQuery(version?: "v1" | "v2", config?: EvolveConfig): string {
+  const parts: string[] = [];
+  if (version) parts.push(`version=${version}`);
+  if (config) parts.push(`config=${config}`);
+  return parts.length ? "?" + parts.join("&") : "";
 }
 
-export function getEvolveSummary(benchmark: string) {
+export function getResult(
+  solution: SolutionId,
+  benchmark: string,
+  version?: "v1" | "v2",
+  config?: EvolveConfig,
+  agenticVariant?: AgenticVariantId,
+) {
+  let qs = _evolveQuery(version, config);
+  if (agenticVariant) {
+    qs += qs ? `&agentic_variant=${agenticVariant}` : `?agentic_variant=${agenticVariant}`;
+  }
+  return jsonFetch<BenchmarkResult>(
+    `/api/results/${solution}/${encodeURIComponent(benchmark)}${qs}`,
+  );
+}
+
+export function getAllResults(
+  solution: SolutionId,
+  version?: "v1" | "v2",
+  config?: EvolveConfig,
+) {
+  return jsonFetch<BenchmarkResult[]>(
+    `/api/results/${solution}${_evolveQuery(version, config)}`,
+  );
+}
+
+export type EvolveVersion = "v1" | "v2";
+
+export function getEvolveSummary(
+  benchmark: string,
+  version: EvolveVersion = "v1",
+  config?: EvolveConfig,
+) {
   return jsonFetch<EvolutionSummary>(
-    `/api/replay/4-evolve/${encodeURIComponent(benchmark)}/summary`,
+    `/api/replay/4-evolve/${encodeURIComponent(benchmark)}/summary${_evolveQuery(version, config)}`,
+  );
+}
+
+/** Returns benchmark names for which a cached evolution_trace.jsonl exists
+ *  for the given (version, config) combination. */
+export function getEvolveCachedBenchmarks(version: EvolveVersion, config?: EvolveConfig) {
+  return jsonFetch<{ version: EvolveVersion; config?: EvolveConfig; benchmarks: string[] }>(
+    `/api/replay/4-evolve/benchmarks${_evolveQuery(version, config)}`,
+  );
+}
+
+export interface EvolveConfigInfo {
+  label: EvolveConfig;
+  benchmark_count: number;
+}
+
+/** List the v2 ablation configs the backend has aggregated JSONs for.
+ *  v1 always returns an empty list (one tree, no ablations). */
+export function getEvolveCachedConfigs(version: EvolveVersion) {
+  return jsonFetch<{ version: EvolveVersion; configs: EvolveConfigInfo[] }>(
+    `/api/replay/4-evolve/configs?version=${version}`,
   );
 }
 
@@ -66,13 +151,26 @@ export interface CheckpointData {
   edges: Array<{ source: string; target: string }>;
 }
 
-export function getEvolveCheckpoint(benchmark: string) {
+export function getEvolveCheckpoint(
+  benchmark: string,
+  version: EvolveVersion = "v1",
+  config?: EvolveConfig,
+) {
   return jsonFetch<CheckpointData>(
-    `/api/replay/4-evolve/${encodeURIComponent(benchmark)}/checkpoint`,
+    `/api/replay/4-evolve/${encodeURIComponent(benchmark)}/checkpoint${_evolveQuery(version, config)}`,
   );
 }
 
 // ---- Live fhe-evolve streaming (POST /api/evolve/stream) ----
+
+/** v2-only feature toggles. v1 has no equivalent flags; sending these to v1
+ *  is harmless (they no-op on the backend). */
+export interface EvolveLiveOptions {
+  reflection?: boolean;
+  stagnation_diagnosis?: boolean;
+  breakthrough_guidance?: boolean;
+  skill_memory?: boolean;
+}
 
 export interface EvolveStreamRequest {
   benchmark?: string;
@@ -83,6 +181,8 @@ export interface EvolveStreamRequest {
   model?: string;
   request_id?: string;
   keep_output?: boolean;
+  version?: EvolveVersion;
+  live_options?: EvolveLiveOptions;
 }
 
 /**
@@ -104,9 +204,19 @@ export function replayUrl(
   benchmark: string,
   speed: number,
   minDelayMs?: number,
+  version?: EvolveVersion,
+  config?: EvolveConfig,
+  agenticVariant?: AgenticVariantId,
 ) {
   let url = `${API_BASE}/api/replay/${solution}/${encodeURIComponent(benchmark)}?speed=${speed}`;
   if (minDelayMs !== undefined) url += `&min_delay_ms=${minDelayMs}`;
+  if (solution === "4-evolve") {
+    url += `&version=${version ?? "v1"}`;
+    if (config) url += `&config=${config}`;
+  }
+  if (solution === "3-agentic" && agenticVariant) {
+    url += `&variant=${agenticVariant}`;
+  }
   return url;
 }
 
@@ -392,6 +502,13 @@ export const grpoApi = {
   optimize: (body: GrpoOptimizeRequest) =>
     postJson<GrpoOptimizeResult>(`/api/grpo/optimize`, body),
   cachedVariants: () => jsonFetch<GrpoCachedVariantInfo[]>(`/api/grpo/cached/variants`),
+  cachedBenchmarks: (
+    version: GrpoCachedVersion = "v1",
+    kind: GrpoPromptKind = "cot",
+  ) =>
+    jsonFetch<{ version: GrpoCachedVersion; kind: GrpoPromptKind; benchmarks: string[] }>(
+      `/api/grpo/cached/benchmarks?version=${version}&kind=${kind}`,
+    ),
   cached: (
     benchmark: string,
     kind: GrpoPromptKind = "cot",

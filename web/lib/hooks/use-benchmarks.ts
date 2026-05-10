@@ -2,12 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
-import type { BenchmarkSummary } from "@/lib/api";
+import type { AgenticVariantId, BenchmarkSummary } from "@/lib/api";
 import type { SolutionId } from "@/lib/types";
 
 type Mapping = Record<SolutionId, BenchmarkSummary[]>;
 
-export function useBenchmarks(solution: SolutionId | null) {
+interface UseBenchmarksOptions {
+  /** Refilter the 3-agentic benchmark list to the chosen variant. Ignored
+   *  for other solutions. */
+  agenticVariant?: AgenticVariantId;
+}
+
+export function useBenchmarks(
+  solution: SolutionId | null,
+  opts: UseBenchmarksOptions = {},
+) {
+  const { agenticVariant } = opts;
   const [data, setData] = useState<BenchmarkSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +27,11 @@ export function useBenchmarks(solution: SolutionId | null) {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fetch(`${API_BASE}/api/benchmarks`, { cache: "no-store" })
+    const qs =
+      solution === "3-agentic" && agenticVariant
+        ? `?agentic_variant=${agenticVariant}`
+        : "";
+    fetch(`${API_BASE}/api/benchmarks${qs}`, { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<Mapping>;
@@ -37,7 +51,7 @@ export function useBenchmarks(solution: SolutionId | null) {
     return () => {
       cancelled = true;
     };
-  }, [solution]);
+  }, [solution, agenticVariant]);
 
   return { data, loading, error };
 }

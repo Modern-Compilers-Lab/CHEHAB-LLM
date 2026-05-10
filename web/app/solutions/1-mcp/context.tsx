@@ -65,6 +65,9 @@ interface McpSessionContextType {
   submitForm: (values: FormValues) => Promise<void>;
   /** Optional override prompt; if omitted, falls back to ``freeInput``. */
   submitFree: (override?: string) => Promise<void>;
+  /** Wipe the conversation, cancel any in-flight stream, and reset the
+   *  capability form. Used by the toolbar Reset button. */
+  reset: () => void;
 }
 
 const McpSessionContext = createContext<McpSessionContextType | null>(null);
@@ -188,6 +191,16 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
   const stopAll = useCallback(() => {
     stream.stop();
     setRunning(false);
+  }, [stream.stop]);
+
+  const reset = useCallback(() => {
+    stream.stop();
+    setRunning(false);
+    setMessages([]);
+    setActiveFunctionality(null);
+    setFormInitial(undefined);
+    setFreeInput("");
+    setStreamingTargetMsgId(null);
   }, [stream.stop]);
 
   /**
@@ -504,6 +517,7 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
         cancelForm,
         submitForm,
         submitFree,
+        reset,
       }}
     >
       {children}
