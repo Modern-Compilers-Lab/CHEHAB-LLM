@@ -15,12 +15,19 @@
 #
 # Runs scripts/run_all_vs_egraph_rl_benchmarks.py across all variants:
 #   egraph, rl,
-#   agentic_real_execution, agentic_without_execution,
-#   fhe_evolve_raw, fhe_evolve_raw_long_timeout
+#   agentic_{real,without}_execution                      (claude-sonnet)
+#   agentic_codex_{real,without}_execution
+#   agentic_haiku_without_execution
+#   agentic_opencode_real_execution
+#   fhe_evolve_v1, fhe_evolve_v2_c{3,4,45,5,6,7}
+#   grpo_v1_nocod, grpo_v1_cod_stable, grpo_v2_cod_structural
+#
+# All JSON inputs read from the by_variant/ snapshot under
+# results/comparaisons_v2/2026-05-10/raw_inputs/by_variant/.
 #
 # CPU-only (no GPU): the heavy lifting is the CHEHAB egraph/RL search plus
 # the SEAL HE build and execution loop. Sized for CPU-high / RAM-high
-# (48 cores, 128GB) so egraph search at large tree depths won't OOM.
+# (8 cores, 128GB) so egraph search at large tree depths won't OOM.
 #
 
 if [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then

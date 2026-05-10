@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Compare optimizer approaches (egraph, RL, agentic, fhe-evolve) using the
-shared VecLang runtime path, with support for multiple configurations of the
-same family (e.g. agentic real-execution vs without-execution, fhe-evolve raw
-vs raw-long-timeout).
+"""Compare optimizer approaches (egraph, RL, agentic, fhe-evolve, GRPO) using
+the shared VecLang runtime path.
 
 For each benchmark:
 
   1. **egraph** / **rl**: compile live via the CHEHAB benchmark binary with
      optimization_method 0 / 1 respectively.
-  2. **agentic_real_execution** / **agentic_without_execution**: read optimized
-     expression from the corresponding Claude-Code agentic results JSON.
-  3. **fhe_evolve_raw** / **fhe_evolve_raw_long_timeout**: read optimized
-     expression from the corresponding fhe-evolve results JSON.
+  2. **agentic_{real,without}_execution**, **agentic_codex_{real,without}_execution**,
+     **agentic_haiku_without_execution**, **agentic_opencode_real_execution**:
+     read optimized expression from the corresponding lite-1.0 agent.json
+     under ``results/comparaisons_v2/.../by_variant/<slug>/``.
+  3. **fhe_evolve_v1**, **fhe_evolve_v2_c{3,4,45,5,6,7}**: same, from the
+     ``fhe_evolve_*`` by_variant slugs.
+  4. **grpo_v1_nocod**, **grpo_v1_cod_stable**, **grpo_v2_cod_structural**:
+     same, from the ``grpo-*`` by_variant slugs.
 
 All variants are evaluated through the same veclang_runtime + he_template
 path so ``execution_time_ms`` and ``Remaining_noise_budget`` are directly
@@ -37,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import json
 import os
 import re
@@ -94,47 +97,87 @@ BUILTIN_COMPILE_VARIANTS: dict[str, int] = {
 # Expression-based variants: each entry is (variant_name, default_json_path).
 # Default paths are repo-relative (resolved against repo_root in main()).
 # The registry is ORDERED so the CSV rows and CLI defaults stay predictable.
+# Every expression-variant default points at the canonical by_variant
+# snapshot under comparaisons_v2/2026-05-10. Each per-variant agent.json
+# there carries the full lite-1.0 record set (incl. optimized_expression)
+# for that variant.
+_BY_VAR = (
+    "results/comparaisons_v2/2026-05-10/raw_inputs/by_variant"
+)
+
 EXPRESSION_VARIANTS: tuple[tuple[str, str], ...] = (
+    # --- Claude-sonnet agentic. Kept under the original *_real_execution /
+    # *_without_execution names for backwards-compat with existing plotters.
     (
         "agentic_real_execution",
-        "results/fhe-agentic-claude/fhe-agentic-claude-real-execution/"
-        "agentic_fhe_optimizer_tools_only_results.json",
+        f"{_BY_VAR}/claude_sonnet__real_execution/agent.json",
     ),
     (
         "agentic_without_execution",
-        "results/fhe-agentic-claude/fhe-agentic-claude-without-execution/"
-        "agentic_fhe_optimizer_results.json",
+        f"{_BY_VAR}/claude_sonnet__without_execution/agent.json",
+    ),
+    # --- Codex agentic (v3 = tools-on / real-execution; symbolic = without-execution).
+    (
+        "agentic_codex_real_execution",
+        f"{_BY_VAR}/codex__v3/agent.json",
     ),
     (
-        "fhe_evolve_raw",
-        "results/fhe-evolve/fhe_evolve_optimizer_results.json",
+        "agentic_codex_without_execution",
+        f"{_BY_VAR}/codex__without_execution/agent.json",
+    ),
+    # --- Haiku agentic (without-execution only — that's the variant we ship).
+    (
+        "agentic_haiku_without_execution",
+        f"{_BY_VAR}/haiku__without_execution/agent.json",
+    ),
+    # --- Opencode-Kimi agentic (real-execution / tools_only, seed_a).
+    (
+        "agentic_opencode_real_execution",
+        f"{_BY_VAR}/opencode_kimi/seed_a/agent.json",
+    ),
+    # --- fhe-evolve v1 = canonical best-of-seeds merged run.
+    (
+        "fhe_evolve_v1",
+        f"{_BY_VAR}/fhe_evolve_v1/agent.json",
+    ),
+    # --- fhe-evolve-v2: c3 = baseline cell, c4..c7 = ablations.
+    (
+        "fhe_evolve_v2_c3",
+        f"{_BY_VAR}/fhe_evolve_v2__c3/agent.json",
     ),
     (
-        "fhe_evolve_raw_long_timeout",
-        "results/fhe-evolve/fhe_evolve_optimizer_results_long_timeout.json",
-    ),
-    # GRPO opt_loop outputs, converted from the GRPO schema to the lite-1.0
-    # schema via scripts/convert_grpo_opt_loop_to_lite.py.
-    (
-        "grpo_nocod_constrained",
-        "results/grpo/grpo_nocod_constrained_expressions.json",
+        "fhe_evolve_v2_c4",
+        f"{_BY_VAR}/fhe_evolve_v2__c4/agent.json",
     ),
     (
-        "grpo_cod_constrained",
-        "results/grpo/grpo_cod_constrained_expressions.json",
-    ),
-    # fhe-evolve-v2 cell results, converted via
-    # scripts/convert_fhe_evolve_v2_to_lite.py from a v2 results dir
-    # (e.g. results/mutation_crossover_reflection/). The "_seedb" variant
-    # carries only the per-benchmark second seed, registered separately
-    # because the lite-1.0 schema dedupes per benchmark_name.
-    (
-        "fhe_evolve_v2_mcr",
-        "results/fhe-evolve-v2/mcr_expressions.json",
+        "fhe_evolve_v2_c45",
+        f"{_BY_VAR}/fhe_evolve_v2__c45/agent.json",
     ),
     (
-        "fhe_evolve_v2_mcr_seedb",
-        "results/fhe-evolve-v2/mcr_seedb_expressions.json",
+        "fhe_evolve_v2_c5",
+        f"{_BY_VAR}/fhe_evolve_v2__c5/agent.json",
+    ),
+    (
+        "fhe_evolve_v2_c6",
+        f"{_BY_VAR}/fhe_evolve_v2__c6/agent.json",
+    ),
+    (
+        "fhe_evolve_v2_c7",
+        f"{_BY_VAR}/fhe_evolve_v2__c7/agent.json",
+    ),
+    # --- GRPO variants (mirrors of results/grpo/{v1-nocod, v1-cod-stable,
+    # v2-cod-structural}).
+    (
+        "grpo_v1_nocod",
+        f"{_BY_VAR}/grpo-v1-nocod/agent.json",
+    ),
+    (
+        "grpo_v1_cod_stable",
+        f"{_BY_VAR}/grpo-v1-cod-stable/agent.json",
+    ),
+    (
+        "grpo_v2_cod_structural",
+        f"{_BY_VAR}/grpo-v2-cod-structural/agent.json",
     ),
 )
 
@@ -180,70 +223,89 @@ def parse_args() -> argparse.Namespace:
     )
 
     # --- Expression-variant JSON paths (one flag per variant, with sensible defaults).
+    # Every expression-variant default below points at the canonical
+    # comparaisons_v2/2026-05-10/raw_inputs/by_variant/<slug>/agent.json.
+    by_var = repo_root / "results" / "comparaisons_v2" / "2026-05-10" \
+        / "raw_inputs" / "by_variant"
     parser.add_argument(
         "--agentic-real-execution-json", type=Path,
-        default=repo_root / "results" / "fhe-agentic-claude"
-        / "fhe-agentic-claude-real-execution"
-        / "agentic_fhe_optimizer_tools_only_results.json",
-        help="Path to Claude-Code agentic (real-execution / tools_only) results JSON.",
+        default=by_var / "claude_sonnet__real_execution" / "agent.json",
+        help="Path to Claude-sonnet agentic (real-execution) results JSON.",
     )
     parser.add_argument(
         "--agentic-without-execution-json", type=Path,
-        default=repo_root / "results" / "fhe-agentic-claude"
-        / "fhe-agentic-claude-without-execution"
-        / "agentic_fhe_optimizer_results.json",
-        help="Path to Claude-Code agentic (without-execution) results JSON.",
+        default=by_var / "claude_sonnet__without_execution" / "agent.json",
+        help="Path to Claude-sonnet agentic (without-execution) results JSON.",
     )
     parser.add_argument(
-        "--fhe-evolve-raw-json", type=Path,
-        default=repo_root / "results" / "fhe-evolve"
-        / "fhe_evolve_optimizer_results.json",
-        help="Path to FHE-Evolve (raw / default-timeout) results JSON.",
+        "--agentic-codex-real-execution-json", type=Path,
+        default=by_var / "codex__v3" / "agent.json",
+        help="Path to Codex agentic (real-execution / v3) results JSON.",
     )
     parser.add_argument(
-        "--fhe-evolve-raw-long-timeout-json", type=Path,
-        default=repo_root / "results" / "fhe-evolve"
-        / "fhe_evolve_optimizer_results_long_timeout.json",
-        help="Path to FHE-Evolve (raw_long_timeout) results JSON.",
+        "--agentic-codex-without-execution-json", type=Path,
+        default=by_var / "codex__without_execution" / "agent.json",
+        help="Path to Codex agentic (without-execution / symbolic) results JSON.",
     )
     parser.add_argument(
-        "--grpo-nocod-constrained-json", type=Path,
-        default=repo_root / "results" / "grpo"
-        / "grpo_nocod_constrained_expressions.json",
-        help=(
-            "Path to GRPO nocod-constrained results JSON (lite-1.0 schema). "
-            "Produced by scripts/convert_grpo_opt_loop_to_lite.py from a "
-            "GRPO opt_loop_multi_*.json."
-        ),
+        "--agentic-haiku-without-execution-json", type=Path,
+        default=by_var / "haiku__without_execution" / "agent.json",
+        help="Path to Haiku agentic (without-execution) results JSON.",
     )
     parser.add_argument(
-        "--grpo-cod-constrained-json", type=Path,
-        default=repo_root / "results" / "grpo"
-        / "grpo_cod_constrained_expressions.json",
-        help=(
-            "Path to GRPO cod-constrained results JSON (lite-1.0 schema). "
-            "Same converter as the nocod variant."
-        ),
+        "--agentic-opencode-real-execution-json", type=Path,
+        default=by_var / "opencode_kimi" / "seed_a" / "agent.json",
+        help="Path to OpenCode-Kimi agentic (real-execution / seed_a) results JSON.",
     )
     parser.add_argument(
-        "--fhe-evolve-v2-mcr-json", type=Path,
-        default=repo_root / "results" / "fhe-evolve-v2"
-        / "mcr_expressions.json",
-        help=(
-            "Path to fhe-evolve-v2 mutation_crossover_reflection results "
-            "JSON (lite-1.0 schema, primary slot). Produced by "
-            "scripts/convert_fhe_evolve_v2_to_lite.py from a v2 results dir."
-        ),
+        "--fhe-evolve-v1-json", type=Path,
+        default=by_var / "fhe_evolve_v1" / "agent.json",
+        help="Path to FHE-Evolve v1 results JSON (best-of-seeds merged).",
     )
     parser.add_argument(
-        "--fhe-evolve-v2-mcr-seedb-json", type=Path,
-        default=repo_root / "results" / "fhe-evolve-v2"
-        / "mcr_seedb_expressions.json",
-        help=(
-            "Path to fhe-evolve-v2 mutation_crossover_reflection seed_b "
-            "JSON. Sparse variant — only entries for benchmarks that ran "
-            "BOTH seed_a and seed_b."
-        ),
+        "--fhe-evolve-v2-c3-json", type=Path,
+        default=by_var / "fhe_evolve_v2__c3" / "agent.json",
+        help="Path to FHE-Evolve v2 c3 (baseline) results JSON.",
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-c4-json", type=Path,
+        default=by_var / "fhe_evolve_v2__c4" / "agent.json",
+        help="Path to FHE-Evolve v2 c4 ablation results JSON.",
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-c45-json", type=Path,
+        default=by_var / "fhe_evolve_v2__c45" / "agent.json",
+        help="Path to FHE-Evolve v2 c45 ablation results JSON.",
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-c5-json", type=Path,
+        default=by_var / "fhe_evolve_v2__c5" / "agent.json",
+        help="Path to FHE-Evolve v2 c5 ablation results JSON.",
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-c6-json", type=Path,
+        default=by_var / "fhe_evolve_v2__c6" / "agent.json",
+        help="Path to FHE-Evolve v2 c6 ablation results JSON.",
+    )
+    parser.add_argument(
+        "--fhe-evolve-v2-c7-json", type=Path,
+        default=by_var / "fhe_evolve_v2__c7" / "agent.json",
+        help="Path to FHE-Evolve v2 c7 ablation results JSON.",
+    )
+    parser.add_argument(
+        "--grpo-v1-nocod-json", type=Path,
+        default=by_var / "grpo-v1-nocod" / "agent.json",
+        help="Path to GRPO v1-nocod results JSON.",
+    )
+    parser.add_argument(
+        "--grpo-v1-cod-stable-json", type=Path,
+        default=by_var / "grpo-v1-cod-stable" / "agent.json",
+        help="Path to GRPO v1-cod-stable results JSON.",
+    )
+    parser.add_argument(
+        "--grpo-v2-cod-structural-json", type=Path,
+        default=by_var / "grpo-v2-cod-structural" / "agent.json",
+        help="Path to GRPO v2-cod-structural results JSON.",
     )
 
     parser.add_argument(
@@ -253,8 +315,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-csv", type=Path,
-        default=repo_root / "results" / "all_vs_egraph_rl_benchmarks.csv",
-        help="Output CSV path.",
+        default=repo_root / "results"
+        / f"full_comparison_{dt.date.today().isoformat()}.csv",
+        help=(
+            "Output CSV path (defaults to results/full_comparison_<today>.csv)."
+        ),
     )
 
     # --- Iteration / measurement knobs.
@@ -952,14 +1017,22 @@ def main() -> int:
     # Load pre-computed expressions from all configured result JSONs.
     # Each variant name gets its own dict {benchmark_name -> expression}.
     variant_json_attr: dict[str, str] = {
-        "agentic_real_execution":      "agentic_real_execution_json",
-        "agentic_without_execution":   "agentic_without_execution_json",
-        "fhe_evolve_raw":              "fhe_evolve_raw_json",
-        "fhe_evolve_raw_long_timeout": "fhe_evolve_raw_long_timeout_json",
-        "grpo_nocod_constrained":      "grpo_nocod_constrained_json",
-        "grpo_cod_constrained":        "grpo_cod_constrained_json",
-        "fhe_evolve_v2_mcr":           "fhe_evolve_v2_mcr_json",
-        "fhe_evolve_v2_mcr_seedb":     "fhe_evolve_v2_mcr_seedb_json",
+        "agentic_real_execution":           "agentic_real_execution_json",
+        "agentic_without_execution":        "agentic_without_execution_json",
+        "agentic_codex_real_execution":     "agentic_codex_real_execution_json",
+        "agentic_codex_without_execution":  "agentic_codex_without_execution_json",
+        "agentic_haiku_without_execution":  "agentic_haiku_without_execution_json",
+        "agentic_opencode_real_execution":  "agentic_opencode_real_execution_json",
+        "fhe_evolve_v1":                    "fhe_evolve_v1_json",
+        "fhe_evolve_v2_c3":                 "fhe_evolve_v2_c3_json",
+        "fhe_evolve_v2_c4":                 "fhe_evolve_v2_c4_json",
+        "fhe_evolve_v2_c45":                "fhe_evolve_v2_c45_json",
+        "fhe_evolve_v2_c5":                 "fhe_evolve_v2_c5_json",
+        "fhe_evolve_v2_c6":                 "fhe_evolve_v2_c6_json",
+        "fhe_evolve_v2_c7":                 "fhe_evolve_v2_c7_json",
+        "grpo_v1_nocod":                    "grpo_v1_nocod_json",
+        "grpo_v1_cod_stable":               "grpo_v1_cod_stable_json",
+        "grpo_v2_cod_structural":           "grpo_v2_cod_structural_json",
     }
     expression_sources: dict[str, dict[str, str]] = {}
     for variant_name, attr in variant_json_attr.items():

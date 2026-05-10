@@ -1,10 +1,17 @@
 #!/bin/bash
 #
 # Job-specific script for run_all_rl_egraph.
-# Runs scripts/run_all_vs_egraph_rl_benchmarks.py with stable-measurement
-# defaults (extra HE warmup + more measured runs, more outer compile iters)
-# across all variants: egraph, rl, agentic_real_execution,
-# agentic_without_execution, fhe_evolve_raw, fhe_evolve_raw_long_timeout.
+# Runs scripts/run_all_vs_egraph_rl_benchmarks.py across the full variant set:
+#   egraph, rl,
+#   agentic_{real,without}_execution (claude-sonnet),
+#   agentic_codex_{real,without}_execution,
+#   agentic_haiku_without_execution,
+#   agentic_opencode_real_execution,
+#   fhe_evolve_v1, fhe_evolve_v2_c{3,4,45,5,6,7},
+#   grpo_v1_nocod, grpo_v1_cod_stable, grpo_v2_cod_structural.
+# All expression-variant inputs default to
+#   $REPO_ROOT/results/comparaisons_v2/2026-05-10/raw_inputs/by_variant/<slug>/agent.json
+# (set in the Python script). Override paths via env vars in the conf.
 #
 
 set -e
@@ -26,8 +33,10 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${HE_WARMUP:=3}
 : ${HE_MEASUREMENTS:=7}
 : ${COMPILE_TIMEOUT_SECONDS:=72000}
-: ${VARIANTS:="egraph rl agentic_real_execution agentic_without_execution fhe_evolve_raw fhe_evolve_raw_long_timeout"}
-: ${OUTPUT_CSV:="$REPO_ROOT/results/all_vs_egraph_rl_benchmarks.csv"}
+: ${VARIANTS:="egraph rl agentic_real_execution agentic_without_execution agentic_codex_real_execution agentic_codex_without_execution agentic_haiku_without_execution agentic_opencode_real_execution fhe_evolve_v1 fhe_evolve_v2_c3 fhe_evolve_v2_c4 fhe_evolve_v2_c45 fhe_evolve_v2_c5 fhe_evolve_v2_c6 fhe_evolve_v2_c7 grpo_v1_nocod grpo_v1_cod_stable grpo_v2_cod_structural"}
+# OUTPUT_CSV: leave empty to let the Python script pick
+# results/full_comparison_<today>.csv (its own default).
+: ${OUTPUT_CSV:=""}
 : ${BENCHMARK_FILTERS:=""}
 : ${MAX_BENCHMARKS:=""}
 : ${DRY_RUN:=0}
@@ -35,12 +44,24 @@ LOG_BASE_DIR="${LOG_BASE_DIR:-$SLURM_JOBS_ROOT/logs}"
 : ${STOP_ON_ERROR:=0}
 : ${GIT_LFS_PULL:=0}
 : ${RL_CONDA_ENV:=""}
+# Optional per-variant JSON overrides. Empty = use Python script's default
+# (by_variant/<slug>/agent.json under comparaisons_v2/2026-05-10).
 : ${AGENTIC_REAL_EXECUTION_JSON:=""}
 : ${AGENTIC_WITHOUT_EXECUTION_JSON:=""}
-: ${FHE_EVOLVE_RAW_JSON:=""}
-: ${FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON:=""}
-: ${GRPO_NOCOD_CONSTRAINED_JSON:=""}
-: ${GRPO_COD_CONSTRAINED_JSON:=""}
+: ${AGENTIC_CODEX_REAL_EXECUTION_JSON:=""}
+: ${AGENTIC_CODEX_WITHOUT_EXECUTION_JSON:=""}
+: ${AGENTIC_HAIKU_WITHOUT_EXECUTION_JSON:=""}
+: ${AGENTIC_OPENCODE_REAL_EXECUTION_JSON:=""}
+: ${FHE_EVOLVE_V1_JSON:=""}
+: ${FHE_EVOLVE_V2_C3_JSON:=""}
+: ${FHE_EVOLVE_V2_C4_JSON:=""}
+: ${FHE_EVOLVE_V2_C45_JSON:=""}
+: ${FHE_EVOLVE_V2_C5_JSON:=""}
+: ${FHE_EVOLVE_V2_C6_JSON:=""}
+: ${FHE_EVOLVE_V2_C7_JSON:=""}
+: ${GRPO_V1_NOCOD_JSON:=""}
+: ${GRPO_V1_COD_STABLE_JSON:=""}
+: ${GRPO_V2_COD_STRUCTURAL_JSON:=""}
 
 # SEAL discovery: the per-iteration HE binary is built by an inner
 #   cmake -S . -B build
@@ -176,21 +197,34 @@ main() {
         --iterations "$ITERATIONS"
         --he-warmup "$HE_WARMUP"
         --he-measurements "$HE_MEASUREMENTS"
-        --compile-timeout-seconds "$COMPILE_TIMEOUT_SECONDS"
-        --output-csv "$OUTPUT_CSV")
+        --compile-timeout-seconds "$COMPILE_TIMEOUT_SECONDS")
+
+    # Only pass --output-csv if explicitly set; otherwise let the Python
+    # script pick results/full_comparison_<today>.csv on its own.
+    [[ -n "$OUTPUT_CSV" ]] && py_cmd+=(--output-csv "$OUTPUT_CSV")
 
     # Variants (space-separated string -> argv).
     # shellcheck disable=SC2206
     local variants_arr=($VARIANTS)
     py_cmd+=(--variants "${variants_arr[@]}")
 
-    # Optional JSON path overrides.
-    [[ -n "$AGENTIC_REAL_EXECUTION_JSON"     ]] && py_cmd+=(--agentic-real-execution-json "$AGENTIC_REAL_EXECUTION_JSON")
-    [[ -n "$AGENTIC_WITHOUT_EXECUTION_JSON"  ]] && py_cmd+=(--agentic-without-execution-json "$AGENTIC_WITHOUT_EXECUTION_JSON")
-    [[ -n "$FHE_EVOLVE_RAW_JSON"             ]] && py_cmd+=(--fhe-evolve-raw-json "$FHE_EVOLVE_RAW_JSON")
-    [[ -n "$FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON" ]] && py_cmd+=(--fhe-evolve-raw-long-timeout-json "$FHE_EVOLVE_RAW_LONG_TIMEOUT_JSON")
-    [[ -n "$GRPO_NOCOD_CONSTRAINED_JSON"     ]] && py_cmd+=(--grpo-nocod-constrained-json "$GRPO_NOCOD_CONSTRAINED_JSON")
-    [[ -n "$GRPO_COD_CONSTRAINED_JSON"       ]] && py_cmd+=(--grpo-cod-constrained-json "$GRPO_COD_CONSTRAINED_JSON")
+    # Optional JSON path overrides (empty = Python script default).
+    [[ -n "$AGENTIC_REAL_EXECUTION_JSON"          ]] && py_cmd+=(--agentic-real-execution-json "$AGENTIC_REAL_EXECUTION_JSON")
+    [[ -n "$AGENTIC_WITHOUT_EXECUTION_JSON"       ]] && py_cmd+=(--agentic-without-execution-json "$AGENTIC_WITHOUT_EXECUTION_JSON")
+    [[ -n "$AGENTIC_CODEX_REAL_EXECUTION_JSON"    ]] && py_cmd+=(--agentic-codex-real-execution-json "$AGENTIC_CODEX_REAL_EXECUTION_JSON")
+    [[ -n "$AGENTIC_CODEX_WITHOUT_EXECUTION_JSON" ]] && py_cmd+=(--agentic-codex-without-execution-json "$AGENTIC_CODEX_WITHOUT_EXECUTION_JSON")
+    [[ -n "$AGENTIC_HAIKU_WITHOUT_EXECUTION_JSON" ]] && py_cmd+=(--agentic-haiku-without-execution-json "$AGENTIC_HAIKU_WITHOUT_EXECUTION_JSON")
+    [[ -n "$AGENTIC_OPENCODE_REAL_EXECUTION_JSON" ]] && py_cmd+=(--agentic-opencode-real-execution-json "$AGENTIC_OPENCODE_REAL_EXECUTION_JSON")
+    [[ -n "$FHE_EVOLVE_V1_JSON"                   ]] && py_cmd+=(--fhe-evolve-v1-json "$FHE_EVOLVE_V1_JSON")
+    [[ -n "$FHE_EVOLVE_V2_C3_JSON"                ]] && py_cmd+=(--fhe-evolve-v2-c3-json "$FHE_EVOLVE_V2_C3_JSON")
+    [[ -n "$FHE_EVOLVE_V2_C4_JSON"                ]] && py_cmd+=(--fhe-evolve-v2-c4-json "$FHE_EVOLVE_V2_C4_JSON")
+    [[ -n "$FHE_EVOLVE_V2_C45_JSON"               ]] && py_cmd+=(--fhe-evolve-v2-c45-json "$FHE_EVOLVE_V2_C45_JSON")
+    [[ -n "$FHE_EVOLVE_V2_C5_JSON"                ]] && py_cmd+=(--fhe-evolve-v2-c5-json "$FHE_EVOLVE_V2_C5_JSON")
+    [[ -n "$FHE_EVOLVE_V2_C6_JSON"                ]] && py_cmd+=(--fhe-evolve-v2-c6-json "$FHE_EVOLVE_V2_C6_JSON")
+    [[ -n "$FHE_EVOLVE_V2_C7_JSON"                ]] && py_cmd+=(--fhe-evolve-v2-c7-json "$FHE_EVOLVE_V2_C7_JSON")
+    [[ -n "$GRPO_V1_NOCOD_JSON"                   ]] && py_cmd+=(--grpo-v1-nocod-json "$GRPO_V1_NOCOD_JSON")
+    [[ -n "$GRPO_V1_COD_STABLE_JSON"              ]] && py_cmd+=(--grpo-v1-cod-stable-json "$GRPO_V1_COD_STABLE_JSON")
+    [[ -n "$GRPO_V2_COD_STRUCTURAL_JSON"          ]] && py_cmd+=(--grpo-v2-cod-structural-json "$GRPO_V2_COD_STRUCTURAL_JSON")
 
     # Optional benchmark filters (space-separated, each passed as its own --benchmark).
     if [[ -n "$BENCHMARK_FILTERS" ]]; then
@@ -213,14 +247,20 @@ main() {
 
     if log_duration "run_all_vs_egraph_rl_benchmarks" "${py_cmd[@]}"; then
         log_info "Runner completed successfully"
-        if [[ -f "$OUTPUT_CSV" ]]; then
+        # If OUTPUT_CSV wasn't explicitly set, the Python script wrote to
+        # results/full_comparison_<today>.csv. Resolve that for logging.
+        local effective_csv="$OUTPUT_CSV"
+        if [[ -z "$effective_csv" ]]; then
+            effective_csv="$REPO_ROOT/results/full_comparison_$(date +%F).csv"
+        fi
+        if [[ -f "$effective_csv" ]]; then
             local csv_size
-            csv_size=$(du -h "$OUTPUT_CSV" 2>/dev/null | cut -f1)
+            csv_size=$(du -h "$effective_csv" 2>/dev/null | cut -f1)
             local csv_rows
-            csv_rows=$(wc -l < "$OUTPUT_CSV")
-            log_info "CSV: $OUTPUT_CSV (size=${csv_size:-?}, rows=${csv_rows:-?})"
+            csv_rows=$(wc -l < "$effective_csv")
+            log_info "CSV: $effective_csv (size=${csv_size:-?}, rows=${csv_rows:-?})"
         else
-            log_warn "Expected CSV not found: $OUTPUT_CSV"
+            log_warn "Expected CSV not found: $effective_csv"
         fi
     else
         log_error "Runner failed"
