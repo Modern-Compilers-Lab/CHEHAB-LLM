@@ -1,0 +1,28 @@
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: max_4
+Input expression:
+(Vec ( + ( * ( + ( * ( + ( * o4 ( - 1 c34 ) ) ( * c34 o3 ) ) ( - 1 c23 ) ) ( * c23 ( + ( * o4 ( - 1 c24 ) ) ( * c24 o2 ) ) ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( + ( * o4 ( - 1 c34 ) ) ( * c34 o3 ) ) ( - 1 c13 ) ) ( * c13 ( + ( * o4 ( - 1 c14 ) ) ( * c14 o1 ) ) ) ) ) ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.

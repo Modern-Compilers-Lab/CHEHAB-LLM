@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_50-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 0.16,
+  "expressions": {
+    "actual_expression": "(Vec ( * ( + x9602 x9604 ) ( + ( + x9608 x9610 ) ( + ( * x9613 x9615 ) x9617 ) ) ) )",
+    "optimized_expression": "(Vec ( * ( + x9602 x9604 ) ( + ( + x9608 x9610 ) ( + ( * x9613 x9615 ) x9617 ) ) ) )"
+  },
+  "think": "<think>Objective and constraints: symbolic-only VecLang optimization using only multiplicative_depth and weighted_proxy_cost as equal-priority objectives, with total_operations then expression_depth as tie-breakers; no HE execution, no MCP tools, strict parsing/validation required, and explicit equivalence checking required. Baseline parsing and validation: the input canonicalizes to (Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617)))) and validate_chehab classifies it as a width-1 vector. Baseline symbolic metrics: multiplicative_depth=2, weighted_proxy_cost=404, expression_depth=6, total_operations=7, operation_counts={Vec:1,*:2,+:4}. Baseline interpretation: there are two ciphertext-ciphertext multiplications on the only nontrivial critical path, one for (* x9613 x9615) and one at the root; the rest of the tree is additive structure. Candidate exploration round: kept a width-5 frontier of legal, deduplicated candidates that preserved VecLang arity rules. Candidate A scalar_drop_vec = (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))) was proved equivalent under strict_contract(); it improved only tie-breakers (expression_depth=5, total_operations=6) but left the primary objectives unchanged (multiplicative_depth=2, weighted_proxy_cost=404), so it was rejected under the benchmark policy that no_more_actions applies when no candidate strictly dominates the baseline on the two primary objectives. Candidate B commute_outer_mul = (Vec (* (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617)) (+ x9602 x9604))) was proved equivalent and exactly tied all measured objectives, so it provided no improvement. Candidate C swap_inner_adds = (Vec (* (+ x9602 x9604) (+ (+ (* x9613 x9615) x9617) (+ x9608 x9610)))) was proved equivalent and exactly tied all measured objectives, so it provided no improvement. Candidate D right_reassociate = (Vec (* (+ x9602 x9604) (+ x9608 (+ x9610 (+ (* x9613 x9615) x9617))))) was proved equivalent but worsened a tie-breaker (expression_depth=7) while keeping the primary objectives unchanged, so it was rejected. Candidate E partial_distribute = (Vec (+ (* (+ x9602 x9604) (+ x9608 x9610)) (* (+ x9602 x9604) (+ (* x9613 x9615) x9617)))) was proved equivalent but worsened weighted_proxy_cost from 404 to 605 and total_operations from 7 to 9 by introducing a third multiplication, so it was rejected as the strongest primary-objective regression. Rejected-alternative summary: the strongest rejected alternative was scalar_drop_vec because it was the only candidate that improved any tie-breaker, but it did not improve multiplicative_depth or weighted_proxy_cost; the strongest rejected worsening alternative was partial_distribute because it exposed the cost of distributive expansion directly in the proxy metric. Verification evidence: all explored candidates were parsed successfully, validated successfully, and verify_equivalence(..., contract=strict_contract()) returned proved with the message Symbolic normalization proved contract equivalence; no inconclusive or disproved candidate was considered for selection. Final rationale: the polynomial contains degree-3 terms such as x9602*x9613*x9615 and x9604*x9613*x9615, which forces multiplicative_depth to be at least 2 in this operator set, so the baseline already meets the apparent depth lower bound; the baseline also already achieves the minimum observed ciphertext-ciphertext multiplication count of 2, yielding weighted_proxy_cost 404 with only four additions, and none of the verified rewrites strictly improved either primary symbolic objective. Result: no_more_actions, returning the original expression unchanged.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "*": 2,
+          "+": 4,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "*": 2,
+          "+": 4,
+          "Vec": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

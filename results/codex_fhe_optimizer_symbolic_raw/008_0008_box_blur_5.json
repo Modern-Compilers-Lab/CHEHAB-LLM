@@ -1,0 +1,44 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "box_blur_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.015101987999514677,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ in_1_1 in_1_0) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_2 in_1_1) (+ in_1_0 in_0_2)) (+ in_0_1 in_0_0)) (+ (+ (+ in_1_3 in_1_2) (+ in_1_1 in_0_3)) (+ in_0_2 in_0_1)) (+ (+ (+ in_1_4 in_1_3) (+ in_1_2 in_0_4)) (+ in_0_3 in_0_2)) (+ (+ in_1_4 in_1_3) (+ in_0_4 in_0_3)) (+ (+ (+ in_2_1 in_2_0) (+ in_1_1 in_1_0)) (+ in_0_1 in_0_0)) (+ (+ (+ in_2_2 (+ in_2_1 in_2_0)) (+ in_1_2 in_1_1)) (+ (+ in_1_0 in_0_2) (+ in_0_1 in_0_0))) (+ (+ (+ in_2_3 (+ in_2_2 in_2_1)) (+ in_1_3 in_1_2)) (+ (+ in_1_1 in_0_3) (+ in_0_2 in_0_1))) (+ (+ (+ in_2_4 (+ in_2_3 in_2_2)) (+ in_1_4 in_1_3)) (+ (+ in_1_2 in_0_4) (+ in_0_3 in_0_2))) (+ (+ (+ in_2_4 in_2_3) (+ in_1_4 in_1_3)) (+ in_0_4 in_0_3)) (+ (+ (+ in_3_1 in_3_0) (+ in_2_1 in_2_0)) (+ in_1_1 in_1_0)) (+ (+ (+ in_3_2 (+ in_3_1 in_3_0)) (+ in_2_2 in_2_1)) (+ (+ in_2_0 in_1_2) (+ in_1_1 in_1_0))) (+ (+ (+ in_3_3 (+ in_3_2 in_3_1)) (+ in_2_3 in_2_2)) (+ (+ in_2_1 in_1_3) (+ in_1_2 in_1_1))) (+ (+ (+ in_3_4 (+ in_3_3 in_3_2)) (+ in_2_4 in_2_3)) (+ (+ in_2_2 in_1_4) (+ in_1_3 in_1_2))) (+ (+ (+ in_3_4 in_3_3) (+ in_2_4 in_2_3)) (+ in_1_4 in_1_3)) (+ (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ in_2_1 in_2_0)) (+ (+ (+ in_4_2 (+ in_4_1 in_4_0)) (+ in_3_2 in_3_1)) (+ (+ in_3_0 in_2_2) (+ in_2_1 in_2_0))) (+ (+ (+ in_4_3 (+ in_4_2 in_4_1)) (+ in_3_3 in_3_2)) (+ (+ in_3_1 in_2_3) (+ in_2_2 in_2_1))) (+ (+ (+ in_4_4 (+ in_4_3 in_4_2)) (+ in_3_4 in_3_3)) (+ (+ in_3_2 in_2_4) (+ in_2_3 in_2_2))) (+ (+ (+ in_4_4 in_4_3) (+ in_3_4 in_3_3)) (+ in_2_4 in_2_3)) (+ (+ in_4_1 in_4_0) (+ in_3_1 in_3_0)) (+ (+ (+ in_4_2 in_4_1) (+ in_4_0 in_3_2)) (+ in_3_1 in_3_0)) (+ (+ (+ in_4_3 in_4_2) (+ in_4_1 in_3_3)) (+ in_3_2 in_3_1)) (+ (+ (+ in_4_4 in_4_3) (+ in_4_2 in_3_4)) (+ in_3_3 in_3_2)) (+ (+ in_4_4 in_4_3) (+ in_3_4 in_3_3)))",
+    "optimized_expression": "(VecAdd (VecAdd (VecAdd (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3)) (VecAdd (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0) (Vec 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4))) (VecAdd (VecAdd (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0) (Vec 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3)) (VecAdd (Vec 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0) (VecAdd (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3 0 0 0 0 0) (Vec in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0 0)))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for box_blur_5, with no HE execution, no veclang runner, and no MCP use. Ranking used only multiplicative_depth and weighted_proxy_cost with equal priority, then total_operations and expression_depth as tie-breakers. Baseline analysis: the input parsed and validated as a 25-lane Vec whose work is entirely scalar addition; baseline symbolic metrics were multiplicative_depth=0, weighted_proxy_cost=144, total_operations=145, expression_depth=6, operation_counts={Vec:1, +:144}. Search trace: I kept four concrete candidates alive after validation and deduplication. Candidate 1 was a scalar-only reassociation that rebuilt each lane with balanced + trees; it proved equivalent but did not improve either primary objective, staying at multiplicative_depth=0 and weighted_proxy_cost=144, so it was rejected. Candidate 2 replaced lane-local scalar accumulation with nine zero-padded neighborhood vectors summed by VecAdd in a left-associative tree; it proved equivalent and improved the primary objective pair to (0, 8), but it had total_operations=17 and expression_depth=10. Candidate 3 used the same nine zero-padded neighborhood vectors but grouped them as a balanced vector sum; it proved equivalent and achieved multiplicative_depth=0, weighted_proxy_cost=8, total_operations=17, expression_depth=6. Candidate 4 grouped the nine vectors into the same top/middle/bottom neighborhood bands before a balanced final reduction; it also proved equivalent and tied Candidate 3 on all scored dimensions. Strongest rejected alternatives: the scalar reassociation was rejected because it gave no primary-objective improvement; the left-associative vector version was rejected because it tied on multiplicative_depth, weighted_proxy_cost, and total_operations but lost on expression_depth; rotation-based formulations were pruned before full construction because each rotation costs 150 in the required proxy model, so any rotation-using design is dominated by the zero-rotation vectorized finalists already at weighted_proxy_cost=8. Final selection rationale: I selected the balanced nine-vector formulation because it strictly dominates the baseline on weighted_proxy_cost while preserving multiplicative_depth=0 and the original 25-lane output shape, and it is depth-optimal among the explored vectorized finalists. Verification evidence: both expressions parsed successfully, validate_chehab accepted both, strict_contract() was used because the optimized output has the same width and lane semantics as the baseline, 20 random contract checks passed, and symbolic normalization proved contract equivalence with status=proved.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 0,
+        "expression_depth": 6,
+        "total_operations": 145,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 144
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 6,
+        "total_operations": 17,
+        "operation_counts": {
+          "VecAdd": 8,
+          "Vec": 9
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

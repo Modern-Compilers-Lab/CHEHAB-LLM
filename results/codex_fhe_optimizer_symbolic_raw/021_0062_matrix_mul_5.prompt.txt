@@ -1,0 +1,28 @@
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: matrix_mul_5
+Input expression:
+(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( + ( + ( * a_0_2 b_2_0 ) ( * a_0_3 b_3_0 ) ) ( * a_0_4 b_4_0 ) ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( + ( + ( * a_0_2 b_2_1 ) ( * a_0_3 b_3_1 ) ) ( * a_0_4 b_4_1 ) ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( + ( + ( * a_0_2 b_2_2 ) ( * a_0_3 b_3_2 ) ) ( * a_0_4 b_4_2 ) ) ) ( + ( + ( * a_0_0 b_0_3 ) ( * a_0_1 b_1_3 ) ) ( + ( + ( * a_0_2 b_2_3 ) ( * a_0_3 b_3_3 ) ) ( * a_0_4 b_4_3 ) ) ) ( + ( + ( * a_0_0 b_0_4 ) ( * a_0_1 b_1_4 ) ) ( + ( + ( * a_0_2 b_2_4 ) ( * a_0_3 b_3_4 ) ) ( * a_0_4 b_4_4 ) ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( + ( + ( * a_1_2 b_2_0 ) ( * a_1_3 b_3_0 ) ) ( * a_1_4 b_4_0 ) ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( + ( + ( * a_1_2 b_2_1 ) ( * a_1_3 b_3_1 ) ) ( * a_1_4 b_4_1 ) ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( + ( + ( * a_1_2 b_2_2 ) ( * a_1_3 b_3_2 ) ) ( * a_1_4 b_4_2 ) ) ) ( + ( + ( * a_1_0 b_0_3 ) ( * a_1_1 b_1_3 ) ) ( + ( + ( * a_1_2 b_2_3 ) ( * a_1_3 b_3_3 ) ) ( * a_1_4 b_4_3 ) ) ) ( + ( + ( * a_1_0 b_0_4 ) ( * a_1_1 b_1_4 ) ) ( + ( + ( * a_1_2 b_2_4 ) ( * a_1_3 b_3_4 ) ) ( * a_1_4 b_4_4 ) ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( + ( + ( * a_2_2 b_2_0 ) ( * a_2_3 b_3_0 ) ) ( * a_2_4 b_4_0 ) ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( + ( + ( * a_2_2 b_2_1 ) ( * a_2_3 b_3_1 ) ) ( * a_2_4 b_4_1 ) ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( + ( + ( * a_2_2 b_2_2 ) ( * a_2_3 b_3_2 ) ) ( * a_2_4 b_4_2 ) ) ) ( + ( + ( * a_2_0 b_0_3 ) ( * a_2_1 b_1_3 ) ) ( + ( + ( * a_2_2 b_2_3 ) ( * a_2_3 b_3_3 ) ) ( * a_2_4 b_4_3 ) ) ) ( + ( + ( * a_2_0 b_0_4 ) ( * a_2_1 b_1_4 ) ) ( + ( + ( * a_2_2 b_2_4 ) ( * a_2_3 b_3_4 ) ) ( * a_2_4 b_4_4 ) ) ) ( + ( + ( * a_3_0 b_0_0 ) ( * a_3_1 b_1_0 ) ) ( + ( + ( * a_3_2 b_2_0 ) ( * a_3_3 b_3_0 ) ) ( * a_3_4 b_4_0 ) ) ) ( + ( + ( * a_3_0 b_0_1 ) ( * a_3_1 b_1_1 ) ) ( + ( + ( * a_3_2 b_2_1 ) ( * a_3_3 b_3_1 ) ) ( * a_3_4 b_4_1 ) ) ) ( + ( + ( * a_3_0 b_0_2 ) ( * a_3_1 b_1_2 ) ) ( + ( + ( * a_3_2 b_2_2 ) ( * a_3_3 b_3_2 ) ) ( * a_3_4 b_4_2 ) ) ) ( + ( + ( * a_3_0 b_0_3 ) ( * a_3_1 b_1_3 ) ) ( + ( + ( * a_3_2 b_2_3 ) ( * a_3_3 b_3_3 ) ) ( * a_3_4 b_4_3 ) ) ) ( + ( + ( * a_3_0 b_0_4 ) ( * a_3_1 b_1_4 ) ) ( + ( + ( * a_3_2 b_2_4 ) ( * a_3_3 b_3_4 ) ) ( * a_3_4 b_4_4 ) ) ) ( + ( + ( * a_4_0 b_0_0 ) ( * a_4_1 b_1_0 ) ) ( + ( + ( * a_4_2 b_2_0 ) ( * a_4_3 b_3_0 ) ) ( * a_4_4 b_4_0 ) ) ) ( + ( + ( * a_4_0 b_0_1 ) ( * a_4_1 b_1_1 ) ) ( + ( + ( * a_4_2 b_2_1 ) ( * a_4_3 b_3_1 ) ) ( * a_4_4 b_4_1 ) ) ) ( + ( + ( * a_4_0 b_0_2 ) ( * a_4_1 b_1_2 ) ) ( + ( + ( * a_4_2 b_2_2 ) ( * a_4_3 b_3_2 ) ) ( * a_4_4 b_4_2 ) ) ) ( + ( + ( * a_4_0 b_0_3 ) ( * a_4_1 b_1_3 ) ) ( + ( + ( * a_4_2 b_2_3 ) ( * a_4_3 b_3_3 ) ) ( * a_4_4 b_4_3 ) ) ) ( + ( + ( * a_4_0 b_0_4 ) ( * a_4_1 b_1_4 ) ) ( + ( + ( * a_4_2 b_2_4 ) ( * a_4_3 b_3_4 ) ) ( * a_4_4 b_4_4 ) ) ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.

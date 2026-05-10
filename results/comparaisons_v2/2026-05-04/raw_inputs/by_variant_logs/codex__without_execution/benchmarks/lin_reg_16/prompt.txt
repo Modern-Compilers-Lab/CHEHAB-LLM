@@ -1,0 +1,28 @@
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: lin_reg_16
+Input expression:
+(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.

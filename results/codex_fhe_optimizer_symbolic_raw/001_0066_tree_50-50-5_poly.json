@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_50-50-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 0.02105,
+  "expressions": {
+    "actual_expression": "(Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))",
+    "optimized_expression": "(Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only VecLang optimization for benchmark tree_50-50-5_poly; no HE execution, no MCP, and candidate ranking restricted to multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth. Parse and validation: the input parsed successfully and validated as a 1-lane Vec containing a scalar product. Baseline interpretation: canonical baseline is (Vec (* (+ x9602 x9604) (+ (+ x9608 x9610) (+ (* x9613 x9615) x9617)))); symbolic metrics are multiplicative_depth=2, weighted_proxy_cost=404, total_operations=7, expression_depth=6, operation_counts={'Vec': 1, '*': 2, '+': 4}. Search frontier: kept four valid alternatives alive. Candidate commute_outer preserved the same factorization with operands swapped; metrics were multiplicative_depth=2, weighted_proxy_cost=404, total_operations=7, expression_depth=6; strict_contract verification status was proved with message: Symbolic normalization proved contract equivalence. Candidate assoc_flat_right reassociated additions to a right-leaning tree; metrics were multiplicative_depth=2, weighted_proxy_cost=404, total_operations=7, expression_depth=7; strict_contract verification status was proved with message: Symbolic normalization proved contract equivalence. Candidate distributed partially distributed the outer multiplication; metrics were multiplicative_depth=2, weighted_proxy_cost=606, total_operations=10, expression_depth=7; strict_contract verification status was proved with message: Symbolic normalization proved contract equivalence. Candidate fully_distributed expanded to individual products; metrics were multiplicative_depth=2, weighted_proxy_cost=2007, total_operations=18, expression_depth=7; strict_contract verification status was proved with message: Symbolic normalization proved contract equivalence. Rejected alternatives: commute_outer was the strongest rejected alternative because it tied the baseline exactly on both primary objectives and on both tie-break metrics, so it did not strictly dominate; assoc_flat_right also tied the primary objectives but lost on expression_depth; the distributed candidates were strictly worse on weighted_proxy_cost and operation count. Reasoning about depth: the expanded polynomial contains degree-3 monomials x9602*x9613*x9615 and x9604*x9613*x9615, so the explored neighborhood gave no evidence that multiplicative_depth can drop below 2 while preserving semantics in this arithmetic model. Final verification: baseline self-check under strict_contract returned status=proved with message: Symbolic normalization proved contract equivalence. Final decision: no explored candidate strictly dominated the canonical baseline on the required objective pair (multiplicative_depth, weighted_proxy_cost), so the safe result is no_more_actions and the optimized expression remains the canonical baseline.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "weighted_proxy_cost": 404,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 2,
+          "+": 4
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "weighted_proxy_cost": 404,
+        "expression_depth": 6,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 2,
+          "+": 4
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

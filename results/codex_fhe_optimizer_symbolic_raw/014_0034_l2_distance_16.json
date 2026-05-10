@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_16",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.03,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))) (+ (+ (+ (* (- c2_8 c1_8) (- c2_8 c1_8)) (* (- c2_9 c1_9) (- c2_9 c1_9))) (+ (* (- c2_10 c1_10) (- c2_10 c1_10)) (* (- c2_11 c1_11) (- c2_11 c1_11)))) (+ (+ (* (- c2_12 c1_12) (- c2_12 c1_12)) (* (- c2_13 c1_13) (- c2_13 c1_13))) (+ (* (- c2_14 c1_14) (- c2_14 c1_14)) (* (- c2_15 c1_15) (- c2_15 c1_15)))))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15))) 8) 4) 2) 1)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization with no HE execution, no MCP, and ranking only by multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth. Input parsing and validation succeeded; baseline is a width-1 vector expression. Baseline analysis: multiplicative_depth is 1 because every term is one square and no candidate can reduce below 1 without eliminating the required multiplication layer; weighted_proxy_cost is 3247, expression_depth is 8, total_operations is 64, and operation_counts are {*:16, +:15, -:32, Vec:1}. Search strategy: keep four active validated candidates after deduplication. Candidate A vectorizes both inputs into 16-lane Vecs, computes elementwise differences with VecMinus, squares with VecMul, then reduces with VecAddRot shifts 8,4,2,1 so every lane becomes the full sum; because only the first observed lane matters, this uses a wider output intentionally. Candidate B uses the same 16-lane reduction but replaces VecMul of duplicated VecMinus trees with VecMulRot applied to one VecMinus tree and shift 16; it stays at multiplicative_depth 1 but pays an extra rotation cost. Candidate C packs c2 and c1 into one 32-lane vector, uses VecMinusRot by 16, then VecMulRot and five reductions; it tries to reduce tree duplication through fused rotation operators. Candidate D uses the algebraic expansion (c2-c1)^2 = c2^2 + c1^2 - 2*c2*c1 in vector form with a constant vector, then the same 16-lane reduction. Scoring results: Candidate A has multiplicative_depth 1, weighted_proxy_cost 806, total_operations 11, expression_depth 8. Candidate B has multiplicative_depth 1, weighted_proxy_cost 955, total_operations 8, expression_depth 8. Candidate C has multiplicative_depth 1, weighted_proxy_cost 1256, total_operations 8, expression_depth 9. Candidate D has multiplicative_depth 2, weighted_proxy_cost 1221, total_operations 17, expression_depth 9. Selection rationale: Candidate A is the only proved candidate that preserves the best possible multiplicative_depth 1 while minimizing weighted_proxy_cost; it dominates the baseline and Candidate B on the primary objectives and dominates Candidate D on both primary objectives. Strongest rejected alternative: Candidate B is semantically valid and has fewer total operations, but it is worse on the equal-priority weighted_proxy_cost objective because VecMulRot charges rotation plus multiplication, so 955 loses to 806 before tie-breakers matter. Rejected unsafe alternative: Candidate C failed verification immediately; the random contract stage found a counterexample on trial 1 with observed baseline [103] versus candidate [206], so the packed-half construction double-counted and was discarded. Verification evidence for the selected rewrite: verify_equivalence was run with explicit input_projection_contract because the optimized result is width 16 while the benchmark observes a width-1 prefix. The verifier first performs random contract checks, then symbolic normalization; the final result was proved with message Symbolic normalization proved contract equivalence. Early stop: after the first scored frontier, no unresolved candidate remained that could beat Candidate A without reducing multiplicative_depth below the proven lower bound of 1, so no further expansion was justified. Final decision: return Candidate A as the optimized expression.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 64,
+        "operation_counts": {
+          "*": 16,
+          "+": 15,
+          "-": 32,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 11,
+        "operation_counts": {
+          "Vec": 4,
+          "VecAddRot": 4,
+          "VecMinus": 2,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

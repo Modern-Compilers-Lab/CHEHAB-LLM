@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.05,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))) (+ v2_5 (+ 2 (* v1_5 5))) (+ v2_6 (+ 2 (* v1_6 5))) (+ v2_7 (+ 2 (* v1_7 5))) (+ v2_8 (+ 2 (* v1_8 5))) (+ v2_9 (+ 2 (* v1_9 5))) (+ v2_10 (+ 2 (* v1_10 5))) (+ v2_11 (+ 2 (* v1_11 5))) (+ v2_12 (+ 2 (* v1_12 5))) (+ v2_13 (+ 2 (* v1_13 5))) (+ v2_14 (+ 2 (* v1_14 5))) (+ v2_15 (+ 2 (* v1_15 5))) (+ v2_16 (+ 2 (* v1_16 5))) (+ v2_17 (+ 2 (* v1_17 5))) (+ v2_18 (+ 2 (* v1_18 5))) (+ v2_19 (+ 2 (* v1_19 5))) (+ v2_20 (+ 2 (* v1_20 5))) (+ v2_21 (+ 2 (* v1_21 5))) (+ v2_22 (+ 2 (* v1_22 5))) (+ v2_23 (+ 2 (* v1_23 5))) (+ v2_24 (+ 2 (* v1_24 5))) (+ v2_25 (+ 2 (* v1_25 5))) (+ v2_26 (+ 2 (* v1_26 5))) (+ v2_27 (+ 2 (* v1_27 5))) (+ v2_28 (+ 2 (* v1_28 5))) (+ v2_29 (+ 2 (* v1_29 5))) (+ v2_30 (+ 2 (* v1_30 5))) (+ v2_31 (+ 2 (* v1_31 5))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization with no HE execution, no MCP, and no compiled runtime. Ranking used the required equal-priority objective pair multiplicative_depth and weighted_proxy_cost, with deterministic tie-breaks total_operations then expression_depth. Parsing and validation: the input parsed successfully, canonicalized to prefix VecLang, and validated as a width-32 Vec whose lanes are legal scalar expressions using only binary + and *. Baseline interpretation: multiplicative_depth was 1 because each lane has one multiply-by-constant and no multiply chain; weighted_proxy_cost was 544 from 32 plaintext-ciphertext multiplies at weight 15 plus 64 adds at weight 1; total_operations was 97 and expression_depth was 5. Search round 1 kept four valid candidates. Candidate 1 was scalar reassociation per lane from v2_i + (2 + 5*v1_i) to (v2_i + 2) + 5*v1_i. It proved equivalent and reduced expression_depth from 5 to 4, but multiplicative_depth stayed 1 and weighted_proxy_cost stayed 544, so it did not improve the primary objective pair. Candidate 2 vectorized only the outer addition by packing v2 and the lane-local affine results into vectors. It proved equivalent and reduced weighted_proxy_cost to 513 with multiplicative_depth still 1 and total_operations 67. Candidate 3 vectorized both additions but kept the 32 lane-local multiplies scalar. It proved equivalent and reduced weighted_proxy_cost to 482 with multiplicative_depth still 1 and total_operations 37. Candidate 4 fully vectorized the affine map by packing v2 into one vector, packing the constant 2 into one vector, packing v1 into one vector, packing the constant 5 into one vector, then using VecAdd and VecMul. It proved equivalent and reduced weighted_proxy_cost to 17 with multiplicative_depth still 1 and total_operations 7. Candidate 4 dominated Candidates 1 through 3 on the equal-priority objective pair because it preserved multiplicative_depth while minimizing weighted_proxy_cost by replacing 32 scalar multiplies and 64 scalar adds with one VecMul and two VecAdd nodes. Search round 2 resolved a tie among three association variants of the fully vectorized form. All three fully vectorized variants had multiplicative_depth 1, weighted_proxy_cost 17, and total_operations 7. The selected balanced-left association, where VecAdd first combines the packed v2 vector with the packed constant-2 vector and then adds the VecMul result, had expression_depth 4. The strongest rejected alternative was the right-associated fully vectorized form; it matched the selected candidate on multiplicative_depth, weighted_proxy_cost, and total_operations, but its expression_depth was 5, so it lost on the final tie-break. Verification evidence: every retained candidate passed validate_chehab with consistent vector width 32 and no illegal operators or arity violations. The selected candidate was checked against the baseline with verify_equivalence under strict_contract, using 20 random trials with seed 7 and the verifier then returned proved with message Symbolic normalization proved contract equivalence. No rotations were introduced, so rotation-sensitive cost remained zero. No HE execution was performed, and execution metrics are null by policy. Final decision: choose the balanced fully vectorized affine form because it is the best verified symbolic candidate found in the explored frontier, improving weighted_proxy_cost from 544 to 17, total_operations from 97 to 7, and expression_depth from 5 to 4 while preserving multiplicative_depth at 1. This is a local verified optimum over the explored candidate set, not a claim of global optimality.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "weighted_proxy_cost": 544,
+        "expression_depth": 5,
+        "total_operations": 97,
+        "operation_counts": {
+          "*": 32,
+          "+": 64,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "weighted_proxy_cost": 17,
+        "expression_depth": 4,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 4,
+          "VecAdd": 2,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

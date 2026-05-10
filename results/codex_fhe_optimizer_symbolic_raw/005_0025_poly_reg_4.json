@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0068,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec c2_0 c2_1 c2_2 c2_3)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (Vec c4_0 c4_1 c4_2 c4_3)))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for benchmark poly_reg_4 with no HE execution, no MCP, and ranking only by multiplicative_depth and weighted_proxy_cost with tie-breaks total_operations then expression_depth. Validation: parse_sexpr succeeded for the input and finalist; validate_chehab accepted both as width-4 vector expressions with valid binary scalar +/-/* and valid Vec/VecAdd/VecMul structure. Baseline analysis: the canonical baseline is (Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3)))))). It contains four independent scalar lanes of the same polynomial pattern c1_i + c2_i + c0_i*(c3_i + c0_i*c4_i). Baseline symbolic metrics are multiplicative_depth=2, weighted_proxy_cost=1612, total_operations=21, expression_depth=7, operation_counts={'Vec': 1, '+': 12, '*': 8}. The multiplicative depth lower bound is effectively 2 because each lane contains the monomial c0_i*c0_i*c4_i, which requires two multiplication layers in this representation without let/CSE. Candidate exploration: kept a bounded frontier of distinct validated candidates and compared them only on the symbolic objectives. Candidate A balanced scalar reassociation: (Vec (+ (+ c1_0 c2_0) (* c0_0 (+ c3_0 (* c0_0 c4_0)))) (+ (+ c1_1 c2_1) (* c0_1 (+ c3_1 (* c0_1 c4_1)))) (+ (+ c1_2 c2_2) (* c0_2 (+ c3_2 (* c0_2 c4_2)))) (+ (+ c1_3 c2_3) (* c0_3 (+ c3_3 (* c0_3 c4_3))))). Result: multiplicative_depth=2, weighted_proxy_cost=1612, total_operations=21, expression_depth=6. Rejected because it only improves the fourth tie-break and gives no primary-objective improvement over baseline. Candidate B vectorize the outermost add only: (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0)))) (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1)))) (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2)))) (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3)))))). Result: multiplicative_depth=2, weighted_proxy_cost=1609, total_operations=19, expression_depth=7. Selected over A during search because it strictly lowered weighted_proxy_cost. Candidate C vectorize both top-level adds: (VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec c2_0 c2_1 c2_2 c2_3)) (Vec (* c0_0 (+ c3_0 (* c0_0 c4_0))) (* c0_1 (+ c3_1 (* c0_1 c4_1))) (* c0_2 (+ c3_2 (* c0_2 c4_2))) (* c0_3 (+ c3_3 (* c0_3 c4_3))))). Result: multiplicative_depth=2, weighted_proxy_cost=1606, total_operations=17, expression_depth=6. Kept because it dominated Candidate B on cost and tie-breaks. Candidate D vectorize the outer product while leaving inner lane sums scalar: (VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec c2_0 c2_1 c2_2 c2_3)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (Vec (+ c3_0 (* c0_0 c4_0)) (+ c3_1 (* c0_1 c4_1)) (+ c3_2 (* c0_2 c4_2)) (+ c3_3 (* c0_3 c4_3))))). Result: multiplicative_depth=2, weighted_proxy_cost=1006, total_operations=15, expression_depth=6. Kept because collapsing four outer scalar multiplications into one VecMul gave the first major primary-objective drop. Candidate E vectorize the inner sum but keep the four inner products scalar: (VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec c2_0 c2_1 c2_2 c2_3)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3) (Vec (* c0_0 c4_0) (* c0_1 c4_1) (* c0_2 c4_2) (* c0_3 c4_3))))). Result: multiplicative_depth=2, weighted_proxy_cost=1003, total_operations=13, expression_depth=6. This was the strongest rejected alternative; it improved on Candidate D but was still dominated by the finalist because the four remaining scalar inner products still cost four ct-ct multiplies instead of one shared VecMul. Final selection: (VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3) (Vec c2_0 c2_1 c2_2 c2_3)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3) (VecMul (Vec c0_0 c0_1 c0_2 c0_3) (Vec c4_0 c4_1 c4_2 c4_3))))). Final symbolic metrics are multiplicative_depth=2, weighted_proxy_cost=403, total_operations=11, expression_depth=6, operation_counts={'VecAdd': 3, 'Vec': 6, 'VecMul': 2}. It strictly dominates the baseline on weighted_proxy_cost while preserving the best observed multiplicative depth of 2, and it also improves both tie-break metrics. Equivalence evidence: verify_equivalence was run with strict_contract(), 50 random contract checks, seed=0, and symbolic normalization enabled. Result status=proved with message=\"Symbolic normalization proved contract equivalence\". Widths match exactly, so no projection adapter was needed. Uncertainty handling: none needed because the verifier returned a proof result rather than inconclusive. Decision rationale: no explored candidate achieved multiplicative_depth < 2, and full lane-wise lifting into VecAdd/VecMul minimized weighted proxy cost among the validated frontier by replacing repeated per-lane ciphertext operations with shared vector operations without changing semantics.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 12,
+          "*": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

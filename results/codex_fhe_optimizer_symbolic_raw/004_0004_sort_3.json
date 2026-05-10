@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "sort_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* o321 (- 1 c23)) (* c23 o231)) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ (* o312 (- 1 c13)) (* c13 o132))) (* c23 o123)))))",
+    "optimized_expression": "(Vec (+ (* (+ (* (+ o321 (* c23 (- o231 o321))) (- 1 c13)) (* c13 o213)) (- 1 c12)) (* c12 (+ (* (- 1 c23) (+ o312 (* c13 (- o132 o312)))) (* c23 o123)))))"
+  },
+  "think": "<think>Objective and constraints: optimize sort_3 in symbolic-only mode, using only multiplicative_depth and weighted_proxy_cost as joint primary objectives, then total_operations and expression_depth as tie-breaks; no HE execution, no MCP, no compiled runtime. Parse and validation succeeded under validate_chehab with legal binary scalar operators and an outer Vec of width 1, so strict same-shape verification was the correct contract. Baseline reading: the expression is a width-1 vector carrying a scalar selector cascade. Baseline symbolic metrics were multiplicative_depth=3, weighted_proxy_cost=2010, total_operations=21, expression_depth=9, with operation_counts {Vec:1, +:5, *:10, -:5}. The costly structure is two innermost binary blends written as (1-x)u + xv, each consuming two ciphertext-ciphertext multiplications. Candidate exploration kept a small frontier of equivalent rewrites and scored them with the symbolic objectives. Selected candidate inner_only rewrote only the leaf-level blends where the duplicated term is a leaf, not an already-multiplied subtree: (+ (* o321 (- 1 c23)) (* c23 o231)) -> (+ o321 (* c23 (- o231 o321))) and (+ (* o312 (- 1 c13)) (* c13 o132)) -> (+ o312 (* c13 (- o132 o312))). This preserved the surrounding non-duplicating gates and produced multiplicative_depth=3, weighted_proxy_cost=1610, total_operations=19, expression_depth=9, with operation_counts {Vec:1, +:5, *:8, -:5}. Strong rejected alternatives were the higher-level Horner rewrites and variable-order regroupings. Rewriting the c13 or c23 outer branch in Horner form after the inner simplifications tied on multiplicative_depth and multiplication count but increased add/sub overhead because the IR has no let/CSE and therefore duplicates already-expensive subtrees; representative scores were h0_horner_h1_base at 3/1612/21/10, h0_base_h1_horner at 3/1612/21/10, branch_horner_both at 3/1614/23/10, c_outer at 3/1613/22/10, and b_outer2 at 3/1612/21/10 using the tuple multiplicative_depth/weighted_proxy_cost/total_operations/expression_depth. Outer Hornerization was strictly worse because it duplicated full gated branches: outer_horner_on_inner_only scored 3/2014/25/10 and full_horner scored 3/2020/31/11. Final verification evidence: verify_equivalence was run with strict_contract(), 50 random trials, seed 0, and 5000 ms SMT timeout. The random stage passed all 50 trials, symbolic normalization proved exact contract equivalence, and the SMT stage was not run because z3 was unavailable in the environment. That still leaves the result proved, not merely inconclusive, because symbolic normalization established exact equality. Final decision rationale: choose the inner_only rewrite because it strictly improves the joint primary objective without any multiplicative-depth regression and also wins both tie-breaks against the baseline, while all stronger-looking Hornerizations either lose their advantage in tree form or become strictly worse once subtree duplication is counted.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 21,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "*": 10,
+          "-": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 19,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "*": 8,
+          "-": 5
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

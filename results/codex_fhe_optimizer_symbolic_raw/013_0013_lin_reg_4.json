@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.00391,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))))",
+    "optimized_expression": "(VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec 5 5 5 5)) (VecAdd (Vec v2_0 v2_1 v2_2 v2_3) (Vec 2 2 2 2)))"
+  },
+  "think": "<think>Objective and constraints: optimize in symbolic-only mode; no HE execution, no MCP, no compiled runtime. Ranking used only multiplicative_depth and weighted_proxy_cost with equal priority, then total_operations, then expression_depth. Both input and output had to parse, validate, and satisfy same-shape equivalence under strict_contract(). Baseline analysis: parsed and validated the input as a 4-lane Vec of scalar affine forms. Baseline metrics were multiplicative_depth=1, weighted_proxy_cost=68, total_operations=13, expression_depth=5, operation_counts={\"Vec\":1,\"+\":8,\"*\":4}. Search frontier: kept five valid candidates after canonicalization/deduplication. Candidate 1 was scalar reassociation to (Vec (+ (+ v2_i 2) (* v1_i 5)) ...); it verified, reduced expression_depth to 4, but kept multiplicative_depth=1, weighted_proxy_cost=68, and total_operations=13, so it did not improve either primary objective. Candidate 2 moved the constant outward inside each lane to (Vec (+ 2 (+ v2_i (* v1_i 5))) ...); it verified but matched the baseline on all scored metrics except syntax order, so it was rejected. Candidate 3 partially vectorized only the outer add, producing a VecAdd over a packed Vec of per-lane scalar subexpressions and a packed v2 vector; it verified and reduced total_operations to 11, but weighted_proxy_cost only improved from 68 to 65 because the four scalar plaintext multiplies remained, so it was dominated by stronger vectorized forms. Candidate 4 fully vectorized the affine pattern as (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec 5 5 5 5)) (VecAdd (Vec v2_0 v2_1 v2_2 v2_3) (Vec 2 2 2 2))); it verified and reduced metrics to multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=4, operation_counts={\"Vec\":4,\"VecAdd\":2,\"VecMul\":1}. Candidate 5 was the algebraically equivalent sibling-order variant with the same metric tuple; it also verified and tied Candidate 4 on every scored field, so I selected Candidate 4 as the stable first surviving canonical representative after deduplication. Strongest rejected alternative: Candidate 5, because it tied exactly and offered no metric advantage; Candidate 3 was next strongest but had far higher weighted_proxy_cost. Verification evidence: both baseline and selected candidate parsed and passed validate_chehab(); verify_equivalence() was run with strict_contract(), 50 random contract checks passed, and symbolic normalization then proved contract equivalence with message \"Symbolic normalization proved contract equivalence\". Because symbolic proof succeeded, no SMT fallback was needed. Final decision: choose the fully vectorized candidate because it preserves multiplicative depth while cutting weighted proxy cost from 68 to 17 and total operations from 13 to 7; no uncertainty remains in the selected rewrite. Execution metrics are null by policy.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "weighted_proxy_cost": 68,
+        "expression_depth": 5,
+        "total_operations": 13,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 8,
+          "*": 4
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "weighted_proxy_cost": 17,
+        "expression_depth": 4,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 4,
+          "VecAdd": 2,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

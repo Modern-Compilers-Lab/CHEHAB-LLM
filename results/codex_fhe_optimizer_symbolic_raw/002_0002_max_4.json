@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "max_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.24,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* o4 (- 1 c34)) (* c34 o3)) (- 1 c23)) (* c23 (+ (* o4 (- 1 c24)) (* c24 o2)))) (- 1 c12)) (* c12 (+ (* (+ (* o4 (- 1 c34)) (* c34 o3)) (- 1 c13)) (* c13 (+ (* o4 (- 1 c14)) (* c14 o1)))))))",
+    "optimized_expression": "(Vec (+ (+ o4 (* (* c34 (- o3 o4)) (+ (- 1 c23) (* c12 (- c23 c13))))) (+ (* (* c24 (- o2 o4)) (* c23 (- 1 c12))) (* (* c14 (- o1 o4)) (* c13 c12)))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization of benchmark max_4; no HE execution, no MCP, no codegen/build steps. Ranking used only multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth. Both input and finalist were parsed with the local VecLang parser and accepted by validate_chehab as valid width-1 Vec programs. Baseline analysis: the canonical input is a nested interpolation tree with duplicated o4/o3 blending on both branches. Baseline symbolic metrics were multiplicative_depth=3, weighted_proxy_cost=2814, total_operations=29, expression_depth=9, with operation counts Vec=1, +=7, *=14, -=7. Search trace: Candidate 1 applied the local identity x*(1-c)+c*y -> x+c*(y-x) recursively throughout the tree. This removed some top-level multiplications but duplicated expensive interior subtrees; metrics were multiplicative_depth=3, weighted_proxy_cost=2630, total_operations=44, expression_depth=13, so it was rejected as dominated by later candidates on cost and structure. Candidate 2 optimized only the leaf blends o4/o3, o4/o2, and o4/o1 into delta form while keeping the upper interpolation structure. That reduced the four leaf blend costs without duplicating the larger interior branches; metrics were multiplicative_depth=3, weighted_proxy_cost=2014, total_operations=25, expression_depth=9. Candidate 3 factored the shared o4/o3 branch across the outer split and used low-cost leaf delta forms, producing x*alpha + y2*beta + y1*gamma with alpha=((1-c23)*(1-c12))+((1-c13)*c12), beta=c23*(1-c12), gamma=c13*c12. This lowered multiplicative_depth to 2 and weighted_proxy_cost to 2013 with total_operations=24 and expression_depth=8. Candidate 4 expanded directly into an o4-plus-deltas form with balanced multiplicative branches. It kept multiplicative_depth=2 but had weighted_proxy_cost=2211 and total_operations=23, so it was rejected because Candidate 3 had the same primary depth objective and lower proxy cost. Final refinement: simplify alpha algebraically from ((1-c23)*(1-c12))+((1-c13)*c12) to (1-c23)+c12*(c23-c13), then rewrite the whole expression as o4 plus three balanced delta contributions: c34*(o3-o4) weighted by the simplified alpha, c24*(o2-o4) weighted by c23*(1-c12), and c14*(o1-o4) weighted by c13*c12. Balancing the outer addition tree preserved the primary objectives and improved the tie-break depth. Final selected metrics were multiplicative_depth=2, weighted_proxy_cost=1810, total_operations=20, expression_depth=8, with operation counts Vec=1, +=4, *=9, -=6. Strongest rejected alternative: the unsimplified shared-branch factorization (Candidate 3) already achieved multiplicative_depth=2, but its weighted_proxy_cost was 2013; the selected alpha simplification removed one multiplication and three total operations while keeping the same depth class, so it strictly dominated that alternative on the second primary objective. Verification evidence: verify_equivalence was run with strict_contract() between the canonical baseline and the selected optimized expression; the result was proved with message 'Symbolic normalization proved contract equivalence'. Since symbolic normalization discharged the proof, no fallback execution metrics were produced and no HE runtime measurement was attempted. Final decision rationale: select the balanced o4-plus-deltas form because, among the evaluated frontier, it gives the best primary objective pair (multiplicative_depth=2, weighted_proxy_cost=1810) while remaining fully verified and valid VecLang.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 29,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 7,
+          "*": 14,
+          "-": 7
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 20,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 4,
+          "*": 9,
+          "-": 6
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

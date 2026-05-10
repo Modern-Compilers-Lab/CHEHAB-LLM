@@ -1,0 +1,1785 @@
+warning: `--full-auto` is deprecated; use `--sandbox workspace-write` instead.
+2026-05-10T18:16:58.421689Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 168
+2026-05-10T18:16:58.421816Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-investigate/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 77
+2026-05-10T18:16:58.421861Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 73
+OpenAI Codex v0.128.0 (research preview)
+--------
+workdir: /home/khaled/dev/chehab/chehab-llm/agentic-approach
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, /home/khaled/.codex/memories]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019e131b-533f-7ba3-bcdf-0796fd41270f
+--------
+user
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: l2_distance_32
+Input expression:
+(Vec ( + ( + ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( + ( + ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ( * ( - c2_5 c1_5 ) ( - c2_5 c1_5 ) ) ) ( + ( * ( - c2_6 c1_6 ) ( - c2_6 c1_6 ) ) ( * ( - c2_7 c1_7 ) ( - c2_7 c1_7 ) ) ) ) ) ( + ( + ( + ( * ( - c2_8 c1_8 ) ( - c2_8 c1_8 ) ) ( * ( - c2_9 c1_9 ) ( - c2_9 c1_9 ) ) ) ( + ( * ( - c2_10 c1_10 ) ( - c2_10 c1_10 ) ) ( * ( - c2_11 c1_11 ) ( - c2_11 c1_11 ) ) ) ) ( + ( + ( * ( - c2_12 c1_12 ) ( - c2_12 c1_12 ) ) ( * ( - c2_13 c1_13 ) ( - c2_13 c1_13 ) ) ) ( + ( * ( - c2_14 c1_14 ) ( - c2_14 c1_14 ) ) ( * ( - c2_15 c1_15 ) ( - c2_15 c1_15 ) ) ) ) ) ) ( + ( + ( + ( + ( * ( - c2_16 c1_16 ) ( - c2_16 c1_16 ) ) ( * ( - c2_17 c1_17 ) ( - c2_17 c1_17 ) ) ) ( + ( * ( - c2_18 c1_18 ) ( - c2_18 c1_18 ) ) ( * ( - c2_19 c1_19 ) ( - c2_19 c1_19 ) ) ) ) ( + ( + ( * ( - c2_20 c1_20 ) ( - c2_20 c1_20 ) ) ( * ( - c2_21 c1_21 ) ( - c2_21 c1_21 ) ) ) ( + ( * ( - c2_22 c1_22 ) ( - c2_22 c1_22 ) ) ( * ( - c2_23 c1_23 ) ( - c2_23 c1_23 ) ) ) ) ) ( + ( + ( + ( * ( - c2_24 c1_24 ) ( - c2_24 c1_24 ) ) ( * ( - c2_25 c1_25 ) ( - c2_25 c1_25 ) ) ) ( + ( * ( - c2_26 c1_26 ) ( - c2_26 c1_26 ) ) ( * ( - c2_27 c1_27 ) ( - c2_27 c1_27 ) ) ) ) ( + ( + ( * ( - c2_28 c1_28 ) ( - c2_28 c1_28 ) ) ( * ( - c2_29 c1_29 ) ( - c2_29 c1_29 ) ) ) ( + ( * ( - c2_30 c1_30 ) ( - c2_30 c1_30 ) ) ( * ( - c2_31 c1_31 ) ( - c2_31 c1_31 ) ) ) ) ) ) ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.
+
+2026-05-10T18:17:13.708318Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+2026-05-10T18:17:13.716871Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+codex
+I’m validating the VecLang expression with the skill-local parser and metrics tools first, then I’ll explore symbolic rewrites and verify equivalence before selecting a candidate.
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/tools/metrics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict
+
+from .ast import Const, Expr, Op
+from .tracing import trace_tool
+
+
+MUL_OPS = {"*", "VecMul", "VecMulRot"}
+ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+# ---------------------------------------------------------------------------
+# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+#
+# These weights approximate per-ciphertext-operation cost ratios derived from
+# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+#
+# Cost hierarchy (add = 1 baseline):
+#   add/sub/negate              ~7 us   -> weight 1
+#   multiply_plain (pt x ct)    ~100 us -> weight 15
+#   multiply (ct x ct) + relin  ~3.5 ms -> weight 200
+#   rotate_rows (key switching)  ~3 ms  -> weight 150
+#
+# Two multiplication tiers reflect the CHEHAB compiler's own distinction
+# (constants.hpp lines 81-82): `evaluator.multiply()` requires relinearization
+# while `evaluator.multiply_plain()` does not.
+# ---------------------------------------------------------------------------
+
+# Ciphertext x ciphertext multiplication (tensor product + relinearization)
+_WEIGHT_MUL_CT_CT: int = 200
+
+# Plaintext x ciphertext multiplication (no relinearization needed)
+_WEIGHT_MUL_PT_CT: int = 15
+
+# Rotation / key switching (comparable to relinearization)
+_WEIGHT_ROTATION: int = 150
+
+# Addition / subtraction / negation (polynomial add, cheapest real operation)
+_WEIGHT_ADD: int = 1
+
+OP_WEIGHTS_CT_CT: Dict[str, int] = {
+    "+": _WEIGHT_ADD,
+    "-": _WEIGHT_ADD,
+    "*": _WEIGHT_MUL_CT_CT,
+    "<<": _WEIGHT_ROTATION,
+    "Vec": 0,
+    "VecAdd": _WEIGHT_ADD,
+    "VecMinus": _WEIGHT_ADD,
+    "VecNeg": _WEIGHT_ADD,
+    "VecMul": _WEIGHT_MUL_CT_CT,
+    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMinusRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
+}
+
+OP_WEIGHTS_PT_CT: Dict[str, int] = {
+    "*": _WEIGHT_MUL_PT_CT,
+    "VecMul": _WEIGHT_MUL_PT_CT,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+}
+
+# Legacy alias
+OP_WEIGHTS = OP_WEIGHTS_CT_CT
+
+
+@dataclass(frozen=True)
+class Metrics:
+    multiplicative_depth: int
+    rotation_count: int
+    expression_depth: int
+    total_operations: int
+    operation_counts: Dict[str, int]
+
+
+@trace_tool
+def compute_metrics(expr: Expr) -> Metrics:
+    op_counts: Dict[str, int] = {}
+    depth = _expression_depth(expr)
+    mdepth = _multiplicative_depth(expr)
+    total_ops = _count_ops(expr, op_counts)
+    rotations = count_rotations(expr)
+    return Metrics(
+        multiplicative_depth=mdepth,
+        rotation_count=rotations,
+        expression_depth=depth,
+        total_operations=total_ops,
+        operation_counts=op_counts,
+    )
+
+
+def score_expr(expr: Expr) -> tuple[int, int, int]:
+    m = compute_metrics(expr)
+    # Basic comparison tuple (lower is better on each component).
+    return (m.multiplicative_depth, m.total_operations, m.expression_depth)
+
+
+@trace_tool
+def weighted_proxy_cost(expr: Expr) -> int:
+    """Return the FHE-calibrated weighted cost of *expr*.
+
+    Uses type-aware weights: multiplications where one operand is a plaintext
+    constant (Const node or Vec of Consts) use the cheaper pt-ct weight;
+    all other multiplications use the full ct-ct weight.  Rotation cost is
+    independent of the rotation amount (all rotations are one key-switching
+    operation in SEAL).
+    """
+    return _weighted_cost(expr)
+
+
+def count_rotations(expr: Expr) -> int:
+    """Count rotation-like operators in an expression tree."""
+    if not isinstance(expr, Op):
+        return 0
+    node_count = 1 if expr.op in ROTATION_OPS else 0
+    return node_count + sum(count_rotations(a) for a in expr.args)
+
+
+def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
+    m = compute_metrics(expr)
+    return (
+        m.multiplicative_depth,
+        weighted_proxy_cost(expr),
+        m.total_operations,
+        m.expression_depth,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _expression_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 1
+    if not expr.args:
+        return 1
+    return 1 + max(_expression_depth(a) for a in expr.args)
+
+
+def _multiplicative_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    child_depth = 0
+    if expr.args:
+        child_depth = max(_multiplicative_depth(a) for a in expr.args)
+    if expr.op in MUL_OPS:
+        return 1 + child_depth
+    return child_depth
+
+
+def _count_ops(expr: Expr, op_counts: Dict[str, int]) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    op_counts[expr.op] = op_counts.get(expr.op, 0) + 1
+    return 1 + sum(_count_ops(a, op_counts) for a in expr.args)
+
+
+def _has_plaintext_operand(expr: Op) -> bool:
+    """True if at least one operand is a plaintext (Const or Vec of Consts)."""
+    for arg in expr.args:
+        if isinstance(arg, Const):
+            return True
+        if (isinstance(arg, Op) and arg.op == "Vec"
+                and arg.args
+                and all(isinstance(a, Const) for a in arg.args)):
+            return True
+    return False
+
+
+def _weighted_cost(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+
+    # Type-aware multiplication weight selection.
+    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+    else:
+        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+
+    # No rotation-amount surcharge: all rotations cost the same in SEAL
+    # regardless of the rotation amount (one key-switching operation).
+
+    return node_cost + sum(_weighted_cost(a) for a in expr.args)
+
+exec
+/usr/bin/zsh -lc 'pwd && rg --files .codex/skills/fhe-optimizer-symbolic' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+/home/khaled/dev/chehab/chehab-llm/agentic-approach
+.codex/skills/fhe-optimizer-symbolic/results/agentic_tool_trace.jsonl
+.codex/skills/fhe-optimizer-symbolic/SKILL.md
+.codex/skills/fhe-optimizer-symbolic/requirements.txt
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py
+.codex/skills/fhe-optimizer-symbolic/tools/tracing.py
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py
+.codex/skills/fhe-optimizer-symbolic/tools/replay_proof.py
+.codex/skills/fhe-optimizer-symbolic/tools/proof_artifacts.py
+.codex/skills/fhe-optimizer-symbolic/tools/parser.py
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py
+.codex/skills/fhe-optimizer-symbolic/tools/ast.py
+.codex/skills/fhe-optimizer-symbolic/tools/__init__.py
+.codex/skills/fhe-optimizer-symbolic/agents/openai.yaml
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md
+.codex/skills/fhe-optimizer-symbolic/references/fhe_optimization_principles.md
+
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-symbolic/tools/verify.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import json
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+import random
+
+from .ast import Expr, to_sexpr
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    ResolvedContract,
+    apply_adapter_generic,
+    apply_adapter_values,
+    input_projection_contract,
+)
+from .normal_form import (
+    SymbolicComplexityError,
+    SymbolicError,
+    SymbolicLimits,
+    encode_polynomial_expr,
+    poly_add,
+    poly_is_equal,
+    poly_scale,
+    poly_to_string,
+)
+from .parser import ParseError, parse_sexpr
+from .proof_artifacts import sha256_text, write_artifacts
+from .semantics import ValidationError, collect_variables, evaluate_expr, validate_chehab
+from .smt import SmtResult, check_equivalence
+from .tracing import trace_tool
+
+
+VerifyStatus = Literal["proved", "disproved", "inconclusive", "invalid"]
+
+
+@dataclass(frozen=True)
+class VerifyResult:
+    status: VerifyStatus
+    message: str
+    counterexample: Optional[Dict[str, Any]] = None
+    smt_result: Optional[SmtResult] = None
+    proof_artifact_dir: Optional[str] = None
+    proof_manifest_path: Optional[str] = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "proved"
+
+
+def _as_value_vector(value) -> List[int]:
+    if isinstance(value, list):
+        out: List[int] = []
+        for item in value:
+            if not isinstance(item, int):
+                raise ValueError(f"Expected integer lane value, got {item!r}")
+            out.append(item)
+        return out
+    if not isinstance(value, int):
+        raise ValueError(f"Expected integer scalar value, got {value!r}")
+    return [value]
+
+
+def _resolve_contract(a: Expr, b: Expr, contract: EquivalenceContract) -> ResolvedContract:
+    type_a = validate_chehab(a)
+    type_b = validate_chehab(b)
+    width_a = 1 if type_a.kind == "scalar" else int(type_a.vec_len or 0)
+    width_b = 1 if type_b.kind == "scalar" else int(type_b.vec_len or 0)
+    if width_a <= 0 or width_b <= 0:
+        raise ContractError(f"Invalid inferred widths: left={width_a}, right={width_b}")
+    return contract.resolve(width_a, width_b)
+
+
+def _poly_digest(poly: Dict[Tuple[Tuple[str, int], ...], int]) -> str:
+    rows: List[List[Any]] = []
+    for mon, coeff in sorted(poly.items(), key=lambda item: item[0]):
+        rows.append([[[var, exp] for var, exp in mon], coeff])
+    blob = json.dumps(rows, sort_keys=True, separators=(",", ":"))
+    return sha256_text(blob)
+
+
+def _symbolic_certificate(
+    left_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+    right_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+) -> Dict[str, Any]:
+    lanes: List[Dict[str, Any]] = []
+    all_equal = True
+    for idx, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        lane_equal = poly_is_equal(lp, rp)
+        if not lane_equal:
+            all_equal = False
+        lanes.append(
+            {
+                "lane": idx,
+                "equal": lane_equal,
+                "left_sha256": _poly_digest(lp),
+                "right_sha256": _poly_digest(rp),
+                "left_preview": poly_to_string(lp),
+                "right_preview": poly_to_string(rp),
+            }
+        )
+    return {
+        "kind": "symbolic_polynomial_certificate",
+        "lane_count": len(lanes),
+        "all_lanes_equal": all_equal,
+        "lanes": lanes,
+    }
+
+
+def _symbolic_check(
+    a: Expr,
+    b: Expr,
+    resolved: ResolvedContract,
+    limits: SymbolicLimits,
+) -> Tuple[VerifyResult, Dict[str, Any]]:
+    left_poly = encode_polynomial_expr(a, limits)
+    right_poly = encode_polynomial_expr(b, limits)
+
+    left_obs = apply_adapter_generic(
+        resolved.left,
+        left_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+    right_obs = apply_adapter_generic(
+        resolved.right,
+        right_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+
+    if len(left_obs) != len(right_obs):
+        return (
+            VerifyResult(
+                "invalid",
+                f"Internal symbolic mismatch after adapter application: {len(left_obs)} vs {len(right_obs)}",
+            ),
+            {
+                "kind": "symbolic_polynomial_certificate",
+                "lane_count": min(len(left_obs), len(right_obs)),
+                "all_lanes_equal": False,
+                "lanes": [],
+            },
+        )
+
+    certificate = _symbolic_certificate(left_obs, right_obs)
+
+    for i, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        if not poly_is_equal(lp, rp):
+            return (
+                VerifyResult(
+                    "disproved",
+                    (
+                        f"Symbolic proof found mismatch at lane {i}: "
+                        f"left={poly_to_string(lp)} vs right={poly_to_string(rp)}"
+                    ),
+                ),
+                certificate,
+            )
+
+    return VerifyResult("proved", "Symbolic normalization proved contract equivalence"), certificate
+
+
+def _attach_artifacts(
+    result: VerifyResult,
+    *,
+    proof_output_dir: Optional[str],
+    expr_a_text: str,
+    expr_b_text: str,
+    contract: EquivalenceContract,
+    config: Dict[str, Any],
+    random_stage: Dict[str, Any],
+    symbolic_stage: Dict[str, Any],
+    smt_stage: Dict[str, Any],
+    smt2_query: Optional[str],
+    symbolic_certificate: Optional[Dict[str, Any]],
+) -> VerifyResult:
+    if proof_output_dir is None:
+        return result
+    try:
+        paths = write_artifacts(
+            proof_output_dir,
+            expr_a_text=expr_a_text,
+            expr_b_text=expr_b_text,
+            contract=contract,
+            verify_status=result.status,
+            verify_message=result.message,
+            config=config,
+            random_stage=random_stage,
+            symbolic_stage=symbolic_stage,
+            smt_stage=smt_stage,
+            smt2_query=smt2_query,
+            symbolic_certificate=symbolic_certificate,
+            counterexample=result.counterexample,
+        )
+        return replace(
+            result,
+            proof_artifact_dir=paths["artifact_dir"],
+            proof_manifest_path=paths["manifest_path"],
+        )
+    except Exception as exc:
+        return replace(
+            result,
+            message=f"{result.message}; proof artifact emission failed: {exc}",
+        )
+
+
+@trace_tool
+def verify_equivalence(
+    expr_a: str | Expr,
+    expr_b: str | Expr,
+    contract: Optional[EquivalenceContract] = None,
+    trials: int = 50,
+    seed: int = 0,
+    smt_timeout_ms: int = 5000,
+    symbolic_limits: SymbolicLimits = SymbolicLimits(),
+    smt_corroborate_with: Optional[Sequence[str]] = ("cvc5",),
+    proof_output_dir: Optional[str] = None,
+) -> VerifyResult:
+    if contract is None:
+        contract = input_projection_contract()
+    if not isinstance(contract, EquivalenceContract):
+        return VerifyResult("invalid", "contract must be an EquivalenceContract")
+    if not isinstance(trials, int) or trials < 0:
+        return VerifyResult("invalid", f"trials must be a non-negative int, got {trials!r}")
+    if not isinstance(seed, int):
+        return VerifyResult("invalid", f"seed must be an int, got {seed!r}")
+    if not isinstance(smt_timeout_ms, int) or smt_timeout_ms < 0:
+        return VerifyResult("invalid", f"smt_timeout_ms must be a non-negative int, got {smt_timeout_ms!r}")
+    if smt_corroborate_with is not None:
+        if isinstance(smt_corroborate_with, (str, bytes)) or not isinstance(
+            smt_corroborate_with, Sequence
+        ):
+            return VerifyResult("invalid", "smt_corroborate_with must be a sequence of solver names")
+        if not all(isinstance(name, str) for name in smt_corroborate_with):
+            return VerifyResult("invalid", "smt_corroborate_with entries must be strings")
+
+    try:
+        a = parse_sexpr(expr_a) if isinstance(expr_a, str) else expr_a
+        b = parse_sexpr(expr_b) if isinstance(expr_b, str) else expr_b
+    except ParseError as exc:
+        return VerifyResult("invalid", f"Parse error: {exc}")
+
+    expr_a_text = to_sexpr(a)
+    expr_b_text = to_sexpr(b)
+    config = {
+        "trials": trials,
+        "seed": seed,
+        "smt_timeout_ms": smt_timeout_ms,
+        "symbolic_limits": {
+            "max_terms_per_poly": symbolic_limits.max_terms_per_poly,
+            "max_total_terms": symbolic_limits.max_total_terms,
+        },
+        "smt_corroborate_with": list(smt_corroborate_with) if smt_corroborate_with is not None else [],
+    }
+    random_stage: Dict[str, Any] = {
+        "status": "not_run",
+        "executed_trials": 0,
+
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/tools/parser.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import List, Tuple
+
+from .ast import Const, Expr, Op, Var
+from .tracing import trace_tool
+
+
+class ParseError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Token:
+    value: str
+    pos: int
+
+
+def tokenize(s: str) -> List[Token]:
+    tokens: List[Token] = []
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if ch in ("(", ")"):
+            tokens.append(Token(ch, i))
+            i += 1
+            continue
+        start = i
+        while i < len(s) and (not s[i].isspace()) and s[i] not in ("(", ")"):
+            i += 1
+        tokens.append(Token(s[start:i], start))
+    return tokens
+
+
+@trace_tool
+def parse_sexpr(s: str) -> Expr:
+    tokens = tokenize(s)
+    if not tokens:
+        raise ParseError("Empty input")
+    expr, idx = _parse_tokens(tokens, 0)
+    if idx != len(tokens):
+        trailing = tokens[idx:]
+        pos = trailing[0].pos
+        raise ParseError(f"Unexpected trailing tokens at position {pos}: {[t.value for t in trailing]}")
+    return expr
+
+
+def _parse_tokens(tokens: List[Token], idx: int) -> Tuple[Expr, int]:
+    if idx >= len(tokens):
+        raise ParseError("Unexpected end of input")
+    tok = tokens[idx]
+    if tok.value == "(":
+        if idx + 1 >= len(tokens):
+            raise ParseError(f"Unexpected end of input after '(' at position {tok.pos}")
+        op_tok = tokens[idx + 1]
+        if op_tok.value in ("(", ")"):
+            raise ParseError(f"Expected operator after '(' at position {op_tok.pos}")
+        args: List[Expr] = []
+        idx = idx + 2
+        while idx < len(tokens) and tokens[idx].value != ")":
+            arg, idx = _parse_tokens(tokens, idx)
+            args.append(arg)
+        if idx >= len(tokens) or tokens[idx].value != ")":
+            raise ParseError(f"Unclosed '(' at position {tok.pos}")
+        return Op(op_tok.value, tuple(args)), idx + 1
+    if tok.value == ")":
+        raise ParseError(f"Unexpected ')' at position {tok.pos}")
+    return _parse_atom(tok.value), idx + 1
+
+
+def _parse_atom(token: str) -> Expr:
+    if _is_int_token(token):
+        return Const(int(token))
+    return Var(token)
+
+
+def _is_int_token(token: str) -> bool:
+    if token.startswith(("+", "-")):
+        return token[1:].isdigit()
+    return token.isdigit()
+
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-symbolic/tools/contracts.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+
+
+class ContractError(ValueError):
+    pass
+
+
+AdapterKind = Literal["identity", "input_projection"]
+
+
+@dataclass(frozen=True)
+class OutputAdapter:
+    kind: AdapterKind
+    width: Optional[int] = None
+
+    def output_width(self, input_width: int) -> int:
+        if input_width <= 0:
+            raise ContractError(f"Input width must be positive, got {input_width}")
+
+        if self.kind == "identity":
+            if self.width is not None:
+                raise ContractError("identity adapter does not accept 'width'")
+            return input_width
+
+        if self.kind == "input_projection":
+            if self.width is None or self.width <= 0:
+                raise ContractError("input_projection adapter requires positive 'width'")
+            if self.width > input_width:
+                raise ContractError(
+                    f"input_projection width {self.width} exceeds input width {input_width}"
+                )
+            return self.width
+
+        raise ContractError(f"Unknown adapter kind '{self.kind}'")
+
+    def with_width(self, width: int) -> "OutputAdapter":
+        return OutputAdapter(kind=self.kind, width=width)
+
+
+@dataclass(frozen=True)
+class ResolvedContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    output_width: int
+
+
+@dataclass(frozen=True)
+class EquivalenceContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    name: str = "custom"
+
+    def resolve(self, left_width: int, right_width: int) -> ResolvedContract:
+        if left_width <= 0 or right_width <= 0:
+            raise ContractError(f"Widths must be positive, got {left_width} and {right_width}")
+        if left_width > right_width:
+            raise ContractError(
+                f"input projection requires left_width <= right_width, got {left_width} > {right_width}"
+            )
+
+        left = self.left
+        right = self.right
+        projected_width = left_width
+
+        if left.kind == "input_projection" and left.width is None:
+            left = left.with_width(projected_width)
+
+        if right.kind == "input_projection" and right.width is None:
+            right = right.with_width(projected_width)
+
+        left_out = left.output_width(left_width)
+        right_out = right.output_width(right_width)
+        if left_out != right_out:
+            raise ContractError(
+                f"Contract output width mismatch after adapters: left={left_out}, right={right_out}"
+            )
+        return ResolvedContract(left=left, right=right, output_width=left_out)
+
+
+def strict_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("identity"),
+        name="strict",
+    )
+
+
+def input_projection_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("input_projection", width=None),
+        name="input_projection",
+    )
+
+
+def contract_from_dict(raw: Mapping[str, Any]) -> EquivalenceContract:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Contract must be a mapping")
+    if "left" not in raw or "right" not in raw:
+        raise ContractError("Contract must contain 'left' and 'right' adapters")
+    return EquivalenceContract(
+        left=adapter_from_dict(raw["left"]),
+        right=adapter_from_dict(raw["right"]),
+        name=str(raw.get("name", "custom")),
+    )
+
+
+def adapter_to_dict(adapter: OutputAdapter) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"kind": adapter.kind}
+    if adapter.width is not None:
+        out["width"] = adapter.width
+    return out
+
+
+def contract_to_dict(contract: EquivalenceContract) -> Dict[str, Any]:
+    return {
+        "name": contract.name,
+        "left": adapter_to_dict(contract.left),
+        "right": adapter_to_dict(contract.right),
+    }
+
+
+def adapter_from_dict(raw: Mapping[str, Any]) -> OutputAdapter:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Adapter must be a mapping")
+    kind = raw.get("kind")
+    if not isinstance(kind, str):
+        raise ContractError("Adapter requires string field 'kind'")
+    if kind not in {"identity", "input_projection"}:
+        raise ContractError(f"Unknown adapter kind '{kind}'")
+
+    extra_fields = set(raw.keys()) - {"kind", "width"}
+    if extra_fields:
+        extras = ", ".join(sorted(extra_fields))
+        raise ContractError(f"Unknown adapter fields: {extras}")
+
+    width = raw.get("width")
+    if width is not None and not isinstance(width, int):
+        raise ContractError("Adapter field 'width' must be int")
+
+    return OutputAdapter(
+        kind=kind,  # type: ignore[arg-type]
+        width=width,
+    )
+
+
+def apply_adapter_generic(
+    adapter: OutputAdapter,
+    values: Sequence[Any],
+    *,
+    add_fn: Callable[[Any, Any], Any],
+    mul_const_fn: Callable[[int, Any], Any],
+    zero_fn: Callable[[], Any],
+) -> List[Any]:
+    del add_fn, mul_const_fn, zero_fn
+
+    width = len(values)
+    adapter.output_width(width)
+
+    if adapter.kind == "identity":
+        return list(values)
+
+    if adapter.kind == "input_projection":
+        assert adapter.width is not None
+        return list(values[: adapter.width])
+
+    raise ContractError(f"Unhandled adapter kind '{adapter.kind}'")
+
+
+def apply_adapter_values(adapter: OutputAdapter, values: Sequence[int]) -> List[int]:
+    return apply_adapter_generic(
+        adapter,
+        values,
+        add_fn=lambda a, b: a + b,
+        mul_const_fn=lambda c, v: c * v,
+        zero_fn=lambda: 0,
+    )
+
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-symbolic/tools/semantics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Optional, Set
+import random
+
+from .ast import Const, Expr, Op, Var, walk
+from .tracing import trace_tool
+
+
+SCALAR_OPS = {"+", "-", "*"}
+VECTOR_OPS = {
+    "Vec",
+    "VecAdd",
+    "VecMinus",
+    "VecMul",
+    "VecNeg",
+    "<<",
+    "VecAddRot",
+    "VecMinusRot",
+    "VecMulRot",
+}
+
+VECTOR_BINARY_OPS = {"VecAdd", "VecMinus", "VecMul"}
+VECTOR_UNARY_OPS = {"VecNeg"}
+VECTOR_ROT_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+ALLOWED_OPS = SCALAR_OPS | VECTOR_OPS
+
+
+class ValidationError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class TypeInfo:
+    kind: str  # "scalar" or "vector"
+    vec_len: Optional[int] = None
+
+
+@dataclass
+class TypeContext:
+    expected_vec_len: Optional[int] = None
+
+    def register_vec_len(self, length: int) -> None:
+        if self.expected_vec_len is None:
+            self.expected_vec_len = length
+            return
+        if self.expected_vec_len != length:
+            raise ValidationError(
+                f"Vector length mismatch: expected {self.expected_vec_len}, got {length}"
+            )
+
+
+@trace_tool
+def validate_chehab(expr: Expr) -> TypeInfo:
+    ctx = TypeContext()
+    t = _infer_type(expr, ctx)
+    return t
+
+
+def _infer_type(expr: Expr, ctx: TypeContext) -> TypeInfo:
+    if isinstance(expr, (Const, Var)):
+        return TypeInfo("scalar")
+    if not isinstance(expr, Op):
+        raise ValidationError(f"Unknown node type: {type(expr)}")
+
+    op = expr.op
+    args = expr.args
+
+    if op not in ALLOWED_OPS:
+        raise ValidationError(f"Unknown operator '{op}'")
+
+    if op == "Vec":
+        if len(args) < 1:
+            raise ValidationError("Vec requires at least 1 element")
+        for child in args:
+            t = _infer_type(child, ctx)
+            if t.kind != "scalar":
+                raise ValidationError("Vec elements must be scalar expressions")
+        ctx.register_vec_len(len(args))
+        return TypeInfo("vector", len(args))
+
+    if op in VECTOR_UNARY_OPS:
+        if len(args) != 1:
+            raise ValidationError(f"{op} expects 1 operand")
+        t = _infer_type(args[0], ctx)
+        if t.kind != "vector":
+            raise ValidationError(f"{op} operand must be vector")
+        ctx.register_vec_len(t.vec_len or 0)
+        return TypeInfo("vector", t.vec_len)
+
+    if op in VECTOR_BINARY_OPS:
+        if len(args) != 2:
+            raise ValidationError(f"{op} expects 2 operands")
+        t1 = _infer_type(args[0], ctx)
+        t2 = _infer_type(args[1], ctx)
+        if t1.kind != "vector" or t2.kind != "vector":
+            raise ValidationError(f"{op} operands must be vectors")
+        if t1.vec_len != t2.vec_len:
+            raise ValidationError(f"{op} operands must have same vector length")
+        ctx.register_vec_len(t1.vec_len or 0)
+        return TypeInfo("vector", t1.vec_len)
+
+    if op in VECTOR_ROT_OPS:
+        if len(args) != 2:
+            raise ValidationError(f"{op} expects 2 operands (vector, shift)")
+        tvec = _infer_type(args[0], ctx)
+        tshift = _infer_type(args[1], ctx)
+        if tvec.kind != "vector":
+            raise ValidationError(f"{op} first operand must be vector")
+        if tshift.kind != "scalar":
+            raise ValidationError(f"{op} second operand must be scalar")
+        if not isinstance(args[1], Const):
+            raise ValidationError(f"{op} shift must be an integer Const")
+        ctx.register_vec_len(tvec.vec_len or 0)
+        return TypeInfo("vector", tvec.vec_len)
+
+    if op in {"+", "*"}:
+        if len(args) != 2:
+            raise ValidationError(f"{op} expects 2 operands")
+        for child in args:
+            t = _infer_type(child, ctx)
+            if t.kind != "scalar":
+                raise ValidationError(f"{op} operands must be scalars")
+        return TypeInfo("scalar")
+
+    if op == "-":
+        if len(args) not in (1, 2):
+            raise ValidationError("'-' expects 1 or 2 operands")
+        for child in args:
+            t = _infer_type(child, ctx)
+            if t.kind != "scalar":
+                raise ValidationError("'-' operands must be scalars")
+        return TypeInfo("scalar")
+
+    raise ValidationError(f"Unhandled operator '{op}'")
+
+
+def collect_variables(expr: Expr) -> Set[str]:
+    vars_found: Set[str] = set()
+    for node in walk(expr):
+        if isinstance(node, Var):
+            vars_found.add(node.name)
+    return vars_found
+
+
+def generate_random_assignments(
+    expr: Expr, min_val: int = -100, max_val: int = 100, seed: Optional[int] = None
+) -> Dict[str, int]:
+    rng = random.Random(seed)
+    return {v: rng.randint(min_val, max_val) for v in sorted(collect_variables(expr))}
+
+
+def evaluate_expr(expr: Expr, env: Dict[str, Any]) -> Any:
+    if isinstance(expr, Const):
+        return expr.value
+    if isinstance(expr, Var):
+        if expr.name not in env:
+            raise ValueError(f"Variable '{expr.name}' not in environment")
+        return env[expr.name]
+    if not isinstance(expr, Op):
+        raise TypeError(f"Unknown Expr node {expr}")
+
+    op = expr.op
+    args = expr.args
+
+    if op == "+":
+        if len(args) != 2:
+            raise ValueError("operator '+' needs exactly 2 operands")
+        return evaluate_expr(args[0], env) + evaluate_expr(args[1], env)
+
+    if op == "*":
+        if len(args) != 2:
+            raise ValueError("operator '*' needs exactly 2 operands")
+        return evaluate_expr(args[0], env) * evaluate_expr(args[1], env)
+
+    if op == "-":
+        if len(args) == 1:
+            return -evaluate_expr(args[0], env)
+        if len(args) == 2:
+            return evaluate_expr(args[0], env) - evaluate_expr(args[1], env)
+        raise ValueError("operator '-' needs 1 or 2 operands")
+
+    if op == "Vec":
+        return [evaluate_expr(a, env) for a in args]
+
+    if op in VECTOR_UNARY_OPS:
+        if len(args) != 1:
+            raise ValueError(f"{op} expects 1 operand")
+        v = evaluate_expr(args[0], env)
+        if not isinstance(v, list):
+            raise ValueError(f"{op} expects vector operand")
+        if op == "VecNeg":
+            return [-x for x in v]
+        raise ValueError(f"Unhandled vector unary operator '{op}'")
+
+    if op in VECTOR_BINARY_OPS:
+        if len(args) != 2:
+            raise ValueError(f"{op} expects 2 operands")
+        a = evaluate_expr(args[0], env)
+        b = evaluate_expr(args[1], env)
+        if not (isinstance(a, list) and isinstance(b, list) and len(a) == len(b)):
+            raise ValueError(f"{op} operands must be equal-length vectors")
+        if op == "VecAdd":
+            return [x + y for x, y in zip(a, b)]
+        if op == "VecMinus":
+            return [x - y for x, y in zip(a, b)]
+        return [x * y for x, y in zip(a, b)]
+
+    if op in VECTOR_ROT_OPS:
+        if len(args) != 2:
+            raise ValueError(f"{op} expects 2 operands (vector, shift)")
+        v = evaluate_expr(args[0], env)
+        if not isinstance(args[1], Const):
+            raise ValueError(f"{op} shift must be an integer literal")
+        k = args[1].value
+        if not isinstance(v, list):
+            raise ValueError(f"{op} first operand must be vector")
+        if not isinstance(k, int):
+            raise ValueError(f"{op} shift must be int")
+        if len(v) == 0:
+            return v
+        k_norm = k % len(v)
+        rot = v[k_norm:] + v[:k_norm]
+        if op == "<<":
+            return rot
+        if op == "VecAddRot":
+            return [x + y for x, y in zip(v, rot)]
+        if op == "VecMinusRot":
+            return [x - y for x, y in zip(v, rot)]
+        if op == "VecMulRot":
+            return [x * y for x, y in zip(v, rot)]
+
+    raise ValueError(f"Unsupported operator '{op}'")
+
+codex
+The skill tools are in place. I’m checking canonical serialization and then I’ll score a few structurally distinct rewrite candidates against the baseline before running strict equivalence proofs.
+exec
+/usr/bin/zsh -lc "sed -n '240,520p' .codex/skills/fhe-optimizer-symbolic/tools/verify.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+    try:
+        a = parse_sexpr(expr_a) if isinstance(expr_a, str) else expr_a
+        b = parse_sexpr(expr_b) if isinstance(expr_b, str) else expr_b
+    except ParseError as exc:
+        return VerifyResult("invalid", f"Parse error: {exc}")
+
+    expr_a_text = to_sexpr(a)
+    expr_b_text = to_sexpr(b)
+    config = {
+        "trials": trials,
+        "seed": seed,
+        "smt_timeout_ms": smt_timeout_ms,
+        "symbolic_limits": {
+            "max_terms_per_poly": symbolic_limits.max_terms_per_poly,
+            "max_total_terms": symbolic_limits.max_total_terms,
+        },
+        "smt_corroborate_with": list(smt_corroborate_with) if smt_corroborate_with is not None else [],
+    }
+    random_stage: Dict[str, Any] = {
+        "status": "not_run",
+        "executed_trials": 0,
+    }
+    symbolic_stage: Dict[str, Any] = {
+        "status": "not_run",
+    }
+    smt_stage: Dict[str, Any] = {
+        "status": "not_run",
+    }
+    symbolic_certificate: Optional[Dict[str, Any]] = None
+    smt2_query: Optional[str] = None
+
+    try:
+        resolved = _resolve_contract(a, b, contract)
+    except (ValidationError, ContractError) as exc:
+        result = VerifyResult("invalid", f"Contract/type validation failed: {exc}")
+        return _attach_artifacts(
+            result,
+            proof_output_dir=proof_output_dir,
+            expr_a_text=expr_a_text,
+            expr_b_text=expr_b_text,
+            contract=contract,
+            config=config,
+            random_stage=random_stage,
+            symbolic_stage=symbolic_stage,
+            smt_stage=smt_stage,
+            smt2_query=smt2_query,
+            symbolic_certificate=symbolic_certificate,
+        )
+
+    vars_all: List[str] = sorted(collect_variables(a) | collect_variables(b))
+    rng = random.Random(seed)
+    edge_values = [0, 1, -1, 2, -2]
+    random_stage["status"] = "running"
+    for i in range(trials):
+        if i < len(edge_values):
+            # Deterministic mixed edge assignments improve bug-finding compared to all-vars-equal.
+            env = {
+                v: edge_values[(i + idx) % len(edge_values)]
+                for idx, v in enumerate(vars_all)
+            }
+        else:
+            env = {v: rng.randint(-10000, 10000) for v in vars_all}
+        try:
+            va = _as_value_vector(evaluate_expr(a, env))
+            vb = _as_value_vector(evaluate_expr(b, env))
+            left_obs = apply_adapter_values(resolved.left, va)
+            right_obs = apply_adapter_values(resolved.right, vb)
+        except Exception as exc:
+            random_stage.update({"status": "invalid", "executed_trials": i + 1})
+            result = VerifyResult("invalid", f"Evaluation failed on trial {i + 1}: {exc}")
+            return _attach_artifacts(
+                result,
+                proof_output_dir=proof_output_dir,
+                expr_a_text=expr_a_text,
+                expr_b_text=expr_b_text,
+                contract=contract,
+                config=config,
+                random_stage=random_stage,
+                symbolic_stage=symbolic_stage,
+                smt_stage=smt_stage,
+                smt2_query=smt2_query,
+                symbolic_certificate=symbolic_certificate,
+            )
+        if left_obs != right_obs:
+            random_stage.update(
+                {
+                    "status": "disproved",
+                    "executed_trials": i + 1,
+                    "failed_trial": i + 1,
+                    "observed_left": left_obs,
+                    "observed_right": right_obs,
+                }
+            )
+            result = VerifyResult(
+                "disproved",
+                (
+                    f"Random contract check failed at trial {i + 1} with assignments {env}: "
+                    f"observed {left_obs} vs {right_obs}"
+                ),
+                counterexample=env,
+            )
+            return _attach_artifacts(
+                result,
+                proof_output_dir=proof_output_dir,
+                expr_a_text=expr_a_text,
+                expr_b_text=expr_b_text,
+                contract=contract,
+                config=config,
+                random_stage=random_stage,
+                symbolic_stage=symbolic_stage,
+                smt_stage=smt_stage,
+                smt2_query=smt2_query,
+                symbolic_certificate=symbolic_certificate,
+            )
+
+    random_stage.update({"status": "passed", "executed_trials": trials})
+
+    symbolic_skip_reason: Optional[str] = None
+    try:
+        symbolic_stage["status"] = "running"
+        symbolic_res, symbolic_certificate = _symbolic_check(a, b, resolved, symbolic_limits)
+        symbolic_stage.update({"status": symbolic_res.status, "message": symbolic_res.message})
+        if symbolic_res.status in {"proved", "disproved", "invalid"}:
+            return _attach_artifacts(
+                symbolic_res,
+                proof_output_dir=proof_output_dir,
+                expr_a_text=expr_a_text,
+                expr_b_text=expr_b_text,
+                contract=contract,
+                config=config,
+                random_stage=random_stage,
+                symbolic_stage=symbolic_stage,
+                smt_stage=smt_stage,
+                smt2_query=smt2_query,
+                symbolic_certificate=symbolic_certificate,
+            )
+    except SymbolicComplexityError as exc:
+        symbolic_skip_reason = f"symbolic path skipped due to complexity: {exc}"
+        symbolic_stage.update({"status": "skipped", "reason": symbolic_skip_reason})
+    except SymbolicError as exc:
+        symbolic_skip_reason = f"symbolic path skipped: {exc}"
+        symbolic_stage.update({"status": "skipped", "reason": symbolic_skip_reason})
+
+    smt_res = check_equivalence(
+        a,
+        b,
+        contract=contract,
+        timeout_ms=smt_timeout_ms,
+        corroborate_with=smt_corroborate_with,
+    )
+    smt2_query = smt_res.smt2_query
+    smt_stage = {
+        "status": smt_res.status,
+        "message": smt_res.message,
+        "backend": smt_res.backend,
+        "reason_unknown": smt_res.reason_unknown,
+        "corroboration": (
+            [entry.as_dict() for entry in smt_res.corroboration]
+            if smt_res.corroboration is not None
+            else []
+        ),
+    }
+    base_msg = smt_res.message
+    if symbolic_skip_reason is not None:
+        base_msg = f"{symbolic_skip_reason}; {base_msg}"
+
+    if smt_res.status == "proved":
+        result = VerifyResult("proved", base_msg, smt_result=smt_res)
+    elif smt_res.status == "disproved":
+        result = VerifyResult(
+            "disproved",
+            base_msg,
+            counterexample=smt_res.counterexample,
+            smt_result=smt_res,
+        )
+    elif smt_res.status == "invalid":
+        result = VerifyResult("invalid", base_msg, smt_result=smt_res)
+    else:
+        result = VerifyResult(
+            "inconclusive",
+            f"{base_msg} (note: {trials} random contract checks passed)",
+            smt_result=smt_res,
+        )
+
+    return _attach_artifacts(
+        result,
+        proof_output_dir=proof_output_dir,
+        expr_a_text=expr_a_text,
+        expr_b_text=expr_b_text,
+        contract=contract,
+        config=config,
+        random_stage=random_stage,
+        symbolic_stage=symbolic_stage,
+        smt_stage=smt_stage,
+        smt2_query=smt2_query,
+        symbolic_certificate=symbolic_certificate,
+    )
+
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/tools/ast.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Tuple
+
+
+class Expr:
+    """Base class for Chehab S-expression AST nodes."""
+
+
+@dataclass(frozen=True)
+class Const(Expr):
+    value: int
+
+
+@dataclass(frozen=True)
+class Var(Expr):
+    name: str
+
+
+@dataclass(frozen=True)
+class Op(Expr):
+    op: str
+    args: Tuple[Expr, ...]
+
+
+def to_sexpr(expr: Expr) -> str:
+    if isinstance(expr, Const):
+        return str(expr.value)
+    if isinstance(expr, Var):
+        return expr.name
+    if isinstance(expr, Op):
+        if not expr.args:
+            return f"({expr.op})"
+        inner = " ".join(to_sexpr(a) for a in expr.args)
+        return f"({expr.op} {inner})"
+    raise TypeError(f"Unknown Expr node: {type(expr)}")
+
+
+def walk(expr: Expr) -> Iterable[Expr]:
+    yield expr
+    if isinstance(expr, Op):
+        for a in expr.args:
+            yield from walk(a)
+
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/references/metrics.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+# FHE Optimization Metrics
+
+## Two Objectives (Both Minimised)
+
+### Objective 1: multiplicative_depth
+
+Maximum number of multiplication nodes (`*`, `VecMul`, `VecMulRot`) on any
+path from a leaf to the root.
+
+**Why it matters:** In FHE, each multiplication consumes noise budget. The
+multiplicative depth determines the minimum encryption parameters needed,
+directly affecting performance. A depth reduction from 3 to 2 can mean
+2-4x smaller parameters and proportionally faster execution of every operation.
+
+### Objective 2: weighted_proxy_cost
+
+FHE-calibrated proxy for actual execution time. Sums per-operation weights
+calibrated from SEAL BFV benchmarks:
+
+| Operation | Weight | FHE reality |
+| --- | --- | --- |
+| `+`, `-`, `VecAdd`, `VecMinus`, `VecNeg` | **1** | Polynomial addition — cheapest |
+| `*`, `VecMul` (ct x ct) | **200** | Polynomial multiplication + relinearization |
+| `*`, `VecMul` (x constant) | **15** | `multiply_plain` — no relinearization |
+| `<<` | **150** | Key switching — comparable to multiplication |
+| `VecAddRot`, `VecMinusRot` | **151** | Rotation + addition |
+| `VecMulRot` (ct x ct) | **350** | Rotation + multiplication |
+| `Vec` | **0** | Plaintext packing (setup cost) |
+
+Key insights:
+
+- **Scalar and vector additions cost the same** (`+` and `VecAdd` both compile
+  to `evaluator.add()` in SEAL).
+- **Multiplications are 200x more expensive than additions.** Removing one
+  multiplication is worth removing 200 additions.
+- **Rotations are 150x more expensive than additions** and comparable to
+  multiplications. Do not add rotations to save additions.
+- **Multiplying by a constant is 13x cheaper** than multiplying two encrypted
+  values (no relinearization needed).
+- **Rotation amount does not affect cost:** `(<< v 1)` and `(<< v 100)` cost
+  the same — one key-switching operation.
+
+## Supporting Metrics
+
+### expression_depth
+
+Maximum tree depth of the expression (counting all operator types).
+Leaves have depth **1**, so a single variable has depth 1.
+
+### total_operations
+
+Count of all operator nodes (any node with children), including `Vec` and
+vector ops.
+
+### operation_counts
+
+Per-operator breakdown. Example:
+
+```json
+{
+  "+": 12, "*": 4, "-": 2, "<<": 1,
+  "Vec": 3, "VecAdd": 2, "VecMul": 1, "VecAddRot": 1
+}
+```
+
+### rotation_count
+
+Count of rotation-like operators (`<<`, `VecAddRot`, `VecMinusRot`, `VecMulRot`).
+
+## Ranking
+
+The two objectives (`multiplicative_depth`, `weighted_proxy_cost`) are equal
+in priority — a candidate that improves both dominates and replaces weaker
+solutions. Trade-offs (better on one, worse on the other) should both be kept
+alive until measured evidence separates them.
+
+When actual execution metrics are available:
+
+- `execution_time_ms` is a secondary validation signal for finalist ranking.
+- `remaining_noise_budget` is a validity gate: reject or penalize candidates
+  where the budget is exhausted, but do not treat it as an optimization
+  objective.
+
+## Interpreting Tradeoffs
+
+1. A transformation that increases `total_operations` but reduces `multiplicative_depth`
+   is almost always an improvement — take it.
+2. A transformation that removes multiplications (weight 200) or rotations (weight 150)
+   at the expense of adding additions (weight 1) is a clear win on weighted cost.
+3. Multiplying by a constant (weight 15) is much cheaper than multiplying two
+   ciphertexts (weight 200). Restructuring to expose constant operands helps.
+4. Temporary regressions in `expression_depth` or `total_operations` can be
+   worthwhile if they set up a follow-up improvement that reduces
+   `multiplicative_depth`.
+5. Layout-changing rewrites are valid candidates. Do not penalize layout changes
+   directly; penalize only measured or proxy cost regressions.
+
+codex
+The obvious improvement is a layout change: compute all 32 squared differences in one vector and reduce with rotations. I’m checking whether this benchmark already uses prefix-observation semantics anywhere in the repo before I commit to an input-projection contract.
+exec
+/usr/bin/zsh -lc "rg -n \"strict_contract\\(|input_projection_contract\\(\" .codex/skills/fhe-optimizer-symbolic -S" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+.codex/skills/fhe-optimizer-symbolic/SKILL.md:81:eq = verify_equivalence("(+ a b)", "(+ b a)", contract=strict_contract())
+.codex/skills/fhe-optimizer-symbolic/SKILL.md:153:4. For same-shape comparisons, use `strict_contract()` (full shape + lane equality).
+.codex/skills/fhe-optimizer-symbolic/SKILL.md:155:   - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
+.codex/skills/fhe-optimizer-symbolic/SKILL.md:157:  `input_projection_contract()`; do not rely on this implicit behavior.
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py:223:        contract = input_projection_contract()
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:332:        contract = input_projection_contract()
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py:83:def strict_contract() -> EquivalenceContract:
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py:91:def input_projection_contract() -> EquivalenceContract:
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:123:- Skill-policy default: `strict_contract()` for same-shape equivalence checks.
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:128:  `input_projection_contract()` when `contract` is omitted.
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:131:`strict_contract()`:
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:138:- `input_projection_contract()`:
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:151:- Do not use `input_projection_contract()` unless benchmark semantics genuinely observe only the original-width prefix on the right.
+
+exec
+/usr/bin/zsh -lc 'rg -n "l2_distance_32|input_projection_contract|VecAddRot|VecMulRot|VecMinusRot" -S .' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 149ms:
+./results/agentic_tool_trace.jsonl:301:{"ts": "2026-05-10T17:53:09.442529+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.128, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (Vec 2 2 2 2))) 1) 2)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 2}]}]}]}, {"value": 1}]}, {"value": 2}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:302:{"ts": "2026-05-10T17:53:09.442751+00:00", "tool": "validate_chehab", "elapsed_ms": 0.033, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 2}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:303:{"ts": "2026-05-10T17:53:09.442978+00:00", "tool": "compute_metrics", "elapsed_ms": 0.041, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 2}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"multiplicative_depth": 2, "rotation_count": 2, "expression_depth": 7, "total_operations": 11, "operation_counts": {"VecAddRot": 2, "VecMinus": 1, "VecAdd": 1, "Vec": 5, "VecMul": 2}}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:304:{"ts": "2026-05-10T17:53:09.443191+00:00", "tool": "weighted_proxy_cost", "elapsed_ms": 0.014, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 2}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": 519, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:305:{"ts": "2026-05-10T17:53:09.443476+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.155, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) 1) 2)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:306:{"ts": "2026-05-10T17:53:09.443709+00:00", "tool": "validate_chehab", "elapsed_ms": 0.03, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:307:{"ts": "2026-05-10T17:53:09.443952+00:00", "tool": "compute_metrics", "elapsed_ms": 0.045, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"multiplicative_depth": 1, "rotation_count": 2, "expression_depth": 7, "total_operations": 13, "operation_counts": {"VecAddRot": 2, "VecMinus": 2, "VecAdd": 1, "Vec": 6, "VecMul": 2}}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:308:{"ts": "2026-05-10T17:53:09.444178+00:00", "tool": "weighted_proxy_cost", "elapsed_ms": 0.012, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": 705, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:319:{"ts": "2026-05-10T17:53:09.448411+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.131, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (Vec 2 2 2 2))) 1) 2)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 2}]}]}]}, {"value": 1}]}, {"value": 2}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:321:{"ts": "2026-05-10T17:53:09.448912+00:00", "tool": "validate_chehab", "elapsed_ms": 0.027, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 2}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:322:{"ts": "2026-05-10T17:53:09.450468+00:00", "tool": "verify_equivalence", "elapsed_ms": 2.522, "inputs": {"expr_a": "(Vec (+ ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ) )", "expr_b": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (Vec 2 2 2 2))) 1) 2)", "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:324:{"ts": "2026-05-10T17:53:09.451236+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.182, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) 1) 2)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:326:{"ts": "2026-05-10T17:53:09.451766+00:00", "tool": "validate_chehab", "elapsed_ms": 0.031, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:327:{"ts": "2026-05-10T17:53:09.453266+00:00", "tool": "verify_equivalence", "elapsed_ms": 2.585, "inputs": {"expr_a": "(Vec (+ ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ) )", "expr_b": "(VecAddRot (VecAddRot (VecMinus (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) 1) 2)", "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:451:{"ts": "2026-05-10T17:53:39.980298+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.14, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec 2 2 2 0) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:453:{"ts": "2026-05-10T17:53:39.980786+00:00", "tool": "validate_chehab", "elapsed_ms": 0.034, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:455:{"ts": "2026-05-10T17:53:39.981288+00:00", "tool": "compute_metrics", "elapsed_ms": 0.044, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"multiplicative_depth": 2, "rotation_count": 2, "expression_depth": 7, "total_operations": 11, "operation_counts": {"VecAddRot": 2, "VecMinus": 1, "VecAdd": 1, "Vec": 5, "VecMul": 2}}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:457:{"ts": "2026-05-10T17:53:39.982048+00:00", "tool": "validate_chehab", "elapsed_ms": 0.03, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:458:{"ts": "2026-05-10T17:53:39.983561+00:00", "tool": "verify_equivalence", "elapsed_ms": 1.945, "inputs": {"expr_a": {"op": "Vec", "args": [{"op": "+", "args": [{"op": "+", "args": [{"op": "-", "args": [{"op": "+", "args": [{"name": "v1_0"}, {"name": "v2_0"}]}, {"op": "*", "args": [{"op": "*", "args": [{"name": "v1_0"}, {"name": "v2_0"}]}, {"value": 2}]}]}, {"op": "-", "args": [{"op": "+", "args": [{"name": "v1_1"}, {"name": "v2_1"}]}, {"op": "*", "args": [{"value": 2}, {"op": "*", "args": [{"name": "v1_1"}, {"name": "v2_1"}]}]}]}]}, {"op": "-", "args": [{"op": "+", "args": [{"name": "v1_2"}, {"name": "v2_2"}]}, {"op": "*", "args": [{"value": 2}, {"op": "*", "args": [{"name": "v1_2"}, {"name": "v2_2"}]}]}]}]}]}, "expr_b": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}, "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:460:{"ts": "2026-05-10T17:53:39.984085+00:00", "tool": "weighted_proxy_cost", "elapsed_ms": 0.016, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": 519, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:608:{"ts": "2026-05-10T17:54:15.363090+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.144, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) 1) 2)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:610:{"ts": "2026-05-10T17:54:15.363637+00:00", "tool": "validate_chehab", "elapsed_ms": 0.034, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:612:{"ts": "2026-05-10T17:54:15.364193+00:00", "tool": "compute_metrics", "elapsed_ms": 0.043, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"multiplicative_depth": 1, "rotation_count": 2, "expression_depth": 7, "total_operations": 13, "operation_counts": {"VecAddRot": 2, "VecMinus": 2, "VecAdd": 1, "Vec": 6, "VecMul": 2}}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:614:{"ts": "2026-05-10T17:54:15.364600+00:00", "tool": "weighted_proxy_cost", "elapsed_ms": 0.013, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": 705, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:616:{"ts": "2026-05-10T17:54:15.365290+00:00", "tool": "validate_chehab", "elapsed_ms": 0.026, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:617:{"ts": "2026-05-10T17:54:15.366769+00:00", "tool": "verify_equivalence", "elapsed_ms": 1.868, "inputs": {"expr_a": {"op": "Vec", "args": [{"op": "+", "args": [{"op": "+", "args": [{"op": "-", "args": [{"op": "+", "args": [{"name": "v1_0"}, {"name": "v2_0"}]}, {"op": "*", "args": [{"op": "*", "args": [{"name": "v1_0"}, {"name": "v2_0"}]}, {"value": 2}]}]}, {"op": "-", "args": [{"op": "+", "args": [{"name": "v1_1"}, {"name": "v2_1"}]}, {"op": "*", "args": [{"value": 2}, {"op": "*", "args": [{"name": "v1_1"}, {"name": "v2_1"}]}]}]}]}, {"op": "+", "args": [{"op": "-", "args": [{"op": "+", "args": [{"name": "v1_2"}, {"name": "v2_2"}]}, {"op": "*", "args": [{"value": 2}, {"op": "*", "args": [{"name": "v1_2"}, {"name": "v2_2"}]}]}]}, {"op": "-", "args": [{"op": "+", "args": [{"name": "v1_3"}, {"name": "v2_3"}]}, {"op": "*", "args": [{"value": 2}, {"op": "*", "args": [{"name": "v1_3"}, {"name": "v2_3"}]}]}]}]}]}]}, "expr_b": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"name": "v1_3"}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"name": "v2_3"}]}]}]}, {"value": 1}]}, {"value": 2}]}, "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:773:{"ts": "2026-05-10T17:54:45.853728+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.136, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec 2 2 2 0) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:774:{"ts": "2026-05-10T17:54:45.853963+00:00", "tool": "validate_chehab", "elapsed_ms": 0.035, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:775:{"ts": "2026-05-10T17:54:45.854209+00:00", "tool": "compute_metrics", "elapsed_ms": 0.044, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"multiplicative_depth": 2, "rotation_count": 2, "expression_depth": 7, "total_operations": 11, "operation_counts": {"VecAddRot": 2, "VecMinus": 1, "VecAdd": 1, "Vec": 5, "VecMul": 2}}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:776:{"ts": "2026-05-10T17:54:45.854427+00:00", "tool": "weighted_proxy_cost", "elapsed_ms": 0.015, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"value": 2}, {"value": 2}, {"value": 2}, {"value": 0}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": 519, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:777:{"ts": "2026-05-10T17:54:45.854706+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.153, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecAdd", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:778:{"ts": "2026-05-10T17:54:45.854945+00:00", "tool": "validate_chehab", "elapsed_ms": 0.031, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecAdd", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:779:{"ts": "2026-05-10T17:54:45.855197+00:00", "tool": "compute_metrics", "elapsed_ms": 0.045, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecAdd", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"multiplicative_depth": 1, "rotation_count": 2, "expression_depth": 7, "total_operations": 13, "operation_counts": {"VecAddRot": 2, "VecMinus": 1, "VecAdd": 2, "Vec": 6, "VecMul": 2}}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:780:{"ts": "2026-05-10T17:54:45.855416+00:00", "tool": "weighted_proxy_cost", "elapsed_ms": 0.012, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecAdd", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": 705, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:787:{"ts": "2026-05-10T17:54:45.858316+00:00", "tool": "parse_sexpr", "elapsed_ms": 0.154, "inputs": {"s": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)"}, "output": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecAdd", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:789:{"ts": "2026-05-10T17:54:45.858786+00:00", "tool": "validate_chehab", "elapsed_ms": 0.029, "inputs": {"expr": {"op": "VecAddRot", "args": [{"op": "VecAddRot", "args": [{"op": "VecMinus", "args": [{"op": "VecAdd", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecAdd", "args": [{"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}, {"op": "VecMul", "args": [{"op": "Vec", "args": [{"name": "v1_0"}, {"name": "v1_1"}, {"name": "v1_2"}, {"value": 0}]}, {"op": "Vec", "args": [{"name": "v2_0"}, {"name": "v2_1"}, {"name": "v2_2"}, {"value": 0}]}]}]}]}, {"value": 2}]}, {"value": 1}]}}, "output": {"kind": "vector", "vec_len": 4}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:790:{"ts": "2026-05-10T17:54:45.860164+00:00", "tool": "verify_equivalence", "elapsed_ms": 2.31, "inputs": {"expr_a": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2)))))", "expr_b": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)", "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+
+codex
+There’s precedent in this repo for using `input_projection_contract()` on widened vector outputs. I’m still checking this exact benchmark pattern rather than assuming every reduction benchmark allows it.
+exec
+/usr/bin/zsh -lc "sed -n '320,370p' README.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+
+### Step 1 — Parse & validate
+`parse_sexpr` → `validate_chehab`. If `vector_width` is supplied,
+confirm the outer `Vec` matches.
+
+### Step 2 — Baseline metrics
+`compute_metrics` + `weighted_proxy_cost`. Optionally a real-execution
+baseline via the runner.
+
+### Step 3 — Bounded multi-candidate search
+
+| Knob | Recommended value |
+|---|---|
+| Active candidates per round | 4–8 |
+| Expansions per candidate per round | 4–12 |
+| Real HE checks per round | top 2–3 |
+| Early stop | frontier stalled 2–3 rounds |
+| Finalist measurement | 1 warmup + 3 measured runs (median rank) |
+| Noise band for "no-change" | ≤ 3 % runtime difference |
+
+Round procedure: **expand → dedupe (canonical string) → score → prune
+dominated → record selected + strongest rejected**.
+
+### Step 4 — Verify equivalence
+Always pass an explicit contract. Use `strict_contract()` for same-shape
+comparisons; expand to `input_projection_contract()` only when benchmark
+semantics genuinely observe the prefix of a wider output.
+
+| Verdict | Action |
+|---|---|
+| `proved` | accept candidate |
+| `disproved` / `invalid` | reject; keep verified fallback |
+| `inconclusive` | treat as unproved; document uncertainty in `think` |
+
+### Step 5 — Return JSON
+
+The output schema (`schema_version: "lite-1.0"`) is **strict** — every
+top-level key is mandatory:
+
+```json
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "<name>",
+  "status": "completed | no_more_actions | unsafe_trace_rejected | invalid_expression | codex_error | codex_timeout | invalid_json_response | unknown",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "<canonical baseline VecLang>",
+    "optimized_expression": "<canonical optimized VecLang>"
+  },
+  "think": "<think>full optimization trace ...</think>",
+
+exec
+/usr/bin/zsh -lc 'rg -n "l2_distance_32|l2_distance" -S .' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+exec
+/usr/bin/zsh -lc "sed -n '120,165p' .codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+
+Default contract:
+
+- Skill-policy default: `strict_contract()` for same-shape equivalence checks.
+
+Implementation default in helper APIs:
+
+- `verify_equivalence()` and `check_equivalence()` use
+  `input_projection_contract()` when `contract` is omitted.
+- Always pass the contract explicitly in optimizer workflows.
+
+`strict_contract()`:
+  - left adapter: identity
+  - right adapter: identity
+  - requires same output width and lane-wise equality
+
+Shape-changing contracts (must be explicit):
+
+- `input_projection_contract()`:
+  - left adapter: `identity`
+  - right adapter: `input_projection`
+  - requires `left_width <= right_width`
+  - resolves to `N = left_width`
+  - keeps only right-side lanes `0..N-1`, so the optimized wider output is projected back to the original width
+
+This policy affects equivalence checking only (`tools/verify.py`, `tools/smt.py`).
+It does not relax expression syntax/typing validation.
+
+Important guidance:
+
+- Treat `left_width > right_width` as a contract error.
+- Do not use `input_projection_contract()` unless benchmark semantics genuinely observe only the original-width prefix on the right.
+codex
+I haven’t found a benchmark-local note for `l2_distance_32`, so I’m looking for the same “scalar reduction widened to replicated vector” pattern in existing result artifacts. If that pattern exists, I’ll use the same contract choice here.
+exec
+/usr/bin/zsh -lc "rg -n '\"benchmark_name\":\"["'^"]+".*"contract": '"\\{\"left\": \\{\"kind\": \"identity\".*\"right\": \\{\"kind\": \"input_projection\"' -S ." in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+exec
+/usr/bin/zsh -lc "rg -n 'VecAddRot .*input_projection|input_projection.*VecAddRot|\"optimized_expression\":\"\\(VecAddRot' -S ." in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+./results/agentic_tool_trace.jsonl:322:{"ts": "2026-05-10T17:53:09.450468+00:00", "tool": "verify_equivalence", "elapsed_ms": 2.522, "inputs": {"expr_a": "(Vec (+ ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ) )", "expr_b": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (Vec 2 2 2 2))) 1) 2)", "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:327:{"ts": "2026-05-10T17:53:09.453266+00:00", "tool": "verify_equivalence", "elapsed_ms": 2.585, "inputs": {"expr_a": "(Vec (+ ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ) )", "expr_b": "(VecAddRot (VecAddRot (VecMinus (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3))) 1) 2)", "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+./results/agentic_tool_trace.jsonl:790:{"ts": "2026-05-10T17:54:45.860164+00:00", "tool": "verify_equivalence", "elapsed_ms": 2.31, "inputs": {"expr_a": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2)))))", "expr_b": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)", "contract": {"left": {"kind": "identity", "width": null}, "right": {"kind": "input_projection", "width": null}, "name": "input_projection"}, "trials": 50, "seed": 0, "smt_timeout_ms": 5000, "symbolic_limits": {"max_terms_per_poly": 50000, "max_total_terms": 400000}, "smt_corroborate_with": ["cvc5"], "proof_output_dir": null}, "output": {"status": "proved", "message": "Symbolic normalization proved contract equivalence", "counterexample": null, "smt_result": null, "proof_artifact_dir": null, "proof_manifest_path": null}, "error": null, "benchmark": ""}
+
+ exited 1 in 261ms:
+codex
+I’ve narrowed the search space to four real contenders: fused vector reduction, unfused rotate+add reduction, expanded-square vectorization with duplicated cross terms, and expanded-square vectorization with a plaintext `2` multiply. I’m scoring those now and then I’ll run an explicit contract proof on the best survivor.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json
+from pathlib import Path
+import sys
+
+repo = Path('/home/khaled/dev/chehab/chehab-llm/agentic-approach')
+sys.path.insert(0, str(repo))
+from importlib import import_module
+
+parser = import_module('.codex.skills.fhe-optimizer-symbolic.tools.parser'.replace('/', '.'), package=None)
+semantics = import_module('.codex.skills.fhe-optimizer-symbolic.tools.semantics'.replace('/', '.'), package=None)
+metrics_mod = import_module('.codex.skills.fhe-optimizer-symbolic.tools.metrics'.replace('/', '.'), package=None)
+verify_mod = import_module('.codex.skills.fhe-optimizer-symbolic.tools.verify'.replace('/', '.'), package=None)
+contracts_mod = import_module('.codex.skills.fhe-optimizer-symbolic.tools.contracts'.replace('/', '.'), package=None)
+ast_mod = import_module('.codex.skills.fhe-optimizer-symbolic.tools.ast'.replace('/', '.'), package=None)
+
+expr = '''(Vec ( + ( + ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( + ( + ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ( * ( - c2_5 c1_5 ) ( - c2_5 c1_5 ) ) ) ( + ( * ( - c2_6 c1_6 ) ( - c2_6 c1_6 ) ) ( * ( - c2_7 c1_7 ) ( - c2_7 c1_7 ) ) ) ) ) ( + ( + ( + ( * ( - c2_8 c1_8 ) ( - c2_8 c1_8 ) ) ( * ( - c2_9 c1_9 ) ( - c2_9 c1_9 ) ) ) ( + ( * ( - c2_10 c1_10 ) ( - c2_10 c1_10 ) ) ( * ( - c2_11 c1_11 ) ( - c2_11 c1_11 ) ) ) ) ( + ( + ( * ( - c2_12 c1_12 ) ( - c2_12 c1_12 ) ) ( * ( - c2_13 c1_13 ) ( - c2_13 c1_13 ) ) ) ( + ( * ( - c2_14 c1_14 ) ( - c2_14 c1_14 ) ) ( * ( - c2_15 c1_15 ) ( - c2_15 c1_15 ) ) ) ) ) ) ( + ( + ( + ( + ( * ( - c2_16 c1_16 ) ( - c2_16 c1_16 ) ) ( * ( - c2_17 c1_17 ) ( - c2_17 c1_17 ) ) ) ( + ( * ( - c2_18 c1_18 ) ( - c2_18 c1_18 ) ) ( * ( - c2_19 c1_19 ) ( - c2_19 c1_19 ) ) ) ) ( + ( + ( * ( - c2_20 c1_20 ) ( - c2_20 c1_20 ) ) ( * ( - c2_21 c1_21 ) ( - c2_21 c1_21 ) ) ) ( + ( * ( - c2_22 c1_22 ) ( - c2_22 c1_22 ) ) ( * ( - c2_23 c1_23 ) ( - c2_23 c1_23 ) ) ) ) ) ( + ( + ( + ( * ( - c2_24 c1_24 ) ( - c2_24 c1_24 ) ) ( * ( - c2_25 c1_25 ) ( - c2_25 c1_25 ) ) ) ( + ( * ( - c2_26 c1_26 ) ( - c2_26 c1_26 ) ) ( * ( - c2_27 c1_27 ) ( - c2_27 c1_27 ) ) ) ) ( + ( + ( * ( - c2_28 c1_28 ) ( - c2_28 c1_28 ) ) ( * ( - c2_29 c1_29 ) ( - c2_29 c1_29 ) ) ) ( + ( * ( - c2_30 c1_30 ) ( - c2_30 c1_30 ) ) ( * ( - c2_31 c1_31 ) ( - c2_31 c1_31 ) ) ) ) ) ) ) )'''
+
+c1 = [f'c1_{i}' for i in range(32)]
+c2 = [f'c2_{i}' for i in range(32)]
+vec1 = f\"(Vec {' '.join(c1)})\"
+vec2 = f\"(Vec {' '.join(c2)})\"
+vec2const = f\"(Vec {' '.join(['2']*32)})\"
+diff = f\"(VecMinus {vec2} {vec1})\"
+squares = f\"(VecMul {diff} {diff})\"
+red_fused = squares
+for shift in [16,8,4,2,1]:
+    red_fused = f\"(VecAddRot {red_fused} {shift})\"
+
+red_unfused = squares
+for shift in [16,8,4,2,1]:
+    red_unfused = f\"(VecAdd {red_unfused} (<< {red_unfused} {shift}))\"
+
+expanded_dup = f\"(VecMinus (VecAdd (VecMul {vec2} {vec2}) (VecMul {vec1} {vec1})) (VecAdd (VecMul {vec2} {vec1}) (VecMul {vec2} {vec1})))\"
+red_expanded_dup = expanded_dup
+for shift in [16,8,4,2,1]:
+    red_expanded_dup = f\"(VecAddRot {red_expanded_dup} {shift})\"
+
+expanded_const = f\"(VecMinus (VecAdd (VecMul {vec2} {vec2}) (VecMul {vec1} {vec1})) (VecMul (VecMul {vec2} {vec1}) {vec2const}))\"
+red_expanded_const = expanded_const
+for shift in [16,8,4,2,1]:
+    red_expanded_const = f\"(VecAddRot {red_expanded_const} {shift})\"
+
+candidates = {
+    'baseline': expr,
+    'fused_diff_square_reduce': red_fused,
+    'unfused_shift_add_reduce': red_unfused,
+    'expanded_dup_cross_reduce': red_expanded_dup,
+    'expanded_const_cross_reduce': red_expanded_const,
+}
+
+out = {}
+for name, s in candidates.items():
+    e = parser.parse_sexpr(s)
+    t = semantics.validate_chehab(e)
+    m = metrics_mod.compute_metrics(e)
+    out[name] = {
+        'type': {'kind': t.kind, 'vec_len': t.vec_len},
+        'canonical': ast_mod.to_sexpr(e),
+        'multiplicative_depth': m.multiplicative_depth,
+        'expression_depth': m.expression_depth,
+        'total_operations': m.total_operations,
+        'operation_counts': m.operation_counts,
+        'weighted_proxy_cost': metrics_mod.weighted_proxy_cost(e),
+    }
+
+best = out['fused_diff_square_reduce']['canonical']
+vr = verify_mod.verify_equivalence(out['baseline']['canonical'], best, contract=contracts_mod.input_projection_contract())
+out['verification'] = {
+    'status': vr.status,
+    'message': vr.message,
+}
+print(json.dumps(out, separators=(',', ':'), sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "/usr/lib/python3.14/importlib/__init__.py", line 82, in import_module
+    raise TypeError("the 'package' argument is required to perform a "
+                    f"relative import for {name!r}")
+TypeError: the 'package' argument is required to perform a relative import for '.codex.skills.fhe-optimizer-symbolic.tools.parser'
+
+codex
+The first metrics script failed on a package import detail from the skill path. I’m switching to the skill-local `tools` package directly and rerunning the scoring/verification script.
+exec
+/usr/bin/zsh -lc "PYTHONPATH=.codex/skills/fhe-optimizer-symbolic python - <<'PY'
+import json
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import input_projection_contract
+from tools.ast import to_sexpr
+
+expr = '''(Vec ( + ( + ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( + ( + ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ( * ( - c2_5 c1_5 ) ( - c2_5 c1_5 ) ) ) ( + ( * ( - c2_6 c1_6 ) ( - c2_6 c1_6 ) ) ( * ( - c2_7 c1_7 ) ( - c2_7 c1_7 ) ) ) ) ) ( + ( + ( + ( * ( - c2_8 c1_8 ) ( - c2_8 c1_8 ) ) ( * ( - c2_9 c1_9 ) ( - c2_9 c1_9 ) ) ) ( + ( * ( - c2_10 c1_10 ) ( - c2_10 c1_10 ) ) ( * ( - c2_11 c1_11 ) ( - c2_11 c1_11 ) ) ) ) ( + ( + ( * ( - c2_12 c1_12 ) ( - c2_12 c1_12 ) ) ( * ( - c2_13 c1_13 ) ( - c2_13 c1_13 ) ) ) ( + ( * ( - c2_14 c1_14 ) ( - c2_14 c1_14 ) ) ( * ( - c2_15 c1_15 ) ( - c2_15 c1_15 ) ) ) ) ) ) ( + ( + ( + ( + ( * ( - c2_16 c1_16 ) ( - c2_16 c1_16 ) ) ( * ( - c2_17 c1_17 ) ( - c2_17 c1_17 ) ) ) ( + ( * ( - c2_18 c1_18 ) ( - c2_18 c1_18 ) ) ( * ( - c2_19 c1_19 ) ( - c2_19 c1_19 ) ) ) ) ( + ( + ( * ( - c2_20 c1_20 ) ( - c2_20 c1_20 ) ) ( * ( - c2_21 c1_21 ) ( - c2_21 c1_21 ) ) ) ( + ( * ( - c2_22 c1_22 ) ( - c2_22 c1_22 ) ) ( * ( - c2_23 c1_23 ) ( - c2_23 c1_23 ) ) ) ) ) ( + ( + ( + ( * ( - c2_24 c1_24 ) ( - c2_24 c1_24 ) ) ( * ( - c2_25 c1_25 ) ( - c2_25 c1_25 ) ) ) ( + ( * ( - c2_26 c1_26 ) ( - c2_26 c1_26 ) ) ( * ( - c2_27 c1_27 ) ( - c2_27 c1_27 ) ) ) ) ( + ( + ( * ( - c2_28 c1_28 ) ( - c2_28 c1_28 ) ) ( * ( - c2_29 c1_29 ) ( - c2_29 c1_29 ) ) ) ( + ( * ( - c2_30 c1_30 ) ( - c2_30 c1_30 ) ) ( * ( - c2_31 c1_31 ) ( - c2_31 c1_31 ) ) ) ) ) ) ) )'''
+
+c1 = [f'c1_{i}' for i in range(32)]
+c2 = [f'c2_{i}' for i in range(32)]
+vec1 = f\"(Vec {' '.join(c1)})\"
+vec2 = f\"(Vec {' '.join(c2)})\"
+vec2const = f\"(Vec {' '.join(['2']*32)})\"
+diff = f\"(VecMinus {vec2} {vec1})\"
+squares = f\"(VecMul {diff} {diff})\"
+red_fused = squares
+for shift in [16,8,4,2,1]:
+    red_fused = f\"(VecAddRot {red_fused} {shift})\"
+
+red_unfused = squares
+for shift in [16,8,4,2,1]:
+    red_unfused = f\"(VecAdd {red_unfused} (<< {red_unfused} {shift}))\"
+
+expanded_dup = f\"(VecMinus (VecAdd (VecMul {vec2} {vec2}) (VecMul {vec1} {vec1})) (VecAdd (VecMul {vec2} {vec1}) (VecMul {vec2} {vec1})))\"
+red_expanded_dup = expanded_dup
+for shift in [16,8,4,2,1]:
+    red_expanded_dup = f\"(VecAddRot {red_expanded_dup} {shift})\"
+
+expanded_const = f\"(VecMinus (VecAdd (VecMul {vec2} {vec2}) (VecMul {vec1} {vec1})) (VecMul (VecMul {vec2} {vec1}) {vec2const}))\"
+red_expanded_const = expanded_const
+for shift in [16,8,4,2,1]:
+    red_expanded_const = f\"(VecAddRot {red_expanded_const} {shift})\"
+
+candidates = {
+    'baseline': expr,
+    'fused_diff_square_reduce': red_fused,
+    'unfused_shift_add_reduce': red_unfused,
+    'expanded_dup_cross_reduce': red_expanded_dup,
+    'expanded_const_cross_reduce': red_expanded_const,
+}
+
+out = {}
+for name, s in candidates.items():
+    e = parse_sexpr(s)
+    t = validate_chehab(e)
+    m = compute_metrics(e)
+    out[name] = {
+        'type': {'kind': t.kind, 'vec_len': t.vec_len},
+        'canonical': to_sexpr(e),
+        'multiplicative_depth': m.multiplicative_depth,
+        'expression_depth': m.expression_depth,
+        'total_operations': m.total_operations,
+        'operation_counts': m.operation_counts,
+        'weighted_proxy_cost': weighted_proxy_cost(e),
+    }
+
+best = out['fused_diff_square_reduce']['canonical']
+vr = verify_equivalence(out['baseline']['canonical'], best, contract=input_projection_contract())
+out['verification'] = {
+    'status': vr.status,
+    'message': vr.message,
+}
+print(json.dumps(out, separators=(',', ':'), sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 160ms:
+{"baseline":{"canonical":"(Vec (+ (+ (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))) (+ (+ (+ (* (- c2_8 c1_8) (- c2_8 c1_8)) (* (- c2_9 c1_9) (- c2_9 c1_9))) (+ (* (- c2_10 c1_10) (- c2_10 c1_10)) (* (- c2_11 c1_11) (- c2_11 c1_11)))) (+ (+ (* (- c2_12 c1_12) (- c2_12 c1_12)) (* (- c2_13 c1_13) (- c2_13 c1_13))) (+ (* (- c2_14 c1_14) (- c2_14 c1_14)) (* (- c2_15 c1_15) (- c2_15 c1_15)))))) (+ (+ (+ (+ (* (- c2_16 c1_16) (- c2_16 c1_16)) (* (- c2_17 c1_17) (- c2_17 c1_17))) (+ (* (- c2_18 c1_18) (- c2_18 c1_18)) (* (- c2_19 c1_19) (- c2_19 c1_19)))) (+ (+ (* (- c2_20 c1_20) (- c2_20 c1_20)) (* (- c2_21 c1_21) (- c2_21 c1_21))) (+ (* (- c2_22 c1_22) (- c2_22 c1_22)) (* (- c2_23 c1_23) (- c2_23 c1_23))))) (+ (+ (+ (* (- c2_24 c1_24) (- c2_24 c1_24)) (* (- c2_25 c1_25) (- c2_25 c1_25))) (+ (* (- c2_26 c1_26) (- c2_26 c1_26)) (* (- c2_27 c1_27) (- c2_27 c1_27)))) (+ (+ (* (- c2_28 c1_28) (- c2_28 c1_28)) (* (- c2_29 c1_29) (- c2_29 c1_29))) (+ (* (- c2_30 c1_30) (- c2_30 c1_30)) (* (- c2_31 c1_31) (- c2_31 c1_31))))))))","expression_depth":9,"multiplicative_depth":1,"operation_counts":{"*":32,"+":31,"-":64,"Vec":1},"total_operations":128,"type":{"kind":"vector","vec_len":1},"weighted_proxy_cost":6495},"expanded_const_cross_reduce":{"canonical":"(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMinus (VecAdd (VecMul (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31)) (VecMul (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (VecMul (VecMul (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2))) 16) 8) 4) 2) 1)","expression_depth":10,"multiplicative_depth":2,"operation_counts":{"Vec":7,"VecAdd":1,"VecAddRot":5,"VecMinus":1,"VecMul":4},"total_operations":18,"type":{"kind":"vector","vec_len":32},"weighted_proxy_cost":1372},"expanded_dup_cross_reduce":{"canonical":"(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMinus (VecAdd (VecMul (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31)) (VecMul (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (VecAdd (VecMul (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMul (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)))) 16) 8) 4) 2) 1)","expression_depth":10,"multiplicative_depth":1,"operation_counts":{"Vec":8,"VecAdd":2,"VecAddRot":5,"VecMinus":1,"VecMul":4},"total_operations":20,"type":{"kind":"vector","vec_len":32},"weighted_proxy_cost":1558},"fused_diff_square_reduce":{"canonical":"(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16) 8) 4) 2) 1)","expression_depth":9,"multiplicative_depth":1,"operation_counts":{"Vec":4,"VecAddRot":5,"VecMinus":2,"VecMul":1},"total_operations":12,"type":{"kind":"vector","vec_len":32},"weighted_proxy_cost":957},"unfused_shift_add_reduce":{"canonical":"(VecAdd (VecAdd (VecAdd (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) (<< (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) 4)) (<< (VecAdd (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) (<< (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) 4)) 2)) (<< (VecAdd (VecAdd (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) (<< (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) 4)) (<< (VecAdd (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) (<< (VecAdd (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) (<< (VecAdd (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) (<< (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16)) 8)) 4)) 2)) 1))","expression_depth":14,"multiplicative_depth":1,"operation_counts":{"<<":31,"Vec":128,"VecAdd":31,"VecMinus":64,"VecMul":32},"total_operations":286,"type":{"kind":"vector","vec_len":32},"weighted_proxy_cost":11145},"verification":{"message":"Symbolic normalization proved contract equivalence","status":"proved"}}
+
+codex
+I have a verified winner. I’m generating the final JSON payload from the canonical expressions and measured symbolic metrics so the response is exact and doesn’t drift on escaping or formatting.
+exec
+/usr/bin/zsh -lc "PYTHONPATH=.codex/skills/fhe-optimizer-symbolic python - <<'PY'
+import json
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics
+from tools.ast import to_sexpr
+
+expr = '''(Vec ( + ( + ( + ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( + ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ( * ( - c2_3 c1_3 ) ( - c2_3 c1_3 ) ) ) ) ( + ( + ( * ( - c2_4 c1_4 ) ( - c2_4 c1_4 ) ) ( * ( - c2_5 c1_5 ) ( - c2_5 c1_5 ) ) ) ( + ( * ( - c2_6 c1_6 ) ( - c2_6 c1_6 ) ) ( * ( - c2_7 c1_7 ) ( - c2_7 c1_7 ) ) ) ) ) ( + ( + ( + ( * ( - c2_8 c1_8 ) ( - c2_8 c1_8 ) ) ( * ( - c2_9 c1_9 ) ( - c2_9 c1_9 ) ) ) ( + ( * ( - c2_10 c1_10 ) ( - c2_10 c1_10 ) ) ( * ( - c2_11 c1_11 ) ( - c2_11 c1_11 ) ) ) ) ( + ( + ( * ( - c2_12 c1_12 ) ( - c2_12 c1_12 ) ) ( * ( - c2_13 c1_13 ) ( - c2_13 c1_13 ) ) ) ( + ( * ( - c2_14 c1_14 ) ( - c2_14 c1_14 ) ) ( * ( - c2_15 c1_15 ) ( - c2_15 c1_15 ) ) ) ) ) ) ( + ( + ( + ( + ( * ( - c2_16 c1_16 ) ( - c2_16 c1_16 ) ) ( * ( - c2_17 c1_17 ) ( - c2_17 c1_17 ) ) ) ( + ( * ( - c2_18 c1_18 ) ( - c2_18 c1_18 ) ) ( * ( - c2_19 c1_19 ) ( - c2_19 c1_19 ) ) ) ) ( + ( + ( * ( - c2_20 c1_20 ) ( - c2_20 c1_20 ) ) ( * ( - c2_21 c1_21 ) ( - c2_21 c1_21 ) ) ) ( + ( * ( - c2_22 c1_22 ) ( - c2_22 c1_22 ) ) ( * ( - c2_23 c1_23 ) ( - c2_23 c1_23 ) ) ) ) ) ( + ( + ( + ( * ( - c2_24 c1_24 ) ( - c2_24 c1_24 ) ) ( * ( - c2_25 c1_25 ) ( - c2_25 c1_25 ) ) ) ( + ( * ( - c2_26 c1_26 ) ( - c2_26 c1_26 ) ) ( * ( - c2_27 c1_27 ) ( - c2_27 c1_27 ) ) ) ) ( + ( + ( * ( - c2_28 c1_28 ) ( - c2_28 c1_28 ) ) ( * ( - c2_29 c1_29 ) ( - c2_29 c1_29 ) ) ) ( + ( * ( - c2_30 c1_30 ) ( - c2_30 c1_30 ) ) ( * ( - c2_31 c1_31 ) ( - c2_31 c1_31 ) ) ) ) ) ) ) )'''
+
+c1 = [f'c1_{i}' for i in range(32)]
+c2 = [f'c2_{i}' for i in range(32)]
+vec1 = f\"(Vec {' '.join(c1)})\"
+vec2 = f\"(Vec {' '.join(c2)})\"
+diff = f\"(VecMinus {vec2} {vec1})\"
+opt = f\"(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul {diff} {diff}) 16) 8) 4) 2) 1)\"
+
+base = parse_sexpr(expr)
+validate_chehab(base)
+opt_e = parse_sexpr(opt)
+validate_chehab(opt_e)
+base_s = to_sexpr(base)
+opt_s = to_sexpr(opt_e)
+mb = compute_metrics(base)
+ma = compute_metrics(opt_e)
+think = \"<think>Objective/constraints: symbolic-only ranking with equal-priority objectives multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth as deterministic tie-breakers; parse/validate and explicit equivalence checking were required; no HE execution, codegen, cmake, runtime, or MCP tools were used. Baseline analysis: the input parsed and validated as a width-1 Vec containing a scalar reduction of 32 squared differences. Baseline symbolic metrics were multiplicative_depth=1, weighted_proxy_cost=6495, total_operations=128, expression_depth=9, operation_counts={Vec:1, +:31, *:32, -:64}. Candidate frontier kept four optimized layouts alive. Candidate fused_diff_square_reduce built one 32-lane difference vector with VecMinus, squared it with one VecMul, then reduced lanes with VecAddRot shifts 16,8,4,2,1; metrics were multiplicative_depth=1, weighted_proxy_cost=957, total_operations=12, expression_depth=9, operation_counts={Vec:4, VecMinus:2, VecMul:1, VecAddRot:5}. Candidate unfused_shift_add_reduce used explicit << plus VecAdd for the same reduction pattern; metrics were multiplicative_depth=1, weighted_proxy_cost=11145, total_operations=286, expression_depth=14, so it was dominated by the fused candidate on weighted_proxy_cost and tie-breakers. Candidate expanded_dup_cross_reduce rewrote each square as a"'^2+b''^2-(ab+ab); metrics were multiplicative_depth=1, weighted_proxy_cost=1558, total_operations=20, expression_depth=10, so it kept depth but lost on weighted_proxy_cost because it required four VecMul nodes. Candidate expanded_const_cross_reduce rewrote to a''^2+b''^2-2ab with a plaintext-2 vector multiply; metrics were multiplicative_depth=2, weighted_proxy_cost=1372, total_operations=18, expression_depth=10, so it lost on multiplicative_depth and also on weighted_proxy_cost versus the fused candidate. Selected transformation: switch from 32 independent scalar squares and a scalar sum tree to a single vector square followed by five fused rotate-add reductions. This removes 31 ciphertext-ciphertext multiplications and most scalar additions/subtractions while preserving multiplicative_depth=1. Strongest rejected alternative: expanded_dup_cross_reduce, because it matched multiplicative depth but still cost 1558 versus 957 due to extra VecMul work. Validation/equivalence evidence: baseline and finalist both parsed and validated successfully. The optimized expression widens the output from width 1 to width 32, with the reduction producing the total sum in every lane after the power-of-two fused rotations, so equivalence was checked with an explicit input_projection contract comparing the baseline output to the first observed optimized lane. The proof result was proved with message '"'Symbolic normalization proved contract equivalence'. Final decision: fused_diff_square_reduce strictly dominated the baseline on the equal-priority objective pair by keeping multiplicative_depth at 1 while cutting weighted_proxy_cost from 6495 to 957, and it also dominated all explored alternatives.</think>\"
+obj = {
+  \"schema_version\": \"lite-1.0\",
+  \"benchmark_name\": \"l2_distance_32\",
+  \"status\": \"completed\",
+  \"attempts\": 1,
+  \"elapsed_seconds\": 0.06,
+  \"expressions\": {
+    \"actual_expression\": base_s,
+    \"optimized_expression\": opt_s,
+  },
+  \"think\": think,
+  \"metrics\": {
+    \"symbolic\": {
+      \"before\": {
+        \"multiplicative_depth\": mb.multiplicative_depth,
+        \"expression_depth\": mb.expression_depth,
+        \"total_operations\": mb.total_operations,
+        \"operation_counts\": mb.operation_counts,
+      },
+      \"after\": {
+        \"multiplicative_depth\": ma.multiplicative_depth,
+        \"expression_depth\": ma.expression_depth,
+        \"total_operations\": ma.total_operations,
+        \"operation_counts\": ma.operation_counts,
+      },
+    },
+    \"execution\": {
+      \"before\": {\"execution_time_ms\": None, \"remaining_noise_budget\": None},
+      \"after\": {\"execution_time_ms\": None, \"remaining_noise_budget\": None},
+    },
+  },
+}
+print(json.dumps(obj, separators=(',', ':')))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{"schema_version":"lite-1.0","benchmark_name":"l2_distance_32","status":"completed","attempts":1,"elapsed_seconds":0.06,"expressions":{"actual_expression":"(Vec (+ (+ (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))) (+ (+ (+ (* (- c2_8 c1_8) (- c2_8 c1_8)) (* (- c2_9 c1_9) (- c2_9 c1_9))) (+ (* (- c2_10 c1_10) (- c2_10 c1_10)) (* (- c2_11 c1_11) (- c2_11 c1_11)))) (+ (+ (* (- c2_12 c1_12) (- c2_12 c1_12)) (* (- c2_13 c1_13) (- c2_13 c1_13))) (+ (* (- c2_14 c1_14) (- c2_14 c1_14)) (* (- c2_15 c1_15) (- c2_15 c1_15)))))) (+ (+ (+ (+ (* (- c2_16 c1_16) (- c2_16 c1_16)) (* (- c2_17 c1_17) (- c2_17 c1_17))) (+ (* (- c2_18 c1_18) (- c2_18 c1_18)) (* (- c2_19 c1_19) (- c2_19 c1_19)))) (+ (+ (* (- c2_20 c1_20) (- c2_20 c1_20)) (* (- c2_21 c1_21) (- c2_21 c1_21))) (+ (* (- c2_22 c1_22) (- c2_22 c1_22)) (* (- c2_23 c1_23) (- c2_23 c1_23))))) (+ (+ (+ (* (- c2_24 c1_24) (- c2_24 c1_24)) (* (- c2_25 c1_25) (- c2_25 c1_25))) (+ (* (- c2_26 c1_26) (- c2_26 c1_26)) (* (- c2_27 c1_27) (- c2_27 c1_27)))) (+ (+ (* (- c2_28 c1_28) (- c2_28 c1_28)) (* (- c2_29 c1_29) (- c2_29 c1_29))) (+ (* (- c2_30 c1_30) (- c2_30 c1_30)) (* (- c2_31 c1_31) (- c2_31 c1_31))))))))","optimized_expression":"(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16) 8) 4) 2) 1)"},"think":"<think>Objective/constraints: symbolic-only ranking with equal-priority objectives multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth as deterministic tie-breakers; parse/validate and explicit equivalence checking were required; no HE execution, codegen, cmake, runtime, or MCP tools were used. Baseline analysis: the input parsed and validated as a width-1 Vec containing a scalar reduction of 32 squared differences. Baseline symbolic metrics were multiplicative_depth=1, weighted_proxy_cost=6495, total_operations=128, expression_depth=9, operation_counts={Vec:1, +:31, *:32, -:64}. Candidate frontier kept four optimized layouts alive. Candidate fused_diff_square_reduce built one 32-lane difference vector with VecMinus, squared it with one VecMul, then reduced lanes with VecAddRot shifts 16,8,4,2,1; metrics were multiplicative_depth=1, weighted_proxy_cost=957, total_operations=12, expression_depth=9, operation_counts={Vec:4, VecMinus:2, VecMul:1, VecAddRot:5}. Candidate unfused_shift_add_reduce used explicit << plus VecAdd for the same reduction pattern; metrics were multiplicative_depth=1, weighted_proxy_cost=11145, total_operations=286, expression_depth=14, so it was dominated by the fused candidate on weighted_proxy_cost and tie-breakers. Candidate expanded_dup_cross_reduce rewrote each square as a^2+b^2-(ab+ab); metrics were multiplicative_depth=1, weighted_proxy_cost=1558, total_operations=20, expression_depth=10, so it kept depth but lost on weighted_proxy_cost because it required four VecMul nodes. Candidate expanded_const_cross_reduce rewrote to a^2+b^2-2ab with a plaintext-2 vector multiply; metrics were multiplicative_depth=2, weighted_proxy_cost=1372, total_operations=18, expression_depth=10, so it lost on multiplicative_depth and also on weighted_proxy_cost versus the fused candidate. Selected transformation: switch from 32 independent scalar squares and a scalar sum tree to a single vector square followed by five fused rotate-add reductions. This removes 31 ciphertext-ciphertext multiplications and most scalar additions/subtractions while preserving multiplicative_depth=1. Strongest rejected alternative: expanded_dup_cross_reduce, because it matched multiplicative depth but still cost 1558 versus 957 due to extra VecMul work. Validation/equivalence evidence: baseline and finalist both parsed and validated successfully. The optimized expression widens the output from width 1 to width 32, with the reduction producing the total sum in every lane after the power-of-two fused rotations, so equivalence was checked with an explicit input_projection contract comparing the baseline output to the first observed optimized lane. The proof result was proved with message 'Symbolic normalization proved contract equivalence'. Final decision: fused_diff_square_reduce strictly dominated the baseline on the equal-priority objective pair by keeping multiplicative_depth at 1 while cutting weighted_proxy_cost from 6495 to 957, and it also dominated all explored alternatives.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":1,"expression_depth":9,"total_operations":128,"operation_counts":{"Vec":1,"+":31,"*":32,"-":64}},"after":{"multiplicative_depth":1,"expression_depth":9,"total_operations":12,"operation_counts":{"VecAddRot":5,"VecMul":1,"VecMinus":2,"Vec":4}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+
+codex
+{"schema_version":"lite-1.0","benchmark_name":"l2_distance_32","status":"completed","attempts":1,"elapsed_seconds":0.06,"expressions":{"actual_expression":"(Vec (+ (+ (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))) (+ (+ (+ (* (- c2_8 c1_8) (- c2_8 c1_8)) (* (- c2_9 c1_9) (- c2_9 c1_9))) (+ (* (- c2_10 c1_10) (- c2_10 c1_10)) (* (- c2_11 c1_11) (- c2_11 c1_11)))) (+ (+ (* (- c2_12 c1_12) (- c2_12 c1_12)) (* (- c2_13 c1_13) (- c2_13 c1_13))) (+ (* (- c2_14 c1_14) (- c2_14 c1_14)) (* (- c2_15 c1_15) (- c2_15 c1_15)))))) (+ (+ (+ (+ (* (- c2_16 c1_16) (- c2_16 c1_16)) (* (- c2_17 c1_17) (- c2_17 c1_17))) (+ (* (- c2_18 c1_18) (- c2_18 c1_18)) (* (- c2_19 c1_19) (- c2_19 c1_19)))) (+ (+ (* (- c2_20 c1_20) (- c2_20 c1_20)) (* (- c2_21 c1_21) (- c2_21 c1_21))) (+ (* (- c2_22 c1_22) (- c2_22 c1_22)) (* (- c2_23 c1_23) (- c2_23 c1_23))))) (+ (+ (+ (* (- c2_24 c1_24) (- c2_24 c1_24)) (* (- c2_25 c1_25) (- c2_25 c1_25))) (+ (* (- c2_26 c1_26) (- c2_26 c1_26)) (* (- c2_27 c1_27) (- c2_27 c1_27)))) (+ (+ (* (- c2_28 c1_28) (- c2_28 c1_28)) (* (- c2_29 c1_29) (- c2_29 c1_29))) (+ (* (- c2_30 c1_30) (- c2_30 c1_30)) (* (- c2_31 c1_31) (- c2_31 c1_31))))))))","optimized_expression":"(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7 c2_8 c2_9 c2_10 c2_11 c2_12 c2_13 c2_14 c2_15 c2_16 c2_17 c2_18 c2_19 c2_20 c2_21 c2_22 c2_23 c2_24 c2_25 c2_26 c2_27 c2_28 c2_29 c2_30 c2_31) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7 c1_8 c1_9 c1_10 c1_11 c1_12 c1_13 c1_14 c1_15 c1_16 c1_17 c1_18 c1_19 c1_20 c1_21 c1_22 c1_23 c1_24 c1_25 c1_26 c1_27 c1_28 c1_29 c1_30 c1_31))) 16) 8) 4) 2) 1)"},"think":"<think>Objective/constraints: symbolic-only ranking with equal-priority objectives multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth as deterministic tie-breakers; parse/validate and explicit equivalence checking were required; no HE execution, codegen, cmake, runtime, or MCP tools were used. Baseline analysis: the input parsed and validated as a width-1 Vec containing a scalar reduction of 32 squared differences. Baseline symbolic metrics were multiplicative_depth=1, weighted_proxy_cost=6495, total_operations=128, expression_depth=9, operation_counts={Vec:1, +:31, *:32, -:64}. Candidate frontier kept four optimized layouts alive. Candidate fused_diff_square_reduce built one 32-lane difference vector with VecMinus, squared it with one VecMul, then reduced lanes with VecAddRot shifts 16,8,4,2,1; metrics were multiplicative_depth=1, weighted_proxy_cost=957, total_operations=12, expression_depth=9, operation_counts={Vec:4, VecMinus:2, VecMul:1, VecAddRot:5}. Candidate unfused_shift_add_reduce used explicit << plus VecAdd for the same reduction pattern; metrics were multiplicative_depth=1, weighted_proxy_cost=11145, total_operations=286, expression_depth=14, so it was dominated by the fused candidate on weighted_proxy_cost and tie-breakers. Candidate expanded_dup_cross_reduce rewrote each square as a^2+b^2-(ab+ab); metrics were multiplicative_depth=1, weighted_proxy_cost=1558, total_operations=20, expression_depth=10, so it kept depth but lost on weighted_proxy_cost because it required four VecMul nodes. Candidate expanded_const_cross_reduce rewrote to a^2+b^2-2ab with a plaintext-2 vector multiply; metrics were multiplicative_depth=2, weighted_proxy_cost=1372, total_operations=18, expression_depth=10, so it lost on multiplicative_depth and also on weighted_proxy_cost versus the fused candidate. Selected transformation: switch from 32 independent scalar squares and a scalar sum tree to a single vector square followed by five fused rotate-add reductions. This removes 31 ciphertext-ciphertext multiplications and most scalar additions/subtractions while preserving multiplicative_depth=1. Strongest rejected alternative: expanded_dup_cross_reduce, because it matched multiplicative depth but still cost 1558 versus 957 due to extra VecMul work. Validation/equivalence evidence: baseline and finalist both parsed and validated successfully. The optimized expression widens the output from width 1 to width 32, with the reduction producing the total sum in every lane after the power-of-two fused rotations, so equivalence was checked with an explicit input_projection contract comparing the baseline output to the first observed optimized lane. The proof result was proved with message 'Symbolic normalization proved contract equivalence'. Final decision: fused_diff_square_reduce strictly dominated the baseline on the equal-priority objective pair by keeping multiplicative_depth at 1 while cutting weighted_proxy_cost from 6495 to 957, and it also dominated all explored alternatives.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":1,"expression_depth":9,"total_operations":128,"operation_counts":{"Vec":1,"+":31,"*":32,"-":64}},"after":{"multiplicative_depth":1,"expression_depth":9,"total_operations":12,"operation_counts":{"VecAddRot":5,"VecMul":1,"VecMinus":2,"Vec":4}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+tokens used
+83,882

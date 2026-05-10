@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gx_kernel_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.02,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (+ in_1_3 (- in_1_1)) (+ (* in_0_3 2) (* in_0_1 -2))) (+ (+ in_1_4 (- in_1_2)) (+ (* in_0_4 2) (* in_0_2 -2))) (+ (- in_1_3) (* in_0_3 -2)) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (* in_1_3 2) (* in_1_1 -2)))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (* in_1_4 2) (* in_1_2 -2)))) (+ (- in_2_3) (+ (- in_0_3) (* in_1_3 -2))) (+ in_3_1 (+ in_1_1 (* in_2_1 2))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (* in_2_3 2) (* in_2_1 -2)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (* in_2_4 2) (* in_2_2 -2)))) (+ (- in_3_3) (+ (- in_1_3) (* in_2_3 -2))) (+ in_4_1 (+ in_2_1 (* in_3_1 2))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (* in_3_2 2) (* in_3_0 -2)))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (* in_3_3 2) (* in_3_1 -2)))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (* in_3_4 2) (* in_3_2 -2)))) (+ (- in_4_3) (+ (- in_2_3) (* in_3_3 -2))) (+ in_3_1 (* in_4_1 2)) (+ (+ in_3_2 (- in_3_0)) (+ (* in_4_2 2) (* in_4_0 -2))) (+ (+ in_3_3 (- in_3_1)) (+ (* in_4_3 2) (* in_4_1 -2))) (+ (+ in_3_4 (- in_3_2)) (+ (* in_4_4 2) (* in_4_2 -2))) (+ (- in_3_3) (* in_4_3 -2)))",
+    "optimized_expression": "(VecAdd (VecAdd (VecAdd (VecMinus (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_0_1 in_0_2 in_0_3 in_0_4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_0_0 in_0_1 in_0_2 in_0_3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)) (VecMinus (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))) (VecAdd (VecMinus (Vec in_1_1 in_1_2 in_1_3 in_1_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 0 0 0 0 0 0 0 0 0 0) (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 0 0 0 0 0 0 0 0 0)) (VecMinus (Vec 0 0 0 0 0 in_1_1 in_1_2 in_1_3 in_1_4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0) (Vec 0 0 0 0 0 0 in_1_0 in_1_1 in_1_2 in_1_3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)))) (VecAdd (VecAdd (VecMinus (Vec 0 0 0 0 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 0 0 0 0 0) (Vec 0 0 0 0 0 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 0 0 0 0)) (VecMinus (Vec 0 0 0 0 0 0 0 0 0 0 in_2_1 in_2_2 in_2_3 in_2_4 0 0 0 0 0 0 0 0 0 0 0) (Vec 0 0 0 0 0 0 0 0 0 0 0 in_2_0 in_2_1 in_2_2 in_2_3 0 0 0 0 0 0 0 0 0 0))) (VecAdd (VecAdd (VecMinus (Vec 0 0 0 0 0 0 0 0 0 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0) (Vec 0 0 0 0 0 0 0 0 0 0 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_3_0 in_3_1 in_3_2 in_3_3)) (VecMinus (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_3_1 in_3_2 in_3_3 in_3_4 0 0 0 0 0 0) (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_3_0 in_3_1 in_3_2 in_3_3 0 0 0 0 0))) (VecAdd (VecMinus (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_4_1 in_4_2 in_4_3 in_4_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0) (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_4_0 in_4_1 in_4_2 in_4_3 0 in_4_0 in_4_1 in_4_2 in_4_3)) (VecMinus (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_4_1 in_4_2 in_4_3 in_4_4 0) (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_4_0 in_4_1 in_4_2 in_4_3))))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for gx_kernel_5; no HE execution, no MCP, strict output equality required, and ranking only by multiplicative_depth and weighted_proxy_cost with total_operations then expression_depth as tie-breakers. Validation: the baseline parsed successfully, validated as a width-25 vector, and all operators/arity were legal. Baseline interpretation: multiplicative_depth was 1, weighted_proxy_cost was 711, total_operations was 152, and expression_depth was 6. The cost profile showed 40 plaintext-constant multiplications and no rotations, so the only source of multiplicative depth was multiply-by-constant nodes. Candidate exploration kept four families alive with the original expression retained as the safe fallback. Family 1 was a lane-local scalar rewrite that removed every multiply-by-2 and multiply-by-minus-2 using only addition and subtraction. That candidate proved equivalent under a strict contract and improved the baseline to multiplicative_depth 0, weighted_proxy_cost 137, total_operations 138, expression_depth 6, but it still paid for a large amount of scalar add/sub structure. Family 2 considered sparse 25-lane packing plus plaintext VecMul mask vectors to encode the 2x weights. That family could reduce scalar overhead, but any VecMul reintroduced multiplicative_depth 1, so it was dominated on the primary objective by multiplication-free candidates and was pruned. Family 3 was the selected full-vector packing without any multiplication. The key observation was that each 5-lane block is a horizontal difference stencil D(r) = [r1, r2-r0, r3-r1, r4-r2, -r3], and the five output blocks are vertical combinations with weights [2,1], [1,2,1], [1,2,1], [1,2,1], and [1,2] over rows 0 through 4. I encoded each row contribution as VecAdd of two sparse 25-lane VecMinus terms: a base term that places D(r) into every affected 5-lane block, and an extra term that adds the center affected block one more time to realize the coefficient 2. Final assembly used only VecAdd and VecMinus over 25-lane Vec literals, so all 40 multiplications disappeared while preserving the full 25-lane output shape. Selected transformations: lift lane-local differences into sparse 25-lane vectors; replace coefficient-2 scaling by duplicating the needed block contribution with VecAdd instead of any multiply; combine the five row contributions with a balanced VecAdd tree, which kept expression_depth at 7, the minimum reachable here for five depth-4 row terms under binary vector addition. Strongest rejected alternative: the proved lane-local scalar rewrite had the same multiplicative_depth 0 as the finalist but weighted_proxy_cost 137 versus 19, so it lost on the second primary objective. Verification evidence: both expressions parsed and validated; verify_equivalence with strict_contract() returned proved, with the random stage passing and symbolic normalization proving lane-wise equality. Final decision: select the sparse full-vector packing because it strictly dominates the baseline on both ranked objectives and also dominates the best scalar no-multiply rewrite, finishing at multiplicative_depth 0 and weighted_proxy_cost 19.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 152,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 79,
+          "*": 40,
+          "-": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 7,
+        "total_operations": 39,
+        "operation_counts": {
+          "VecAdd": 9,
+          "VecMinus": 10,
+          "Vec": 20
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

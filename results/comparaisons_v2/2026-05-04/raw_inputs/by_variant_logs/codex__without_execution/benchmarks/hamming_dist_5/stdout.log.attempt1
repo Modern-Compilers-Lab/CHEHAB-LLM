@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.011362,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3)))) (- (+ v1_4 v2_4) (* 2 (* v1_4 v2_4))))))",
+    "optimized_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4)))))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization with no HE execution and no MCP; candidates were ranked only by multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth used only after those primary metrics. Baseline parse and validation succeeded under strict VecLang integer semantics. Baseline metrics were multiplicative_depth=2, weighted_proxy_cost=1089, total_operations=25, expression_depth=8. The main cost driver was five repeated ct-ct products, each wrapped in an extra multiply-by-2, which created a nested multiplication chain in every lane term. Frontier exploration kept several manually derived candidates alive after validation and deduplication. Safe Candidate A factored the constant globally into sum(v1_i+v2_i) - 2*sum(v1_i*v2_i); strict verification proved it and its metrics improved to multiplicative_depth=2, weighted_proxy_cost=1029, total_operations=21, expression_depth=8. Candidate B rewrote each lane as (v1_i-v2_i)^2; it looked strong symbolically at multiplicative_depth=1 and weighted_proxy_cost=1014, but strict verification disproved it immediately on the unrestricted integer domain, so it was rejected as a boolean-only identity. Candidate C rewrote each lane as (+ v1_i v2_i) - v1_i*(v2_i+v2_i), eliminating the nested plaintext multiply-by-2 while keeping exactly one ct-ct multiply per lane; strict verification proved it. Equivalent affine variants such as v1_i*(1-(v2_i+v2_i))+v2_i and the symmetric form using (+ v1_i v1_i)*v2_i were also proved and landed at the same primary metrics. A grouped pair-factorization using sum/difference products was verified as well, but its weighted_proxy_cost was 1023, so it was dominated by the simpler depth-1 family. Final selection: (Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4))))))). Its symbolic metrics are multiplicative_depth=1, weighted_proxy_cost=1019, total_operations=25, expression_depth=8. This strictly dominates the baseline on both primary objectives by reducing multiplicative depth from 2 to 1 and weighted proxy cost from 1089 to 1019. Among the verified depth-1/cost-1019 ties, this form was kept because it stays closest to the original x+y-minus-product structure while avoiding invalid domain assumptions. Verification evidence: verify_equivalence with strict_contract() returned status=proved and message='Symbolic normalization proved contract equivalence'. </think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 25,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 9,
+          "-": 5,
+          "*": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 25,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 14,
+          "-": 5,
+          "*": 5
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

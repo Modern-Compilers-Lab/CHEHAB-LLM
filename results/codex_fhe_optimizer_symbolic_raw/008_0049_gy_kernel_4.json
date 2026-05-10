@@ -1,0 +1,47 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.031912,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)) (+ in_1_3 (+ in_1_1 (* in_1_2 2))) (+ in_1_2 (* in_1_3 2)) (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))) (+ (+ (- in_0_2) (+ (* in_0_1 -2) (- in_0_0))) (+ in_2_2 (+ (* in_2_1 2) in_2_0))) (+ (+ (- in_0_3) (+ (- in_0_1) (* in_0_2 -2))) (+ in_2_3 (+ in_2_1 (* in_2_2 2)))) (+ (+ (- in_0_2) (* in_0_3 -2)) (+ in_2_2 (* in_2_3 2))) (+ (+ (- in_1_1) (* in_1_0 -2)) (+ in_3_1 (* in_3_0 2))) (+ (+ (- in_1_2) (+ (* in_1_1 -2) (- in_1_0))) (+ in_3_2 (+ (* in_3_1 2) in_3_0))) (+ (+ (- in_1_3) (+ (- in_1_1) (* in_1_2 -2))) (+ in_3_3 (+ in_3_1 (* in_3_2 2)))) (+ (+ (- in_1_2) (* in_1_3 -2)) (+ in_3_2 (* in_3_3 2))) (+ (- in_2_1) (* in_2_0 -2)) (+ (- in_2_2) (+ (* in_2_1 -2) (- in_2_0))) (+ (- in_2_3) (+ (- in_2_1) (* in_2_2 -2))) (+ (- in_2_2) (* in_2_3 -2)))",
+    "optimized_expression": "(VecMinus (VecAdd (VecAdd (VecAdd (Vec in_1_0 in_1_0 in_1_1 in_1_2 in_2_0 in_2_0 in_2_1 in_2_2 in_3_0 in_3_0 in_3_1 in_3_2 0 0 0 0) (Vec in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3 in_3_0 in_3_1 in_3_2 in_3_3 0 0 0 0)) (Vec in_1_1 in_1_1 in_1_2 in_1_3 in_2_1 in_2_1 in_2_2 in_2_3 in_3_1 in_3_1 in_3_2 in_3_3 0 0 0 0)) (Vec 0 in_1_2 in_1_3 0 0 in_2_2 in_2_3 0 0 in_3_2 in_3_3 0 0 0 0 0)) (VecAdd (VecAdd (VecAdd (Vec 0 0 0 0 in_0_0 in_0_0 in_0_1 in_0_2 in_1_0 in_1_0 in_1_1 in_1_2 in_2_0 in_2_0 in_2_1 in_2_2) (Vec 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_1_0 in_1_1 in_1_2 in_1_3 in_2_0 in_2_1 in_2_2 in_2_3)) (Vec 0 0 0 0 in_0_1 in_0_1 in_0_2 in_0_3 in_1_1 in_1_1 in_1_2 in_1_3 in_2_1 in_2_1 in_2_2 in_2_3)) (Vec 0 0 0 0 0 in_0_2 in_0_3 0 0 in_1_2 in_1_3 0 0 in_2_2 in_2_3 0)))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for benchmark gy_kernel_4 with no HE execution, no MCP calls, and strict 16-lane equivalence. Baseline parsing and semantic validation succeeded. Baseline symbolic metrics were multiplicative_depth 1, weighted_proxy_cost 422, total_operations 87, and expression_depth 6. The cost was dominated by 24 plaintext multiplications by 2 or -2, with the rest coming from scalar additions and negations. Search frontier: I kept four concrete candidates alive. Candidate 1 was the baseline. Candidate 2 was a naive multiply-elimination rewrite that replaced every (* x 2) with (+ x x) and every (* x -2) with (- (+ x x)); it verified and improved the primaries to multiplicative_depth 0 and weighted_proxy_cost 98, but it inflated the tree to 99 total operations and left many redundant unary negatives. Candidate 3 regrouped each mixed-sign lane into subtotal-minus-subtotal form after the same multiply elimination; it verified and improved further to multiplicative_depth 0, weighted_proxy_cost 72, total_operations 73, expression_depth 6. Candidate 4, the selected finalist, expanded all coefficients into duplicated unit terms and then packed those unit terms into four positive 16-lane Vec literals and four negative 16-lane Vec literals. The positive side is reduced with three VecAdd nodes, the negative side is reduced with three VecAdd nodes, and the two aggregates are combined with one VecMinus. This kept the required 16-lane layout exactly while moving the work from 24 scalar multiply nodes and 62 scalar +/- nodes to 7 vector combine nodes. Strongest rejected alternatives: the naive multiply-elimination candidate was rejected because it was dominated by later candidates on weighted_proxy_cost and tie-break metrics. The scalar-regroup candidate was rejected because the vector-layer candidate preserved multiplicative_depth 0 but cut weighted_proxy_cost from 72 to 7 and total_operations from 73 to 15. A width-4 row-vector formulation was rejected as invalid because the validator enforces a single global vector width, so width-4 intermediates cannot coexist with the required width-16 output. Rotation-based vectorization was pruned because rotation weight is 150 in this skill and the benchmark already had no ciphertext-ciphertext multiplications, so introducing rotations could not compete with the verified no-rotation frontier. Verification evidence: both baseline and finalist passed parse and semantic validation under strict 16-lane typing. Equivalence was checked with strict_contract(), 50 random contract trials, and symbolic normalization. The verifier returned proved with message Symbolic normalization proved contract equivalence, so no inconclusive fallback handling was needed. Final decision rationale: choose the vector-layer candidate because it strictly improves both primary objectives over the baseline, dominates the other verified candidates explored in this run, and also wins the tie-breakers with total_operations 15 at the same expression_depth 6. This is a verified local optimum from the explored symbolic search space, not a claim of global optimality.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 87,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 44,
+          "*": 24,
+          "-": 18
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "expression_depth": 6,
+        "total_operations": 15,
+        "operation_counts": {
+          "VecMinus": 1,
+          "VecAdd": 6,
+          "Vec": 8
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

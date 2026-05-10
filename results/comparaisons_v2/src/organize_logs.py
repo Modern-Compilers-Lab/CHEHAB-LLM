@@ -61,6 +61,11 @@ VARIANTS: dict[str, list[Path]] = {
         SRC_ROOT / "fhe-agentic-codex" / "codex_fhe_optimizer_raw_v3",
         REPO / "results" / "fhe-agentic-codex" / "codex_fhe_optimizer_raw_final" / "codex_fhe_optimizer_raw_v3",
     ],
+    # codex without execution: symbolic-only run (no HE binary, no chehab MCP).
+    # Single pass over all 71 benchmarks, with failed cases re-run inline.
+    "codex__without_execution": [
+        REPO / "results" / "codex_fhe_optimizer_symbolic_raw",
+    ],
 }
 
 # Map source filename suffix -> destination filename inside a run dir.
@@ -72,6 +77,8 @@ SUFFIX_MAP = {
     ".stderr.log":          "stderr.log",
     ".stdout.log.attempt1": "stdout.log.attempt1",
     ".stderr.log.attempt1": "stderr.log.attempt1",
+    ".stdout.log.attempt2": "stdout.log.attempt2",
+    ".stderr.log.attempt2": "stderr.log.attempt2",
 }
 
 # NNN_BBBB_<benchmark>[_runMM][<suffix>]

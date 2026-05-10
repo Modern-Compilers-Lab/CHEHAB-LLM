@@ -1,0 +1,1259 @@
+warning: `--full-auto` is deprecated; use `--sandbox workspace-write` instead.
+2026-05-10T17:50:08.630914Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 168
+2026-05-10T17:50:08.630950Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-investigate/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 77
+2026-05-10T17:50:08.630956Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 73
+2026-05-10T17:50:25.469358Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+2026-05-10T17:50:25.470990Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+OpenAI Codex v0.128.0 (research preview)
+--------
+workdir: /home/khaled/dev/chehab/chehab-llm/agentic-approach
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, /home/khaled/.codex/memories]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019e1302-ca22-72e1-b85a-d73cb91378a4
+--------
+user
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: lin_reg_16
+Input expression:
+(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.
+
+codex
+Using `fhe-optimizer-symbolic`. I’m validating the VecLang expression against the local symbolic tools first, then I’ll compute baseline metrics and verify any rewrite with an explicit strict contract.
+exec
+/usr/bin/zsh -lc 'rg -n "VecAdd|VecMul|VecMulRot|rotation|vector" .codex/skills/fhe-optimizer-symbolic/references .codex/skills/fhe-optimizer-symbolic/tools -S' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py:51:def _as_value_vector(value) -> List[int]:
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py:303:            va = _as_value_vector(evaluate_expr(a, env))
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py:304:            vb = _as_value_vector(evaluate_expr(b, env))
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:34:    return f"vector[{t.vec_len}]"
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:44:def _as_vector(value: Any) -> List[Any]:
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:69:            raise SmtError("scalar operator '+' received vector operand; use VecAdd instead")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:78:            raise SmtError("scalar operator '*' received vector operand; use VecMul instead")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:85:                raise SmtError("scalar operator '-' (unary) received vector operand; use VecNeg instead")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:91:                raise SmtError("scalar operator '-' received vector operand; use VecMinus instead")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:98:    if op in {"VecAdd", "VecMinus", "VecMul"}:
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:104:            raise SmtError(f"{op} operands must be equal-length vectors")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:105:        if op == "VecAdd":
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:116:            raise SmtError("VecNeg operand must be vector")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:119:    if op in {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}:
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:121:            raise SmtError(f"{op} expects 2 operands (vector, shift)")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:125:            raise SmtError(f"{op} first operand must be vector")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:129:            raise SmtError(f"{op} vector operand cannot be empty")
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:134:        if op == "VecAddRot":
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:138:        if op == "VecMulRot":
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:378:            _as_vector(a_enc),
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py:385:            _as_vector(b_enc),
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:14:    "VecAdd",
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:16:    "VecMul",
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:19:    "VecAddRot",
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:21:    "VecMulRot",
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:24:VECTOR_BINARY_OPS = {"VecAdd", "VecMinus", "VecMul"}
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:26:VECTOR_ROT_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:37:    kind: str  # "scalar" or "vector"
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:82:        return TypeInfo("vector", len(args))
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:88:        if t.kind != "vector":
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:89:            raise ValidationError(f"{op} operand must be vector")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:91:        return TypeInfo("vector", t.vec_len)
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:98:        if t1.kind != "vector" or t2.kind != "vector":
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:99:            raise ValidationError(f"{op} operands must be vectors")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:101:            raise ValidationError(f"{op} operands must have same vector length")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:103:        return TypeInfo("vector", t1.vec_len)
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:107:            raise ValidationError(f"{op} expects 2 operands (vector, shift)")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:110:        if tvec.kind != "vector":
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:111:            raise ValidationError(f"{op} first operand must be vector")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:117:        return TypeInfo("vector", tvec.vec_len)
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:193:            raise ValueError(f"{op} expects vector operand")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:196:        raise ValueError(f"Unhandled vector unary operator '{op}'")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:204:            raise ValueError(f"{op} operands must be equal-length vectors")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:205:        if op == "VecAdd":
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:213:            raise ValueError(f"{op} expects 2 operands (vector, shift)")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:219:            raise ValueError(f"{op} first operand must be vector")
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:228:        if op == "VecAddRot":
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:232:        if op == "VecMulRot":
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:114:    _check_vector_size(vec, limits)
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:158:        _check_vector_size(out, limits)
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:161:    if op in {"VecAdd", "VecMinus", "VecMul"}:
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:167:            raise SymbolicError(f"{op} operands must be equal-length vectors")
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:168:        if op == "VecAdd":
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:174:        _check_vector_size(out, limits)
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:182:        _check_vector_size(out, limits)
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:185:    if op in {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}:
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:187:            raise SymbolicError(f"{op} expects 2 operands (vector, shift)")
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:193:            raise SymbolicError(f"{op} vector operand cannot be empty")
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:199:        if op == "VecAddRot":
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:205:        _check_vector_size(out, limits)
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:213:        raise SymbolicError(f"{ctx} expects scalar expression but got vector width {len(vec)}")
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py:233:def _check_vector_size(vec: Sequence[Poly], limits: SymbolicLimits) -> None:
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:10:MUL_OPS = {"*", "VecMul", "VecMulRot"}
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:11:ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:18:# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:19:# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:50:    "VecAdd": _WEIGHT_ADD,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:53:    "VecMul": _WEIGHT_MUL_CT_CT,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:54:    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:56:    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:61:    "VecMul": _WEIGHT_MUL_PT_CT,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:62:    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:72:    rotation_count: int
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:84:    rotations = count_rotations(expr)
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:87:        rotation_count=rotations,
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:107:    independent of the rotation amount (all rotations are one key-switching
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:113:def count_rotations(expr: Expr) -> int:
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:114:    """Count rotation-like operators in an expression tree."""
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:118:    return node_count + sum(count_rotations(a) for a in expr.args)
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:178:    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:179:    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:180:    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:185:    # No rotation-amount surcharge: all rotations cost the same in SEAL
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:186:    # regardless of the rotation amount (one key-switching operation).
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:16:op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:17:op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:47:| Vector add       | `(VecAdd v1 v2)`     |                                                                  |
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:49:| Vector multiply  | `(VecMul v1 v2)`     |                                                                  |
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:51:| Fused add+rotate | `(VecAddRot v k)`    | `k` is an integer literal                                      |
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:53:| Fused mul+rotate | `(VecMulRot v k)`    | `k` is an integer literal                                      |
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:66:3. Vector ops appear after vectorization has been applied.
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:68:5. If a `vector_width` is specified, the outermost `Vec` length must match
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:77:(Vec (+ a b) (* c d))               ; 2-lane vector of scalar expressions
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:78:(VecAdd (Vec a b) (Vec c d))         ; element-wise vector addition
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:79:(<< (Vec a b c d) 2)                 ; left rotation by 2 positions
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:80:(VecMulRot (Vec a b c d) 2)          ; v * rotate(v, 2), fused
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:89:(Vec (VecAdd v1 v2) a)               ; ✗ Vec elements must be scalar
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:96:Changing data layout (lane ordering, packing, vector shape) is allowed. Syntax/type validity must
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:101:`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:109:When used for vectorization, `v` is typically a packed vector of length `2N`
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md:110:and `k = N`, so the rotation aligns the two halves lane-wise.
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:7:Maximum number of multiplication nodes (`*`, `VecMul`, `VecMulRot`) on any
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:22:| `+`, `-`, `VecAdd`, `VecMinus`, `VecNeg` | **1** | Polynomial addition — cheapest |
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:23:| `*`, `VecMul` (ct x ct) | **200** | Polynomial multiplication + relinearization |
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:24:| `*`, `VecMul` (x constant) | **15** | `multiply_plain` — no relinearization |
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:26:| `VecAddRot`, `VecMinusRot` | **151** | Rotation + addition |
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:27:| `VecMulRot` (ct x ct) | **350** | Rotation + multiplication |
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:32:- **Scalar and vector additions cost the same** (`+` and `VecAdd` both compile
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:37:  multiplications. Do not add rotations to save additions.
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:53:vector ops.
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:62:  "Vec": 3, "VecAdd": 2, "VecMul": 1, "VecAddRot": 1
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:66:### rotation_count
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:68:Count of rotation-like operators (`<<`, `VecAddRot`, `VecMinusRot`, `VecMulRot`).
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md:88:2. A transformation that removes multiplications (weight 200) or rotations (weight 150)
+.codex/skills/fhe-optimizer-symbolic/references/fhe_optimization_principles.md:58:   vector/lane-layout changes).
+.codex/skills/fhe-optimizer-symbolic/references/fhe_optimization_principles.md:73:   rotations) and cheap ones (additions), weighted by their real FHE cost ratios.
+
+exec
+/usr/bin/zsh -lc 'rg -n "def (parse_sexpr|validate_chehab|compute_metrics|weighted_proxy_cost|verify_equivalence|strict_contract|input_projection_contract)" .codex/skills/fhe-optimizer-symbolic/tools -S' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py:211:def verify_equivalence(
+.codex/skills/fhe-optimizer-symbolic/tools/tracing.py:90:        def compute_metrics(expr): ...
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py:56:def validate_chehab(expr: Expr) -> TypeInfo:
+.codex/skills/fhe-optimizer-symbolic/tools/parser.py:40:def parse_sexpr(s: str) -> Expr:
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:79:def compute_metrics(expr: Expr) -> Metrics:
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py:101:def weighted_proxy_cost(expr: Expr) -> int:
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py:83:def strict_contract() -> EquivalenceContract:
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py:91:def input_projection_contract() -> EquivalenceContract:
+
+exec
+/usr/bin/zsh -lc 'ls -R .codex/skills/fhe-optimizer-symbolic' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+.codex/skills/fhe-optimizer-symbolic:
+SKILL.md
+agents
+references
+requirements.txt
+results
+tools
+
+.codex/skills/fhe-optimizer-symbolic/agents:
+openai.yaml
+
+.codex/skills/fhe-optimizer-symbolic/references:
+fhe_optimization_principles.md
+metrics.md
+veclang_spec.md
+
+.codex/skills/fhe-optimizer-symbolic/results:
+agentic_tool_trace.jsonl
+
+.codex/skills/fhe-optimizer-symbolic/tools:
+__init__.py
+__pycache__
+ast.py
+contracts.py
+metrics.py
+normal_form.py
+parser.py
+proof_artifacts.py
+replay_proof.py
+semantics.py
+smt.py
+tracing.py
+verify.py
+
+.codex/skills/fhe-optimizer-symbolic/tools/__pycache__:
+__init__.cpython-314.pyc
+ast.cpython-314.pyc
+contracts.cpython-314.pyc
+metrics.cpython-314.pyc
+normal_form.cpython-314.pyc
+parser.cpython-314.pyc
+proof_artifacts.cpython-314.pyc
+replay_proof.cpython-314.pyc
+semantics.cpython-314.pyc
+smt.cpython-314.pyc
+tracing.cpython-314.pyc
+verify.cpython-314.pyc
+
+codex
+The local tools confirm scalar and vector ops are distinct, and scalar `+`/`*` cannot take vectors. I’m checking whether this benchmark can be rewritten into cheaper vector primitives without changing the observed 16-lane output shape.
+exec
+/usr/bin/zsh -lc "nl -ba .codex/skills/fhe-optimizer-symbolic/tools/semantics.py | sed -n '1,260p'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+     1	from __future__ import annotations
+     2	
+     3	from dataclasses import dataclass
+     4	from typing import Any, Dict, Optional, Set
+     5	import random
+     6	
+     7	from .ast import Const, Expr, Op, Var, walk
+     8	from .tracing import trace_tool
+     9	
+    10	
+    11	SCALAR_OPS = {"+", "-", "*"}
+    12	VECTOR_OPS = {
+    13	    "Vec",
+    14	    "VecAdd",
+    15	    "VecMinus",
+    16	    "VecMul",
+    17	    "VecNeg",
+    18	    "<<",
+    19	    "VecAddRot",
+    20	    "VecMinusRot",
+    21	    "VecMulRot",
+    22	}
+    23	
+    24	VECTOR_BINARY_OPS = {"VecAdd", "VecMinus", "VecMul"}
+    25	VECTOR_UNARY_OPS = {"VecNeg"}
+    26	VECTOR_ROT_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+    27	
+    28	ALLOWED_OPS = SCALAR_OPS | VECTOR_OPS
+    29	
+    30	
+    31	class ValidationError(ValueError):
+    32	    pass
+    33	
+    34	
+    35	@dataclass(frozen=True)
+    36	class TypeInfo:
+    37	    kind: str  # "scalar" or "vector"
+    38	    vec_len: Optional[int] = None
+    39	
+    40	
+    41	@dataclass
+    42	class TypeContext:
+    43	    expected_vec_len: Optional[int] = None
+    44	
+    45	    def register_vec_len(self, length: int) -> None:
+    46	        if self.expected_vec_len is None:
+    47	            self.expected_vec_len = length
+    48	            return
+    49	        if self.expected_vec_len != length:
+    50	            raise ValidationError(
+    51	                f"Vector length mismatch: expected {self.expected_vec_len}, got {length}"
+    52	            )
+    53	
+    54	
+    55	@trace_tool
+    56	def validate_chehab(expr: Expr) -> TypeInfo:
+    57	    ctx = TypeContext()
+    58	    t = _infer_type(expr, ctx)
+    59	    return t
+    60	
+    61	
+    62	def _infer_type(expr: Expr, ctx: TypeContext) -> TypeInfo:
+    63	    if isinstance(expr, (Const, Var)):
+    64	        return TypeInfo("scalar")
+    65	    if not isinstance(expr, Op):
+    66	        raise ValidationError(f"Unknown node type: {type(expr)}")
+    67	
+    68	    op = expr.op
+    69	    args = expr.args
+    70	
+    71	    if op not in ALLOWED_OPS:
+    72	        raise ValidationError(f"Unknown operator '{op}'")
+    73	
+    74	    if op == "Vec":
+    75	        if len(args) < 1:
+    76	            raise ValidationError("Vec requires at least 1 element")
+    77	        for child in args:
+    78	            t = _infer_type(child, ctx)
+    79	            if t.kind != "scalar":
+    80	                raise ValidationError("Vec elements must be scalar expressions")
+    81	        ctx.register_vec_len(len(args))
+    82	        return TypeInfo("vector", len(args))
+    83	
+    84	    if op in VECTOR_UNARY_OPS:
+    85	        if len(args) != 1:
+    86	            raise ValidationError(f"{op} expects 1 operand")
+    87	        t = _infer_type(args[0], ctx)
+    88	        if t.kind != "vector":
+    89	            raise ValidationError(f"{op} operand must be vector")
+    90	        ctx.register_vec_len(t.vec_len or 0)
+    91	        return TypeInfo("vector", t.vec_len)
+    92	
+    93	    if op in VECTOR_BINARY_OPS:
+    94	        if len(args) != 2:
+    95	            raise ValidationError(f"{op} expects 2 operands")
+    96	        t1 = _infer_type(args[0], ctx)
+    97	        t2 = _infer_type(args[1], ctx)
+    98	        if t1.kind != "vector" or t2.kind != "vector":
+    99	            raise ValidationError(f"{op} operands must be vectors")
+   100	        if t1.vec_len != t2.vec_len:
+   101	            raise ValidationError(f"{op} operands must have same vector length")
+   102	        ctx.register_vec_len(t1.vec_len or 0)
+   103	        return TypeInfo("vector", t1.vec_len)
+   104	
+   105	    if op in VECTOR_ROT_OPS:
+   106	        if len(args) != 2:
+   107	            raise ValidationError(f"{op} expects 2 operands (vector, shift)")
+   108	        tvec = _infer_type(args[0], ctx)
+   109	        tshift = _infer_type(args[1], ctx)
+   110	        if tvec.kind != "vector":
+   111	            raise ValidationError(f"{op} first operand must be vector")
+   112	        if tshift.kind != "scalar":
+   113	            raise ValidationError(f"{op} second operand must be scalar")
+   114	        if not isinstance(args[1], Const):
+   115	            raise ValidationError(f"{op} shift must be an integer Const")
+   116	        ctx.register_vec_len(tvec.vec_len or 0)
+   117	        return TypeInfo("vector", tvec.vec_len)
+   118	
+   119	    if op in {"+", "*"}:
+   120	        if len(args) != 2:
+   121	            raise ValidationError(f"{op} expects 2 operands")
+   122	        for child in args:
+   123	            t = _infer_type(child, ctx)
+   124	            if t.kind != "scalar":
+   125	                raise ValidationError(f"{op} operands must be scalars")
+   126	        return TypeInfo("scalar")
+   127	
+   128	    if op == "-":
+   129	        if len(args) not in (1, 2):
+   130	            raise ValidationError("'-' expects 1 or 2 operands")
+   131	        for child in args:
+   132	            t = _infer_type(child, ctx)
+   133	            if t.kind != "scalar":
+   134	                raise ValidationError("'-' operands must be scalars")
+   135	        return TypeInfo("scalar")
+   136	
+   137	    raise ValidationError(f"Unhandled operator '{op}'")
+   138	
+   139	
+   140	def collect_variables(expr: Expr) -> Set[str]:
+   141	    vars_found: Set[str] = set()
+   142	    for node in walk(expr):
+   143	        if isinstance(node, Var):
+   144	            vars_found.add(node.name)
+   145	    return vars_found
+   146	
+   147	
+   148	def generate_random_assignments(
+   149	    expr: Expr, min_val: int = -100, max_val: int = 100, seed: Optional[int] = None
+   150	) -> Dict[str, int]:
+   151	    rng = random.Random(seed)
+   152	    return {v: rng.randint(min_val, max_val) for v in sorted(collect_variables(expr))}
+   153	
+   154	
+   155	def evaluate_expr(expr: Expr, env: Dict[str, Any]) -> Any:
+   156	    if isinstance(expr, Const):
+   157	        return expr.value
+   158	    if isinstance(expr, Var):
+   159	        if expr.name not in env:
+   160	            raise ValueError(f"Variable '{expr.name}' not in environment")
+   161	        return env[expr.name]
+   162	    if not isinstance(expr, Op):
+   163	        raise TypeError(f"Unknown Expr node {expr}")
+   164	
+   165	    op = expr.op
+   166	    args = expr.args
+   167	
+   168	    if op == "+":
+   169	        if len(args) != 2:
+   170	            raise ValueError("operator '+' needs exactly 2 operands")
+   171	        return evaluate_expr(args[0], env) + evaluate_expr(args[1], env)
+   172	
+   173	    if op == "*":
+   174	        if len(args) != 2:
+   175	            raise ValueError("operator '*' needs exactly 2 operands")
+   176	        return evaluate_expr(args[0], env) * evaluate_expr(args[1], env)
+   177	
+   178	    if op == "-":
+   179	        if len(args) == 1:
+   180	            return -evaluate_expr(args[0], env)
+   181	        if len(args) == 2:
+   182	            return evaluate_expr(args[0], env) - evaluate_expr(args[1], env)
+   183	        raise ValueError("operator '-' needs 1 or 2 operands")
+   184	
+   185	    if op == "Vec":
+   186	        return [evaluate_expr(a, env) for a in args]
+   187	
+   188	    if op in VECTOR_UNARY_OPS:
+   189	        if len(args) != 1:
+   190	            raise ValueError(f"{op} expects 1 operand")
+   191	        v = evaluate_expr(args[0], env)
+   192	        if not isinstance(v, list):
+   193	            raise ValueError(f"{op} expects vector operand")
+   194	        if op == "VecNeg":
+   195	            return [-x for x in v]
+   196	        raise ValueError(f"Unhandled vector unary operator '{op}'")
+   197	
+   198	    if op in VECTOR_BINARY_OPS:
+   199	        if len(args) != 2:
+   200	            raise ValueError(f"{op} expects 2 operands")
+   201	        a = evaluate_expr(args[0], env)
+   202	        b = evaluate_expr(args[1], env)
+   203	        if not (isinstance(a, list) and isinstance(b, list) and len(a) == len(b)):
+   204	            raise ValueError(f"{op} operands must be equal-length vectors")
+   205	        if op == "VecAdd":
+   206	            return [x + y for x, y in zip(a, b)]
+   207	        if op == "VecMinus":
+   208	            return [x - y for x, y in zip(a, b)]
+   209	        return [x * y for x, y in zip(a, b)]
+   210	
+   211	    if op in VECTOR_ROT_OPS:
+   212	        if len(args) != 2:
+   213	            raise ValueError(f"{op} expects 2 operands (vector, shift)")
+   214	        v = evaluate_expr(args[0], env)
+   215	        if not isinstance(args[1], Const):
+   216	            raise ValueError(f"{op} shift must be an integer literal")
+   217	        k = args[1].value
+   218	        if not isinstance(v, list):
+   219	            raise ValueError(f"{op} first operand must be vector")
+   220	        if not isinstance(k, int):
+   221	            raise ValueError(f"{op} shift must be int")
+   222	        if len(v) == 0:
+   223	            return v
+   224	        k_norm = k % len(v)
+   225	        rot = v[k_norm:] + v[:k_norm]
+   226	        if op == "<<":
+   227	            return rot
+   228	        if op == "VecAddRot":
+   229	            return [x + y for x, y in zip(v, rot)]
+   230	        if op == "VecMinusRot":
+   231	            return [x - y for x, y in zip(v, rot)]
+   232	        if op == "VecMulRot":
+   233	            return [x * y for x, y in zip(v, rot)]
+   234	
+   235	    raise ValueError(f"Unsupported operator '{op}'")
+
+exec
+/usr/bin/zsh -lc "nl -ba .codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md | sed -n '1,140p'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+     1	# VecLang Specification
+     2	
+     3	VecLang is the prefix S-expression language used by CHEHAB's FHE compiler.
+     4	All optimizer inputs and outputs must conform to this specification.
+     5	
+     6	## Grammar (Informal)
+     7	
+     8	```
+     9	expr        := const | symbol | op
+    10	op          := "(" op_name expr+ ")"
+    11	const       := integer
+    12	symbol      := /[A-Za-z_][A-Za-z0-9_]*|in_<row>_<col>|c<id>/
+    13	
+    14	; scalar ops (binary + and *)
+    15	op_name     := "+" | "*" | "-"
+    16	op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+    17	op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
+    18	```
+    19	
+    20	Notes:
+    21	
+    22	- `+` and `*` are **strictly binary**.
+    23	- `-` is unary or binary only.
+    24	- Rotation shift (`<<`, `Vec*Rot`) must be an **integer literal**.
+    25	
+    26	## Terminals
+    27	
+    28	- **Input symbols**: any non-reserved symbol. The compiler emits `in_<row>_<col>`
+    29	  or labels like `c<id>`. Preserve existing names; do not invent new symbols.
+    30	- **Integer literals**: `0`, `1`, `-3`, etc.
+    31	
+    32	## Scalar Operations (prefix S-expression)
+    33	
+    34	| Operator       | Form        | Notes                            |
+    35	| -------------- | ----------- | -------------------------------- |
+    36	| Addition       | `(+ a b)` | Binary only                      |
+    37	| Multiplication | `(* a b)` | Binary only                      |
+    38	| Subtraction    | `(- a b)` | Binary                           |
+    39	| Negation       | `(- a)`   | Unary. No separate `neg` token |
+    40	
+    41	## Vector Operations
+    42	
+    43	| Operator         | Form                   | Notes                                                            |
+    44	| ---------------- | ---------------------- | ---------------------------------------------------------------- |
+    45	| Pack             | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
+    46	| Left rotate      | `(<< v k)`           | `k` is an integer literal                                      |
+    47	| Vector add       | `(VecAdd v1 v2)`     |                                                                  |
+    48	| Vector subtract  | `(VecMinus v1 v2)`   |                                                                  |
+    49	| Vector multiply  | `(VecMul v1 v2)`     |                                                                  |
+    50	| Vector negate    | `(VecNeg v)`         |                                                                  |
+    51	| Fused add+rotate | `(VecAddRot v k)`    | `k` is an integer literal                                      |
+    52	| Fused sub+rotate | `(VecMinusRot v k)`  | `k` is an integer literal                                      |
+    53	| Fused mul+rotate | `(VecMulRot v k)`    | `k` is an integer literal                                      |
+    54	
+    55	## Operators That Do NOT Exist
+    56	
+    57	- No `VecRot`, `>>`, or standalone `neg` operator
+    58	- No n-ary `+` or `*` — these must always be binary
+    59	- No `let` bindings or CSE forms
+    60	
+    61	## Structural Rules
+    62	
+    63	1. `+` and `*` are strictly binary. N-ary forms are invalid.
+    64	2. The typical optimizer input is a single outer `(Vec ...)` wrapping scalar
+    65	   expressions.
+    66	3. Vector ops appear after vectorization has been applied.
+    67	4. CSE/`let` bindings are never allowed in optimized expressions.
+    68	5. If a `vector_width` is specified, the outermost `Vec` length must match
+    69	   exactly. A mismatch makes the expression invalid.
+    70	
+    71	## Quick Examples
+    72	
+    73	Valid:
+    74	
+    75	```lisp
+    76	(+ a b)                             ; binary scalar addition
+    77	(Vec (+ a b) (* c d))               ; 2-lane vector of scalar expressions
+    78	(VecAdd (Vec a b) (Vec c d))         ; element-wise vector addition
+    79	(<< (Vec a b c d) 2)                 ; left rotation by 2 positions
+    80	(VecMulRot (Vec a b c d) 2)          ; v * rotate(v, 2), fused
+    81	(* a 3)                              ; multiply by constant (pt-ct, cheaper)
+    82	```
+    83	
+    84	Invalid:
+    85	
+    86	```lisp
+    87	(+ a b c)                            ; ✗ + is strictly binary
+    88	(let x (+ a b) (* x x))             ; ✗ no let bindings / CSE
+    89	(Vec (VecAdd v1 v2) a)               ; ✗ Vec elements must be scalar
+    90	(VecRot v 2)                         ; ✗ VecRot does not exist
+    91	(<< v k)  ; k is a variable          ; ✗ shift must be integer literal
+    92	```
+    93	
+    94	## Layout-Flexible Optimization Policy
+    95	
+    96	Changing data layout (lane ordering, packing, vector shape) is allowed. Syntax/type validity must
+    97	still hold.
+    98	
+    99	## Fused Rotation Semantics (Vec*Rot)
+   100	
+   101	`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
+   102	
+   103	```
+   104	v = (Vec ...)
+   105	rot = (<< v k)
+   106	op(v, rot)
+   107	```
+   108	
+   109	When used for vectorization, `v` is typically a packed vector of length `2N`
+   110	and `k = N`, so the rotation aligns the two halves lane-wise.
+   111	
+   112	
+   113	## Verification Policy (Skill Tools)
+   114	
+   115	Equivalence is contract-based. A verifier checks:
+   116	
+   117	`A_left(actual_output) == A_right(optimized_output)`
+   118	
+   119	where `A_left` and `A_right` are explicit output adapters.
+   120	
+   121	Default contract:
+   122	
+   123	- Skill-policy default: `strict_contract()` for same-shape equivalence checks.
+   124	
+   125	Implementation default in helper APIs:
+   126	
+   127	- `verify_equivalence()` and `check_equivalence()` use
+   128	  `input_projection_contract()` when `contract` is omitted.
+   129	- Always pass the contract explicitly in optimizer workflows.
+   130	
+   131	`strict_contract()`:
+   132	  - left adapter: identity
+   133	  - right adapter: identity
+   134	  - requires same output width and lane-wise equality
+   135	
+   136	Shape-changing contracts (must be explicit):
+   137	
+   138	- `input_projection_contract()`:
+   139	  - left adapter: `identity`
+   140	  - right adapter: `input_projection`
+
+exec
+/usr/bin/zsh -lc "nl -ba .codex/skills/fhe-optimizer-symbolic/tools/metrics.py | sed -n '1,260p'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+     1	from __future__ import annotations
+     2	
+     3	from dataclasses import dataclass
+     4	from typing import Dict
+     5	
+     6	from .ast import Const, Expr, Op
+     7	from .tracing import trace_tool
+     8	
+     9	
+    10	MUL_OPS = {"*", "VecMul", "VecMulRot"}
+    11	ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+    12	
+    13	# ---------------------------------------------------------------------------
+    14	# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+    15	#
+    16	# These weights approximate per-ciphertext-operation cost ratios derived from
+    17	# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+    18	# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+    19	# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+    20	#
+    21	# Cost hierarchy (add = 1 baseline):
+    22	#   add/sub/negate              ~7 us   -> weight 1
+    23	#   multiply_plain (pt x ct)    ~100 us -> weight 15
+    24	#   multiply (ct x ct) + relin  ~3.5 ms -> weight 200
+    25	#   rotate_rows (key switching)  ~3 ms  -> weight 150
+    26	#
+    27	# Two multiplication tiers reflect the CHEHAB compiler's own distinction
+    28	# (constants.hpp lines 81-82): `evaluator.multiply()` requires relinearization
+    29	# while `evaluator.multiply_plain()` does not.
+    30	# ---------------------------------------------------------------------------
+    31	
+    32	# Ciphertext x ciphertext multiplication (tensor product + relinearization)
+    33	_WEIGHT_MUL_CT_CT: int = 200
+    34	
+    35	# Plaintext x ciphertext multiplication (no relinearization needed)
+    36	_WEIGHT_MUL_PT_CT: int = 15
+    37	
+    38	# Rotation / key switching (comparable to relinearization)
+    39	_WEIGHT_ROTATION: int = 150
+    40	
+    41	# Addition / subtraction / negation (polynomial add, cheapest real operation)
+    42	_WEIGHT_ADD: int = 1
+    43	
+    44	OP_WEIGHTS_CT_CT: Dict[str, int] = {
+    45	    "+": _WEIGHT_ADD,
+    46	    "-": _WEIGHT_ADD,
+    47	    "*": _WEIGHT_MUL_CT_CT,
+    48	    "<<": _WEIGHT_ROTATION,
+    49	    "Vec": 0,
+    50	    "VecAdd": _WEIGHT_ADD,
+    51	    "VecMinus": _WEIGHT_ADD,
+    52	    "VecNeg": _WEIGHT_ADD,
+    53	    "VecMul": _WEIGHT_MUL_CT_CT,
+    54	    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    55	    "VecMinusRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    56	    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
+    57	}
+    58	
+    59	OP_WEIGHTS_PT_CT: Dict[str, int] = {
+    60	    "*": _WEIGHT_MUL_PT_CT,
+    61	    "VecMul": _WEIGHT_MUL_PT_CT,
+    62	    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+    63	}
+    64	
+    65	# Legacy alias
+    66	OP_WEIGHTS = OP_WEIGHTS_CT_CT
+    67	
+    68	
+    69	@dataclass(frozen=True)
+    70	class Metrics:
+    71	    multiplicative_depth: int
+    72	    rotation_count: int
+    73	    expression_depth: int
+    74	    total_operations: int
+    75	    operation_counts: Dict[str, int]
+    76	
+    77	
+    78	@trace_tool
+    79	def compute_metrics(expr: Expr) -> Metrics:
+    80	    op_counts: Dict[str, int] = {}
+    81	    depth = _expression_depth(expr)
+    82	    mdepth = _multiplicative_depth(expr)
+    83	    total_ops = _count_ops(expr, op_counts)
+    84	    rotations = count_rotations(expr)
+    85	    return Metrics(
+    86	        multiplicative_depth=mdepth,
+    87	        rotation_count=rotations,
+    88	        expression_depth=depth,
+    89	        total_operations=total_ops,
+    90	        operation_counts=op_counts,
+    91	    )
+    92	
+    93	
+    94	def score_expr(expr: Expr) -> tuple[int, int, int]:
+    95	    m = compute_metrics(expr)
+    96	    # Basic comparison tuple (lower is better on each component).
+    97	    return (m.multiplicative_depth, m.total_operations, m.expression_depth)
+    98	
+    99	
+   100	@trace_tool
+   101	def weighted_proxy_cost(expr: Expr) -> int:
+   102	    """Return the FHE-calibrated weighted cost of *expr*.
+   103	
+   104	    Uses type-aware weights: multiplications where one operand is a plaintext
+   105	    constant (Const node or Vec of Consts) use the cheaper pt-ct weight;
+   106	    all other multiplications use the full ct-ct weight.  Rotation cost is
+   107	    independent of the rotation amount (all rotations are one key-switching
+   108	    operation in SEAL).
+   109	    """
+   110	    return _weighted_cost(expr)
+   111	
+   112	
+   113	def count_rotations(expr: Expr) -> int:
+   114	    """Count rotation-like operators in an expression tree."""
+   115	    if not isinstance(expr, Op):
+   116	        return 0
+   117	    node_count = 1 if expr.op in ROTATION_OPS else 0
+   118	    return node_count + sum(count_rotations(a) for a in expr.args)
+   119	
+   120	
+   121	def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
+   122	    m = compute_metrics(expr)
+   123	    return (
+   124	        m.multiplicative_depth,
+   125	        weighted_proxy_cost(expr),
+   126	        m.total_operations,
+   127	        m.expression_depth,
+   128	    )
+   129	
+   130	
+   131	# ---------------------------------------------------------------------------
+   132	# Internal helpers
+   133	# ---------------------------------------------------------------------------
+   134	
+   135	def _expression_depth(expr: Expr) -> int:
+   136	    if not isinstance(expr, Op):
+   137	        return 1
+   138	    if not expr.args:
+   139	        return 1
+   140	    return 1 + max(_expression_depth(a) for a in expr.args)
+   141	
+   142	
+   143	def _multiplicative_depth(expr: Expr) -> int:
+   144	    if not isinstance(expr, Op):
+   145	        return 0
+   146	    child_depth = 0
+   147	    if expr.args:
+   148	        child_depth = max(_multiplicative_depth(a) for a in expr.args)
+   149	    if expr.op in MUL_OPS:
+   150	        return 1 + child_depth
+   151	    return child_depth
+   152	
+   153	
+   154	def _count_ops(expr: Expr, op_counts: Dict[str, int]) -> int:
+   155	    if not isinstance(expr, Op):
+   156	        return 0
+   157	    op_counts[expr.op] = op_counts.get(expr.op, 0) + 1
+   158	    return 1 + sum(_count_ops(a, op_counts) for a in expr.args)
+   159	
+   160	
+   161	def _has_plaintext_operand(expr: Op) -> bool:
+   162	    """True if at least one operand is a plaintext (Const or Vec of Consts)."""
+   163	    for arg in expr.args:
+   164	        if isinstance(arg, Const):
+   165	            return True
+   166	        if (isinstance(arg, Op) and arg.op == "Vec"
+   167	                and arg.args
+   168	                and all(isinstance(a, Const) for a in arg.args)):
+   169	            return True
+   170	    return False
+   171	
+   172	
+   173	def _weighted_cost(expr: Expr) -> int:
+   174	    if not isinstance(expr, Op):
+   175	        return 0
+   176	
+   177	    # Type-aware multiplication weight selection.
+   178	    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+   179	    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+   180	    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+   181	        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+   182	    else:
+   183	        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+   184	
+   185	    # No rotation-amount surcharge: all rotations cost the same in SEAL
+   186	    # regardless of the rotation amount (one key-switching operation).
+   187	
+   188	    return node_cost + sum(_weighted_cost(a) for a in expr.args)
+
+codex
+I found a valid full-vector rewrite: pack the `v1_*`, `v2_*`, `2`, and `5` lanes into vectors, then use `VecMul` and `VecAdd`. That preserves the 16-lane output shape and should collapse 16 plaintext multiplies plus 32 scalar adds into one vector multiply and two vector adds.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+actual = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )'
+opt1 = '(VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (VecAdd (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5))))'
+opt2 = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)))'
+for name, s in [('actual', actual), ('opt1', opt1), ('opt2', opt2)]:
+    expr = parse_sexpr(s)
+    t = validate_chehab(expr)
+    m = compute_metrics(expr)
+    out = {
+        'name': name,
+        'type': {'kind': t.kind, 'vec_len': t.vec_len},
+        'weighted_proxy_cost': weighted_proxy_cost(expr),
+        'metrics': {
+            'multiplicative_depth': m.multiplicative_depth,
+            'expression_depth': m.expression_depth,
+            'total_operations': m.total_operations,
+            'operation_counts': m.operation_counts,
+            'rotation_count': m.rotation_count,
+        },
+    }
+    print(json.dumps(out, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{"metrics": {"expression_depth": 5, "multiplicative_depth": 1, "operation_counts": {"*": 16, "+": 32, "Vec": 1}, "rotation_count": 0, "total_operations": 49}, "name": "actual", "type": {"kind": "vector", "vec_len": 16}, "weighted_proxy_cost": 272}
+{"metrics": {"expression_depth": 5, "multiplicative_depth": 1, "operation_counts": {"Vec": 4, "VecAdd": 2, "VecMul": 1}, "rotation_count": 0, "total_operations": 7}, "name": "opt1", "type": {"kind": "vector", "vec_len": 16}, "weighted_proxy_cost": 17}
+{"metrics": {"expression_depth": 4, "multiplicative_depth": 1, "operation_counts": {"Vec": 4, "VecAdd": 2, "VecMul": 1}, "rotation_count": 0, "total_operations": 7}, "name": "opt2", "type": {"kind": "vector", "vec_len": 16}, "weighted_proxy_cost": 17}
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+actual = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )'
+opt2 = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)))'
+res = verify_equivalence(actual, opt2, contract=strict_contract())
+print(json.dumps(res, default=lambda o: o.__dict__, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 172ms:
+{"counterexample": null, "message": "Symbolic normalization proved contract equivalence", "proof_artifact_dir": null, "proof_manifest_path": null, "smt_result": null, "status": "proved"}
+
+codex
+I have the baseline and the first two vectorized candidates. One of them ties on the primary objectives but is shallower, so I’m checking a couple of equivalent reorderings to make the tie-break decision explicit before I return the final JSON.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+candidates = {
+'opt3': '(VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)) (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)))',
+'opt4': '(VecAdd (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15))'
+}
+actual = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )'
+for name,s in candidates.items():
+    expr = parse_sexpr(s)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    eq = verify_equivalence(actual, s, contract=strict_contract())
+    print(json.dumps({
+        'name': name,
+        'weighted_proxy_cost': weighted_proxy_cost(expr),
+        'metrics': {
+            'multiplicative_depth': m.multiplicative_depth,
+            'expression_depth': m.expression_depth,
+            'total_operations': m.total_operations,
+            'operation_counts': m.operation_counts,
+        },
+        'equivalence_status': eq.status,
+        'equivalence_message': eq.message,
+    }, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+exec
+/usr/bin/zsh -lc "nl -ba .codex/skills/fhe-optimizer-symbolic/tools/contracts.py | sed -n '1,180p'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+     1	from __future__ import annotations
+     2	
+     3	from dataclasses import dataclass
+     4	from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+     5	
+     6	
+     7	class ContractError(ValueError):
+     8	    pass
+     9	
+    10	
+    11	AdapterKind = Literal["identity", "input_projection"]
+    12	
+    13	
+    14	@dataclass(frozen=True)
+    15	class OutputAdapter:
+    16	    kind: AdapterKind
+    17	    width: Optional[int] = None
+    18	
+    19	    def output_width(self, input_width: int) -> int:
+    20	        if input_width <= 0:
+    21	            raise ContractError(f"Input width must be positive, got {input_width}")
+    22	
+    23	        if self.kind == "identity":
+    24	            if self.width is not None:
+    25	                raise ContractError("identity adapter does not accept 'width'")
+    26	            return input_width
+    27	
+    28	        if self.kind == "input_projection":
+    29	            if self.width is None or self.width <= 0:
+    30	                raise ContractError("input_projection adapter requires positive 'width'")
+    31	            if self.width > input_width:
+    32	                raise ContractError(
+    33	                    f"input_projection width {self.width} exceeds input width {input_width}"
+    34	                )
+    35	            return self.width
+    36	
+    37	        raise ContractError(f"Unknown adapter kind '{self.kind}'")
+    38	
+    39	    def with_width(self, width: int) -> "OutputAdapter":
+    40	        return OutputAdapter(kind=self.kind, width=width)
+    41	
+    42	
+    43	@dataclass(frozen=True)
+    44	class ResolvedContract:
+    45	    left: OutputAdapter
+    46	    right: OutputAdapter
+    47	    output_width: int
+    48	
+    49	
+    50	@dataclass(frozen=True)
+    51	class EquivalenceContract:
+    52	    left: OutputAdapter
+    53	    right: OutputAdapter
+    54	    name: str = "custom"
+    55	
+    56	    def resolve(self, left_width: int, right_width: int) -> ResolvedContract:
+    57	        if left_width <= 0 or right_width <= 0:
+    58	            raise ContractError(f"Widths must be positive, got {left_width} and {right_width}")
+    59	        if left_width > right_width:
+    60	            raise ContractError(
+    61	                f"input projection requires left_width <= right_width, got {left_width} > {right_width}"
+    62	            )
+    63	
+    64	        left = self.left
+    65	        right = self.right
+    66	        projected_width = left_width
+    67	
+    68	        if left.kind == "input_projection" and left.width is None:
+    69	            left = left.with_width(projected_width)
+    70	
+    71	        if right.kind == "input_projection" and right.width is None:
+    72	            right = right.with_width(projected_width)
+    73	
+    74	        left_out = left.output_width(left_width)
+    75	        right_out = right.output_width(right_width)
+    76	        if left_out != right_out:
+    77	            raise ContractError(
+    78	                f"Contract output width mismatch after adapters: left={left_out}, right={right_out}"
+    79	            )
+    80	        return ResolvedContract(left=left, right=right, output_width=left_out)
+    81	
+    82	
+    83	def strict_contract() -> EquivalenceContract:
+    84	    return EquivalenceContract(
+    85	        left=OutputAdapter("identity"),
+    86	        right=OutputAdapter("identity"),
+    87	        name="strict",
+    88	    )
+    89	
+    90	
+    91	def input_projection_contract() -> EquivalenceContract:
+    92	    return EquivalenceContract(
+    93	        left=OutputAdapter("identity"),
+    94	        right=OutputAdapter("input_projection", width=None),
+    95	        name="input_projection",
+    96	    )
+    97	
+    98	
+    99	def contract_from_dict(raw: Mapping[str, Any]) -> EquivalenceContract:
+   100	    if not isinstance(raw, Mapping):
+   101	        raise ContractError("Contract must be a mapping")
+   102	    if "left" not in raw or "right" not in raw:
+   103	        raise ContractError("Contract must contain 'left' and 'right' adapters")
+   104	    return EquivalenceContract(
+   105	        left=adapter_from_dict(raw["left"]),
+   106	        right=adapter_from_dict(raw["right"]),
+   107	        name=str(raw.get("name", "custom")),
+   108	    )
+   109	
+   110	
+   111	def adapter_to_dict(adapter: OutputAdapter) -> Dict[str, Any]:
+   112	    out: Dict[str, Any] = {"kind": adapter.kind}
+   113	    if adapter.width is not None:
+   114	        out["width"] = adapter.width
+   115	    return out
+   116	
+   117	
+   118	def contract_to_dict(contract: EquivalenceContract) -> Dict[str, Any]:
+   119	    return {
+   120	        "name": contract.name,
+   121	        "left": adapter_to_dict(contract.left),
+   122	        "right": adapter_to_dict(contract.right),
+   123	    }
+   124	
+   125	
+   126	def adapter_from_dict(raw: Mapping[str, Any]) -> OutputAdapter:
+   127	    if not isinstance(raw, Mapping):
+   128	        raise ContractError("Adapter must be a mapping")
+   129	    kind = raw.get("kind")
+   130	    if not isinstance(kind, str):
+   131	        raise ContractError("Adapter requires string field 'kind'")
+   132	    if kind not in {"identity", "input_projection"}:
+   133	        raise ContractError(f"Unknown adapter kind '{kind}'")
+   134	
+   135	    extra_fields = set(raw.keys()) - {"kind", "width"}
+   136	    if extra_fields:
+   137	        extras = ", ".join(sorted(extra_fields))
+   138	        raise ContractError(f"Unknown adapter fields: {extras}")
+   139	
+   140	    width = raw.get("width")
+   141	    if width is not None and not isinstance(width, int):
+   142	        raise ContractError("Adapter field 'width' must be int")
+   143	
+   144	    return OutputAdapter(
+   145	        kind=kind,  # type: ignore[arg-type]
+   146	        width=width,
+   147	    )
+   148	
+   149	
+   150	def apply_adapter_generic(
+   151	    adapter: OutputAdapter,
+   152	    values: Sequence[Any],
+   153	    *,
+   154	    add_fn: Callable[[Any, Any], Any],
+   155	    mul_const_fn: Callable[[int, Any], Any],
+   156	    zero_fn: Callable[[], Any],
+   157	) -> List[Any]:
+   158	    del add_fn, mul_const_fn, zero_fn
+   159	
+   160	    width = len(values)
+   161	    adapter.output_width(width)
+   162	
+   163	    if adapter.kind == "identity":
+   164	        return list(values)
+   165	
+   166	    if adapter.kind == "input_projection":
+   167	        assert adapter.width is not None
+   168	        return list(values[: adapter.width])
+   169	
+   170	    raise ContractError(f"Unhandled adapter kind '{adapter.kind}'")
+   171	
+   172	
+   173	def apply_adapter_values(adapter: OutputAdapter, values: Sequence[int]) -> List[int]:
+   174	    return apply_adapter_generic(
+   175	        adapter,
+   176	        values,
+   177	        add_fn=lambda a, b: a + b,
+   178	        mul_const_fn=lambda c, v: c * v,
+   179	        zero_fn=lambda: 0,
+   180	    )
+
+exec
+/usr/bin/zsh -lc "nl -ba .codex/skills/fhe-optimizer-symbolic/tools/verify.py | sed -n '211,360p'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+   211	def verify_equivalence(
+   212	    expr_a: str | Expr,
+   213	    expr_b: str | Expr,
+   214	    contract: Optional[EquivalenceContract] = None,
+   215	    trials: int = 50,
+   216	    seed: int = 0,
+   217	    smt_timeout_ms: int = 5000,
+   218	    symbolic_limits: SymbolicLimits = SymbolicLimits(),
+   219	    smt_corroborate_with: Optional[Sequence[str]] = ("cvc5",),
+   220	    proof_output_dir: Optional[str] = None,
+   221	) -> VerifyResult:
+   222	    if contract is None:
+   223	        contract = input_projection_contract()
+   224	    if not isinstance(contract, EquivalenceContract):
+   225	        return VerifyResult("invalid", "contract must be an EquivalenceContract")
+   226	    if not isinstance(trials, int) or trials < 0:
+   227	        return VerifyResult("invalid", f"trials must be a non-negative int, got {trials!r}")
+   228	    if not isinstance(seed, int):
+   229	        return VerifyResult("invalid", f"seed must be an int, got {seed!r}")
+   230	    if not isinstance(smt_timeout_ms, int) or smt_timeout_ms < 0:
+   231	        return VerifyResult("invalid", f"smt_timeout_ms must be a non-negative int, got {smt_timeout_ms!r}")
+   232	    if smt_corroborate_with is not None:
+   233	        if isinstance(smt_corroborate_with, (str, bytes)) or not isinstance(
+   234	            smt_corroborate_with, Sequence
+   235	        ):
+   236	            return VerifyResult("invalid", "smt_corroborate_with must be a sequence of solver names")
+   237	        if not all(isinstance(name, str) for name in smt_corroborate_with):
+   238	            return VerifyResult("invalid", "smt_corroborate_with entries must be strings")
+   239	
+   240	    try:
+   241	        a = parse_sexpr(expr_a) if isinstance(expr_a, str) else expr_a
+   242	        b = parse_sexpr(expr_b) if isinstance(expr_b, str) else expr_b
+   243	    except ParseError as exc:
+   244	        return VerifyResult("invalid", f"Parse error: {exc}")
+   245	
+   246	    expr_a_text = to_sexpr(a)
+   247	    expr_b_text = to_sexpr(b)
+   248	    config = {
+   249	        "trials": trials,
+   250	        "seed": seed,
+   251	        "smt_timeout_ms": smt_timeout_ms,
+   252	        "symbolic_limits": {
+   253	            "max_terms_per_poly": symbolic_limits.max_terms_per_poly,
+   254	            "max_total_terms": symbolic_limits.max_total_terms,
+   255	        },
+   256	        "smt_corroborate_with": list(smt_corroborate_with) if smt_corroborate_with is not None else [],
+   257	    }
+   258	    random_stage: Dict[str, Any] = {
+   259	        "status": "not_run",
+   260	        "executed_trials": 0,
+   261	    }
+   262	    symbolic_stage: Dict[str, Any] = {
+   263	        "status": "not_run",
+   264	    }
+   265	    smt_stage: Dict[str, Any] = {
+   266	        "status": "not_run",
+   267	    }
+   268	    symbolic_certificate: Optional[Dict[str, Any]] = None
+   269	    smt2_query: Optional[str] = None
+   270	
+   271	    try:
+   272	        resolved = _resolve_contract(a, b, contract)
+   273	    except (ValidationError, ContractError) as exc:
+   274	        result = VerifyResult("invalid", f"Contract/type validation failed: {exc}")
+   275	        return _attach_artifacts(
+   276	            result,
+   277	            proof_output_dir=proof_output_dir,
+   278	            expr_a_text=expr_a_text,
+   279	            expr_b_text=expr_b_text,
+   280	            contract=contract,
+   281	            config=config,
+   282	            random_stage=random_stage,
+   283	            symbolic_stage=symbolic_stage,
+   284	            smt_stage=smt_stage,
+   285	            smt2_query=smt2_query,
+   286	            symbolic_certificate=symbolic_certificate,
+   287	        )
+   288	
+   289	    vars_all: List[str] = sorted(collect_variables(a) | collect_variables(b))
+   290	    rng = random.Random(seed)
+   291	    edge_values = [0, 1, -1, 2, -2]
+   292	    random_stage["status"] = "running"
+   293	    for i in range(trials):
+   294	        if i < len(edge_values):
+   295	            # Deterministic mixed edge assignments improve bug-finding compared to all-vars-equal.
+   296	            env = {
+   297	                v: edge_values[(i + idx) % len(edge_values)]
+   298	                for idx, v in enumerate(vars_all)
+   299	            }
+   300	        else:
+   301	            env = {v: rng.randint(-10000, 10000) for v in vars_all}
+   302	        try:
+   303	            va = _as_value_vector(evaluate_expr(a, env))
+   304	            vb = _as_value_vector(evaluate_expr(b, env))
+   305	            left_obs = apply_adapter_values(resolved.left, va)
+   306	            right_obs = apply_adapter_values(resolved.right, vb)
+   307	        except Exception as exc:
+   308	            random_stage.update({"status": "invalid", "executed_trials": i + 1})
+   309	            result = VerifyResult("invalid", f"Evaluation failed on trial {i + 1}: {exc}")
+   310	            return _attach_artifacts(
+   311	                result,
+   312	                proof_output_dir=proof_output_dir,
+   313	                expr_a_text=expr_a_text,
+   314	                expr_b_text=expr_b_text,
+   315	                contract=contract,
+   316	                config=config,
+   317	                random_stage=random_stage,
+   318	                symbolic_stage=symbolic_stage,
+   319	                smt_stage=smt_stage,
+   320	                smt2_query=smt2_query,
+   321	                symbolic_certificate=symbolic_certificate,
+   322	            )
+   323	        if left_obs != right_obs:
+   324	            random_stage.update(
+   325	                {
+   326	                    "status": "disproved",
+   327	                    "executed_trials": i + 1,
+   328	                    "failed_trial": i + 1,
+   329	                    "observed_left": left_obs,
+   330	                    "observed_right": right_obs,
+   331	                }
+   332	            )
+   333	            result = VerifyResult(
+   334	                "disproved",
+   335	                (
+   336	                    f"Random contract check failed at trial {i + 1} with assignments {env}: "
+   337	                    f"observed {left_obs} vs {right_obs}"
+   338	                ),
+   339	                counterexample=env,
+   340	            )
+   341	            return _attach_artifacts(
+   342	                result,
+   343	                proof_output_dir=proof_output_dir,
+   344	                expr_a_text=expr_a_text,
+   345	                expr_b_text=expr_b_text,
+   346	                contract=contract,
+   347	                config=config,
+   348	                random_stage=random_stage,
+   349	                symbolic_stage=symbolic_stage,
+   350	                smt_stage=smt_stage,
+   351	                smt2_query=smt2_query,
+   352	                symbolic_certificate=symbolic_certificate,
+   353	            )
+   354	
+   355	    random_stage.update({"status": "passed", "executed_trials": trials})
+   356	
+   357	    symbolic_skip_reason: Optional[str] = None
+   358	    try:
+   359	        symbolic_stage["status"] = "running"
+   360	        symbolic_res, symbolic_certificate = _symbolic_check(a, b, resolved, symbolic_limits)
+
+ succeeded in 102ms:
+codex
+The search frontier is stable now. The best class is the fully vectorized form; among those, the left-associated `VecAdd` tree wins only on the final tie-break because it shortens expression depth from 5 to 4 while keeping the same multiplicative depth, proxy cost, and op count.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+actual = '(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) ( + v2_5 ( + 2 ( * v1_5 5 ) ) ) ( + v2_6 ( + 2 ( * v1_6 5 ) ) ) ( + v2_7 ( + 2 ( * v1_7 5 ) ) ) ( + v2_8 ( + 2 ( * v1_8 5 ) ) ) ( + v2_9 ( + 2 ( * v1_9 5 ) ) ) ( + v2_10 ( + 2 ( * v1_10 5 ) ) ) ( + v2_11 ( + 2 ( * v1_11 5 ) ) ) ( + v2_12 ( + 2 ( * v1_12 5 ) ) ) ( + v2_13 ( + 2 ( * v1_13 5 ) ) ) ( + v2_14 ( + 2 ( * v1_14 5 ) ) ) ( + v2_15 ( + 2 ( * v1_15 5 ) ) ) )'
+opt2 = '(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)))'
+print(to_sexpr(parse_sexpr(actual)))
+print(to_sexpr(parse_sexpr(opt2)))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))) (+ v2_5 (+ 2 (* v1_5 5))) (+ v2_6 (+ 2 (* v1_6 5))) (+ v2_7 (+ 2 (* v1_7 5))) (+ v2_8 (+ 2 (* v1_8 5))) (+ v2_9 (+ 2 (* v1_9 5))) (+ v2_10 (+ 2 (* v1_10 5))) (+ v2_11 (+ 2 (* v1_11 5))) (+ v2_12 (+ 2 (* v1_12 5))) (+ v2_13 (+ 2 (* v1_13 5))) (+ v2_14 (+ 2 (* v1_14 5))) (+ v2_15 (+ 2 (* v1_15 5))))
+(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)))
+
+codex
+{"schema_version":"lite-1.0","benchmark_name":"lin_reg_16","status":"completed","attempts":1,"elapsed_seconds":0.0,"expressions":{"actual_expression":"(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))) (+ v2_5 (+ 2 (* v1_5 5))) (+ v2_6 (+ 2 (* v1_6 5))) (+ v2_7 (+ 2 (* v1_7 5))) (+ v2_8 (+ 2 (* v1_8 5))) (+ v2_9 (+ 2 (* v1_9 5))) (+ v2_10 (+ 2 (* v1_10 5))) (+ v2_11 (+ 2 (* v1_11 5))) (+ v2_12 (+ 2 (* v1_12 5))) (+ v2_13 (+ 2 (* v1_13 5))) (+ v2_14 (+ 2 (* v1_14 5))) (+ v2_15 (+ 2 (* v1_15 5))))","optimized_expression":"(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15) (Vec 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5)))"},"think":"<think>Objective and constraints: symbolic-only optimization for lin_reg_16; no HE execution, no MCP, and ranking only by multiplicative_depth and weighted_proxy_cost with tie-breaks total_operations then expression_depth. The expression had to remain valid VecLang and preserve the same 16-lane observable output under strict_contract. Baseline analysis: parse and validate_chehab succeeded, yielding a vector of width 16. Baseline symbolic metrics were multiplicative_depth=1, weighted_proxy_cost=272, total_operations=49, expression_depth=5, operation_counts={Vec:1, +:32, *:16}. Search round 1 kept a bounded frontier of valid candidates around the obvious vectorization opportunity: C0 baseline; C1 right-associated full vectorization as VecAdd(v2vec, VecAdd(twovec, VecMul(v1vec, fivevec))); C2 left-associated full vectorization as VecAdd(VecAdd(v2vec, twovec), VecMul(v1vec, fivevec)); C3 commuted full vectorization as VecAdd(VecMul(v1vec, fivevec), VecAdd(v2vec, twovec)); C4 left-associated with mul first as VecAdd(VecAdd(VecMul(v1vec, fivevec), twovec), v2vec). I also considered a partial vectorization that tried to share a VecMul result while keeping scalar per-lane additions, but rejected it before scoring because scalar + cannot take vector operands and Vec lanes must remain scalar expressions. Candidate scoring: C1 had multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=5; C2 had multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=4; C3 had multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=4; C4 had multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=5. C1 and C4 were dominated by C2 and C3 on expression_depth. The baseline was dominated by every fully vectorized candidate on weighted_proxy_cost and total_operations while keeping the same multiplicative_depth. The strongest rejected alternative was C1 because it matched the winner on multiplicative_depth, weighted_proxy_cost, and total_operations but lost on expression_depth, 5 versus 4. C2 and C3 remained tied on all scored metrics, so I selected C2 as the canonical finalist because it preserves the original additive dataflow most directly as (v2 + 2) + 5*v1 rather than commuting the multiplication branch to the front. Final choice rationale: C2 collapses 16 plaintext scalar multiplies and 32 scalar additions into one VecMul and two VecAdd nodes, preserves vector width 16 exactly, keeps multiplicative_depth at 1, and reduces weighted_proxy_cost from 272 to 17. Verification evidence: validate_chehab passed for both baseline and C2 with vector width 16, and verify_equivalence(actual, optimized, contract=strict_contract()) returned status proved with message Symbolic normalization proved contract equivalence. No uncertainty remained after verification, so completed is safe.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":1,"expression_depth":5,"total_operations":49,"operation_counts":{"*":16,"+":32,"Vec":1}},"after":{"multiplicative_depth":1,"expression_depth":4,"total_operations":7,"operation_counts":{"Vec":4,"VecAdd":2,"VecMul":1}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+tokens used
+64,209

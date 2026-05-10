@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.004875,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (Vec 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5)))"
+  },
+  "think": "<think>Objective and constraints: optimize benchmark lin_reg_5 in symbolic-only mode, using multiplicative_depth and weighted_proxy_cost as equal-priority objectives, then total_operations and expression_depth as deterministic tie-breakers; no HE execution, no MCP, and strict VecLang validation plus explicit strict-contract equivalence checking were required. Baseline analysis: the input parses and validates as a width-5 vector. Canonical baseline expression is (Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))) (+ v2_3 (+ 2 (* v1_3 5))) (+ v2_4 (+ 2 (* v1_4 5)))). Baseline symbolic metrics are multiplicative_depth=1, weighted_proxy_cost=85, total_operations=16, expression_depth=5, operation_counts={\"*\": 5, \"+\": 10, \"Vec\": 1}. The baseline is already at multiplicative depth 1, so depth cannot be improved without removing the non-constant multiplication itself; the meaningful search direction is therefore weighted-cost reduction by exposing vector/plaintext structure. Candidate exploration round 1 kept a bounded frontier of six valid expressions: baseline; full vectorization with left-associated VecAdd; full vectorization with inner VecAdd; partial outer VecAdd only; partial pre-add of v2 before a vector multiply; and outer constant VecAdd around lane-wise affine terms. Their scored tuples (multiplicative_depth, weighted_proxy_cost, total_operations, expression_depth) were respectively baseline=(1,85,16,5), full_vec_left_assoc=(1,17,7,4), full_vec_inner_const_then_mul=(1,17,7,5), partial_preadd_v2=(1,21,10,4), partial_outer_vecadd=(1,81,13,5), and outer_const_vecadd=(1,81,13,5). Selected transformation: collapse the five lane-wise variables into (Vec v2_0 v2_1 v2_2 v2_3 v2_4) and (Vec v1_0 v1_1 v1_2 v1_3 v1_4), turn the repeated constant 5 into plaintext vector (Vec 5 5 5 5 5), materialize the repeated bias as plaintext vector (Vec 2 2 2 2 2), then compute one VecMul and two VecAdd nodes: (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (Vec 2 2 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5))). This preserves multiplicative_depth at 1 while dropping weighted_proxy_cost from 85 to 17 because the skill metrics treat VecMul with a Vec-of-Const operand as multiply_plain cost 15, and the two VecAdd nodes cost 1 each. Strongest rejected alternative: (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (Vec 2 2 2 2 2) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec 5 5 5 5 5)))) had identical primary objectives and total_operations, with tuple (1,17,7,5), but lost the final tie-break because its expression_depth was 5 instead of 4. The next-best non-tied candidate, partial_preadd_v2, verified correctly but scored (1,21,10,4), so it was dominated on weighted_proxy_cost and total_operations. The two partial vectorization candidates at cost 81 were also rejected because they removed only repeated additions while leaving five separate scalar multiply_plain nodes in place. Candidate exploration round 2 checked whether more aggressive follow-up rewrites could beat the chosen frontier point. None could improve multiplicative_depth below 1, and under the available operator set there is a practical lower bound of weighted_proxy_cost 17 for this affine form: one vector plaintext multiplication contributes 15 and the two necessary vector additions contribute 2 more. Further reassociation only preserved the same cost or increased expression_depth, while de-vectorization increased weighted cost. Verification and safety evidence: both baseline and selected expressions validate under the Chehab semantics checker as width-5 vectors. verify_equivalence was run with an explicit strict_contract, 100 random trials, seed 0, and symbolic normalization enabled. The verifier returned status=proved with message=\"Symbolic normalization proved contract equivalence\", so the selected expression is contract-safe with no uncertainty to carry forward. Final decision rationale: choose the left-associated fully vectorized form because it is strictly better than the baseline on weighted_proxy_cost, total_operations, and expression_depth while preserving the best achievable multiplicative_depth; it also beats the only equally priced alternative on the final tie-break. </think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 16,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 10,
+          "*": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 4,
+        "total_operations": 7,
+        "operation_counts": {
+          "VecAdd": 2,
+          "Vec": 4,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

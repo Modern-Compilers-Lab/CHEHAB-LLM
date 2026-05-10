@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (Vec 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5)))"
+  },
+  "think": "<think>Objective and constraints: optimize benchmark lin_reg_3 in symbolic-only mode; do not run HE binaries or MCP tools; rank candidates only by multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth; require parsing, validation, and strict equivalence verification because the output keeps the same vector width 3. Baseline analysis: parsed and validated the input as a width-3 Vec of scalar lanes. Canonical baseline expression is (Vec (+ v2_0 (+ 2 (* v1_0 5))) (+ v2_1 (+ 2 (* v1_1 5))) (+ v2_2 (+ 2 (* v1_2 5)))). Baseline symbolic metrics: multiplicative_depth=1, weighted_proxy_cost=51, total_operations=10, expression_depth=5, operation_counts={Vec:1, +:6, *:3}. Interpretation: multiplicative depth cannot go below 1 without removing the multiplication by 5, so the main opportunity is reducing weighted proxy cost by replacing three lane-local scalar multiplies and additions with vector operators that the cost model prices once per ciphertext operation. Candidate exploration with a 5-candidate frontier: c1=(Vec (+ (+ v2_0 2) (* v1_0 5)) (+ (+ v2_1 2) (* v1_1 5)) (+ (+ v2_2 2) (* v1_2 5)))) from lane reassociation. Metrics: multiplicative_depth=1, weighted_proxy_cost=51, total_operations=10, expression_depth=4. Rejected because primary objectives did not improve versus baseline; lower expression depth alone is only a downstream tie-break. c2=(VecAdd (Vec v2_0 v2_1 v2_2) (Vec (+ 2 (* v1_0 5)) (+ 2 (* v1_1 5)) (+ 2 (* v1_2 5)))) from lifting only the outer lane-wise addition. Metrics: multiplicative_depth=1, weighted_proxy_cost=49, total_operations=9, expression_depth=5. This strictly improves weighted_proxy_cost over baseline but is dominated by later full-vectorization candidates. c3=(VecAdd (Vec v2_0 v2_1 v2_2) (VecAdd (Vec 2 2 2) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5)))) from fully vectorizing the affine term while keeping the original right-associated addition shape. Metrics: multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=5. Strong candidate; major cost drop because VecMul with a plaintext constant vector is priced once at 15 instead of three scalar multiplies at 3x15, and the two VecAdds cost 2 total instead of six scalar adds. c4=(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (Vec 2 2 2)) (VecMul (Vec v1_0 v1_1 v1_2) (Vec 5 5 5)))) from the same full vectorization with left-associated addition. Metrics: multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=4. Selected because it ties c3 on the two primary objectives and total_operations, then wins the mandated expression_depth tie-break (4 < 5). c5=(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2) (Vec 2 2 2)) (VecMul (Vec 5 5 5) (Vec v1_0 v1_1 v1_2)))) from commuting VecMul operands. Metrics: multiplicative_depth=1, weighted_proxy_cost=17, total_operations=7, expression_depth=4. This is symbolically tied with c4 even after the mandated tie-breaks, so I kept c4 as the final representative because it preserves the natural data-flow order of variable vector times constant vector without changing the score. Strongest rejected alternatives: c3 was the closest competitor but lost on expression_depth only; c5 tied c4 completely on symbolic objectives and tie-break metrics, so it was not a better result; c2 improved the baseline but was strictly worse than c4 on weighted_proxy_cost; c1 only reshaped the tree and did not improve the primary objective pair. Verification evidence: baseline and selected candidate were both parsed and validated successfully under the same width-3 vector typing rules. Strict equivalence verification was run explicitly with strict_contract(); 50 random contract checks passed and symbolic normalization proved contract equivalence, so no SMT fallback was needed. Final decision rationale: c4 preserves multiplicative depth at the theoretical floor for this expression, cuts weighted_proxy_cost from 51 to 17, reduces total_operations from 10 to 7, and reduces expression_depth from 5 to 4 while remaining strictly equivalent.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 10,
+        "operation_counts": {
+          "*": 3,
+          "+": 6,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 4,
+        "total_operations": 7,
+        "operation_counts": {
+          "Vec": 4,
+          "VecAdd": 2,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

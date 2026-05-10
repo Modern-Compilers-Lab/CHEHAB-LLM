@@ -1,0 +1,49 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "gy_kernel_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 2.2,
+  "expressions": {
+    "actual_expression": "(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)) (+ in_1_3 (+ in_1_1 (* in_1_2 2))) (+ in_1_4 (+ in_1_2 (* in_1_3 2))) (+ in_1_3 (* in_1_4 2)) (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))) (+ (+ (- in_0_2) (+ (* in_0_1 -2) (- in_0_0))) (+ in_2_2 (+ (* in_2_1 2) in_2_0))) (+ (+ (- in_0_3) (+ (- in_0_1) (* in_0_2 -2))) (+ in_2_3 (+ in_2_1 (* in_2_2 2)))) (+ (+ (- in_0_4) (+ (- in_0_2) (* in_0_3 -2))) (+ in_2_4 (+ in_2_2 (* in_2_3 2)))) (+ (+ (- in_0_3) (* in_0_4 -2)) (+ in_2_3 (* in_2_4 2))) (+ (+ (- in_1_1) (* in_1_0 -2)) (+ in_3_1 (* in_3_0 2))) (+ (+ (- in_1_2) (+ (* in_1_1 -2) (- in_1_0))) (+ in_3_2 (+ (* in_3_1 2) in_3_0))) (+ (+ (- in_1_3) (+ (- in_1_1) (* in_1_2 -2))) (+ in_3_3 (+ in_3_1 (* in_3_2 2)))) (+ (+ (- in_1_4) (+ (- in_1_2) (* in_1_3 -2))) (+ in_3_4 (+ in_3_2 (* in_3_3 2)))) (+ (+ (- in_1_3) (* in_1_4 -2)) (+ in_3_3 (* in_3_4 2))) (+ (+ (- in_2_1) (* in_2_0 -2)) (+ in_4_1 (* in_4_0 2))) (+ (+ (- in_2_2) (+ (* in_2_1 -2) (- in_2_0))) (+ in_4_2 (+ (* in_4_1 2) in_4_0))) (+ (+ (- in_2_3) (+ (- in_2_1) (* in_2_2 -2))) (+ in_4_3 (+ in_4_1 (* in_4_2 2)))) (+ (+ (- in_2_4) (+ (- in_2_2) (* in_2_3 -2))) (+ in_4_4 (+ in_4_2 (* in_4_3 2)))) (+ (+ (- in_2_3) (* in_2_4 -2)) (+ in_4_3 (* in_4_4 2))) (+ (- in_3_1) (* in_3_0 -2)) (+ (- in_3_2) (+ (* in_3_1 -2) (- in_3_0))) (+ (- in_3_3) (+ (- in_3_1) (* in_3_2 -2))) (+ (- in_3_4) (+ (- in_3_2) (* in_3_3 -2))) (+ (- in_3_3) (* in_3_4 -2)))",
+    "optimized_expression": "(Vec (+ in_1_1 (+ in_1_0 in_1_0)) (+ (+ in_1_2 in_1_0) (+ in_1_1 in_1_1)) (+ (+ in_1_3 in_1_1) (+ in_1_2 in_1_2)) (+ (+ in_1_4 in_1_2) (+ in_1_3 in_1_3)) (+ in_1_3 (+ in_1_4 in_1_4)) (- (+ in_2_1 (+ in_2_0 in_2_0)) (+ in_0_1 (+ in_0_0 in_0_0))) (- (+ (+ in_2_2 in_2_0) (+ in_2_1 in_2_1)) (+ (+ in_0_2 in_0_0) (+ in_0_1 in_0_1))) (- (+ (+ in_2_3 in_2_1) (+ in_2_2 in_2_2)) (+ (+ in_0_3 in_0_1) (+ in_0_2 in_0_2))) (- (+ (+ in_2_4 in_2_2) (+ in_2_3 in_2_3)) (+ (+ in_0_4 in_0_2) (+ in_0_3 in_0_3))) (- (+ in_2_3 (+ in_2_4 in_2_4)) (+ in_0_3 (+ in_0_4 in_0_4))) (- (+ in_3_1 (+ in_3_0 in_3_0)) (+ in_1_1 (+ in_1_0 in_1_0))) (- (+ (+ in_3_2 in_3_0) (+ in_3_1 in_3_1)) (+ (+ in_1_2 in_1_0) (+ in_1_1 in_1_1))) (- (+ (+ in_3_3 in_3_1) (+ in_3_2 in_3_2)) (+ (+ in_1_3 in_1_1) (+ in_1_2 in_1_2))) (- (+ (+ in_3_4 in_3_2) (+ in_3_3 in_3_3)) (+ (+ in_1_4 in_1_2) (+ in_1_3 in_1_3))) (- (+ in_3_3 (+ in_3_4 in_3_4)) (+ in_1_3 (+ in_1_4 in_1_4))) (- (+ in_4_1 (+ in_4_0 in_4_0)) (+ in_2_1 (+ in_2_0 in_2_0))) (- (+ (+ in_4_2 in_4_0) (+ in_4_1 in_4_1)) (+ (+ in_2_2 in_2_0) (+ in_2_1 in_2_1))) (- (+ (+ in_4_3 in_4_1) (+ in_4_2 in_4_2)) (+ (+ in_2_3 in_2_1) (+ in_2_2 in_2_2))) (- (+ (+ in_4_4 in_4_2) (+ in_4_3 in_4_3)) (+ (+ in_2_4 in_2_2) (+ in_2_3 in_2_3))) (- (+ in_4_3 (+ in_4_4 in_4_4)) (+ in_2_3 (+ in_2_4 in_2_4))) (- (- in_3_1) (+ in_3_0 in_3_0)) (- (- (+ in_3_2 in_3_0)) (+ in_3_1 in_3_1)) (- (- (+ in_3_3 in_3_1)) (+ in_3_2 in_3_2)) (- (- (+ in_3_4 in_3_2)) (+ in_3_3 in_3_3)) (- (- in_3_3) (+ in_3_4 in_3_4)))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for gy_kernel_5; no HE execution, no MCP, and ranking only by multiplicative_depth and weighted_proxy_cost with total_operations then expression_depth as tie-breakers. Baseline parsing and validation succeeded with vector width 25. Baseline proxy metrics were multiplicative_depth=1, weighted_proxy_cost=711, total_operations=152, and expression_depth=6. Structural analysis showed that all 40 multiplications were plaintext constant multiplies, split evenly between 20 copies of (* x 2) and 20 copies of (* x -2); there were no ct-ct products, rotations, or let/CSE opportunities. Candidate frontier kept five live directions: baseline; positive-only mul elimination; negative-only mul elimination; a mechanical all-mul elimination form; and a balanced all-add/sub rewrite. Positive-only elimination scored (multiplicative_depth=1, weighted_proxy_cost=431, total_operations=152, expression_depth=6) and was pruned because multiplicative_depth stayed 1. Negative-only elimination scored (1,451,172,7) and was also pruned because it still lost on the primary objective. Mechanical all-mul elimination scored (0,171,172,7): it proved that removing every multiplication was the right move, but it preserved redundant unary-negation nesting and poor tree shape. The selected rewrite replaced every 2*x with (+ x x), rewrote every -2*x using addition plus subtraction, and regrouped each mixed-sign stencil lane as a difference of positive row-sums so the zero-multiplication form also minimized cheap add/sub structure. Example pattern: (+ (+ (- a) (* b -2)) (+ c (* d 2))) was normalized into (- (+ c (+ d d)) (+ a (+ b b))) when the coefficients matched. The final candidate scored (0,124,125,5), strictly dominating the mechanical zero-mul candidate on weighted_proxy_cost, total_operations, and expression_depth while tying on multiplicative_depth. A vector-rotation formulation was not kept in the active frontier because rotation weight is 150 and the scalar zero-multiplication frontier had already reached weighted_proxy_cost 124, making any multi-rotation encoding non-competitive under the symbolic cost model. Verification used strict_contract() because the output stayed a width-25 vector with identical lane ordering. Random contract checking passed 100 of 100 trials, then symbolic polynomial normalization proved exact equivalence, so no SMT fallback and no execution measurement were needed. Final decision: return the balanced addition/subtraction-only expression because it is the best verified candidate explored under the required symbolic objectives and it removes multiplicative depth entirely.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "weighted_proxy_cost": 711,
+        "expression_depth": 6,
+        "total_operations": 152,
+        "operation_counts": {
+          "*": 40,
+          "+": 79,
+          "-": 32,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 0,
+        "weighted_proxy_cost": 124,
+        "expression_depth": 5,
+        "total_operations": 125,
+        "operation_counts": {
+          "+": 99,
+          "-": 25,
+          "Vec": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

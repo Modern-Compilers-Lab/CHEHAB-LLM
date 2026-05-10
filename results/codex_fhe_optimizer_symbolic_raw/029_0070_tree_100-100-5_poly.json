@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "tree_100-100-5_poly",
+  "status": "no_more_actions",
+  "attempts": 1,
+  "elapsed_seconds": 0.3,
+  "expressions": {
+    "actual_expression": "(Vec (* (+ (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))) (+ (* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645))) (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660))))))",
+    "optimized_expression": "(Vec (* (+ (* (* (* x9604 x9605) (* x9607 x9608)) (* (* x9611 x9612) (* x9614 x9615))) (* (* (* x9619 x9620) (* x9622 x9623)) (* (* x9626 x9627) (* x9629 x9630)))) (+ (* (* (* x9634 x9635) (* x9637 x9638)) (* (* x9641 x9642) (* x9644 x9645))) (* (* (* x9649 x9650) (* x9652 x9653)) (* (* x9656 x9657) (* x9659 x9660))))))"
+  },
+  "think": "<think>Objective and constraints: optimize only with symbolic objectives from tools/metrics.py, treating multiplicative_depth and weighted_proxy_cost as equal-priority primary objectives, then tie-breaking by total_operations and expression_depth. No HE execution, no MCP, no codegen, and no layout-changing projection contract were allowed; the expression was parsed, validated, and compared under strict_contract(). Baseline analysis: the parsed canonical baseline is (P+Q)*(R+S) wrapped in a length-1 Vec, where P, Q, R, and S are four disjoint balanced 8-input products. Validation succeeded as a vector of width 1. Baseline symbolic metrics were multiplicative_depth=4, weighted_proxy_cost=5802, total_operations=32, expression_depth=7, operation_counts={\"*\":29,\"+\":2,\"Vec\":1}. The depth-4 baseline already hits the natural lower bound for degree-16 output monomials under binary multiplication: each expanded monomial combines 16 input variables, so any binary multiplication tree needs at least ceil(log2(16))=4 multiplicative layers. The cost side is also already at the structural floor induced by the visible tree without CSE: each of P, Q, R, and S is an 8-input product and therefore needs at least 7 multiplications, giving 28 internal multiplications; combining the two sums then needs one more multiplication, for 29 total ct-ct multiplications, which matches the observed baseline. Candidate exploration kept five explicit validated candidates after deduplication by expression string. Candidate 1 was the baseline itself. Candidate 2 left-distributed the root, rewriting to P*(R+S)+Q*(R+S). It stayed equivalent under strict_contract() with verify_equivalence(..., trials=20, seed=0, smt_timeout_ms=2000), and verification returned proved with message \"Symbolic normalization proved contract equivalence\". Its metrics were strictly worse: multiplicative_depth=4, weighted_proxy_cost=8803, total_operations=48, expression_depth=8. The regression came from subtree duplication in a tree-only IR with no let/CSE support. Candidate 3 right-distributed symmetrically to (P+Q)*R+(P+Q)*S. It was also proved equivalent by symbolic normalization and had the same worse metrics as Candidate 2: multiplicative_depth=4, weighted_proxy_cost=8803, total_operations=48, expression_depth=8. Candidate 4 fully expanded to PR+PS+QR+QS. It was proved equivalent, but it was the worst candidate on cost and size: multiplicative_depth=4, weighted_proxy_cost=12003, total_operations=64, expression_depth=8. Candidate 5 only commuted the addends inside the two sums, producing an equivalent tree with identical proxy metrics to baseline: multiplicative_depth=4, weighted_proxy_cost=5802, total_operations=32, expression_depth=7. That candidate was the strongest rejected alternative because it preserved the score tuple exactly, but it did not strictly dominate the baseline on either primary objective or on any tie-breaker. Rejected alternatives and rationale: the distributive candidates were rejected because they duplicated already-expensive balanced product subtrees and sharply increased weighted_proxy_cost; the commuted candidate was rejected because it was only a syntactic permutation with no metric gain. No viable reassociation inside P, Q, R, or S could improve multiplicative_depth, because each is already a perfectly balanced 8-leaf multiplication tree at the minimum depth of 3 for eight scalar factors. Verification evidence: the selected expression was compared under strict_contract(); parsing and validation succeeded, and verify_equivalence returned proved with the message \"Symbolic normalization proved contract equivalence\". Final decision: return no_more_actions and keep the baseline expression unchanged, because no explored candidate strictly improved the equal-priority symbolic objectives, and the baseline already matches the structural lower bounds for both multiplicative depth and multiplication count in this tree-only representation.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 4,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "*": 29,
+          "+": 2,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 4,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "*": 29,
+          "+": 2,
+          "Vec": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

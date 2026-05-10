@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.14,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (* (- c2_2 c1_2) (- c2_2 c1_2))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 0) (Vec c1_0 c1_1 c1_2 0)) (VecMinus (Vec c2_0 c2_1 c2_2 0) (Vec c1_0 c1_1 c1_2 0))) 1) 2)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for l2_distance_3; no HE execution, no compiled runtime, and no MCP usage. Candidate ranking used only multiplicative_depth and weighted_proxy_cost with deterministic tie-breaks total_operations then expression_depth. Parsing and validation: parse_sexpr accepted the input and validate_chehab confirmed a valid width-1 vector expression. Baseline reading: the input computes three squared coordinate differences with duplicated scalar subtraction trees inside each square. Baseline metrics were multiplicative_depth=1, weighted_proxy_cost=608, total_operations=12, and expression_depth=6. Active round-1 candidate set kept five valid alternatives alive: the baseline; a scalar reassociation of the add tree; a width-4 packed reduction using VecMul plus two VecAddRot reductions; a width-4 packed reduction using VecMulRot with shift 0 plus two VecAddRot reductions; and a full algebraic expansion of each square. Candidate results: the scalar reassociation verified with strict_contract() but matched the baseline on multiplicative_depth, weighted_proxy_cost, total_operations, and expression_depth, so it did not dominate. The VecMulRot shift-0 candidate verified with input_projection_contract() and lowered total_operations to 6, but its extra rotation cost raised weighted_proxy_cost to 653, so it lost on a primary objective despite a better tie-break metric. The algebraically expanded form verified with strict_contract() but worsened both primary objectives to multiplicative_depth=2 and weighted_proxy_cost=1853, so it was pruned immediately. Selected transformation: pack c2 and c1 into width-4 vectors with a zero pad, subtract lane-wise with VecMinus, square lane-wise with VecMul, then reduce the [x,y,z,0] square vector by VecAddRot shifts 1 and 2. After the first reduction the lanes become pairwise sums; after the second reduction every lane becomes x+y+z, so projecting the optimized width-4 output to its first lane exactly matches the original width-1 result. Verification: verify_equivalence compared the baseline and selected candidate with an explicit input_projection_contract(), trials=25, seed=0, and smt_timeout_ms=2000. The random contract checks passed, then symbolic normalization returned proved; SMT was not needed after the symbolic proof, so there was no residual uncertainty to carry forward. Final decision rationale: the selected candidate preserved multiplicative_depth=1 while reducing weighted_proxy_cost from 608 to 504. The tie-break metrics also improved, with total_operations dropping from 12 to 9 while expression_depth stayed at 6. That makes the selected packed reduction a strict improvement over the baseline under the required symbolic-only ranking.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 12,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 2,
+          "*": 3,
+          "-": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 9,
+        "operation_counts": {
+          "VecAddRot": 2,
+          "VecMul": 1,
+          "VecMinus": 2,
+          "Vec": 4
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

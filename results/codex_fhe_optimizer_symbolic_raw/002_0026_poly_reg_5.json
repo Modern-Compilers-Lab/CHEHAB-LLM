@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.013911,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))) (+ c1_4 (+ c2_4 (* c0_4 (+ c3_4 (* c0_4 c4_4))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (Vec c2_0 c2_1 c2_2 c2_3 c2_4)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c4_0 c4_1 c4_2 c4_3 c4_4)))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for benchmark poly_reg_5; no HE execution, no MCP, and ranking only by multiplicative_depth and weighted_proxy_cost with tie-breaks total_operations then expression_depth. Validation: parse_sexpr and validate_chehab accepted the input as a width-5 vector of scalar lane expressions with legal binary + and * nodes. Baseline interpretation: the canonical baseline is (Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))) (+ c1_4 (+ c2_4 (* c0_4 (+ c3_4 (* c0_4 c4_4)))))). Its symbolic metrics are multiplicative_depth=2, weighted_proxy_cost=2015, total_operations=26, expression_depth=7, operation_counts={'Vec': 1, '+': 15, '*': 10}. The depth-2 cost comes from the nested product pattern c0_i * (c3_i + (c0_i * c4_i)) in every lane, so simple scalar reassociation cannot remove the second multiplication level. Candidate exploration kept five live candidates including the baseline. Candidate 1 scalar reassociation to (+ (+ c1_i c2_i) (* c0_i (+ c3_i (* c0_i c4_i)))) for each lane preserved multiplicative_depth=2 and weighted_proxy_cost=2015; it only lowered expression_depth to 6 while leaving total_operations at 26, so it was rejected because it does not improve either primary objective. Candidate 2 full vectorization, right-heavy form (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (VecAdd (Vec c2_0 c2_1 c2_2 c2_3 c2_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c4_0 c4_1 c4_2 c4_3 c4_4)))))), converted repeated per-lane scalar work into VecAdd/VecMul nodes and improved weighted_proxy_cost to 403 with multiplicative_depth=2 and total_operations=11, but expression_depth remained 7. Candidate 3 full vectorization, balanced form (VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (Vec c2_0 c2_1 c2_2 c2_3 c2_4)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c4_0 c4_1 c4_2 c4_3 c4_4))))), kept the same best primary objectives as Candidate 2 with multiplicative_depth=2 and weighted_proxy_cost=403, and also matched the best total_operations=11 while reducing expression_depth to 6; this won the tie-break against the right-heavy vectorization. Candidate 4 distributed vectorization (VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4) (Vec c2_0 c2_1 c2_2 c2_3 c2_4)) (VecAdd (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c3_0 c3_1 c3_2 c3_3 c3_4)) (VecMul (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4) (Vec c0_0 c0_1 c0_2 c0_3 c0_4)) (Vec c4_0 c4_1 c4_2 c4_3 c4_4)))) exposed c0*c3 and c0*c0*c4 as separate vector products, but that raised weighted_proxy_cost to 603 and total_operations to 13, so it was dominated by the balanced vectorized candidate. Selected transformation rationale: moving from a Vec of five independent scalar trees to a composition of whole-vector VecAdd and VecMul nodes preserves semantics while collapsing ten scalar multiplications and fifteen scalar additions into two VecMul and three VecAdd nodes under the symbolic cost model, which treats scalar and vector homomorphic operations as the same underlying SEAL calls. That yields the only explored candidate that strictly improves a primary objective without increasing multiplicative depth. Equivalence evidence: verify_equivalence was run on the canonical baseline and selected optimized expression with strict_contract(), trials=50, seed=0, smt_timeout_ms=5000 and returned status=proved with message='Symbolic normalization proved contract equivalence'. This means the candidate passed the verifier pipeline and was symbolically proved equivalent under full output equality; no projection contract or width change was needed. Final decision: select the balanced full-vectorization candidate because it strictly improves weighted_proxy_cost from 2015 to 403 at the same multiplicative_depth=2, also cuts total_operations from 26 to 11, and wins the remaining tie against the other full-vectorized form on expression_depth.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 26,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 15,
+          "*": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

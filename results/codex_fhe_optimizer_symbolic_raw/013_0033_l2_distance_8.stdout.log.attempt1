@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_8",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.004524,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))) (+ (+ (* (- c2_4 c1_4) (- c2_4 c1_4)) (* (- c2_5 c1_5) (- c2_5 c1_5))) (+ (* (- c2_6 c1_6) (- c2_6 c1_6)) (* (- c2_7 c1_7) (- c2_7 c1_7))))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7))) 4) 2) 1)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for benchmark l2_distance_8; no HE execution, no MCP, no CSE or let bindings, and candidate ranking based only on multiplicative_depth and weighted_proxy_cost with equal priority, then total_operations and expression_depth as tie-breakers. The input parsed and validated successfully as a width-1 vector expression. Baseline analysis: multiplicative_depth=1, weighted_proxy_cost=1623, total_operations=32, expression_depth=7, operation_counts={Vec:1,*:8,+:7,-:16}. Interpretation: the multiplicative depth is already minimal because each lane contributes one unavoidable square, so improvement must come from replacing repeated scalar subtrees with vector-level work and a cheaper reduction structure. Search frontier: kept the baseline plus five rewrite candidates. Candidate A packed the eight differences as (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7)), squared them once with VecMul, then reduced with VecAddRot shifts 4, 2, and 1 so lane 0 accumulates the full L2 sum. Candidate A validated as width 8 and scored multiplicative_depth=1, weighted_proxy_cost=655, total_operations=10, expression_depth=7, which strictly dominates the baseline on the primary objectives. Candidate B used the same packed-square plan but reduction order 1, 2, 4 instead of 4, 2, 1; it also validated and proved, and it tied Candidate A on multiplicative_depth, weighted_proxy_cost, total_operations, and expression_depth, so it was pruned as an equal-score alternative with no verification advantage. Candidate C packed a 16-lane [c2|c1] vector and used VecMinusRot plus VecMul with four rotate-add reductions; equivalence checking disproved it, with a random counterexample producing observed [30] vs [60], so it was rejected. Candidate D used two 4-lane subreductions and an additional multiply to combine them; equivalence checking disproved it with observed [30] vs [200], and it also increased multiplicative_depth to 2, so it was rejected. Candidate E duplicated scalar differences into a 16-lane vector, used VecMulRot with shift 8, then reduced with shifts 4, 2, and 1; it validated and proved but scored multiplicative_depth=1, weighted_proxy_cost=819, total_operations=21, expression_depth=7, so it was dominated by Candidate A on weighted_proxy_cost and total_operations. Final selection rationale: Candidate A preserves the already-minimal multiplicative depth while collapsing the repeated scalar subtraction and multiplication structure into one vector subtraction, one vector multiplication, and three rotate-add reductions, cutting weighted_proxy_cost from 1623 to 655 and total_operations from 32 to 10. Verification evidence: both expressions parsed and validated successfully; because the optimized output is width 8 while the benchmark observes a width-1 result, equivalence was checked with explicit input_projection_contract(). The verifier returned proved with the message Symbolic normalization proved contract equivalence. No uncertainty remained, so the proved dominating candidate was selected. Execution metrics remain null by policy because this run was symbolic-only and invoked no HE binary and no MCP tool.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 32,
+        "operation_counts": {
+          "Vec": 1,
+          "*": 8,
+          "+": 7,
+          "-": 16
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 10,
+        "operation_counts": {
+          "Vec": 4,
+          "VecAddRot": 3,
+          "VecMinus": 2,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.03,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3)))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3) (Vec c1_0 c1_1 c1_2 c1_3)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3) (Vec c1_0 c1_1 c1_2 c1_3))) 2) 1)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only VecLang optimization for l2_distance_4; no HE execution, no cmake/runtime use, and no MCP. I parsed the input, validated it as a legal width-1 vector expression, and ranked candidates only by multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth as tie-breakers. Baseline interpretation: the input is a single-lane vector containing the sum of four squared coordinate differences. Baseline metrics were multiplicative_depth=1, weighted_proxy_cost=811, total_operations=16, expression_depth=6. Round 1 kept five active candidates: baseline; a packed-lane vectorization that formed a 4-lane vector of scalar differences, squared lane-wise with VecMul, then reduced with two VecAddRot steps in order 2 then 1, scoring [1,510,13,6] and proved under input_projection_contract(); the same packed-lane vectorization with reduction order 1 then 2, also [1,510,13,6] and proved; an 8-lane duplicate-pack variant using VecMulRot, scoring [1,660,12,6] and proved but rejected because VecMulRot adds rotation cost and loses on weighted_proxy_cost at the same multiplicative_depth; and an algebraic expansion family using x^2 + y^2 - 2xy per coordinate, which was proved under strict_contract() but scored [2,2471,28,7] and was immediately dominated because it increased both multiplicative_depth and weighted_proxy_cost. Round 2 refined the best vectorized family by replacing duplicated scalar subtraction trees with duplicated vector subtraction trees: compute VecMinus between packed c2 and c1 vectors, square the result lane-wise with VecMul, then reduce with two VecAddRot steps. This produced two finalists: B1 with reduction order 2 then 1 and B2 with reduction order 1 then 2. Both finalists scored [1,504,9,6], both strictly dominated the baseline and the earlier packed-scalar family on weighted_proxy_cost while preserving multiplicative_depth, and both were proved under input_projection_contract(). The strongest rejected alternative was the earlier packed-scalar vectorization at [1,510,13,6]; it was safe and already improved the baseline, but B1/B2 removed more proxy cost by replacing eight scalar subtraction nodes with two VecMinus nodes. After the required tie-breakers were exhausted, I selected B1 by stable frontier order. Verification evidence for the selected candidate: verify_equivalence was run with explicit input_projection_contract(), 50 random contract checks, and seed 0; the random stage passed and symbolic normalization returned proved, so SMT fallback was not needed. The explicit projection contract is appropriate here because the optimized expression intentionally widens the output to 4 lanes, and after the two rotate-add reductions every lane equals the same scalar L2 sum; projecting the optimized output to its first observed lane reproduces the original width-1 benchmark result exactly. Final decision: choose B1 because it keeps multiplicative_depth at 1, reduces weighted_proxy_cost from 811 to 504, lowers total_operations from 16 to 9, and does not increase expression_depth.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 16,
+        "operation_counts": {
+          "*": 4,
+          "+": 3,
+          "-": 8,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 9,
+        "operation_counts": {
+          "Vec": 4,
+          "VecAddRot": 2,
+          "VecMinus": 2,
+          "VecMul": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

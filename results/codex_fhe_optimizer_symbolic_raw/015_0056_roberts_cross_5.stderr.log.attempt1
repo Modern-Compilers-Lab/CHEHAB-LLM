@@ -1,0 +1,1803 @@
+warning: `--full-auto` is deprecated; use `--sandbox workspace-write` instead.
+2026-05-10T18:43:45.672455Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 168
+2026-05-10T18:43:45.672505Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-investigate/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 77
+2026-05-10T18:43:45.672524Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 73
+OpenAI Codex v0.128.0 (research preview)
+--------
+workdir: /home/khaled/dev/chehab/chehab-llm/agentic-approach
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, /home/khaled/.codex/memories]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019e1333-e2bb-7ca0-b9e6-a2c2932c320d
+--------
+user
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: roberts_cross_5
+Input expression:
+(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( - in_1_4 ) ( - in_1_4 ) ) ( * in_0_4 in_0_4 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_3 ) ) ) ( + ( * ( - in_2_4 ) ( - in_2_4 ) ) ( * in_1_4 in_1_4 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( - in_3_4 ) ( - in_3_4 ) ) ( * in_2_4 in_2_4 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( - in_4_4 ) ( - in_4_4 ) ) ( * in_3_4 in_3_4 ) ) ( + ( * in_4_1 in_4_1 ) ( * in_4_0 in_4_0 ) ) ( + ( * in_4_2 in_4_2 ) ( * in_4_1 in_4_1 ) ) ( + ( * in_4_3 in_4_3 ) ( * in_4_2 in_4_2 ) ) ( + ( * in_4_4 in_4_4 ) ( * in_4_3 in_4_3 ) ) ( * in_4_4 in_4_4 ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.
+
+2026-05-10T18:44:04.378360Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+2026-05-10T18:44:07.792601Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+codex
+I’m validating the input and the symbolic toolchain first, then I’ll compute baseline metrics and test a few shape-preserving rewrite families against the proxy objectives.
+exec
+/usr/bin/zsh -lc 'pwd && rg --files .codex/skills/fhe-optimizer-symbolic' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-symbolic/tools/metrics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 161ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict
+
+from .ast import Const, Expr, Op
+from .tracing import trace_tool
+
+
+MUL_OPS = {"*", "VecMul", "VecMulRot"}
+ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+# ---------------------------------------------------------------------------
+# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+#
+# These weights approximate per-ciphertext-operation cost ratios derived from
+# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+#
+# Cost hierarchy (add = 1 baseline):
+#   add/sub/negate              ~7 us   -> weight 1
+#   multiply_plain (pt x ct)    ~100 us -> weight 15
+#   multiply (ct x ct) + relin  ~3.5 ms -> weight 200
+#   rotate_rows (key switching)  ~3 ms  -> weight 150
+#
+# Two multiplication tiers reflect the CHEHAB compiler's own distinction
+# (constants.hpp lines 81-82): `evaluator.multiply()` requires relinearization
+# while `evaluator.multiply_plain()` does not.
+# ---------------------------------------------------------------------------
+
+# Ciphertext x ciphertext multiplication (tensor product + relinearization)
+_WEIGHT_MUL_CT_CT: int = 200
+
+# Plaintext x ciphertext multiplication (no relinearization needed)
+_WEIGHT_MUL_PT_CT: int = 15
+
+# Rotation / key switching (comparable to relinearization)
+_WEIGHT_ROTATION: int = 150
+
+# Addition / subtraction / negation (polynomial add, cheapest real operation)
+_WEIGHT_ADD: int = 1
+
+OP_WEIGHTS_CT_CT: Dict[str, int] = {
+    "+": _WEIGHT_ADD,
+    "-": _WEIGHT_ADD,
+    "*": _WEIGHT_MUL_CT_CT,
+    "<<": _WEIGHT_ROTATION,
+    "Vec": 0,
+    "VecAdd": _WEIGHT_ADD,
+    "VecMinus": _WEIGHT_ADD,
+    "VecNeg": _WEIGHT_ADD,
+    "VecMul": _WEIGHT_MUL_CT_CT,
+    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMinusRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
+}
+
+OP_WEIGHTS_PT_CT: Dict[str, int] = {
+    "*": _WEIGHT_MUL_PT_CT,
+    "VecMul": _WEIGHT_MUL_PT_CT,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+}
+
+# Legacy alias
+OP_WEIGHTS = OP_WEIGHTS_CT_CT
+
+
+@dataclass(frozen=True)
+class Metrics:
+    multiplicative_depth: int
+    rotation_count: int
+    expression_depth: int
+    total_operations: int
+    operation_counts: Dict[str, int]
+
+
+@trace_tool
+def compute_metrics(expr: Expr) -> Metrics:
+    op_counts: Dict[str, int] = {}
+    depth = _expression_depth(expr)
+    mdepth = _multiplicative_depth(expr)
+    total_ops = _count_ops(expr, op_counts)
+    rotations = count_rotations(expr)
+    return Metrics(
+        multiplicative_depth=mdepth,
+        rotation_count=rotations,
+        expression_depth=depth,
+        total_operations=total_ops,
+        operation_counts=op_counts,
+    )
+
+
+def score_expr(expr: Expr) -> tuple[int, int, int]:
+    m = compute_metrics(expr)
+    # Basic comparison tuple (lower is better on each component).
+    return (m.multiplicative_depth, m.total_operations, m.expression_depth)
+
+
+@trace_tool
+def weighted_proxy_cost(expr: Expr) -> int:
+    """Return the FHE-calibrated weighted cost of *expr*.
+
+    Uses type-aware weights: multiplications where one operand is a plaintext
+    constant (Const node or Vec of Consts) use the cheaper pt-ct weight;
+    all other multiplications use the full ct-ct weight.  Rotation cost is
+    independent of the rotation amount (all rotations are one key-switching
+    operation in SEAL).
+    """
+    return _weighted_cost(expr)
+
+
+def count_rotations(expr: Expr) -> int:
+    """Count rotation-like operators in an expression tree."""
+    if not isinstance(expr, Op):
+        return 0
+    node_count = 1 if expr.op in ROTATION_OPS else 0
+    return node_count + sum(count_rotations(a) for a in expr.args)
+
+
+def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
+    m = compute_metrics(expr)
+    return (
+        m.multiplicative_depth,
+        weighted_proxy_cost(expr),
+        m.total_operations,
+        m.expression_depth,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _expression_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 1
+    if not expr.args:
+        return 1
+    return 1 + max(_expression_depth(a) for a in expr.args)
+
+
+def _multiplicative_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    child_depth = 0
+    if expr.args:
+        child_depth = max(_multiplicative_depth(a) for a in expr.args)
+    if expr.op in MUL_OPS:
+        return 1 + child_depth
+    return child_depth
+
+
+def _count_ops(expr: Expr, op_counts: Dict[str, int]) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    op_counts[expr.op] = op_counts.get(expr.op, 0) + 1
+    return 1 + sum(_count_ops(a, op_counts) for a in expr.args)
+
+
+def _has_plaintext_operand(expr: Op) -> bool:
+    """True if at least one operand is a plaintext (Const or Vec of Consts)."""
+    for arg in expr.args:
+        if isinstance(arg, Const):
+            return True
+        if (isinstance(arg, Op) and arg.op == "Vec"
+                and arg.args
+                and all(isinstance(a, Const) for a in arg.args)):
+            return True
+    return False
+
+
+def _weighted_cost(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+
+    # Type-aware multiplication weight selection.
+    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+    else:
+        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+
+    # No rotation-amount surcharge: all rotations cost the same in SEAL
+    # regardless of the rotation amount (one key-switching operation).
+
+    return node_cost + sum(_weighted_cost(a) for a in expr.args)
+
+ succeeded in 177ms:
+/home/khaled/dev/chehab/chehab-llm/agentic-approach
+.codex/skills/fhe-optimizer-symbolic/SKILL.md
+.codex/skills/fhe-optimizer-symbolic/requirements.txt
+.codex/skills/fhe-optimizer-symbolic/results/agentic_tool_trace.jsonl
+.codex/skills/fhe-optimizer-symbolic/agents/openai.yaml
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md
+.codex/skills/fhe-optimizer-symbolic/references/fhe_optimization_principles.md
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py
+.codex/skills/fhe-optimizer-symbolic/tools/tracing.py
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py
+.codex/skills/fhe-optimizer-symbolic/tools/replay_proof.py
+.codex/skills/fhe-optimizer-symbolic/tools/proof_artifacts.py
+.codex/skills/fhe-optimizer-symbolic/tools/parser.py
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py
+.codex/skills/fhe-optimizer-symbolic/tools/ast.py
+.codex/skills/fhe-optimizer-symbolic/tools/__init__.py
+
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-symbolic/tools/verify.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/tools/parser.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 129ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import List, Tuple
+
+from .ast import Const, Expr, Op, Var
+from .tracing import trace_tool
+
+
+class ParseError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Token:
+    value: str
+    pos: int
+
+
+def tokenize(s: str) -> List[Token]:
+    tokens: List[Token] = []
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if ch in ("(", ")"):
+            tokens.append(Token(ch, i))
+            i += 1
+            continue
+        start = i
+        while i < len(s) and (not s[i].isspace()) and s[i] not in ("(", ")"):
+            i += 1
+        tokens.append(Token(s[start:i], start))
+    return tokens
+
+
+@trace_tool
+def parse_sexpr(s: str) -> Expr:
+    tokens = tokenize(s)
+    if not tokens:
+        raise ParseError("Empty input")
+    expr, idx = _parse_tokens(tokens, 0)
+    if idx != len(tokens):
+        trailing = tokens[idx:]
+        pos = trailing[0].pos
+        raise ParseError(f"Unexpected trailing tokens at position {pos}: {[t.value for t in trailing]}")
+    return expr
+
+
+def _parse_tokens(tokens: List[Token], idx: int) -> Tuple[Expr, int]:
+    if idx >= len(tokens):
+        raise ParseError("Unexpected end of input")
+    tok = tokens[idx]
+    if tok.value == "(":
+        if idx + 1 >= len(tokens):
+            raise ParseError(f"Unexpected end of input after '(' at position {tok.pos}")
+        op_tok = tokens[idx + 1]
+        if op_tok.value in ("(", ")"):
+            raise ParseError(f"Expected operator after '(' at position {op_tok.pos}")
+        args: List[Expr] = []
+        idx = idx + 2
+        while idx < len(tokens) and tokens[idx].value != ")":
+            arg, idx = _parse_tokens(tokens, idx)
+            args.append(arg)
+        if idx >= len(tokens) or tokens[idx].value != ")":
+            raise ParseError(f"Unclosed '(' at position {tok.pos}")
+        return Op(op_tok.value, tuple(args)), idx + 1
+    if tok.value == ")":
+        raise ParseError(f"Unexpected ')' at position {tok.pos}")
+    return _parse_atom(tok.value), idx + 1
+
+
+def _parse_atom(token: str) -> Expr:
+    if _is_int_token(token):
+        return Const(int(token))
+    return Var(token)
+
+
+def _is_int_token(token: str) -> bool:
+    if token.startswith(("+", "-")):
+        return token[1:].isdigit()
+    return token.isdigit()
+
+ succeeded in 139ms:
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import json
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+import random
+
+from .ast import Expr, to_sexpr
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    ResolvedContract,
+    apply_adapter_generic,
+    apply_adapter_values,
+    input_projection_contract,
+)
+from .normal_form import (
+    SymbolicComplexityError,
+    SymbolicError,
+    SymbolicLimits,
+    encode_polynomial_expr,
+    poly_add,
+    poly_is_equal,
+    poly_scale,
+    poly_to_string,
+)
+from .parser import ParseError, parse_sexpr
+from .proof_artifacts import sha256_text, write_artifacts
+from .semantics import ValidationError, collect_variables, evaluate_expr, validate_chehab
+from .smt import SmtResult, check_equivalence
+from .tracing import trace_tool
+
+
+VerifyStatus = Literal["proved", "disproved", "inconclusive", "invalid"]
+
+
+@dataclass(frozen=True)
+class VerifyResult:
+    status: VerifyStatus
+    message: str
+    counterexample: Optional[Dict[str, Any]] = None
+    smt_result: Optional[SmtResult] = None
+    proof_artifact_dir: Optional[str] = None
+    proof_manifest_path: Optional[str] = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "proved"
+
+
+def _as_value_vector(value) -> List[int]:
+    if isinstance(value, list):
+        out: List[int] = []
+        for item in value:
+            if not isinstance(item, int):
+                raise ValueError(f"Expected integer lane value, got {item!r}")
+            out.append(item)
+        return out
+    if not isinstance(value, int):
+        raise ValueError(f"Expected integer scalar value, got {value!r}")
+    return [value]
+
+
+def _resolve_contract(a: Expr, b: Expr, contract: EquivalenceContract) -> ResolvedContract:
+    type_a = validate_chehab(a)
+    type_b = validate_chehab(b)
+    width_a = 1 if type_a.kind == "scalar" else int(type_a.vec_len or 0)
+    width_b = 1 if type_b.kind == "scalar" else int(type_b.vec_len or 0)
+    if width_a <= 0 or width_b <= 0:
+        raise ContractError(f"Invalid inferred widths: left={width_a}, right={width_b}")
+    return contract.resolve(width_a, width_b)
+
+
+def _poly_digest(poly: Dict[Tuple[Tuple[str, int], ...], int]) -> str:
+    rows: List[List[Any]] = []
+    for mon, coeff in sorted(poly.items(), key=lambda item: item[0]):
+        rows.append([[[var, exp] for var, exp in mon], coeff])
+    blob = json.dumps(rows, sort_keys=True, separators=(",", ":"))
+    return sha256_text(blob)
+
+
+def _symbolic_certificate(
+    left_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+    right_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+) -> Dict[str, Any]:
+    lanes: List[Dict[str, Any]] = []
+    all_equal = True
+    for idx, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        lane_equal = poly_is_equal(lp, rp)
+        if not lane_equal:
+            all_equal = False
+        lanes.append(
+            {
+                "lane": idx,
+                "equal": lane_equal,
+                "left_sha256": _poly_digest(lp),
+                "right_sha256": _poly_digest(rp),
+                "left_preview": poly_to_string(lp),
+                "right_preview": poly_to_string(rp),
+            }
+        )
+    return {
+        "kind": "symbolic_polynomial_certificate",
+        "lane_count": len(lanes),
+        "all_lanes_equal": all_equal,
+        "lanes": lanes,
+    }
+
+
+def _symbolic_check(
+    a: Expr,
+    b: Expr,
+    resolved: ResolvedContract,
+    limits: SymbolicLimits,
+) -> Tuple[VerifyResult, Dict[str, Any]]:
+    left_poly = encode_polynomial_expr(a, limits)
+    right_poly = encode_polynomial_expr(b, limits)
+
+    left_obs = apply_adapter_generic(
+        resolved.left,
+        left_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+    right_obs = apply_adapter_generic(
+        resolved.right,
+        right_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+
+    if len(left_obs) != len(right_obs):
+        return (
+            VerifyResult(
+                "invalid",
+                f"Internal symbolic mismatch after adapter application: {len(left_obs)} vs {len(right_obs)}",
+            ),
+            {
+                "kind": "symbolic_polynomial_certificate",
+                "lane_count": min(len(left_obs), len(right_obs)),
+                "all_lanes_equal": False,
+                "lanes": [],
+            },
+        )
+
+    certificate = _symbolic_certificate(left_obs, right_obs)
+
+    for i, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        if not poly_is_equal(lp, rp):
+            return (
+                VerifyResult(
+                    "disproved",
+                    (
+                        f"Symbolic proof found mismatch at lane {i}: "
+                        f"left={poly_to_string(lp)} vs right={poly_to_string(rp)}"
+                    ),
+                ),
+                certificate,
+            )
+
+    return VerifyResult("proved", "Symbolic normalization proved contract equivalence"), certificate
+
+
+def _attach_artifacts(
+    result: VerifyResult,
+    *,
+    proof_output_dir: Optional[str],
+    expr_a_text: str,
+    expr_b_text: str,
+    contract: EquivalenceContract,
+    config: Dict[str, Any],
+    random_stage: Dict[str, Any],
+    symbolic_stage: Dict[str, Any],
+    smt_stage: Dict[str, Any],
+    smt2_query: Optional[str],
+    symbolic_certificate: Optional[Dict[str, Any]],
+) -> VerifyResult:
+    if proof_output_dir is None:
+        return result
+    try:
+        paths = write_artifacts(
+            proof_output_dir,
+            expr_a_text=expr_a_text,
+            expr_b_text=expr_b_text,
+            contract=contract,
+            verify_status=result.status,
+            verify_message=result.message,
+            config=config,
+            random_stage=random_stage,
+            symbolic_stage=symbolic_stage,
+            smt_stage=smt_stage,
+            smt2_query=smt2_query,
+            symbolic_certificate=symbolic_certificate,
+            counterexample=result.counterexample,
+        )
+        return replace(
+            result,
+            proof_artifact_dir=paths["artifact_dir"],
+            proof_manifest_path=paths["manifest_path"],
+        )
+    except Exception as exc:
+        return replace(
+            result,
+            message=f"{result.message}; proof artifact emission failed: {exc}",
+        )
+
+
+@trace_tool
+def verify_equivalence(
+    expr_a: str | Expr,
+    expr_b: str | Expr,
+    contract: Optional[EquivalenceContract] = None,
+    trials: int = 50,
+    seed: int = 0,
+    smt_timeout_ms: int = 5000,
+    symbolic_limits: SymbolicLimits = SymbolicLimits(),
+    smt_corroborate_with: Optional[Sequence[str]] = ("cvc5",),
+    proof_output_dir: Optional[str] = None,
+) -> VerifyResult:
+    if contract is None:
+        contract = input_projection_contract()
+    if not isinstance(contract, EquivalenceContract):
+        return VerifyResult("invalid", "contract must be an EquivalenceContract")
+    if not isinstance(trials, int) or trials < 0:
+        return VerifyResult("invalid", f"trials must be a non-negative int, got {trials!r}")
+    if not isinstance(seed, int):
+        return VerifyResult("invalid", f"seed must be an int, got {seed!r}")
+    if not isinstance(smt_timeout_ms, int) or smt_timeout_ms < 0:
+        return VerifyResult("invalid", f"smt_timeout_ms must be a non-negative int, got {smt_timeout_ms!r}")
+    if smt_corroborate_with is not None:
+        if isinstance(smt_corroborate_with, (str, bytes)) or not isinstance(
+            smt_corroborate_with, Sequence
+        ):
+            return VerifyResult("invalid", "smt_corroborate_with must be a sequence of solver names")
+        if not all(isinstance(name, str) for name in smt_corroborate_with):
+            return VerifyResult("invalid", "smt_corroborate_with entries must be strings")
+
+    try:
+        a = parse_sexpr(expr_a) if isinstance(expr_a, str) else expr_a
+        b = parse_sexpr(expr_b) if isinstance(expr_b, str) else expr_b
+    except ParseError as exc:
+        return VerifyResult("invalid", f"Parse error: {exc}")
+
+    expr_a_text = to_sexpr(a)
+    expr_b_text = to_sexpr(b)
+    config = {
+        "trials": trials,
+        "seed": seed,
+        "smt_timeout_ms": smt_timeout_ms,
+        "symbolic_limits": {
+            "max_terms_per_poly": symbolic_limits.max_terms_per_poly,
+            "max_total_terms": symbolic_limits.max_total_terms,
+        },
+        "smt_corroborate_with": list(smt_corroborate_with) if smt_corroborate_with is not None else [],
+    }
+    random_stage: Dict[str, Any] = {
+        "status": "not_run",
+        "executed_trials": 0,
+
+codex
+The toolchain is present. Next I’m checking the contract/typing behavior and then I’ll run the baseline plus candidate metrics through the local verifier, staying strictly in symbolic mode.
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-symbolic/tools/semantics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Optional, Set
+import random
+
+from .ast import Const, Expr, Op, Var, walk
+from .tracing import trace_tool
+
+
+SCALAR_OPS = {"+", "-", "*"}
+VECTOR_OPS = {
+    "Vec",
+    "VecAdd",
+    "VecMinus",
+    "VecMul",
+    "VecNeg",
+    "<<",
+    "VecAddRot",
+    "VecMinusRot",
+    "VecMulRot",
+}
+
+VECTOR_BINARY_OPS = {"VecAdd", "VecMinus", "VecMul"}
+VECTOR_UNARY_OPS = {"VecNeg"}
+VECTOR_ROT_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+ALLOWED_OPS = SCALAR_OPS | VECTOR_OPS
+
+
+class ValidationError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class TypeInfo:
+    kind: str  # "scalar" or "vector"
+    vec_len: Optional[int] = None
+
+
+@dataclass
+class TypeContext:
+    expected_vec_len: Optional[int] = None
+
+    def register_vec_len(self, length: int) -> None:
+        if self.expected_vec_len is None:
+            self.expected_vec_len = length
+            return
+        if self.expected_vec_len != length:
+            raise ValidationError(
+                f"Vector length mismatch: expected {self.expected_vec_len}, got {length}"
+            )
+
+
+@trace_tool
+def validate_chehab(expr: Expr) -> TypeInfo:
+    ctx = TypeContext()
+    t = _infer_type(expr, ctx)
+    return t
+
+
+def _infer_type(expr: Expr, ctx: TypeContext) -> TypeInfo:
+    if isinstance(expr, (Const, Var)):
+        return TypeInfo("scalar")
+    if not isinstance(expr, Op):
+        raise ValidationError(f"Unknown node type: {type(expr)}")
+
+    op = expr.op
+    args = expr.args
+
+    if op not in ALLOWED_OPS:
+        raise ValidationError(f"Unknown operator '{op}'")
+
+    if op == "Vec":
+        if len(args) < 1:
+            raise ValidationError("Vec requires at least 1 element")
+        for child in args:
+            t = _infer_type(child, ctx)
+            if t.kind != "scalar":
+                raise ValidationError("Vec elements must be scalar expressions")
+        ctx.register_vec_len(len(args))
+        return TypeInfo("vector", len(args))
+
+    if op in VECTOR_UNARY_OPS:
+        if len(args) != 1:
+            raise ValidationError(f"{op} expects 1 operand")
+        t = _infer_type(args[0], ctx)
+        if t.kind != "vector":
+            raise ValidationError(f"{op} operand must be vector")
+        ctx.register_vec_len(t.vec_len or 0)
+        return TypeInfo("vector", t.vec_len)
+
+    if op in VECTOR_BINARY_OPS:
+        if len(args) != 2:
+            raise ValidationError(f"{op} expects 2 operands")
+        t1 = _infer_type(args[0], ctx)
+        t2 = _infer_type(args[1], ctx)
+        if t1.kind != "vector" or t2.kind != "vector":
+            raise ValidationError(f"{op} operands must be vectors")
+        if t1.vec_len != t2.vec_len:
+            raise ValidationError(f"{op} operands must have same vector length")
+        ctx.register_vec_len(t1.vec_len or 0)
+        return TypeInfo("vector", t1.vec_len)
+
+    if op in VECTOR_ROT_OPS:
+        if len(args) != 2:
+            raise ValidationError(f"{op} expects 2 operands (vector, shift)")
+        tvec = _infer_type(args[0], ctx)
+        tshift = _infer_type(args[1], ctx)
+        if tvec.kind != "vector":
+            raise ValidationError(f"{op} first operand must be vector")
+        if tshift.kind != "scalar":
+            raise ValidationError(f"{op} second operand must be scalar")
+        if not isinstance(args[1], Const):
+            raise ValidationError(f"{op} shift must be an integer Const")
+        ctx.register_vec_len(tvec.vec_len or 0)
+        return TypeInfo("vector", tvec.vec_len)
+
+    if op in {"+", "*"}:
+        if len(args) != 2:
+            raise ValidationError(f"{op} expects 2 operands")
+        for child in args:
+            t = _infer_type(child, ctx)
+            if t.kind != "scalar":
+                raise ValidationError(f"{op} operands must be scalars")
+        return TypeInfo("scalar")
+
+    if op == "-":
+        if len(args) not in (1, 2):
+            raise ValidationError("'-' expects 1 or 2 operands")
+        for child in args:
+            t = _infer_type(child, ctx)
+            if t.kind != "scalar":
+                raise ValidationError("'-' operands must be scalars")
+        return TypeInfo("scalar")
+
+    raise ValidationError(f"Unhandled operator '{op}'")
+
+
+def collect_variables(expr: Expr) -> Set[str]:
+    vars_found: Set[str] = set()
+    for node in walk(expr):
+        if isinstance(node, Var):
+            vars_found.add(node.name)
+    return vars_found
+
+
+def generate_random_assignments(
+    expr: Expr, min_val: int = -100, max_val: int = 100, seed: Optional[int] = None
+) -> Dict[str, int]:
+    rng = random.Random(seed)
+    return {v: rng.randint(min_val, max_val) for v in sorted(collect_variables(expr))}
+
+
+def evaluate_expr(expr: Expr, env: Dict[str, Any]) -> Any:
+    if isinstance(expr, Const):
+        return expr.value
+    if isinstance(expr, Var):
+        if expr.name not in env:
+            raise ValueError(f"Variable '{expr.name}' not in environment")
+        return env[expr.name]
+    if not isinstance(expr, Op):
+        raise TypeError(f"Unknown Expr node {expr}")
+
+    op = expr.op
+    args = expr.args
+
+    if op == "+":
+        if len(args) != 2:
+            raise ValueError("operator '+' needs exactly 2 operands")
+        return evaluate_expr(args[0], env) + evaluate_expr(args[1], env)
+
+    if op == "*":
+        if len(args) != 2:
+            raise ValueError("operator '*' needs exactly 2 operands")
+        return evaluate_expr(args[0], env) * evaluate_expr(args[1], env)
+
+    if op == "-":
+        if len(args) == 1:
+            return -evaluate_expr(args[0], env)
+        if len(args) == 2:
+            return evaluate_expr(args[0], env) - evaluate_expr(args[1], env)
+        raise ValueError("operator '-' needs 1 or 2 operands")
+
+    if op == "Vec":
+        return [evaluate_expr(a, env) for a in args]
+
+    if op in VECTOR_UNARY_OPS:
+        if len(args) != 1:
+            raise ValueError(f"{op} expects 1 operand")
+        v = evaluate_expr(args[0], env)
+        if not isinstance(v, list):
+            raise ValueError(f"{op} expects vector operand")
+        if op == "VecNeg":
+            return [-x for x in v]
+        raise ValueError(f"Unhandled vector unary operator '{op}'")
+
+    if op in VECTOR_BINARY_OPS:
+        if len(args) != 2:
+            raise ValueError(f"{op} expects 2 operands")
+        a = evaluate_expr(args[0], env)
+        b = evaluate_expr(args[1], env)
+        if not (isinstance(a, list) and isinstance(b, list) and len(a) == len(b)):
+            raise ValueError(f"{op} operands must be equal-length vectors")
+        if op == "VecAdd":
+            return [x + y for x, y in zip(a, b)]
+        if op == "VecMinus":
+            return [x - y for x, y in zip(a, b)]
+        return [x * y for x, y in zip(a, b)]
+
+    if op in VECTOR_ROT_OPS:
+        if len(args) != 2:
+            raise ValueError(f"{op} expects 2 operands (vector, shift)")
+        v = evaluate_expr(args[0], env)
+        if not isinstance(args[1], Const):
+            raise ValueError(f"{op} shift must be an integer literal")
+        k = args[1].value
+        if not isinstance(v, list):
+            raise ValueError(f"{op} first operand must be vector")
+        if not isinstance(k, int):
+            raise ValueError(f"{op} shift must be int")
+        if len(v) == 0:
+            return v
+        k_norm = k % len(v)
+        rot = v[k_norm:] + v[:k_norm]
+        if op == "<<":
+            return rot
+        if op == "VecAddRot":
+            return [x + y for x, y in zip(v, rot)]
+        if op == "VecMinusRot":
+            return [x - y for x, y in zip(v, rot)]
+        if op == "VecMulRot":
+            return [x * y for x, y in zip(v, rot)]
+
+    raise ValueError(f"Unsupported operator '{op}'")
+
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/tools/contracts.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+
+
+class ContractError(ValueError):
+    pass
+
+
+AdapterKind = Literal["identity", "input_projection"]
+
+
+@dataclass(frozen=True)
+class OutputAdapter:
+    kind: AdapterKind
+    width: Optional[int] = None
+
+    def output_width(self, input_width: int) -> int:
+        if input_width <= 0:
+            raise ContractError(f"Input width must be positive, got {input_width}")
+
+        if self.kind == "identity":
+            if self.width is not None:
+                raise ContractError("identity adapter does not accept 'width'")
+            return input_width
+
+        if self.kind == "input_projection":
+            if self.width is None or self.width <= 0:
+                raise ContractError("input_projection adapter requires positive 'width'")
+            if self.width > input_width:
+                raise ContractError(
+                    f"input_projection width {self.width} exceeds input width {input_width}"
+                )
+            return self.width
+
+        raise ContractError(f"Unknown adapter kind '{self.kind}'")
+
+    def with_width(self, width: int) -> "OutputAdapter":
+        return OutputAdapter(kind=self.kind, width=width)
+
+
+@dataclass(frozen=True)
+class ResolvedContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    output_width: int
+
+
+@dataclass(frozen=True)
+class EquivalenceContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    name: str = "custom"
+
+    def resolve(self, left_width: int, right_width: int) -> ResolvedContract:
+        if left_width <= 0 or right_width <= 0:
+            raise ContractError(f"Widths must be positive, got {left_width} and {right_width}")
+        if left_width > right_width:
+            raise ContractError(
+                f"input projection requires left_width <= right_width, got {left_width} > {right_width}"
+            )
+
+        left = self.left
+        right = self.right
+        projected_width = left_width
+
+        if left.kind == "input_projection" and left.width is None:
+            left = left.with_width(projected_width)
+
+        if right.kind == "input_projection" and right.width is None:
+            right = right.with_width(projected_width)
+
+        left_out = left.output_width(left_width)
+        right_out = right.output_width(right_width)
+        if left_out != right_out:
+            raise ContractError(
+                f"Contract output width mismatch after adapters: left={left_out}, right={right_out}"
+            )
+        return ResolvedContract(left=left, right=right, output_width=left_out)
+
+
+def strict_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("identity"),
+        name="strict",
+    )
+
+
+def input_projection_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("input_projection", width=None),
+        name="input_projection",
+    )
+
+
+def contract_from_dict(raw: Mapping[str, Any]) -> EquivalenceContract:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Contract must be a mapping")
+    if "left" not in raw or "right" not in raw:
+        raise ContractError("Contract must contain 'left' and 'right' adapters")
+    return EquivalenceContract(
+        left=adapter_from_dict(raw["left"]),
+        right=adapter_from_dict(raw["right"]),
+        name=str(raw.get("name", "custom")),
+    )
+
+
+def adapter_to_dict(adapter: OutputAdapter) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"kind": adapter.kind}
+    if adapter.width is not None:
+        out["width"] = adapter.width
+    return out
+
+
+def contract_to_dict(contract: EquivalenceContract) -> Dict[str, Any]:
+    return {
+        "name": contract.name,
+        "left": adapter_to_dict(contract.left),
+        "right": adapter_to_dict(contract.right),
+    }
+
+
+def adapter_from_dict(raw: Mapping[str, Any]) -> OutputAdapter:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Adapter must be a mapping")
+    kind = raw.get("kind")
+    if not isinstance(kind, str):
+        raise ContractError("Adapter requires string field 'kind'")
+    if kind not in {"identity", "input_projection"}:
+        raise ContractError(f"Unknown adapter kind '{kind}'")
+
+    extra_fields = set(raw.keys()) - {"kind", "width"}
+    if extra_fields:
+        extras = ", ".join(sorted(extra_fields))
+        raise ContractError(f"Unknown adapter fields: {extras}")
+
+    width = raw.get("width")
+    if width is not None and not isinstance(width, int):
+        raise ContractError("Adapter field 'width' must be int")
+
+    return OutputAdapter(
+        kind=kind,  # type: ignore[arg-type]
+        width=width,
+    )
+
+
+def apply_adapter_generic(
+    adapter: OutputAdapter,
+    values: Sequence[Any],
+    *,
+    add_fn: Callable[[Any, Any], Any],
+    mul_const_fn: Callable[[int, Any], Any],
+    zero_fn: Callable[[], Any],
+) -> List[Any]:
+    del add_fn, mul_const_fn, zero_fn
+
+    width = len(values)
+    adapter.output_width(width)
+
+    if adapter.kind == "identity":
+        return list(values)
+
+    if adapter.kind == "input_projection":
+        assert adapter.width is not None
+        return list(values[: adapter.width])
+
+    raise ContractError(f"Unhandled adapter kind '{adapter.kind}'")
+
+
+def apply_adapter_values(adapter: OutputAdapter, values: Sequence[int]) -> List[int]:
+    return apply_adapter_generic(
+        adapter,
+        values,
+        add_fn=lambda a, b: a + b,
+        mul_const_fn=lambda c, v: c * v,
+        zero_fn=lambda: 0,
+    )
+
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+# VecLang Specification
+
+VecLang is the prefix S-expression language used by CHEHAB's FHE compiler.
+All optimizer inputs and outputs must conform to this specification.
+
+## Grammar (Informal)
+
+```
+expr        := const | symbol | op
+op          := "(" op_name expr+ ")"
+const       := integer
+symbol      := /[A-Za-z_][A-Za-z0-9_]*|in_<row>_<col>|c<id>/
+
+; scalar ops (binary + and *)
+op_name     := "+" | "*" | "-"
+op_name     := "<<" | "Vec" | "VecAdd" | "VecMinus" | "VecMul"
+op_name     := "VecNeg" | "VecAddRot" | "VecMinusRot" | "VecMulRot"
+```
+
+Notes:
+
+- `+` and `*` are **strictly binary**.
+- `-` is unary or binary only.
+- Rotation shift (`<<`, `Vec*Rot`) must be an **integer literal**.
+
+## Terminals
+
+- **Input symbols**: any non-reserved symbol. The compiler emits `in_<row>_<col>`
+  or labels like `c<id>`. Preserve existing names; do not invent new symbols.
+- **Integer literals**: `0`, `1`, `-3`, etc.
+
+## Scalar Operations (prefix S-expression)
+
+| Operator       | Form        | Notes                            |
+| -------------- | ----------- | -------------------------------- |
+| Addition       | `(+ a b)` | Binary only                      |
+| Multiplication | `(* a b)` | Binary only                      |
+| Subtraction    | `(- a b)` | Binary                           |
+| Negation       | `(- a)`   | Unary. No separate `neg` token |
+
+## Vector Operations
+
+| Operator         | Form                   | Notes                                                            |
+| ---------------- | ---------------------- | ---------------------------------------------------------------- |
+| Pack             | `(Vec e0 e1 ... en)` | Space-separated scalar expressions. No `Vec*` ops inside lanes |
+| Left rotate      | `(<< v k)`           | `k` is an integer literal                                      |
+| Vector add       | `(VecAdd v1 v2)`     |                                                                  |
+| Vector subtract  | `(VecMinus v1 v2)`   |                                                                  |
+| Vector multiply  | `(VecMul v1 v2)`     |                                                                  |
+| Vector negate    | `(VecNeg v)`         |                                                                  |
+| Fused add+rotate | `(VecAddRot v k)`    | `k` is an integer literal                                      |
+| Fused sub+rotate | `(VecMinusRot v k)`  | `k` is an integer literal                                      |
+| Fused mul+rotate | `(VecMulRot v k)`    | `k` is an integer literal                                      |
+
+## Operators That Do NOT Exist
+
+- No `VecRot`, `>>`, or standalone `neg` operator
+- No n-ary `+` or `*` — these must always be binary
+- No `let` bindings or CSE forms
+
+## Structural Rules
+
+1. `+` and `*` are strictly binary. N-ary forms are invalid.
+2. The typical optimizer input is a single outer `(Vec ...)` wrapping scalar
+   expressions.
+3. Vector ops appear after vectorization has been applied.
+4. CSE/`let` bindings are never allowed in optimized expressions.
+5. If a `vector_width` is specified, the outermost `Vec` length must match
+   exactly. A mismatch makes the expression invalid.
+
+## Quick Examples
+
+Valid:
+
+```lisp
+(+ a b)                             ; binary scalar addition
+(Vec (+ a b) (* c d))               ; 2-lane vector of scalar expressions
+(VecAdd (Vec a b) (Vec c d))         ; element-wise vector addition
+(<< (Vec a b c d) 2)                 ; left rotation by 2 positions
+(VecMulRot (Vec a b c d) 2)          ; v * rotate(v, 2), fused
+(* a 3)                              ; multiply by constant (pt-ct, cheaper)
+```
+
+Invalid:
+
+```lisp
+(+ a b c)                            ; ✗ + is strictly binary
+(let x (+ a b) (* x x))             ; ✗ no let bindings / CSE
+(Vec (VecAdd v1 v2) a)               ; ✗ Vec elements must be scalar
+(VecRot v 2)                         ; ✗ VecRot does not exist
+(<< v k)  ; k is a variable          ; ✗ shift must be integer literal
+```
+
+## Layout-Flexible Optimization Policy
+
+Changing data layout (lane ordering, packing, vector shape) is allowed. Syntax/type validity must
+still hold.
+
+## Fused Rotation Semantics (Vec*Rot)
+
+`VecAddRot`, `VecMinusRot`, and `VecMulRot` are interpreted as:
+
+```
+v = (Vec ...)
+rot = (<< v k)
+op(v, rot)
+```
+
+When used for vectorization, `v` is typically a packed vector of length `2N`
+and `k = N`, so the rotation aligns the two halves lane-wise.
+
+
+## Verification Policy (Skill Tools)
+
+Equivalence is contract-based. A verifier checks:
+
+`A_left(actual_output) == A_right(optimized_output)`
+
+where `A_left` and `A_right` are explicit output adapters.
+
+Default contract:
+
+- Skill-policy default: `strict_contract()` for same-shape equivalence checks.
+
+Implementation default in helper APIs:
+
+- `verify_equivalence()` and `check_equivalence()` use
+  `input_projection_contract()` when `contract` is omitted.
+- Always pass the contract explicitly in optimizer workflows.
+
+`strict_contract()`:
+  - left adapter: identity
+  - right adapter: identity
+  - requires same output width and lane-wise equality
+
+Shape-changing contracts (must be explicit):
+
+- `input_projection_contract()`:
+  - left adapter: `identity`
+  - right adapter: `input_projection`
+  - requires `left_width <= right_width`
+  - resolves to `N = left_width`
+  - keeps only right-side lanes `0..N-1`, so the optimized wider output is projected back to the original width
+
+This policy affects equivalence checking only (`tools/verify.py`, `tools/smt.py`).
+It does not relax expression syntax/typing validation.
+
+Important guidance:
+
+- Treat `left_width > right_width` as a contract error.
+- Do not use `input_projection_contract()` unless benchmark semantics genuinely observe only the original-width prefix on the right.
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-symbolic/tools/ast.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Tuple
+
+
+class Expr:
+    """Base class for Chehab S-expression AST nodes."""
+
+
+@dataclass(frozen=True)
+class Const(Expr):
+    value: int
+
+
+@dataclass(frozen=True)
+class Var(Expr):
+    name: str
+
+
+@dataclass(frozen=True)
+class Op(Expr):
+    op: str
+    args: Tuple[Expr, ...]
+
+
+def to_sexpr(expr: Expr) -> str:
+    if isinstance(expr, Const):
+        return str(expr.value)
+    if isinstance(expr, Var):
+        return expr.name
+    if isinstance(expr, Op):
+        if not expr.args:
+            return f"({expr.op})"
+        inner = " ".join(to_sexpr(a) for a in expr.args)
+        return f"({expr.op} {inner})"
+    raise TypeError(f"Unknown Expr node: {type(expr)}")
+
+
+def walk(expr: Expr) -> Iterable[Expr]:
+    yield expr
+    if isinstance(expr, Op):
+        for a in expr.args:
+            yield from walk(a)
+
+codex
+I’ve settled on a vectorized candidate family and I’m now running the local parser, validator, metrics, and strict equivalence check on a few concrete variants to pick the lowest symbolic cost.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import time
+from dataclasses import asdict
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+baseline = r'''(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( - in_1_4 ) ( - in_1_4 ) ) ( * in_0_4 in_0_4 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_3 ) ) ) ( + ( * ( - in_2_4 ) ( - in_2_4 ) ) ( * in_1_4 in_1_4 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( - in_3_4 ) ( - in_3_4 ) ) ( * in_2_4 in_2_4 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( - in_4_4 ) ( - in_4_4 ) ) ( * in_3_4 in_3_4 ) ) ( + ( * in_4_1 in_4_1 ) ( * in_4_0 in_4_0 ) ) ( + ( * in_4_2 in_4_2 ) ( * in_4_1 in_4_1 ) ) ( + ( * in_4_3 in_4_3 ) ( * in_4_2 in_4_2 ) ) ( + ( * in_4_4 in_4_4 ) ( * in_4_3 in_4_3 ) ) ( * in_4_4 in_4_4 ) )'''
+
+X = '(Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4)'
+Mdown = '(Vec 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0)'
+Mright = '(Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0)'
+Mdiag = '(Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 0 0 0 0 0)'
+Mdownsrc = '(Vec 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1)'
+Mrightsrc = '(Vec 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)'
+Mdiagsrc = '(Vec 0 0 0 0 0 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)'
+
+cand_post = f'''(VecAdd
+  (VecMul
+    (VecMinus
+      (VecMul (<< {X} 5) {Mdown})
+      (VecMul (<< {X} 1) {Mright}))
+    (VecMinus
+      (VecMul (<< {X} 5) {Mdown})
+      (VecMul (<< {X} 1) {Mright})))
+  (VecMul
+    (VecMinus
+      {X}
+      (VecMul (<< {X} 6) {Mdiag}))
+    (VecMinus
+      {X}
+      (VecMul (<< {X} 6) {Mdiag}))))'''
+
+cand_pre = f'''(VecAdd
+  (VecMul
+    (VecMinus
+      (<< (VecMul {X} {Mdownsrc}) 5)
+      (<< (VecMul {X} {Mrightsrc}) 1))
+    (VecMinus
+      (<< (VecMul {X} {Mdownsrc}) 5)
+      (<< (VecMul {X} {Mrightsrc}) 1)))
+  (VecMul
+    (VecMinus
+      {X}
+      (<< (VecMul {X} {Mdiagsrc}) 6))
+    (VecMinus
+      {X}
+      (<< (VecMul {X} {Mdiagsrc}) 6))))'''
+
+cand_mix = f'''(VecAdd
+  (VecMul
+    (VecMinus
+      (VecMul (<< {X} 5) {Mdown})
+      (VecMul (<< {X} 1) {Mright}))
+    (VecMinus
+      (VecMul (<< {X} 5) {Mdown})
+      (VecMul (<< {X} 1) {Mright})))
+  (VecMul
+    (VecMinus
+      {X}
+      (<< (VecMul {X} {Mdiagsrc}) 6))
+    (VecMinus
+      {X}
+      (<< (VecMul {X} {Mdiagsrc}) 6))))'''
+
+for name, text in [('baseline', baseline), ('cand_post', cand_post), ('cand_pre', cand_pre), ('cand_mix', cand_mix)]:
+    expr = parse_sexpr(text)
+    validate_chehab(expr)
+    print(name, to_sexpr(expr))
+    m = compute_metrics(expr)
+    print('metrics', asdict(m))
+    print('weighted_proxy_cost', weighted_proxy_cost(expr))
+    print()
+
+for name, text in [('cand_post', cand_post), ('cand_pre', cand_pre), ('cand_mix', cand_mix)]:
+    res = verify_equivalence(baseline, text, contract=strict_contract(), trials=20, seed=0, smt_timeout_ms=5000)
+    print(name, res.status, res.message)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 270ms:
+baseline (Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_1))) (+ (* (+ (- in_1_2) in_0_3) (+ (- in_1_2) in_0_3)) (* (+ (- in_1_3) in_0_2) (+ (- in_1_3) in_0_2))) (+ (* (+ (- in_1_3) in_0_4) (+ (- in_1_3) in_0_4)) (* (+ (- in_1_4) in_0_3) (+ (- in_1_4) in_0_3))) (+ (* (- in_1_4) (- in_1_4)) (* in_0_4 in_0_4)) (+ (* (+ (- in_2_0) in_1_1) (+ (- in_2_0) in_1_1)) (* (+ (- in_2_1) in_1_0) (+ (- in_2_1) in_1_0))) (+ (* (+ (- in_2_1) in_1_2) (+ (- in_2_1) in_1_2)) (* (+ (- in_2_2) in_1_1) (+ (- in_2_2) in_1_1))) (+ (* (+ (- in_2_2) in_1_3) (+ (- in_2_2) in_1_3)) (* (+ (- in_2_3) in_1_2) (+ (- in_2_3) in_1_2))) (+ (* (+ (- in_2_3) in_1_4) (+ (- in_2_3) in_1_4)) (* (+ (- in_2_4) in_1_3) (+ (- in_2_4) in_1_3))) (+ (* (- in_2_4) (- in_2_4)) (* in_1_4 in_1_4)) (+ (* (+ (- in_3_0) in_2_1) (+ (- in_3_0) in_2_1)) (* (+ (- in_3_1) in_2_0) (+ (- in_3_1) in_2_0))) (+ (* (+ (- in_3_1) in_2_2) (+ (- in_3_1) in_2_2)) (* (+ (- in_3_2) in_2_1) (+ (- in_3_2) in_2_1))) (+ (* (+ (- in_3_2) in_2_3) (+ (- in_3_2) in_2_3)) (* (+ (- in_3_3) in_2_2) (+ (- in_3_3) in_2_2))) (+ (* (+ (- in_3_3) in_2_4) (+ (- in_3_3) in_2_4)) (* (+ (- in_3_4) in_2_3) (+ (- in_3_4) in_2_3))) (+ (* (- in_3_4) (- in_3_4)) (* in_2_4 in_2_4)) (+ (* (+ (- in_4_0) in_3_1) (+ (- in_4_0) in_3_1)) (* (+ (- in_4_1) in_3_0) (+ (- in_4_1) in_3_0))) (+ (* (+ (- in_4_1) in_3_2) (+ (- in_4_1) in_3_2)) (* (+ (- in_4_2) in_3_1) (+ (- in_4_2) in_3_1))) (+ (* (+ (- in_4_2) in_3_3) (+ (- in_4_2) in_3_3)) (* (+ (- in_4_3) in_3_2) (+ (- in_4_3) in_3_2))) (+ (* (+ (- in_4_3) in_3_4) (+ (- in_4_3) in_3_4)) (* (+ (- in_4_4) in_3_3) (+ (- in_4_4) in_3_3))) (+ (* (- in_4_4) (- in_4_4)) (* in_3_4 in_3_4)) (+ (* in_4_1 in_4_1) (* in_4_0 in_4_0)) (+ (* in_4_2 in_4_2) (* in_4_1 in_4_1)) (+ (* in_4_3 in_4_3) (* in_4_2 in_4_2)) (+ (* in_4_4 in_4_4) (* in_4_3 in_4_3)) (* in_4_4 in_4_4))
+metrics {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 6, 'total_operations': 210, 'operation_counts': {'Vec': 1, '+': 88, '*': 49, '-': 72}}
+weighted_proxy_cost 9960
+
+cand_post (VecAdd (VecMul (VecMinus (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (Vec 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0)) (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) (Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0))) (VecMinus (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (Vec 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0)) (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) (Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0)))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6) (Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 0 0 0 0 0))) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6) (Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 0 0 0 0 0)))))
+metrics {'multiplicative_depth': 2, 'rotation_count': 6, 'expression_depth': 7, 'total_operations': 33, 'operation_counts': {'VecAdd': 1, 'VecMul': 8, 'VecMinus': 4, '<<': 6, 'Vec': 14}}
+weighted_proxy_cost 1395
+
+cand_pre (VecAdd (VecMul (VecMinus (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1)) 5) (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)) 1)) (VecMinus (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1)) 5) (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)) 1))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 0 0 0 0 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)) 6)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 0 0 0 0 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)) 6))))
+metrics {'multiplicative_depth': 2, 'rotation_count': 6, 'expression_depth': 7, 'total_operations': 33, 'operation_counts': {'VecAdd': 1, 'VecMul': 8, 'VecMinus': 4, '<<': 6, 'Vec': 14}}
+weighted_proxy_cost 1395
+
+cand_mix (VecAdd (VecMul (VecMinus (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (Vec 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0)) (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) (Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0))) (VecMinus (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (Vec 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0)) (VecMul (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) (Vec 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0)))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 0 0 0 0 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)) 6)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (VecMul (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (Vec 0 0 0 0 0 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1)) 6))))
+metrics {'multiplicative_depth': 2, 'rotation_count': 6, 'expression_depth': 7, 'total_operations': 33, 'operation_counts': {'VecAdd': 1, 'VecMul': 8, 'VecMinus': 4, '<<': 6, 'Vec': 14}}
+weighted_proxy_cost 1395
+
+cand_post proved Symbolic normalization proved contract equivalence
+cand_pre proved Symbolic normalization proved contract equivalence
+cand_mix proved Symbolic normalization proved contract equivalence
+
+codex
+The first mask-based vectorization is not admissible on the primary objective: it drops proxy cost sharply, but it raises multiplicative depth from 1 to 2 because the masks sit under the squaring multiplies. I’m switching to a depth-preserving candidate: a cyclic vectorized core plus scalar boundary corrections.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+from dataclasses import asdict
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+
+def atom(x):
+    return x if isinstance(x, str) else str(x)
+
+def is_zero(x):
+    return x == '0'
+
+def add(a,b):
+    a,b = atom(a), atom(b)
+    if is_zero(a): return b
+    if is_zero(b): return a
+    return f'(+ {a} {b})'
+
+def neg(a):
+    a = atom(a)
+    if is_zero(a): return '0'
+    if a.lstrip('-').isdigit():
+        return str(-int(a))
+    return f'(- {a})'
+
+def sub(a,b):
+    a,b = atom(a), atom(b)
+    if is_zero(b): return a
+    if is_zero(a): return neg(b)
+    return f'(+ {a} {neg(b)})'
+
+def mul(a,b):
+    a,b = atom(a), atom(b)
+    if is_zero(a) or is_zero(b): return '0'
+    return f'(* {a} {b})'
+
+def sq(a):
+    a = atom(a)
+    if is_zero(a): return '0'
+    return f'(* {a} {a})'
+
+def v(i,j):
+    return f'in_{i}_{j}'
+
+def actual_lane(i,j):
+    down = v(i+1,j) if i < 4 else '0'
+    right = v(i,j+1) if j < 4 else '0'
+    selfv = v(i,j)
+    diag = v(i+1,j+1) if i < 4 and j < 4 else '0'
+    return add(sq(sub(down, right)), sq(sub(selfv, diag)))
+
+def cyclic_lane(i,j):
+    idx = i*5 + j
+    def idx_to_var(k):
+        k %= 25
+        return v(k//5, k%5)
+    down = idx_to_var(idx + 5)
+    right = idx_to_var(idx + 1)
+    selfv = idx_to_var(idx)
+    diag = idx_to_var(idx + 6)
+    return add(sq(sub(down, right)), sq(sub(selfv, diag)))
+
+baseline = '(Vec ' + ' '.join(actual_lane(i,j) for i in range(5) for j in range(5)) + ')'
+corrections = [sub(actual_lane(i,j), cyclic_lane(i,j)) for i in range(5) for j in range(5)]
+correction_vec = '(Vec ' + ' '.join(corrections) + ')'
+X = '(Vec ' + ' '.join(v(i,j) for i in range(5) for j in range(5)) + ')'
+core = f'(VecAdd (VecMul (VecMinus (<< {X} 5) (<< {X} 1)) (VecMinus (<< {X} 5) (<< {X} 1))) (VecMul (VecMinus {X} (<< {X} 6)) (VecMinus {X} (<< {X} 6))))'
+opt = f'(VecAdd {core} {correction_vec})'
+
+for name, text in [('baseline', baseline), ('core', core), ('opt', opt), ('corr', correction_vec)]:
+    expr = parse_sexpr(text)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(name, asdict(m), 'weighted', weighted_proxy_cost(expr))
+    print(to_sexpr(expr))
+    print()
+
+res = verify_equivalence(baseline, opt, contract=strict_contract(), trials=20, seed=0, smt_timeout_ms=5000)
+print('verify', res.status, res.message)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 395ms:
+baseline {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 6, 'total_operations': 210, 'operation_counts': {'Vec': 1, '+': 88, '*': 49, '-': 72}} weighted 9960
+(Vec (+ (* (+ in_1_0 (- in_0_1)) (+ in_1_0 (- in_0_1))) (* (+ in_0_0 (- in_1_1)) (+ in_0_0 (- in_1_1)))) (+ (* (+ in_1_1 (- in_0_2)) (+ in_1_1 (- in_0_2))) (* (+ in_0_1 (- in_1_2)) (+ in_0_1 (- in_1_2)))) (+ (* (+ in_1_2 (- in_0_3)) (+ in_1_2 (- in_0_3))) (* (+ in_0_2 (- in_1_3)) (+ in_0_2 (- in_1_3)))) (+ (* (+ in_1_3 (- in_0_4)) (+ in_1_3 (- in_0_4))) (* (+ in_0_3 (- in_1_4)) (+ in_0_3 (- in_1_4)))) (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (+ (* (+ in_2_0 (- in_1_1)) (+ in_2_0 (- in_1_1))) (* (+ in_1_0 (- in_2_1)) (+ in_1_0 (- in_2_1)))) (+ (* (+ in_2_1 (- in_1_2)) (+ in_2_1 (- in_1_2))) (* (+ in_1_1 (- in_2_2)) (+ in_1_1 (- in_2_2)))) (+ (* (+ in_2_2 (- in_1_3)) (+ in_2_2 (- in_1_3))) (* (+ in_1_2 (- in_2_3)) (+ in_1_2 (- in_2_3)))) (+ (* (+ in_2_3 (- in_1_4)) (+ in_2_3 (- in_1_4))) (* (+ in_1_3 (- in_2_4)) (+ in_1_3 (- in_2_4)))) (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (+ (* (+ in_3_0 (- in_2_1)) (+ in_3_0 (- in_2_1))) (* (+ in_2_0 (- in_3_1)) (+ in_2_0 (- in_3_1)))) (+ (* (+ in_3_1 (- in_2_2)) (+ in_3_1 (- in_2_2))) (* (+ in_2_1 (- in_3_2)) (+ in_2_1 (- in_3_2)))) (+ (* (+ in_3_2 (- in_2_3)) (+ in_3_2 (- in_2_3))) (* (+ in_2_2 (- in_3_3)) (+ in_2_2 (- in_3_3)))) (+ (* (+ in_3_3 (- in_2_4)) (+ in_3_3 (- in_2_4))) (* (+ in_2_3 (- in_3_4)) (+ in_2_3 (- in_3_4)))) (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (+ (* (+ in_4_0 (- in_3_1)) (+ in_4_0 (- in_3_1))) (* (+ in_3_0 (- in_4_1)) (+ in_3_0 (- in_4_1)))) (+ (* (+ in_4_1 (- in_3_2)) (+ in_4_1 (- in_3_2))) (* (+ in_3_1 (- in_4_2)) (+ in_3_1 (- in_4_2)))) (+ (* (+ in_4_2 (- in_3_3)) (+ in_4_2 (- in_3_3))) (* (+ in_3_2 (- in_4_3)) (+ in_3_2 (- in_4_3)))) (+ (* (+ in_4_3 (- in_3_4)) (+ in_4_3 (- in_3_4))) (* (+ in_3_3 (- in_4_4)) (+ in_3_3 (- in_4_4)))) (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (* in_4_4 in_4_4))
+
+core {'multiplicative_depth': 1, 'rotation_count': 6, 'expression_depth': 6, 'total_operations': 21, 'operation_counts': {'VecAdd': 1, 'VecMul': 2, 'VecMinus': 4, '<<': 6, 'Vec': 8}} weighted 1305
+(VecAdd (VecMul (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1)) (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6))))
+
+opt {'multiplicative_depth': 1, 'rotation_count': 6, 'expression_depth': 9, 'total_operations': 557, 'operation_counts': {'VecAdd': 2, 'VecMul': 2, 'VecMinus': 4, '<<': 6, 'Vec': 9, '+': 238, '*': 99, '-': 197}} weighted 21541
+(VecAdd (VecAdd (VecMul (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1)) (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6)))) (Vec (+ (+ (* (+ in_1_0 (- in_0_1)) (+ in_1_0 (- in_0_1))) (* (+ in_0_0 (- in_1_1)) (+ in_0_0 (- in_1_1)))) (- (+ (* (+ in_1_0 (- in_0_1)) (+ in_1_0 (- in_0_1))) (* (+ in_0_0 (- in_1_1)) (+ in_0_0 (- in_1_1)))))) (+ (+ (* (+ in_1_1 (- in_0_2)) (+ in_1_1 (- in_0_2))) (* (+ in_0_1 (- in_1_2)) (+ in_0_1 (- in_1_2)))) (- (+ (* (+ in_1_1 (- in_0_2)) (+ in_1_1 (- in_0_2))) (* (+ in_0_1 (- in_1_2)) (+ in_0_1 (- in_1_2)))))) (+ (+ (* (+ in_1_2 (- in_0_3)) (+ in_1_2 (- in_0_3))) (* (+ in_0_2 (- in_1_3)) (+ in_0_2 (- in_1_3)))) (- (+ (* (+ in_1_2 (- in_0_3)) (+ in_1_2 (- in_0_3))) (* (+ in_0_2 (- in_1_3)) (+ in_0_2 (- in_1_3)))))) (+ (+ (* (+ in_1_3 (- in_0_4)) (+ in_1_3 (- in_0_4))) (* (+ in_0_3 (- in_1_4)) (+ in_0_3 (- in_1_4)))) (- (+ (* (+ in_1_3 (- in_0_4)) (+ in_1_3 (- in_0_4))) (* (+ in_0_3 (- in_1_4)) (+ in_0_3 (- in_1_4)))))) (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) (+ (+ (* (+ in_2_0 (- in_1_1)) (+ in_2_0 (- in_1_1))) (* (+ in_1_0 (- in_2_1)) (+ in_1_0 (- in_2_1)))) (- (+ (* (+ in_2_0 (- in_1_1)) (+ in_2_0 (- in_1_1))) (* (+ in_1_0 (- in_2_1)) (+ in_1_0 (- in_2_1)))))) (+ (+ (* (+ in_2_1 (- in_1_2)) (+ in_2_1 (- in_1_2))) (* (+ in_1_1 (- in_2_2)) (+ in_1_1 (- in_2_2)))) (- (+ (* (+ in_2_1 (- in_1_2)) (+ in_2_1 (- in_1_2))) (* (+ in_1_1 (- in_2_2)) (+ in_1_1 (- in_2_2)))))) (+ (+ (* (+ in_2_2 (- in_1_3)) (+ in_2_2 (- in_1_3))) (* (+ in_1_2 (- in_2_3)) (+ in_1_2 (- in_2_3)))) (- (+ (* (+ in_2_2 (- in_1_3)) (+ in_2_2 (- in_1_3))) (* (+ in_1_2 (- in_2_3)) (+ in_1_2 (- in_2_3)))))) (+ (+ (* (+ in_2_3 (- in_1_4)) (+ in_2_3 (- in_1_4))) (* (+ in_1_3 (- in_2_4)) (+ in_1_3 (- in_2_4)))) (- (+ (* (+ in_2_3 (- in_1_4)) (+ in_2_3 (- in_1_4))) (* (+ in_1_3 (- in_2_4)) (+ in_1_3 (- in_2_4)))))) (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) (+ (+ (* (+ in_3_0 (- in_2_1)) (+ in_3_0 (- in_2_1))) (* (+ in_2_0 (- in_3_1)) (+ in_2_0 (- in_3_1)))) (- (+ (* (+ in_3_0 (- in_2_1)) (+ in_3_0 (- in_2_1))) (* (+ in_2_0 (- in_3_1)) (+ in_2_0 (- in_3_1)))))) (+ (+ (* (+ in_3_1 (- in_2_2)) (+ in_3_1 (- in_2_2))) (* (+ in_2_1 (- in_3_2)) (+ in_2_1 (- in_3_2)))) (- (+ (* (+ in_3_1 (- in_2_2)) (+ in_3_1 (- in_2_2))) (* (+ in_2_1 (- in_3_2)) (+ in_2_1 (- in_3_2)))))) (+ (+ (* (+ in_3_2 (- in_2_3)) (+ in_3_2 (- in_2_3))) (* (+ in_2_2 (- in_3_3)) (+ in_2_2 (- in_3_3)))) (- (+ (* (+ in_3_2 (- in_2_3)) (+ in_3_2 (- in_2_3))) (* (+ in_2_2 (- in_3_3)) (+ in_2_2 (- in_3_3)))))) (+ (+ (* (+ in_3_3 (- in_2_4)) (+ in_3_3 (- in_2_4))) (* (+ in_2_3 (- in_3_4)) (+ in_2_3 (- in_3_4)))) (- (+ (* (+ in_3_3 (- in_2_4)) (+ in_3_3 (- in_2_4))) (* (+ in_2_3 (- in_3_4)) (+ in_2_3 (- in_3_4)))))) (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) (+ (+ (* (+ in_4_0 (- in_3_1)) (+ in_4_0 (- in_3_1))) (* (+ in_3_0 (- in_4_1)) (+ in_3_0 (- in_4_1)))) (- (+ (* (+ in_4_0 (- in_3_1)) (+ in_4_0 (- in_3_1))) (* (+ in_3_0 (- in_4_1)) (+ in_3_0 (- in_4_1)))))) (+ (+ (* (+ in_4_1 (- in_3_2)) (+ in_4_1 (- in_3_2))) (* (+ in_3_1 (- in_4_2)) (+ in_3_1 (- in_4_2)))) (- (+ (* (+ in_4_1 (- in_3_2)) (+ in_4_1 (- in_3_2))) (* (+ in_3_1 (- in_4_2)) (+ in_3_1 (- in_4_2)))))) (+ (+ (* (+ in_4_2 (- in_3_3)) (+ in_4_2 (- in_3_3))) (* (+ in_3_2 (- in_4_3)) (+ in_3_2 (- in_4_3)))) (- (+ (* (+ in_4_2 (- in_3_3)) (+ in_4_2 (- in_3_3))) (* (+ in_3_2 (- in_4_3)) (+ in_3_2 (- in_4_3)))))) (+ (+ (* (+ in_4_3 (- in_3_4)) (+ in_4_3 (- in_3_4))) (* (+ in_3_3 (- in_4_4)) (+ in_3_3 (- in_4_4)))) (- (+ (* (+ in_4_3 (- in_3_4)) (+ in_4_3 (- in_3_4))) (* (+ in_3_3 (- in_4_4)) (+ in_3_3 (- in_4_4)))))) (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0))))))))
+
+corr {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 8, 'total_operations': 535, 'operation_counts': {'Vec': 1, '+': 238, '*': 99, '-': 197}} weighted 20235
+(Vec (+ (+ (* (+ in_1_0 (- in_0_1)) (+ in_1_0 (- in_0_1))) (* (+ in_0_0 (- in_1_1)) (+ in_0_0 (- in_1_1)))) (- (+ (* (+ in_1_0 (- in_0_1)) (+ in_1_0 (- in_0_1))) (* (+ in_0_0 (- in_1_1)) (+ in_0_0 (- in_1_1)))))) (+ (+ (* (+ in_1_1 (- in_0_2)) (+ in_1_1 (- in_0_2))) (* (+ in_0_1 (- in_1_2)) (+ in_0_1 (- in_1_2)))) (- (+ (* (+ in_1_1 (- in_0_2)) (+ in_1_1 (- in_0_2))) (* (+ in_0_1 (- in_1_2)) (+ in_0_1 (- in_1_2)))))) (+ (+ (* (+ in_1_2 (- in_0_3)) (+ in_1_2 (- in_0_3))) (* (+ in_0_2 (- in_1_3)) (+ in_0_2 (- in_1_3)))) (- (+ (* (+ in_1_2 (- in_0_3)) (+ in_1_2 (- in_0_3))) (* (+ in_0_2 (- in_1_3)) (+ in_0_2 (- in_1_3)))))) (+ (+ (* (+ in_1_3 (- in_0_4)) (+ in_1_3 (- in_0_4))) (* (+ in_0_3 (- in_1_4)) (+ in_0_3 (- in_1_4)))) (- (+ (* (+ in_1_3 (- in_0_4)) (+ in_1_3 (- in_0_4))) (* (+ in_0_3 (- in_1_4)) (+ in_0_3 (- in_1_4)))))) (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) (+ (+ (* (+ in_2_0 (- in_1_1)) (+ in_2_0 (- in_1_1))) (* (+ in_1_0 (- in_2_1)) (+ in_1_0 (- in_2_1)))) (- (+ (* (+ in_2_0 (- in_1_1)) (+ in_2_0 (- in_1_1))) (* (+ in_1_0 (- in_2_1)) (+ in_1_0 (- in_2_1)))))) (+ (+ (* (+ in_2_1 (- in_1_2)) (+ in_2_1 (- in_1_2))) (* (+ in_1_1 (- in_2_2)) (+ in_1_1 (- in_2_2)))) (- (+ (* (+ in_2_1 (- in_1_2)) (+ in_2_1 (- in_1_2))) (* (+ in_1_1 (- in_2_2)) (+ in_1_1 (- in_2_2)))))) (+ (+ (* (+ in_2_2 (- in_1_3)) (+ in_2_2 (- in_1_3))) (* (+ in_1_2 (- in_2_3)) (+ in_1_2 (- in_2_3)))) (- (+ (* (+ in_2_2 (- in_1_3)) (+ in_2_2 (- in_1_3))) (* (+ in_1_2 (- in_2_3)) (+ in_1_2 (- in_2_3)))))) (+ (+ (* (+ in_2_3 (- in_1_4)) (+ in_2_3 (- in_1_4))) (* (+ in_1_3 (- in_2_4)) (+ in_1_3 (- in_2_4)))) (- (+ (* (+ in_2_3 (- in_1_4)) (+ in_2_3 (- in_1_4))) (* (+ in_1_3 (- in_2_4)) (+ in_1_3 (- in_2_4)))))) (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) (+ (+ (* (+ in_3_0 (- in_2_1)) (+ in_3_0 (- in_2_1))) (* (+ in_2_0 (- in_3_1)) (+ in_2_0 (- in_3_1)))) (- (+ (* (+ in_3_0 (- in_2_1)) (+ in_3_0 (- in_2_1))) (* (+ in_2_0 (- in_3_1)) (+ in_2_0 (- in_3_1)))))) (+ (+ (* (+ in_3_1 (- in_2_2)) (+ in_3_1 (- in_2_2))) (* (+ in_2_1 (- in_3_2)) (+ in_2_1 (- in_3_2)))) (- (+ (* (+ in_3_1 (- in_2_2)) (+ in_3_1 (- in_2_2))) (* (+ in_2_1 (- in_3_2)) (+ in_2_1 (- in_3_2)))))) (+ (+ (* (+ in_3_2 (- in_2_3)) (+ in_3_2 (- in_2_3))) (* (+ in_2_2 (- in_3_3)) (+ in_2_2 (- in_3_3)))) (- (+ (* (+ in_3_2 (- in_2_3)) (+ in_3_2 (- in_2_3))) (* (+ in_2_2 (- in_3_3)) (+ in_2_2 (- in_3_3)))))) (+ (+ (* (+ in_3_3 (- in_2_4)) (+ in_3_3 (- in_2_4))) (* (+ in_2_3 (- in_3_4)) (+ in_2_3 (- in_3_4)))) (- (+ (* (+ in_3_3 (- in_2_4)) (+ in_3_3 (- in_2_4))) (* (+ in_2_3 (- in_3_4)) (+ in_2_3 (- in_3_4)))))) (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) (+ (+ (* (+ in_4_0 (- in_3_1)) (+ in_4_0 (- in_3_1))) (* (+ in_3_0 (- in_4_1)) (+ in_3_0 (- in_4_1)))) (- (+ (* (+ in_4_0 (- in_3_1)) (+ in_4_0 (- in_3_1))) (* (+ in_3_0 (- in_4_1)) (+ in_3_0 (- in_4_1)))))) (+ (+ (* (+ in_4_1 (- in_3_2)) (+ in_4_1 (- in_3_2))) (* (+ in_3_1 (- in_4_2)) (+ in_3_1 (- in_4_2)))) (- (+ (* (+ in_4_1 (- in_3_2)) (+ in_4_1 (- in_3_2))) (* (+ in_3_1 (- in_4_2)) (+ in_3_1 (- in_4_2)))))) (+ (+ (* (+ in_4_2 (- in_3_3)) (+ in_4_2 (- in_3_3))) (* (+ in_3_2 (- in_4_3)) (+ in_3_2 (- in_4_3)))) (- (+ (* (+ in_4_2 (- in_3_3)) (+ in_4_2 (- in_3_3))) (* (+ in_3_2 (- in_4_3)) (+ in_3_2 (- in_4_3)))))) (+ (+ (* (+ in_4_3 (- in_3_4)) (+ in_4_3 (- in_3_4))) (* (+ in_3_3 (- in_4_4)) (+ in_3_3 (- in_4_4)))) (- (+ (* (+ in_4_3 (- in_3_4)) (+ in_4_3 (- in_3_4))) (* (+ in_3_3 (- in_4_4)) (+ in_3_3 (- in_4_4)))))) (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0)))))))
+
+verify proved Symbolic normalization proved contract equivalence
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+from dataclasses import asdict
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+
+def atom(x):
+    return x if isinstance(x, str) else str(x)
+
+def is_zero(x):
+    return x == '0'
+
+def add(a,b):
+    a,b = atom(a), atom(b)
+    if a == b == '0': return '0'
+    if is_zero(a): return b
+    if is_zero(b): return a
+    return f'(+ {a} {b})'
+
+def neg(a):
+    a = atom(a)
+    if is_zero(a): return '0'
+    if a.lstrip('-').isdigit():
+        return str(-int(a))
+    return f'(- {a})'
+
+def sub(a,b):
+    a,b = atom(a), atom(b)
+    if a == b: return '0'
+    if is_zero(b): return a
+    if is_zero(a): return neg(b)
+    return f'(+ {a} {neg(b)})'
+
+def mul(a,b):
+    a,b = atom(a), atom(b)
+    if is_zero(a) or is_zero(b): return '0'
+    return f'(* {a} {b})'
+
+def sq(a):
+    a = atom(a)
+    if is_zero(a): return '0'
+    return f'(* {a} {a})'
+
+def v(i,j):
+    return f'in_{i}_{j}'
+
+def actual_lane(i,j):
+    down = v(i+1,j) if i < 4 else '0'
+    right = v(i,j+1) if j < 4 else '0'
+    selfv = v(i,j)
+    diag = v(i+1,j+1) if i < 4 and j < 4 else '0'
+    return add(sq(sub(down, right)), sq(sub(selfv, diag)))
+
+def cyclic_lane(i,j):
+    idx = i*5 + j
+    def idx_to_var(k):
+        k %= 25
+        return v(k//5, k%5)
+    down = idx_to_var(idx + 5)
+    right = idx_to_var(idx + 1)
+    selfv = idx_to_var(idx)
+    diag = idx_to_var(idx + 6)
+    return add(sq(sub(down, right)), sq(sub(selfv, diag)))
+
+baseline = '(Vec ' + ' '.join(actual_lane(i,j) for i in range(5) for j in range(5)) + ')'
+corrections = [sub(actual_lane(i,j), cyclic_lane(i,j)) for i in range(5) for j in range(5)]
+correction_vec = '(Vec ' + ' '.join(corrections) + ')'
+X = '(Vec ' + ' '.join(v(i,j) for i in range(5) for j in range(5)) + ')'
+core = f'(VecAdd (VecMul (VecMinus (<< {X} 5) (<< {X} 1)) (VecMinus (<< {X} 5) (<< {X} 1))) (VecMul (VecMinus {X} (<< {X} 6)) (VecMinus {X} (<< {X} 6))))'
+opt = f'(VecAdd {core} {correction_vec})'
+
+for name, text in [('baseline', baseline), ('core', core), ('opt', opt), ('corr', correction_vec)]:
+    expr = parse_sexpr(text)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(name, asdict(m), 'weighted', weighted_proxy_cost(expr))
+    print(to_sexpr(expr))
+    print()
+
+res = verify_equivalence(baseline, opt, contract=strict_contract(), trials=20, seed=0, smt_timeout_ms=5000)
+print('verify', res.status, res.message)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 325ms:
+baseline {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 6, 'total_operations': 210, 'operation_counts': {'Vec': 1, '+': 88, '*': 49, '-': 72}} weighted 9960
+(Vec (+ (* (+ in_1_0 (- in_0_1)) (+ in_1_0 (- in_0_1))) (* (+ in_0_0 (- in_1_1)) (+ in_0_0 (- in_1_1)))) (+ (* (+ in_1_1 (- in_0_2)) (+ in_1_1 (- in_0_2))) (* (+ in_0_1 (- in_1_2)) (+ in_0_1 (- in_1_2)))) (+ (* (+ in_1_2 (- in_0_3)) (+ in_1_2 (- in_0_3))) (* (+ in_0_2 (- in_1_3)) (+ in_0_2 (- in_1_3)))) (+ (* (+ in_1_3 (- in_0_4)) (+ in_1_3 (- in_0_4))) (* (+ in_0_3 (- in_1_4)) (+ in_0_3 (- in_1_4)))) (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (+ (* (+ in_2_0 (- in_1_1)) (+ in_2_0 (- in_1_1))) (* (+ in_1_0 (- in_2_1)) (+ in_1_0 (- in_2_1)))) (+ (* (+ in_2_1 (- in_1_2)) (+ in_2_1 (- in_1_2))) (* (+ in_1_1 (- in_2_2)) (+ in_1_1 (- in_2_2)))) (+ (* (+ in_2_2 (- in_1_3)) (+ in_2_2 (- in_1_3))) (* (+ in_1_2 (- in_2_3)) (+ in_1_2 (- in_2_3)))) (+ (* (+ in_2_3 (- in_1_4)) (+ in_2_3 (- in_1_4))) (* (+ in_1_3 (- in_2_4)) (+ in_1_3 (- in_2_4)))) (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (+ (* (+ in_3_0 (- in_2_1)) (+ in_3_0 (- in_2_1))) (* (+ in_2_0 (- in_3_1)) (+ in_2_0 (- in_3_1)))) (+ (* (+ in_3_1 (- in_2_2)) (+ in_3_1 (- in_2_2))) (* (+ in_2_1 (- in_3_2)) (+ in_2_1 (- in_3_2)))) (+ (* (+ in_3_2 (- in_2_3)) (+ in_3_2 (- in_2_3))) (* (+ in_2_2 (- in_3_3)) (+ in_2_2 (- in_3_3)))) (+ (* (+ in_3_3 (- in_2_4)) (+ in_3_3 (- in_2_4))) (* (+ in_2_3 (- in_3_4)) (+ in_2_3 (- in_3_4)))) (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (+ (* (+ in_4_0 (- in_3_1)) (+ in_4_0 (- in_3_1))) (* (+ in_3_0 (- in_4_1)) (+ in_3_0 (- in_4_1)))) (+ (* (+ in_4_1 (- in_3_2)) (+ in_4_1 (- in_3_2))) (* (+ in_3_1 (- in_4_2)) (+ in_3_1 (- in_4_2)))) (+ (* (+ in_4_2 (- in_3_3)) (+ in_4_2 (- in_3_3))) (* (+ in_3_2 (- in_4_3)) (+ in_3_2 (- in_4_3)))) (+ (* (+ in_4_3 (- in_3_4)) (+ in_4_3 (- in_3_4))) (* (+ in_3_3 (- in_4_4)) (+ in_3_3 (- in_4_4)))) (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (* in_4_4 in_4_4))
+
+core {'multiplicative_depth': 1, 'rotation_count': 6, 'expression_depth': 6, 'total_operations': 21, 'operation_counts': {'VecAdd': 1, 'VecMul': 2, 'VecMinus': 4, '<<': 6, 'Vec': 8}} weighted 1305
+(VecAdd (VecMul (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1)) (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6))))
+
+opt {'multiplicative_depth': 1, 'rotation_count': 6, 'expression_depth': 9, 'total_operations': 173, 'operation_counts': {'VecAdd': 2, 'VecMul': 2, 'VecMinus': 4, '<<': 6, 'Vec': 9, '+': 62, '*': 35, '-': 53}} weighted 8421
+(VecAdd (VecAdd (VecMul (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1)) (VecMinus (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 5) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1))) (VecMul (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6)) (VecMinus (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6)))) (Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0))))))))
+
+corr {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 8, 'total_operations': 151, 'operation_counts': {'Vec': 1, '+': 62, '*': 35, '-': 53}} weighted 7115
+(Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0)))))))
+
+verify proved Symbolic normalization proved contract equivalence
+
+codex
+I have one depth-preserving, strictly-better candidate. I’m doing one more bounded comparison pass against a few nearby depth-1 alternatives to make sure it isn’t an avoidable local miss.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+from dataclasses import asdict
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+
+def atom(x):
+    return x if isinstance(x, str) else str(x)
+
+def is_zero(x):
+    return x == '0'
+
+def add(a,b):
+    a,b = atom(a), atom(b)
+    if a == b == '0': return '0'
+    if is_zero(a): return b
+    if is_zero(b): return a
+    return f'(+ {a} {b})'
+
+def neg(a):
+    a = atom(a)
+    if is_zero(a): return '0'
+    if a.lstrip('-').isdigit():
+        return str(-int(a))
+    return f'(- {a})'
+
+def sub(a,b):
+    a,b = atom(a), atom(b)
+    if a == b: return '0'
+    if is_zero(b): return a
+    if is_zero(a): return neg(b)
+    return f'(+ {a} {neg(b)})'
+
+def sq(a):
+    a = atom(a)
+    if is_zero(a): return '0'
+    return f'(* {a} {a})'
+
+def v(i,j):
+    return f'in_{i}_{j}'
+
+def actual_d1(i,j):
+    down = v(i+1,j) if i < 4 else '0'
+    right = v(i,j+1) if j < 4 else '0'
+    return sq(sub(down, right))
+
+def actual_d2(i,j):
+    selfv = v(i,j)
+    diag = v(i+1,j+1) if i < 4 and j < 4 else '0'
+    return sq(sub(selfv, diag))
+
+def cyclic_d1(i,j):
+    idx = i*5 + j
+    def idx_to_var(k):
+        k %= 25
+        return v(k//5, k%5)
+    return sq(sub(idx_to_var(idx+5), idx_to_var(idx+1)))
+
+def cyclic_d2(i,j):
+    idx = i*5 + j
+    def idx_to_var(k):
+        k %= 25
+        return v(k//5, k%5)
+    return sq(sub(idx_to_var(idx), idx_to_var(idx+6)))
+
+def vec_of(lanes):
+    return '(Vec ' + ' '.join(lanes) + ')'
+
+X = vec_of([v(i,j) for i in range(5) for j in range(5)])
+vec_d1_core = f'(VecMul (VecMinus (<< {X} 5) (<< {X} 1)) (VecMinus (<< {X} 5) (<< {X} 1)))'
+vec_d2_core = f'(VecMul (VecMinus {X} (<< {X} 6)) (VecMinus {X} (<< {X} 6)))'
+act_d1_vec = vec_of([actual_d1(i,j) for i in range(5) for j in range(5)])
+act_d2_vec = vec_of([actual_d2(i,j) for i in range(5) for j in range(5)])
+corr_d1_vec = vec_of([sub(actual_d1(i,j), cyclic_d1(i,j)) for i in range(5) for j in range(5)])
+corr_d2_vec = vec_of([sub(actual_d2(i,j), cyclic_d2(i,j)) for i in range(5) for j in range(5)])
+full_baseline = f'(VecAdd {act_d1_vec} {act_d2_vec})'
+
+candidates = {
+    'full_cyclic_plus_both_corr': f'(VecAdd (VecAdd {vec_d1_core} {vec_d2_core}) (VecAdd {corr_d1_vec} {corr_d2_vec}))',
+    'cyclic_d1_only': f'(VecAdd (VecAdd {vec_d1_core} {corr_d1_vec}) {act_d2_vec})',
+    'cyclic_d2_only': f'(VecAdd {act_d1_vec} (VecAdd {vec_d2_core} {corr_d2_vec}))',
+    'baseline_rebuilt': full_baseline,
+}
+
+baseline = parse_sexpr(full_baseline)
+validate_chehab(baseline)
+for name, text in candidates.items():
+    expr = parse_sexpr(text)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(name, asdict(m), 'weighted', weighted_proxy_cost(expr))
+    res = verify_equivalence(baseline, text, contract=strict_contract(), trials=10, seed=0, smt_timeout_ms=5000)
+    print('verify', res.status)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 469ms:
+full_cyclic_plus_both_corr {'multiplicative_depth': 1, 'rotation_count': 6, 'expression_depth': 9, 'total_operations': 175, 'operation_counts': {'VecAdd': 3, 'VecMul': 2, 'VecMinus': 4, '<<': 6, 'Vec': 10, '+': 53, '*': 35, '-': 62}} weighted 8422
+verify proved
+cyclic_d1_only {'multiplicative_depth': 1, 'rotation_count': 4, 'expression_depth': 9, 'total_operations': 182, 'operation_counts': {'VecAdd': 2, 'VecMul': 1, 'VecMinus': 2, '<<': 4, 'Vec': 6, '+': 58, '*': 42, '-': 67}} weighted 9329
+verify proved
+cyclic_d2_only {'multiplicative_depth': 1, 'rotation_count': 2, 'expression_depth': 9, 'total_operations': 181, 'operation_counts': {'VecAdd': 2, 'Vec': 6, '*': 42, '+': 59, '-': 67, 'VecMul': 1, 'VecMinus': 2, '<<': 2}} weighted 9030
+verify proved
+baseline_rebuilt {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 6, 'total_operations': 188, 'operation_counts': {'VecAdd': 1, 'Vec': 2, '*': 49, '+': 64, '-': 72}} weighted 9937
+verify proved
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+from dataclasses import asdict
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+baseline = r'''(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( - in_1_4 ) ( - in_1_4 ) ) ( * in_0_4 in_0_4 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_3 ) ) ) ( + ( * ( - in_2_4 ) ( - in_2_4 ) ) ( * in_1_4 in_1_4 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( - in_3_4 ) ( - in_3_4 ) ) ( * in_2_4 in_2_4 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( - in_4_4 ) ( - in_4_4 ) ) ( * in_3_4 in_3_4 ) ) ( + ( * in_4_1 in_4_1 ) ( * in_4_0 in_4_0 ) ) ( + ( * in_4_2 in_4_2 ) ( * in_4_1 in_4_1 ) ) ( + ( * in_4_3 in_4_3 ) ( * in_4_2 in_4_2 ) ) ( + ( * in_4_4 in_4_4 ) ( * in_4_3 in_4_3 ) ) ( * in_4_4 in_4_4 ) )'''
+
+corr = r'''(Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0)))))))'''
+
+X = '(Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4)'
+opt = f'(VecAdd (VecAdd (VecMul (VecMinusRot (<< {X} 1) 4) (VecMinusRot (<< {X} 1) 4)) (VecMul (VecMinusRot {X} 6) (VecMinusRot {X} 6))) {corr})'
+
+for name, text in [('baseline', baseline), ('opt', opt)]:
+    expr = parse_sexpr(text)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(name, asdict(m), 'weighted', weighted_proxy_cost(expr))
+    print(to_sexpr(expr))
+    print()
+
+res = verify_equivalence(baseline, opt, contract=strict_contract(), trials=20, seed=0, smt_timeout_ms=5000)
+print('verify', res.status, res.message)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 316ms:
+baseline {'multiplicative_depth': 1, 'rotation_count': 0, 'expression_depth': 6, 'total_operations': 210, 'operation_counts': {'Vec': 1, '+': 88, '*': 49, '-': 72}} weighted 9960
+(Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_1))) (+ (* (+ (- in_1_2) in_0_3) (+ (- in_1_2) in_0_3)) (* (+ (- in_1_3) in_0_2) (+ (- in_1_3) in_0_2))) (+ (* (+ (- in_1_3) in_0_4) (+ (- in_1_3) in_0_4)) (* (+ (- in_1_4) in_0_3) (+ (- in_1_4) in_0_3))) (+ (* (- in_1_4) (- in_1_4)) (* in_0_4 in_0_4)) (+ (* (+ (- in_2_0) in_1_1) (+ (- in_2_0) in_1_1)) (* (+ (- in_2_1) in_1_0) (+ (- in_2_1) in_1_0))) (+ (* (+ (- in_2_1) in_1_2) (+ (- in_2_1) in_1_2)) (* (+ (- in_2_2) in_1_1) (+ (- in_2_2) in_1_1))) (+ (* (+ (- in_2_2) in_1_3) (+ (- in_2_2) in_1_3)) (* (+ (- in_2_3) in_1_2) (+ (- in_2_3) in_1_2))) (+ (* (+ (- in_2_3) in_1_4) (+ (- in_2_3) in_1_4)) (* (+ (- in_2_4) in_1_3) (+ (- in_2_4) in_1_3))) (+ (* (- in_2_4) (- in_2_4)) (* in_1_4 in_1_4)) (+ (* (+ (- in_3_0) in_2_1) (+ (- in_3_0) in_2_1)) (* (+ (- in_3_1) in_2_0) (+ (- in_3_1) in_2_0))) (+ (* (+ (- in_3_1) in_2_2) (+ (- in_3_1) in_2_2)) (* (+ (- in_3_2) in_2_1) (+ (- in_3_2) in_2_1))) (+ (* (+ (- in_3_2) in_2_3) (+ (- in_3_2) in_2_3)) (* (+ (- in_3_3) in_2_2) (+ (- in_3_3) in_2_2))) (+ (* (+ (- in_3_3) in_2_4) (+ (- in_3_3) in_2_4)) (* (+ (- in_3_4) in_2_3) (+ (- in_3_4) in_2_3))) (+ (* (- in_3_4) (- in_3_4)) (* in_2_4 in_2_4)) (+ (* (+ (- in_4_0) in_3_1) (+ (- in_4_0) in_3_1)) (* (+ (- in_4_1) in_3_0) (+ (- in_4_1) in_3_0))) (+ (* (+ (- in_4_1) in_3_2) (+ (- in_4_1) in_3_2)) (* (+ (- in_4_2) in_3_1) (+ (- in_4_2) in_3_1))) (+ (* (+ (- in_4_2) in_3_3) (+ (- in_4_2) in_3_3)) (* (+ (- in_4_3) in_3_2) (+ (- in_4_3) in_3_2))) (+ (* (+ (- in_4_3) in_3_4) (+ (- in_4_3) in_3_4)) (* (+ (- in_4_4) in_3_3) (+ (- in_4_4) in_3_3))) (+ (* (- in_4_4) (- in_4_4)) (* in_3_4 in_3_4)) (+ (* in_4_1 in_4_1) (* in_4_0 in_4_0)) (+ (* in_4_2 in_4_2) (* in_4_1 in_4_1)) (+ (* in_4_3 in_4_3) (* in_4_2 in_4_2)) (+ (* in_4_4 in_4_4) (* in_4_3 in_4_3)) (* in_4_4 in_4_4))
+
+opt {'multiplicative_depth': 1, 'rotation_count': 6, 'expression_depth': 9, 'total_operations': 165, 'operation_counts': {'VecAdd': 2, 'VecMul': 2, 'VecMinusRot': 4, '<<': 2, 'Vec': 5, '+': 62, '*': 35, '-': 53}} weighted 8421
+(VecAdd (VecAdd (VecMul (VecMinusRot (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) 4) (VecMinusRot (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) 4)) (VecMul (VecMinusRot (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6) (VecMinusRot (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6))) (Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0))))))))
+
+verify proved Symbolic normalization proved contract equivalence
+
+codex
+I’ve selected the finalist. It preserves multiplicative depth, lowers weighted proxy cost, improves total operations on the tie-break, and has a strict symbolic proof against the original expression.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json, time
+from dataclasses import asdict
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+start = time.time()
+benchmark_name = 'roberts_cross_5'
+baseline_text = r'''(Vec ( + ( * ( + ( - in_1_0 ) in_0_1 ) ( + ( - in_1_0 ) in_0_1 ) ) ( * ( + ( - in_1_1 ) in_0_0 ) ( + ( - in_1_1 ) in_0_0 ) ) ) ( + ( * ( + ( - in_1_1 ) in_0_2 ) ( + ( - in_1_1 ) in_0_2 ) ) ( * ( + ( - in_1_2 ) in_0_1 ) ( + ( - in_1_2 ) in_0_1 ) ) ) ( + ( * ( + ( - in_1_2 ) in_0_3 ) ( + ( - in_1_2 ) in_0_3 ) ) ( * ( + ( - in_1_3 ) in_0_2 ) ( + ( - in_1_3 ) in_0_2 ) ) ) ( + ( * ( + ( - in_1_3 ) in_0_4 ) ( + ( - in_1_3 ) in_0_4 ) ) ( * ( + ( - in_1_4 ) in_0_3 ) ( + ( - in_1_4 ) in_0_3 ) ) ) ( + ( * ( - in_1_4 ) ( - in_1_4 ) ) ( * in_0_4 in_0_4 ) ) ( + ( * ( + ( - in_2_0 ) in_1_1 ) ( + ( - in_2_0 ) in_1_1 ) ) ( * ( + ( - in_2_1 ) in_1_0 ) ( + ( - in_2_1 ) in_1_0 ) ) ) ( + ( * ( + ( - in_2_1 ) in_1_2 ) ( + ( - in_2_1 ) in_1_2 ) ) ( * ( + ( - in_2_2 ) in_1_1 ) ( + ( - in_2_2 ) in_1_1 ) ) ) ( + ( * ( + ( - in_2_2 ) in_1_3 ) ( + ( - in_2_2 ) in_1_3 ) ) ( * ( + ( - in_2_3 ) in_1_2 ) ( + ( - in_2_3 ) in_1_2 ) ) ) ( + ( * ( + ( - in_2_3 ) in_1_4 ) ( + ( - in_2_3 ) in_1_4 ) ) ( * ( + ( - in_2_4 ) in_1_3 ) ( + ( - in_2_4 ) in_1_3 ) ) ) ( + ( * ( - in_2_4 ) ( - in_2_4 ) ) ( * in_1_4 in_1_4 ) ) ( + ( * ( + ( - in_3_0 ) in_2_1 ) ( + ( - in_3_0 ) in_2_1 ) ) ( * ( + ( - in_3_1 ) in_2_0 ) ( + ( - in_3_1 ) in_2_0 ) ) ) ( + ( * ( + ( - in_3_1 ) in_2_2 ) ( + ( - in_3_1 ) in_2_2 ) ) ( * ( + ( - in_3_2 ) in_2_1 ) ( + ( - in_3_2 ) in_2_1 ) ) ) ( + ( * ( + ( - in_3_2 ) in_2_3 ) ( + ( - in_3_2 ) in_2_3 ) ) ( * ( + ( - in_3_3 ) in_2_2 ) ( + ( - in_3_3 ) in_2_2 ) ) ) ( + ( * ( + ( - in_3_3 ) in_2_4 ) ( + ( - in_3_3 ) in_2_4 ) ) ( * ( + ( - in_3_4 ) in_2_3 ) ( + ( - in_3_4 ) in_2_3 ) ) ) ( + ( * ( - in_3_4 ) ( - in_3_4 ) ) ( * in_2_4 in_2_4 ) ) ( + ( * ( + ( - in_4_0 ) in_3_1 ) ( + ( - in_4_0 ) in_3_1 ) ) ( * ( + ( - in_4_1 ) in_3_0 ) ( + ( - in_4_1 ) in_3_0 ) ) ) ( + ( * ( + ( - in_4_1 ) in_3_2 ) ( + ( - in_4_1 ) in_3_2 ) ) ( * ( + ( - in_4_2 ) in_3_1 ) ( + ( - in_4_2 ) in_3_1 ) ) ) ( + ( * ( + ( - in_4_2 ) in_3_3 ) ( + ( - in_4_2 ) in_3_3 ) ) ( * ( + ( - in_4_3 ) in_3_2 ) ( + ( - in_4_3 ) in_3_2 ) ) ) ( + ( * ( + ( - in_4_3 ) in_3_4 ) ( + ( - in_4_3 ) in_3_4 ) ) ( * ( + ( - in_4_4 ) in_3_3 ) ( + ( - in_4_4 ) in_3_3 ) ) ) ( + ( * ( - in_4_4 ) ( - in_4_4 ) ) ( * in_3_4 in_3_4 ) ) ( + ( * in_4_1 in_4_1 ) ( * in_4_0 in_4_0 ) ) ( + ( * in_4_2 in_4_2 ) ( * in_4_1 in_4_1 ) ) ( + ( * in_4_3 in_4_3 ) ( * in_4_2 in_4_2 ) ) ( + ( * in_4_4 in_4_4 ) ( * in_4_3 in_4_3 ) ) ( * in_4_4 in_4_4 ) )'''
+
+corr = r'''(Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0)))))))'''
+
+X = '(Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4)'
+optimized_text = f'(VecAdd (VecAdd (VecMul (VecMinusRot (<< {X} 1) 4) (VecMinusRot (<< {X} 1) 4)) (VecMul (VecMinusRot {X} 6) (VecMinusRot {X} 6))) {corr})'
+
+baseline_expr = parse_sexpr(baseline_text)
+optimized_expr = parse_sexpr(optimized_text)
+validate_chehab(baseline_expr)
+validate_chehab(optimized_expr)
+actual_expression = to_sexpr(baseline_expr)
+optimized_expression = to_sexpr(optimized_expr)
+mb = compute_metrics(baseline_expr)
+ma = compute_metrics(optimized_expr)
+wb = weighted_proxy_cost(baseline_expr)
+wa = weighted_proxy_cost(optimized_expr)
+verify = verify_equivalence(actual_expression, optimized_expression, contract=strict_contract(), trials=50, seed=0, smt_timeout_ms=5000)
+elapsed = round(time.time() - start, 6)
+think = (
+    '<think>'
+    'Objective and constraints: symbolic-only optimization for roberts_cross_5; no HE execution, no MCP, ranking only by multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth; strict_contract required because the finalist preserves the original 25-lane shape. '
+    f'Baseline analysis: the parsed input is valid VecLang and has multiplicative_depth={mb.multiplicative_depth}, weighted_proxy_cost={wb}, total_operations={mb.total_operations}, expression_depth={mb.expression_depth}; its tree is a fully expanded 25-lane scalar Vec with 49 multiplies and no rotations. '
+    'Search round 1 kept a mask-based whole-vector family alive because it collapsed the work into a few vector ops. Three equivalent variants were checked: post-rotation masking, pre-rotation masking, and mixed masking. All three proved equivalent under strict_contract and all three had weighted_proxy_cost=1395 and total_operations=33, but they raised multiplicative_depth from 1 to 2 because the mask VecMul nodes sit underneath the squaring VecMul nodes. They were rejected despite the much lower proxy cost because the primary objectives are equal-priority and the candidate does not dominate the baseline on multiplicative_depth. '
+    'Search round 2 switched to a depth-preserving cyclic vector core with scalar boundary corrections. The unmasked cyclic core computes both Roberts-cross difference fields by rotation only, then squares them with two VecMul nodes; this preserves multiplicative_depth=1 and gives weighted_proxy_cost=1305. Boundary wraparound corrupts only the last column and last row, so I added a sparse 25-lane correction Vec with zeros on the unaffected interior and scalar repair formulas only on the nine boundary outputs. The first admissible full candidate proved equivalent and improved the baseline to multiplicative_depth=1, weighted_proxy_cost=8421, total_operations=173, expression_depth=9. '
+    'Search round 3 compared nearby admissible alternatives. A cyclic-d1-only candidate proved equivalent but was worse at weighted_proxy_cost=9329 and total_operations=182. A cyclic-d2-only candidate proved equivalent but was worse at weighted_proxy_cost=9030 and total_operations=181. The plain cyclic-core-plus-corrections candidate remained best on the primary objectives. '
+    'Final tie-break improvement: I replaced two plain VecMinus-plus-rotation patterns with fused VecMinusRot forms. For the first squared branch I used VecMinusRot on (<< X 1) with shift 4; the sign flip relative to the previous difference is irrelevant because the branch is squared. For the second squared branch I used VecMinusRot X 6 directly. This kept multiplicative_depth and weighted_proxy_cost unchanged at 1 and 8421, but reduced total_operations from 173 to 165 and kept the same boundary-correction proof obligation, so it dominates the earlier depth-preserving candidate on the tie-break. '
+    f'Verification evidence: verify_equivalence(actual, optimized, contract=strict_contract(), trials=50, seed=0, smt_timeout_ms=5000) returned status={verify.status"'!s} with message={verify.message!r}. The finalist was selected because it is valid, strictly shape-preserving, strictly better than the baseline on weighted_proxy_cost while preserving multiplicative_depth, and also better on total_operations. Execution metrics are intentionally null because symbolic-only mode forbids HE execution.</think>'"'
+)
+result = {
+    'schema_version': 'lite-1.0',
+    'benchmark_name': benchmark_name,
+    'status': 'completed',
+    'attempts': 1,
+    'elapsed_seconds': elapsed,
+    'expressions': {
+        'actual_expression': actual_expression,
+        'optimized_expression': optimized_expression,
+    },
+    'think': think,
+    'metrics': {
+        'symbolic': {
+            'before': {
+                'multiplicative_depth': mb.multiplicative_depth,
+                'expression_depth': mb.expression_depth,
+                'total_operations': mb.total_operations,
+                'operation_counts': mb.operation_counts,
+            },
+            'after': {
+                'multiplicative_depth': ma.multiplicative_depth,
+                'expression_depth': ma.expression_depth,
+                'total_operations': ma.total_operations,
+                'operation_counts': ma.operation_counts,
+            },
+        },
+        'execution': {
+            'before': {'execution_time_ms': None, 'remaining_noise_budget': None},
+            'after': {'execution_time_ms': None, 'remaining_noise_budget': None},
+        },
+    },
+}
+print(json.dumps(result, separators=(',', ':')))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 319ms:
+{"schema_version":"lite-1.0","benchmark_name":"roberts_cross_5","status":"completed","attempts":1,"elapsed_seconds":0.075108,"expressions":{"actual_expression":"(Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_1))) (+ (* (+ (- in_1_2) in_0_3) (+ (- in_1_2) in_0_3)) (* (+ (- in_1_3) in_0_2) (+ (- in_1_3) in_0_2))) (+ (* (+ (- in_1_3) in_0_4) (+ (- in_1_3) in_0_4)) (* (+ (- in_1_4) in_0_3) (+ (- in_1_4) in_0_3))) (+ (* (- in_1_4) (- in_1_4)) (* in_0_4 in_0_4)) (+ (* (+ (- in_2_0) in_1_1) (+ (- in_2_0) in_1_1)) (* (+ (- in_2_1) in_1_0) (+ (- in_2_1) in_1_0))) (+ (* (+ (- in_2_1) in_1_2) (+ (- in_2_1) in_1_2)) (* (+ (- in_2_2) in_1_1) (+ (- in_2_2) in_1_1))) (+ (* (+ (- in_2_2) in_1_3) (+ (- in_2_2) in_1_3)) (* (+ (- in_2_3) in_1_2) (+ (- in_2_3) in_1_2))) (+ (* (+ (- in_2_3) in_1_4) (+ (- in_2_3) in_1_4)) (* (+ (- in_2_4) in_1_3) (+ (- in_2_4) in_1_3))) (+ (* (- in_2_4) (- in_2_4)) (* in_1_4 in_1_4)) (+ (* (+ (- in_3_0) in_2_1) (+ (- in_3_0) in_2_1)) (* (+ (- in_3_1) in_2_0) (+ (- in_3_1) in_2_0))) (+ (* (+ (- in_3_1) in_2_2) (+ (- in_3_1) in_2_2)) (* (+ (- in_3_2) in_2_1) (+ (- in_3_2) in_2_1))) (+ (* (+ (- in_3_2) in_2_3) (+ (- in_3_2) in_2_3)) (* (+ (- in_3_3) in_2_2) (+ (- in_3_3) in_2_2))) (+ (* (+ (- in_3_3) in_2_4) (+ (- in_3_3) in_2_4)) (* (+ (- in_3_4) in_2_3) (+ (- in_3_4) in_2_3))) (+ (* (- in_3_4) (- in_3_4)) (* in_2_4 in_2_4)) (+ (* (+ (- in_4_0) in_3_1) (+ (- in_4_0) in_3_1)) (* (+ (- in_4_1) in_3_0) (+ (- in_4_1) in_3_0))) (+ (* (+ (- in_4_1) in_3_2) (+ (- in_4_1) in_3_2)) (* (+ (- in_4_2) in_3_1) (+ (- in_4_2) in_3_1))) (+ (* (+ (- in_4_2) in_3_3) (+ (- in_4_2) in_3_3)) (* (+ (- in_4_3) in_3_2) (+ (- in_4_3) in_3_2))) (+ (* (+ (- in_4_3) in_3_4) (+ (- in_4_3) in_3_4)) (* (+ (- in_4_4) in_3_3) (+ (- in_4_4) in_3_3))) (+ (* (- in_4_4) (- in_4_4)) (* in_3_4 in_3_4)) (+ (* in_4_1 in_4_1) (* in_4_0 in_4_0)) (+ (* in_4_2 in_4_2) (* in_4_1 in_4_1)) (+ (* in_4_3 in_4_3) (* in_4_2 in_4_2)) (+ (* in_4_4 in_4_4) (* in_4_3 in_4_3)) (* in_4_4 in_4_4))","optimized_expression":"(VecAdd (VecAdd (VecMul (VecMinusRot (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) 4) (VecMinusRot (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) 4)) (VecMul (VecMinusRot (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6) (VecMinusRot (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6))) (Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0))))))))"},"think":"<think>Objective and constraints: symbolic-only optimization for roberts_cross_5; no HE execution, no MCP, ranking only by multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth; strict_contract required because the finalist preserves the original 25-lane shape. Baseline analysis: the parsed input is valid VecLang and has multiplicative_depth=1, weighted_proxy_cost=9960, total_operations=210, expression_depth=6; its tree is a fully expanded 25-lane scalar Vec with 49 multiplies and no rotations. Search round 1 kept a mask-based whole-vector family alive because it collapsed the work into a few vector ops. Three equivalent variants were checked: post-rotation masking, pre-rotation masking, and mixed masking. All three proved equivalent under strict_contract and all three had weighted_proxy_cost=1395 and total_operations=33, but they raised multiplicative_depth from 1 to 2 because the mask VecMul nodes sit underneath the squaring VecMul nodes. They were rejected despite the much lower proxy cost because the primary objectives are equal-priority and the candidate does not dominate the baseline on multiplicative_depth. Search round 2 switched to a depth-preserving cyclic vector core with scalar boundary corrections. The unmasked cyclic core computes both Roberts-cross difference fields by rotation only, then squares them with two VecMul nodes; this preserves multiplicative_depth=1 and gives weighted_proxy_cost=1305. Boundary wraparound corrupts only the last column and last row, so I added a sparse 25-lane correction Vec with zeros on the unaffected interior and scalar repair formulas only on the nine boundary outputs. The first admissible full candidate proved equivalent and improved the baseline to multiplicative_depth=1, weighted_proxy_cost=8421, total_operations=173, expression_depth=9. Search round 3 compared nearby admissible alternatives. A cyclic-d1-only candidate proved equivalent but was worse at weighted_proxy_cost=9329 and total_operations=182. A cyclic-d2-only candidate proved equivalent but was worse at weighted_proxy_cost=9030 and total_operations=181. The plain cyclic-core-plus-corrections candidate remained best on the primary objectives. Final tie-break improvement: I replaced two plain VecMinus-plus-rotation patterns with fused VecMinusRot forms. For the first squared branch I used VecMinusRot on (<< X 1) with shift 4; the sign flip relative to the previous difference is irrelevant because the branch is squared. For the second squared branch I used VecMinusRot X 6 directly. This kept multiplicative_depth and weighted_proxy_cost unchanged at 1 and 8421, but reduced total_operations from 173 to 165 and kept the same boundary-correction proof obligation, so it dominates the earlier depth-preserving candidate on the tie-break. Verification evidence: verify_equivalence(actual, optimized, contract=strict_contract(), trials=50, seed=0, smt_timeout_ms=5000) returned status=proved with message='Symbolic normalization proved contract equivalence'. The finalist was selected because it is valid, strictly shape-preserving, strictly better than the baseline on weighted_proxy_cost while preserving multiplicative_depth, and also better on total_operations. Execution metrics are intentionally null because symbolic-only mode forbids HE execution.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":1,"expression_depth":6,"total_operations":210,"operation_counts":{"Vec":1,"+":88,"*":49,"-":72}},"after":{"multiplicative_depth":1,"expression_depth":9,"total_operations":165,"operation_counts":{"VecAdd":2,"VecMul":2,"VecMinusRot":4,"<<":2,"Vec":5,"+":62,"*":35,"-":53}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+
+codex
+{"schema_version":"lite-1.0","benchmark_name":"roberts_cross_5","status":"completed","attempts":1,"elapsed_seconds":0.075108,"expressions":{"actual_expression":"(Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_1))) (+ (* (+ (- in_1_2) in_0_3) (+ (- in_1_2) in_0_3)) (* (+ (- in_1_3) in_0_2) (+ (- in_1_3) in_0_2))) (+ (* (+ (- in_1_3) in_0_4) (+ (- in_1_3) in_0_4)) (* (+ (- in_1_4) in_0_3) (+ (- in_1_4) in_0_3))) (+ (* (- in_1_4) (- in_1_4)) (* in_0_4 in_0_4)) (+ (* (+ (- in_2_0) in_1_1) (+ (- in_2_0) in_1_1)) (* (+ (- in_2_1) in_1_0) (+ (- in_2_1) in_1_0))) (+ (* (+ (- in_2_1) in_1_2) (+ (- in_2_1) in_1_2)) (* (+ (- in_2_2) in_1_1) (+ (- in_2_2) in_1_1))) (+ (* (+ (- in_2_2) in_1_3) (+ (- in_2_2) in_1_3)) (* (+ (- in_2_3) in_1_2) (+ (- in_2_3) in_1_2))) (+ (* (+ (- in_2_3) in_1_4) (+ (- in_2_3) in_1_4)) (* (+ (- in_2_4) in_1_3) (+ (- in_2_4) in_1_3))) (+ (* (- in_2_4) (- in_2_4)) (* in_1_4 in_1_4)) (+ (* (+ (- in_3_0) in_2_1) (+ (- in_3_0) in_2_1)) (* (+ (- in_3_1) in_2_0) (+ (- in_3_1) in_2_0))) (+ (* (+ (- in_3_1) in_2_2) (+ (- in_3_1) in_2_2)) (* (+ (- in_3_2) in_2_1) (+ (- in_3_2) in_2_1))) (+ (* (+ (- in_3_2) in_2_3) (+ (- in_3_2) in_2_3)) (* (+ (- in_3_3) in_2_2) (+ (- in_3_3) in_2_2))) (+ (* (+ (- in_3_3) in_2_4) (+ (- in_3_3) in_2_4)) (* (+ (- in_3_4) in_2_3) (+ (- in_3_4) in_2_3))) (+ (* (- in_3_4) (- in_3_4)) (* in_2_4 in_2_4)) (+ (* (+ (- in_4_0) in_3_1) (+ (- in_4_0) in_3_1)) (* (+ (- in_4_1) in_3_0) (+ (- in_4_1) in_3_0))) (+ (* (+ (- in_4_1) in_3_2) (+ (- in_4_1) in_3_2)) (* (+ (- in_4_2) in_3_1) (+ (- in_4_2) in_3_1))) (+ (* (+ (- in_4_2) in_3_3) (+ (- in_4_2) in_3_3)) (* (+ (- in_4_3) in_3_2) (+ (- in_4_3) in_3_2))) (+ (* (+ (- in_4_3) in_3_4) (+ (- in_4_3) in_3_4)) (* (+ (- in_4_4) in_3_3) (+ (- in_4_4) in_3_3))) (+ (* (- in_4_4) (- in_4_4)) (* in_3_4 in_3_4)) (+ (* in_4_1 in_4_1) (* in_4_0 in_4_0)) (+ (* in_4_2 in_4_2) (* in_4_1 in_4_1)) (+ (* in_4_3 in_4_3) (* in_4_2 in_4_2)) (+ (* in_4_4 in_4_4) (* in_4_3 in_4_3)) (* in_4_4 in_4_4))","optimized_expression":"(VecAdd (VecAdd (VecMul (VecMinusRot (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) 4) (VecMinusRot (<< (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 1) 4)) (VecMul (VecMinusRot (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6) (VecMinusRot (Vec in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4) 6))) (Vec 0 0 0 0 (+ (+ (* in_1_4 in_1_4) (* in_0_4 in_0_4)) (- (+ (* (+ in_1_4 (- in_1_0)) (+ in_1_4 (- in_1_0))) (* (+ in_0_4 (- in_2_0)) (+ in_0_4 (- in_2_0)))))) 0 0 0 0 (+ (+ (* in_2_4 in_2_4) (* in_1_4 in_1_4)) (- (+ (* (+ in_2_4 (- in_2_0)) (+ in_2_4 (- in_2_0))) (* (+ in_1_4 (- in_3_0)) (+ in_1_4 (- in_3_0)))))) 0 0 0 0 (+ (+ (* in_3_4 in_3_4) (* in_2_4 in_2_4)) (- (+ (* (+ in_3_4 (- in_3_0)) (+ in_3_4 (- in_3_0))) (* (+ in_2_4 (- in_4_0)) (+ in_2_4 (- in_4_0)))))) 0 0 0 0 (+ (+ (* in_4_4 in_4_4) (* in_3_4 in_3_4)) (- (+ (* (+ in_4_4 (- in_4_0)) (+ in_4_4 (- in_4_0))) (* (+ in_3_4 (- in_0_0)) (+ in_3_4 (- in_0_0)))))) (+ (+ (* (- in_4_1) (- in_4_1)) (* in_4_0 in_4_0)) (- (+ (* (+ in_0_0 (- in_4_1)) (+ in_0_0 (- in_4_1))) (* (+ in_4_0 (- in_0_1)) (+ in_4_0 (- in_0_1)))))) (+ (+ (* (- in_4_2) (- in_4_2)) (* in_4_1 in_4_1)) (- (+ (* (+ in_0_1 (- in_4_2)) (+ in_0_1 (- in_4_2))) (* (+ in_4_1 (- in_0_2)) (+ in_4_1 (- in_0_2)))))) (+ (+ (* (- in_4_3) (- in_4_3)) (* in_4_2 in_4_2)) (- (+ (* (+ in_0_2 (- in_4_3)) (+ in_0_2 (- in_4_3))) (* (+ in_4_2 (- in_0_3)) (+ in_4_2 (- in_0_3)))))) (+ (+ (* (- in_4_4) (- in_4_4)) (* in_4_3 in_4_3)) (- (+ (* (+ in_0_3 (- in_4_4)) (+ in_0_3 (- in_4_4))) (* (+ in_4_3 (- in_0_4)) (+ in_4_3 (- in_0_4)))))) (+ (* in_4_4 in_4_4) (- (+ (* (+ in_0_4 (- in_0_0)) (+ in_0_4 (- in_0_0))) (* (+ in_4_4 (- in_1_0)) (+ in_4_4 (- in_1_0))))))))"},"think":"<think>Objective and constraints: symbolic-only optimization for roberts_cross_5; no HE execution, no MCP, ranking only by multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth; strict_contract required because the finalist preserves the original 25-lane shape. Baseline analysis: the parsed input is valid VecLang and has multiplicative_depth=1, weighted_proxy_cost=9960, total_operations=210, expression_depth=6; its tree is a fully expanded 25-lane scalar Vec with 49 multiplies and no rotations. Search round 1 kept a mask-based whole-vector family alive because it collapsed the work into a few vector ops. Three equivalent variants were checked: post-rotation masking, pre-rotation masking, and mixed masking. All three proved equivalent under strict_contract and all three had weighted_proxy_cost=1395 and total_operations=33, but they raised multiplicative_depth from 1 to 2 because the mask VecMul nodes sit underneath the squaring VecMul nodes. They were rejected despite the much lower proxy cost because the primary objectives are equal-priority and the candidate does not dominate the baseline on multiplicative_depth. Search round 2 switched to a depth-preserving cyclic vector core with scalar boundary corrections. The unmasked cyclic core computes both Roberts-cross difference fields by rotation only, then squares them with two VecMul nodes; this preserves multiplicative_depth=1 and gives weighted_proxy_cost=1305. Boundary wraparound corrupts only the last column and last row, so I added a sparse 25-lane correction Vec with zeros on the unaffected interior and scalar repair formulas only on the nine boundary outputs. The first admissible full candidate proved equivalent and improved the baseline to multiplicative_depth=1, weighted_proxy_cost=8421, total_operations=173, expression_depth=9. Search round 3 compared nearby admissible alternatives. A cyclic-d1-only candidate proved equivalent but was worse at weighted_proxy_cost=9329 and total_operations=182. A cyclic-d2-only candidate proved equivalent but was worse at weighted_proxy_cost=9030 and total_operations=181. The plain cyclic-core-plus-corrections candidate remained best on the primary objectives. Final tie-break improvement: I replaced two plain VecMinus-plus-rotation patterns with fused VecMinusRot forms. For the first squared branch I used VecMinusRot on (<< X 1) with shift 4; the sign flip relative to the previous difference is irrelevant because the branch is squared. For the second squared branch I used VecMinusRot X 6 directly. This kept multiplicative_depth and weighted_proxy_cost unchanged at 1 and 8421, but reduced total_operations from 173 to 165 and kept the same boundary-correction proof obligation, so it dominates the earlier depth-preserving candidate on the tie-break. Verification evidence: verify_equivalence(actual, optimized, contract=strict_contract(), trials=50, seed=0, smt_timeout_ms=5000) returned status=proved with message='Symbolic normalization proved contract equivalence'. The finalist was selected because it is valid, strictly shape-preserving, strictly better than the baseline on weighted_proxy_cost while preserving multiplicative_depth, and also better on total_operations. Execution metrics are intentionally null because symbolic-only mode forbids HE execution.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":1,"expression_depth":6,"total_operations":210,"operation_counts":{"Vec":1,"+":88,"*":49,"-":72}},"after":{"multiplicative_depth":1,"expression_depth":9,"total_operations":165,"operation_counts":{"VecAdd":2,"VecMul":2,"VecMinusRot":4,"<<":2,"Vec":5,"+":62,"*":35,"-":53}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+tokens used
+140,066

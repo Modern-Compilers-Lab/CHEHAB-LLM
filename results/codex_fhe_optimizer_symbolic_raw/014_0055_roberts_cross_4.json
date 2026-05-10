@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "roberts_cross_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.55,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_1))) (+ (* (+ (- in_1_2) in_0_3) (+ (- in_1_2) in_0_3)) (* (+ (- in_1_3) in_0_2) (+ (- in_1_3) in_0_2))) (+ (* (- in_1_3) (- in_1_3)) (* in_0_3 in_0_3)) (+ (* (+ (- in_2_0) in_1_1) (+ (- in_2_0) in_1_1)) (* (+ (- in_2_1) in_1_0) (+ (- in_2_1) in_1_0))) (+ (* (+ (- in_2_1) in_1_2) (+ (- in_2_1) in_1_2)) (* (+ (- in_2_2) in_1_1) (+ (- in_2_2) in_1_1))) (+ (* (+ (- in_2_2) in_1_3) (+ (- in_2_2) in_1_3)) (* (+ (- in_2_3) in_1_2) (+ (- in_2_3) in_1_2))) (+ (* (- in_2_3) (- in_2_3)) (* in_1_3 in_1_3)) (+ (* (+ (- in_3_0) in_2_1) (+ (- in_3_0) in_2_1)) (* (+ (- in_3_1) in_2_0) (+ (- in_3_1) in_2_0))) (+ (* (+ (- in_3_1) in_2_2) (+ (- in_3_1) in_2_2)) (* (+ (- in_3_2) in_2_1) (+ (- in_3_2) in_2_1))) (+ (* (+ (- in_3_2) in_2_3) (+ (- in_3_2) in_2_3)) (* (+ (- in_3_3) in_2_2) (+ (- in_3_3) in_2_2))) (+ (* (- in_3_3) (- in_3_3)) (* in_2_3 in_2_3)) (+ (* in_3_1 in_3_1) (* in_3_0 in_3_0)) (+ (* in_3_2 in_3_2) (* in_3_1 in_3_1)) (+ (* in_3_3 in_3_3) (* in_3_2 in_3_2)) (* in_3_3 in_3_3))",
+    "optimized_expression": "(Vec (+ (* (- in_0_1 in_1_0) (- in_0_1 in_1_0)) (* (- in_0_0 in_1_1) (- in_0_0 in_1_1))) (+ (* (- in_0_2 in_1_1) (- in_0_2 in_1_1)) (* (- in_0_1 in_1_2) (- in_0_1 in_1_2))) (+ (* (- in_0_3 in_1_2) (- in_0_3 in_1_2)) (* (- in_0_2 in_1_3) (- in_0_2 in_1_3))) (+ (* in_1_3 in_1_3) (* in_0_3 in_0_3)) (+ (* (- in_1_1 in_2_0) (- in_1_1 in_2_0)) (* (- in_1_0 in_2_1) (- in_1_0 in_2_1))) (+ (* (- in_1_2 in_2_1) (- in_1_2 in_2_1)) (* (- in_1_1 in_2_2) (- in_1_1 in_2_2))) (+ (* (- in_1_3 in_2_2) (- in_1_3 in_2_2)) (* (- in_1_2 in_2_3) (- in_1_2 in_2_3))) (+ (* in_2_3 in_2_3) (* in_1_3 in_1_3)) (+ (* (- in_2_1 in_3_0) (- in_2_1 in_3_0)) (* (- in_2_0 in_3_1) (- in_2_0 in_3_1))) (+ (* (- in_2_2 in_3_1) (- in_2_2 in_3_1)) (* (- in_2_1 in_3_2) (- in_2_1 in_3_2))) (+ (* (- in_2_3 in_3_2) (- in_2_3 in_3_2)) (* (- in_2_2 in_3_3) (- in_2_2 in_3_3))) (+ (* in_3_3 in_3_3) (* in_2_3 in_2_3)) (+ (* in_3_1 in_3_1) (* in_3_0 in_3_0)) (+ (* in_3_2 in_3_2) (* in_3_1 in_3_1)) (+ (* in_3_3 in_3_3) (* in_3_2 in_3_2)) (* in_3_3 in_3_3))"
+  },
+  "think": "<think>Objective and constraints: optimize the VecLang benchmark in symbolic-only mode, using only multiplicative_depth and weighted_proxy_cost as equal-priority objectives, with tie-breaks total_operations then expression_depth; no HE execution, no MCP, strict VecLang validation, and explicit strict_contract equivalence checking. Baseline analysis: the parsed and validated input is a 16-lane Vec with multiplicative_depth=1, weighted_proxy_cost=6293, total_operations=125, and expression_depth=6. The dominant inefficiency is structural: many squared difference terms are encoded as (* (+ (- a) b) (+ (- a) b)), which spends one unary negation plus one addition per factor instead of one binary subtraction, and three boundary self-squares are encoded as (* (- x) (- x)) instead of (* x x). Candidate exploration: candidate A rewrote only (+ (- a) b) to (- b a); it preserved multiplicative_depth=1, reduced weighted_proxy_cost to 6257, reduced total_operations to 89, reduced expression_depth to 5, and verify_equivalence(..., contract=strict_contract()) returned proved with message Symbolic normalization proved contract equivalence. Candidate B rewrote only (* (- x) (- x)) to (* x x); it preserved multiplicative_depth=1, reduced weighted_proxy_cost to 6287, reduced total_operations to 119, kept expression_depth at 6, and also proved equivalent. Candidate C combined both rewrite families; it preserved multiplicative_depth=1, reduced weighted_proxy_cost to 6251, reduced total_operations to 83, reduced expression_depth to 5, and proved equivalent under strict_contract. Candidate D explored the stronger 16-lane vectorized masked formulation using VecMul, VecMinus, and rotations to compute the whole stencil in parallel; it proved equivalent and drastically reduced weighted_proxy_cost to 1395 with total_operations=33, but it increased multiplicative_depth from 1 to 2 because mask VecMul nodes sit beneath the squaring VecMul nodes. Under the benchmark ranking rule, that candidate is not admissible as the winner because the primary symbolic frontier requires not worsening multiplicative_depth when selecting a dominating improvement. Strongest rejected alternative: candidate D had by far the best weighted cost, but the extra multiplication layer made it lose on the equal-priority objective set even though its raw operation count was much smaller. Final selection rationale: candidate C strictly dominates the baseline on the allowed objective frontier because multiplicative_depth stays at 1 while weighted_proxy_cost drops from 6293 to 6251; tie-break metrics also improve materially (total_operations 125 -> 83, expression_depth 6 -> 5). Verification evidence: both baseline and finalist passed validation, 50 random strict-contract trials ran before proof, and symbolic normalization then returned proved with the message Symbolic normalization proved contract equivalence. Uncertainty handling: no unresolved ambiguity remained after the strict proof, so the verified finalist is safe to return. Execution metrics remain null by policy because this run was symbolic-only.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 125,
+        "operation_counts": {
+          "*": 31,
+          "+": 51,
+          "-": 42,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 83,
+        "operation_counts": {
+          "*": 31,
+          "+": 15,
+          "-": 36,
+          "Vec": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "dot_product_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.5,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (+ (* v1_2 v2_2) (* v1_3 v2_3)) (* v1_4 v2_4))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 0 0 0) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 0 0 0)) 4) 2) 1)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization; no HE execution, no MCP, no codegen; candidates ranked by multiplicative_depth and weighted_proxy_cost with tie-break total_operations then expression_depth; parsing, validation, and explicit-contract equivalence verification were mandatory. Baseline analysis: the input parsed and validated as a width-1 vector containing five scalar products combined by four scalar additions. Baseline symbolic metrics were multiplicative_depth=1, weighted_proxy_cost=1004, total_operations=10, expression_depth=6. Candidate exploration kept both scalar reassociations and layout-changing packed-vector reductions alive. Safe scalar reassociations such as (Vec (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (* v1_2 v2_2)) (+ (* v1_3 v2_3) (* v1_4 v2_4)))) were proved equivalent under strict_contract(), but they did not improve either primary objective: multiplicative_depth stayed 1 and weighted_proxy_cost stayed 1004, so they did not dominate the baseline. The key non-greedy branch was a packed layout: place the five inputs into width-8 vectors with zero padding, compute one VecMul, then reduce with VecAddRot shifts 4, 2, and 1. This candidate has multiplicative_depth=1, weighted_proxy_cost=653, total_operations=6, and expression_depth=6, so it strictly improves one primary objective while preserving the other. Strongest rejected alternative: (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Vec v2_0 v2_1 v2_2 v2_3 v2_4)) 4) 2) 1) matched the selected candidate on multiplicative_depth, weighted_proxy_cost, total_operations, and expression_depth, but it was unsafe because width-5 cyclic rotation causes wrap-around contamination. verify_equivalence with input_projection_contract() disproved it on trial 1 using assignments {v1_0:0, v1_1:1, v1_2:-1, v1_3:2, v1_4:-2, v2_0:0, v2_1:1, v2_2:-1, v2_3:2, v2_4:-2}, observing baseline [10] versus candidate [12]. Verification for the selected rewrite used explicit input_projection_contract() rather than strict_contract() because the optimized expression changes the vector width from 1 to 8 and the benchmark only observes the original width-1 prefix. The chosen candidate was parsed, validated, and verify_equivalence returned proved with message Symbolic normalization proved contract equivalence. A direct sample evaluation also showed full-lane replication of the dot product, so the first observed lane equals the benchmark result. Final decision: select the width-8 packed candidate because it lowers weighted_proxy_cost from 1004 to 653 without increasing multiplicative_depth; tie-breakers were unnecessary after that strict primary-objective improvement. No residual uncertainty remains because the candidate passed validation and symbolic equivalence proof.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 10,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 4,
+          "*": 5
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 6,
+        "total_operations": 6,
+        "operation_counts": {
+          "VecAddRot": 3,
+          "VecMul": 1,
+          "Vec": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

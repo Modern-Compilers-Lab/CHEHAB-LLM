@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "max_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (* (+ (* (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c34)) (* c34 (+ (* o5 (- 1 c35)) (* c35 o3)))) (- 1 c23)) (* c23 (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c24)) (* c24 (+ (* o5 (- 1 c25)) (* c25 o2)))))) (- 1 c12)) (* c12 (+ (* (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c34)) (* c34 (+ (* o5 (- 1 c35)) (* c35 o3)))) (- 1 c13)) (* c13 (+ (* (+ (* o5 (- 1 c45)) (* c45 o4)) (- 1 c14)) (* c14 (+ (* o5 (- 1 c15)) (* c15 o1)))))))))",
+    "optimized_expression": "(Vec (+ (+ o5 (+ (+ (* (* c12 c13) (* (* c14 c15) (- o1 o5))) (* (* (- 1 c12) c23) (* (* c24 c25) (- o2 o5)))) (* (+ (* (- 1 c12) (- 1 c23)) (* c12 (- 1 c13))) (* (* c34 c35) (- o3 o5))))) (* (+ (* (- 1 c12) (+ (* (- 1 c23) (- 1 c34)) (* c23 (- 1 c24)))) (* c12 (+ (* (- 1 c13) (- 1 c34)) (* c13 (- 1 c14))))) (* c45 (- o4 o5)))))"
+  },
+  "think": "<think>Objective: symbolic-only optimization under strict VecLang validity, ranking by multiplicative_depth and weighted_proxy_cost with total_operations then expression_depth as tie-breakers; no HE execution was used, and execution metrics are null by requirement. Baseline parsing and validation succeeded. Baseline metrics were multiplicative_depth=4, weighted_proxy_cost=6030, total_operations=61, expression_depth=11, operation_counts={\"Vec\":1,\"+\":15,\"*\":30,\"-\":15}. I kept a multi-candidate frontier and evaluated five concrete rewrite families. Candidate c1 rewrote every selector form a*(1-c)+c*b into a+c*(b-a); it proved equivalent, but because the tree is fully expanded and has no let/CSE, that rewrite duplicated large subtrees and regressed to multiplicative_depth=4 and weighted_proxy_cost=8080, so it was rejected. Candidate c2 factored only the top merge around the shared A34 subtree; it proved equivalent and reduced multiplicative_depth to 3, but weighted_proxy_cost increased to 6835, so it did not dominate the baseline. Candidate c3 factored the top and mid-level differences around shared A45/A34 structure; it proved equivalent and reached multiplicative_depth=3 with weighted_proxy_cost=6031, so it improved depth but was still slightly worse on proxy cost than the baseline and much worse than the best frontier member. Candidate c5 rewrote to a direct weighted sum on o1..o5 with a residual coefficient on o5; it proved equivalent but had multiplicative_depth=4 and weighted_proxy_cost=7838, so it was rejected. The selected candidate c4 rewrote the expression into a path-weighted delta form relative to o5: start from o5, then add four balanced path terms for (o1-o5), (o2-o5), (o3-o5), and (o4-o5). This removed repeated recomputation of the large selector tree while preserving binary prefix VecLang and avoiding any let binding. Selected-candidate metrics were multiplicative_depth=3, weighted_proxy_cost=4223, total_operations=45, expression_depth=9, operation_counts={\"Vec\":1,\"+\":8,\"*\":21,\"-\":15}. The strongest rejected alternative was c3: it matched the selected depth improvement but still carried weighted_proxy_cost=6031, so c4 strictly dominated it on the second primary objective. I also brute-forced associative bracketing of the five top-level addends around the selected term structure; the chosen bracketing matched the best symbolic tuple found there, namely (multiplicative_depth=3, weighted_proxy_cost=4223, total_operations=45, expression_depth=9). Verification used strict_contract() because both sides are Vec expressions of width 1. Random contract checks passed, and verify_equivalence returned proved with the message Symbolic normalization proved contract equivalence. A depth below 3 is not achievable here under these symbolic rules because the polynomial contains degree-5 monomials such as c12*c13*c14*c15*o1; multiplication depth 2 can represent total degree at most 4, so depth 3 is a valid lower bound. Final decision: choose c4 because it strictly improves both primary objectives over the baseline and reaches the multiplicative-depth lower bound while substantially lowering proxy cost.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 4,
+        "expression_depth": 11,
+        "total_operations": 61,
+        "operation_counts": {
+          "*": 30,
+          "+": 15,
+          "-": 15,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 3,
+        "expression_depth": 9,
+        "total_operations": 45,
+        "operation_counts": {
+          "*": 21,
+          "+": 8,
+          "-": 15,
+          "Vec": 1
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2)))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecMinus (VecAdd (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)) (VecMul (Vec 2 2 2 0) (VecMul (Vec v1_0 v1_1 v1_2 0) (Vec v2_0 v2_1 v2_2 0)))) 2) 1)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization, no HE execution, no MCP, rank candidates jointly by multiplicative_depth and weighted_proxy_cost, then by total_operations and expression_depth; parse, validate, and verify with explicit contracts. Baseline: parse_sexpr and validate_chehab succeeded on a width-1 Vec output; baseline metrics were multiplicative_depth=2, weighted_proxy_cost=653, total_operations=15, expression_depth=7. Candidate frontier after deduplication kept five valid forms: baseline fallback; normalization-only reassociation of the first constant multiply to match the other two terms, which preserved all metrics and therefore gave no gain; scalar replacement of each 2*p by p+p, which lowered multiplicative_depth to 1 but duplicated the multiply subtree because VecLang has no let/CSE, so weighted_proxy_cost rose to 1211 and total_operations rose to 18; 4-lane packing with duplicated VecMul to realize doubling by addition, which also reached multiplicative_depth=1 but still paid twice for the encrypted product, so weighted_proxy_cost was 705 with total_operations=13; and 4-lane packing with one VecMul and one plaintext-constant VecMul, followed by two VecAddRot reductions, which kept multiplicative_depth=2 but reduced weighted_proxy_cost to 519 and total_operations to 11. Selected transformation: widen to lanes [v1_0,v1_1,v1_2,0] and [v2_0,v2_1,v2_2,0], compute the three Hamming terms elementwise, then reduce them into lane 0 with two rotate-add steps. Strongest rejected alternative: the depth-1 duplicate-VecMul vectorization; it improved multiplicative_depth but lost on weighted_proxy_cost 705 versus 519, so it did not beat the selected candidate under equal-priority objectives. Verification: the selected expression widens the output from 1 lane to 4, so I used input_projection_contract explicitly. verify_equivalence was run with trials=50 and seed=0 and returned proved with message Symbolic normalization proved contract equivalence, so the optimized first lane exactly matches the original one-lane output and no counterexample was found. Final decision: return the 4-lane projected vectorization because it strictly improves the baseline on the primary objective pair available in this search: multiplicative_depth is unchanged at 2 while weighted_proxy_cost drops from 653 to 519; execution metrics remain null by symbolic-only policy.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 15,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 5,
+          "-": 3,
+          "*": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 11,
+        "operation_counts": {
+          "Vec": 5,
+          "VecAdd": 1,
+          "VecAddRot": 2,
+          "VecMinus": 1,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

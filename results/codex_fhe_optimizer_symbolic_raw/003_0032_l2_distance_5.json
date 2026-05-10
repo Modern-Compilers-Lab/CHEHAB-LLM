@@ -1,0 +1,48 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "l2_distance_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.21,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (+ (+ (* (- c2_2 c1_2) (- c2_2 c1_2)) (* (- c2_3 c1_3) (- c2_3 c1_3))) (* (- c2_4 c1_4) (- c2_4 c1_4)))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecMul (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 0 0) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 0 0)) (VecMinus (Vec c2_0 c2_1 c2_2 c2_3 c2_4 0 0) (Vec c1_0 c1_1 c1_2 c1_3 c1_4 0 0))) 1) 4) 5)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for l2_distance_5; no HE execution, no MCP, no let/CSE, binary prefix VecLang only; rank candidates by multiplicative_depth and weighted_proxy_cost with total_operations then expression_depth as tie-breakers. Baseline analysis: the canonical input is a width-1 Vec whose single lane is the sum of five squared differences. Baseline proxy tuple was (multiplicative_depth=1, weighted_proxy_cost=1014, total_operations=20, expression_depth=7). Candidate frontier kept six concrete forms alive: baseline canonical form; balanced_add_tree with the same five scalar squares but a different addition association; vec_width7_rot1_4_5_dupdiff using a width-7 packed vector of lane differences squared with VecMul and reduced by three VecAddRot nodes; vecminus_width7_rot1_4_5 replacing duplicated scalar subtractions with two VecMinus nodes over packed width-7 vectors; vecminus_width8_rot1_2_4 using the same idea on width 8 with three zero pads and a power-of-two reduction schedule; and expanded_square, which expands each (c2_i-c1_i)^2 into c2_i^2 + c1_i^2 - 2*c2_i*c1_i. Candidate results: balanced_add_tree verified under strict_contract() but was identical on the primary objectives at (1,1014,20,7), so it did not dominate the baseline; vec_width7_rot1_4_5_dupdiff verified under input_projection_contract() and improved to (1,663,16,7), but it was dominated by vectorized forms that reused packed subtraction; expanded_square verified under strict_contract() but regressed badly to (2,3089,35,8) because it introduced an extra multiplication layer and many more multiplications. The two strongest survivors were vecminus_width7_rot1_4_5 and vecminus_width8_rot1_2_4. Both verified under input_projection_contract() and both achieved the best symbolic score found: (1,655,10,7). I selected the width-7 form because it ties on all ranked symbolic metrics while carrying fewer inert padded lanes than the width-8 variant. Selected transformation: pack c2 and c1 into two width-7 vectors with two zero pads, compute lane-wise differences via VecMinus, square lane-wise with VecMul, then fold the five live lanes into the observed prefix lane with VecAddRot rotations 1, 4, and 5. Verification evidence: same-shape candidates were checked with strict_contract(); shape-changing packed candidates were checked with explicit input_projection_contract(). For the selected candidate, verify_equivalence(actual, optimized, contract=input_projection_contract(), trials=50, seed=0, smt_timeout_ms=5000) returned status=proved with message 'Symbolic normalization proved contract equivalence', which means random contract checks passed and symbolic normalization discharged the proof without needing SMT escalation. Final decision rationale: the selected packed-vector rewrite strictly improves the primary symbolic objective pair by preserving multiplicative depth at 1 while reducing weighted_proxy_cost from 1014 to 655, and it also reduces total_operations from 20 to 10 with unchanged expression_depth 7.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 20,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 4,
+          "*": 5,
+          "-": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 7,
+        "total_operations": 10,
+        "operation_counts": {
+          "VecAddRot": 3,
+          "VecMul": 1,
+          "VecMinus": 2,
+          "Vec": 4
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

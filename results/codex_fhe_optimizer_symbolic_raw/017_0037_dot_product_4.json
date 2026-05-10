@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "dot_product_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) 2) 1)"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization of dot_product_4; no HE execution, no MCP, valid prefix VecLang only, binary operators preserved, and equivalence required with an explicit contract. Parsing and validation succeeded: the baseline is a width-1 vector expression. Baseline metrics: multiplicative_depth=1, weighted_proxy_cost=803, expression_depth=5, total_operations=8, operation_counts={*:4, +:3, Vec:1}. Candidate frontier kept five valid expressions: baseline; a scalar right-associated reassociation with the same weighted_proxy_cost=803 but worse expression_depth=6; projected_vec_2_then_1 = (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3) (Vec v2_0 v2_1 v2_2 v2_3)) 2) 1) with multiplicative_depth=1, weighted_proxy_cost=502, expression_depth=5, total_operations=5; projected_vec_1_then_2 with the same symbolic score as projected_vec_2_then_1; and a duplicated-rotation reduction that also proves equivalent under input projection but duplicates VecMul, giving weighted_proxy_cost=702 and total_operations=9. Pruning: both projected vector candidates dominate the scalar baseline on weighted_proxy_cost at the same multiplicative_depth; the duplicated-rotation candidate is dominated by the fused projected candidates; the scalar reassociation is not an improvement. Selection: chose projected_vec_2_then_1. Strongest rejected alternative: projected_vec_1_then_2, which ties on multiplicative_depth, weighted_proxy_cost, total_operations, and expression_depth; I broke that tie deterministically by preferring the larger first reduction shift because it mirrors the balanced pairwise structure of the original tree. Verification: strict_contract is invalid for the winner because the baseline width is 1 and the optimized width is 4. I therefore used input_projection_contract explicitly. Under that contract, verify_equivalence returned proved via symbolic normalization; the optimized expression reduces the four elementwise products to the same scalar sum in every lane, so the observed first lane matches the baseline one-lane output. Final rationale: the selected rewrite preserves multiplicative_depth, cuts weighted_proxy_cost from 803 to 502, and reduces total_operations from 8 to 5 without using any forbidden execution path. No claim of global optimality is made; this is the best verified candidate found in the explored symbolic frontier.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 8,
+        "operation_counts": {
+          "*": 4,
+          "+": 3,
+          "Vec": 1
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 5,
+        "operation_counts": {
+          "VecAddRot": 2,
+          "VecMul": 1,
+          "Vec": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}
