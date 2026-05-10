@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_8",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.1393308130063815,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))) (+ c1_3 (+ c2_3 (* c0_3 (+ c3_3 (* c0_3 c4_3))))) (+ c1_4 (+ c2_4 (* c0_4 (+ c3_4 (* c0_4 c4_4))))) (+ c1_5 (+ c2_5 (* c0_5 (+ c3_5 (* c0_5 c4_5))))) (+ c1_6 (+ c2_6 (* c0_6 (+ c3_6 (* c0_6 c4_6))))) (+ c1_7 (+ c2_7 (* c0_7 (+ c3_7 (* c0_7 c4_7))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2 c1_3 c1_4 c1_5 c1_6 c1_7) (Vec c2_0 c2_1 c2_2 c2_3 c2_4 c2_5 c2_6 c2_7)) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4 c0_5 c0_6 c0_7) (VecAdd (Vec c3_0 c3_1 c3_2 c3_3 c3_4 c3_5 c3_6 c3_7) (VecMul (Vec c0_0 c0_1 c0_2 c0_3 c0_4 c0_5 c0_6 c0_7) (Vec c4_0 c4_1 c4_2 c4_3 c4_4 c4_5 c4_6 c4_7)))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for poly_reg_8; minimize multiplicative_depth and weighted_proxy_cost with equal priority, then total_operations and expression_depth; no HE execution, no MCP, no let/CSE, and full width-8 output preserved under strict_contract(). Validation: parsed the baseline successfully and validate_chehab confirmed a width-8 Vec of scalar lanes with binary + and * only. Baseline interpretation: the input is eight independent scalar Horner evaluations packed only by the outer Vec; baseline metrics were multiplicative_depth=2, weighted_proxy_cost=3224, total_operations=41, expression_depth=7, and operation_counts={\"Vec\":1,\"+\":24,\"*\":16}. Candidate frontier: kept 6 validated candidates in one round because all meaningful rewrites were immediately comparable after deduplication: baseline; lane_reassoc with per-lane (+ (+ c1_i c2_i) ...); vector_horner; vector_preadd; vector_distributed; vector_square_first. Their scoring tuples (multiplicative_depth, weighted_proxy_cost, total_operations, expression_depth) were baseline=(2,3224,41,7), lane_reassoc=(2,3224,41,6), vector_horner=(2,403,11,7), vector_preadd=(2,403,11,6), vector_distributed=(2,603,13,6), and vector_square_first=(2,603,13,6). Selected transformation: lift the eight independent scalar lanes into packed vectors and keep the Horner structure, then reassociate the top additions so c1 and c2 are combined first at vector level. This preserved multiplicative depth 2 while collapsing repeated scalar operator instances into 3 VecAdd and 2 VecMul nodes. Strongest rejected alternative: vector_horner was equivalent and tied on multiplicative_depth, weighted_proxy_cost, and total_operations, but it lost the deterministic tie-break because its expression_depth was 7 instead of 6. Other rejected alternatives: vector_distributed and vector_square_first introduced a third VecMul, raising weighted_proxy_cost to 603 and total_operations to 13; lane_reassoc only reduced expression_depth and left weighted_proxy_cost at 3224, so it did not improve a primary objective. Verification evidence: strict_contract() was used explicitly; verify_equivalence(actual, optimized, contract=strict_contract(), trials=50, seed=0, smt_timeout_ms=5000) completed the random-check stage without a counterexample and then returned status proved with message Symbolic normalization proved contract equivalence. Final decision rationale: vector_preadd was the best explored candidate because it matched the minimum multiplicative depth seen in the frontier, reduced weighted_proxy_cost from 3224 to 403, reduced total_operations from 41 to 11, reduced expression_depth from 7 to 6, and remained fully width-preserving under strict equivalence.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 41,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 24,
+          "*": 16
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

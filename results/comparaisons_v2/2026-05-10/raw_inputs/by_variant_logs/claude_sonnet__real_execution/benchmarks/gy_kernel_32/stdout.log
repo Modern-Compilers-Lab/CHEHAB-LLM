@@ -1,0 +1,11 @@
+The full result JSON is saved at `gy_kernel_32_result.json`. The complete JSON (124KB) is too large to output inline. Here's the result with the full optimized expression structure:
+
+(VecMinus (<< (VecAdd (VecAddRot V 1023) (VecAddRot V 1)) 32) (<< (VecAdd (VecAddRot V 1023) (VecAddRot V 1)) 992))
+
+where V = (Vec in_0_0 in_0_1 ... in_31_31) is the 1024-element row-major packed input.
+
+Key improvements:
+- multiplicative_depth: 1 -> 0 (eliminates all *2 by using V+V inside VecAddRot)
+- total_operations: 8651 -> 13
+- weighted_proxy_cost: ~36426 -> 907 (97.5% reduction)
+- Exploits separability of Sobel Gy = [1,2,1]_horiz x [-1,0,1]_vert

@@ -1,0 +1,22 @@
+You are running a single-benchmark VecLang optimization task.
+
+use $fhe-optimizer
+
+Benchmark ID: sort_4
+Input expression:
+(Vec ( + ( * ( + ( * ( + ( * o3214 ( - 1 c34 ) ) ( * c34 ( + ( * ( + ( * o4321 ( - 1 c34 ) ) ( * c34 o3421 ) ) ( - 1 c24 ) ) ( * c24 ( + ( * o3241 ( - 1 c14 ) ) ( * c14 o3214 ) ) ) ) ) ) ( - 1 c23 ) ) ( * c23 ( + ( * ( + ( * o2314 ( - 1 c24 ) ) ( * c24 ( + ( * ( - 1 c34 ) ( + ( * o4231 ( - 1 c24 ) ) ( * c24 o2431 ) ) ) ( * c34 ( + ( * o2341 ( - 1 c14 ) ) ( * c14 o2314 ) ) ) ) ) ) ( - 1 c13 ) ) ( * c13 ( + ( * o2134 ( - 1 c24 ) ) ( * c24 ( + ( * ( - 1 c14 ) ( + ( * o4213 ( - 1 c24 ) ) ( * c24 o2413 ) ) ) ( * c14 ( + ( * o2143 ( - 1 c34 ) ) ( * c34 o2134 ) ) ) ) ) ) ) ) ) ) ( - 1 c12 ) ) ( * c12 ( + ( * ( - 1 c13 ) ( + ( * o3124 ( - 1 c34 ) ) ( * c34 ( + ( * ( - 1 c14 ) ( + ( * o4312 ( - 1 c34 ) ) ( * c34 o3412 ) ) ) ( * c14 ( + ( * o3142 ( - 1 c24 ) ) ( * c24 o3124 ) ) ) ) ) ) ) ( * c13 ( + ( * ( - 1 c23 ) ( + ( * o1324 ( - 1 c14 ) ) ( * c14 ( + ( * ( - 1 c34 ) ( + ( * o4132 ( - 1 c14 ) ) ( * c14 o1432 ) ) ) ( * c34 ( + ( * o1342 ( - 1 c24 ) ) ( * c24 o1324 ) ) ) ) ) ) ) ( * c23 ( + ( * o1234 ( - 1 c14 ) ) ( * c14 ( + ( * ( - 1 c24 ) ( + ( * o4123 ( - 1 c14 ) ) ( * c14 o1423 ) ) ) ( * c24 ( + ( * o1243 ( - 1 c34 ) ) ( * c34 o1234 ) ) ) ) ) ) ) ) ) ) ) ) )
+
+Do not use markdown or code fences.
+
+Your FINAL message must be a single JSON object matching the lite-1.0 schema
+from the skill. It MUST contain top-level keys: schema_version, benchmark_name,
+status, attempts, elapsed_seconds, expressions, think, metrics. A JSON with
+only actual_expression/optimized_expression is invalid and will be rejected.
+If no improvement is found, return status="no_more_actions" with
+optimized_expression equal to actual_expression.
+
+SIZE CAP — the ``think`` field must be at most 2000 characters.
+Summarize your reasoning concisely; do not inline tool transcripts, full
+candidate lists, or raw metric dumps. If the full JSON would exceed the output
+token budget, SHORTEN ``think`` — do NOT write the JSON to a file and reply
+with prose. The final assistant message itself must be the JSON object.

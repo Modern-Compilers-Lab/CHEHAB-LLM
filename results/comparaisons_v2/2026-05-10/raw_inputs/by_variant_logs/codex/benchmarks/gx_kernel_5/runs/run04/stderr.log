@@ -1,0 +1,630 @@
+2026-04-18T02:10:51.906191Z ERROR codex_core::codex: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 168
+2026-04-18T02:10:51.906226Z ERROR codex_core::codex: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-investigate/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 77
+2026-04-18T02:10:51.906233Z ERROR codex_core::codex: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 73
+OpenAI Codex v0.116.0 (research preview)
+--------
+workdir: /home/khaled/dev/chehab/chehab-llm/agentic-approach
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, /home/khaled/.codex/memories]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019d9e5a-fcd1-7633-8757-af25e5660abf
+--------
+user
+You are running a single-benchmark VecLang optimization task.
+
+use $fhe-optimizer-tool-only
+
+Benchmark ID: gx_kernel_5
+Input expression:
+(Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_0_3 2 ) ( * in_0_1 -2 ) ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_0_4 2 ) ( * in_0_2 -2 ) ) ) ( + ( - in_1_3 ) ( * in_0_3 -2 ) ) ( + in_2_1 ( + in_0_1 ( * in_1_1 2 ) ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( + in_0_2 ( - in_0_0 ) ) ( + ( * in_1_2 2 ) ( * in_1_0 -2 ) ) ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( + in_0_3 ( - in_0_1 ) ) ( + ( * in_1_3 2 ) ( * in_1_1 -2 ) ) ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( + in_0_4 ( - in_0_2 ) ) ( + ( * in_1_4 2 ) ( * in_1_2 -2 ) ) ) ) ( + ( - in_2_3 ) ( + ( - in_0_3 ) ( * in_1_3 -2 ) ) ) ( + in_3_1 ( + in_1_1 ( * in_2_1 2 ) ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_2_3 2 ) ( * in_2_1 -2 ) ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_2_4 2 ) ( * in_2_2 -2 ) ) ) ) ( + ( - in_3_3 ) ( + ( - in_1_3 ) ( * in_2_3 -2 ) ) ) ( + in_4_1 ( + in_2_1 ( * in_3_1 2 ) ) ) ( + ( + in_4_2 ( - in_4_0 ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( * in_3_2 2 ) ( * in_3_0 -2 ) ) ) ) ( + ( + in_4_3 ( - in_4_1 ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( * in_3_3 2 ) ( * in_3_1 -2 ) ) ) ) ( + ( + in_4_4 ( - in_4_2 ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( * in_3_4 2 ) ( * in_3_2 -2 ) ) ) ) ( + ( - in_4_3 ) ( + ( - in_2_3 ) ( * in_3_3 -2 ) ) ) ( + in_3_1 ( * in_4_1 2 ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( * in_4_2 2 ) ( * in_4_0 -2 ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( * in_4_3 2 ) ( * in_4_1 -2 ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( * in_4_4 2 ) ( * in_4_2 -2 ) ) ) ( + ( - in_3_3 ) ( * in_4_3 -2 ) ) )
+
+Do not use markdown or code fences.
+
+mcp: chehab starting
+mcp: company_codebase_rag_http starting
+mcp: tableau starting
+2026-04-18T02:11:02.295955Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(Reqwest(reqwest::Error { kind: Decode, source: Error("data did not match any variant of untagged enum JsonRpcMessage", line: 0, column: 0) }))
+mcp: chehab failed: MCP client for `chehab` failed to start: MCP startup failed: handshaking with MCP server failed: Send message error Transport [rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::rmcp_client::StreamableHttpResponseClient>>] error: Client error: error decoding response body, when send initialize request
+2026-04-18T02:11:02.355845Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(Reqwest(reqwest::Error { kind: Decode, source: Error("data did not match any variant of untagged enum JsonRpcMessage", line: 0, column: 0) }))
+mcp: company_codebase_rag_http failed: MCP client for `company_codebase_rag_http` failed to start: MCP startup failed: handshaking with MCP server failed: Send message error Transport [rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::rmcp_client::StreamableHttpResponseClient>>] error: Client error: error decoding response body, when send initialize request
+mcp: tableau failed: MCP client for `tableau` timed out after 10 seconds. Add or adjust `startup_timeout_sec` in your config.toml:
+[mcp_servers.tableau]
+startup_timeout_sec = XX
+mcp startup: failed: chehab, company_codebase_rag_http, tableau
+codex
+Using the fhe-optimizer-tools-only skill for this benchmark. I’m reading the local optimization workflow first, then I’ll run the benchmark-specific optimizer and return the optimized VecLang expression with the measured result.
+exec
+/usr/bin/zsh -lc "pwd && ls -la && sed -n '1,220p' .codex/skills/fhe-optimizer-tools-only/SKILL.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 131ms:
+/home/khaled/dev/chehab/chehab-llm/agentic-approach
+total 1224
+drwxr-xr-x 1 khaled khaled    552 Apr 17 23:40 .
+drwxr-xr-x 1 khaled khaled     78 Apr 15 19:26 ..
+drwxr-xr-x 1 khaled khaled     12 Apr 14 04:37 .codex
+-rw-r--r-- 1 khaled khaled  74957 Apr 17 22:45 box_blur_32_optimized_expression.txt
+-rw-r--r-- 1 khaled khaled 181579 Apr 15 01:28 box_blur_32_result.json
+-rw-r--r-- 1 khaled khaled 157344 Apr 17 23:13 gx_kernel_32_result.json
+-rw-r--r-- 1 khaled khaled 213754 Apr 15 00:24 gy_kernel_32_result.json
+-rw-r--r-- 1 khaled khaled 160023 Apr 15 17:41 matrix_mul_16_result.json
+-rw-r--r-- 1 khaled khaled 145538 Apr 17 23:38 matrix_mul_16_result_verified.json
+drwxr-xr-x 1 khaled khaled     48 Apr 17 21:45 results
+-rw-r--r-- 1 khaled khaled  49238 Apr 15 02:10 roberts_cross_16_result.json
+-rw-r--r-- 1 khaled khaled  67280 Apr 17 23:40 roberts_cross_32_optimized_expression.txt
+-rw-r--r-- 1 khaled khaled 178972 Apr 17 23:41 roberts_cross_32_result.json
+---
+name: fhe-optimizer-tools-only
+description: Optimize VecLang expressions for Fully Homomorphic Encryption circuits using only local, in-process Python tools (no MCP). Use when asked to optimize, simplify, or reduce the depth/cost of FHE expressions written in CHEHAB's VecLang DSL. Triggers include requests to reduce multiplicative depth, minimize operations, vectorize scalar expressions, or analyze FHE circuit cost. Also use when asked about VecLang syntax or FHE optimization strategies in environments where the CHEHAB MCP server is unavailable.
+---
+# FHE Expression Optimizer (Tools-Only)
+exec
+/usr/bin/zsh -lc "rg --files . | rg 'benchmark|vec|opt|fhe|dsl|chehab'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 111ms:
+./roberts_cross_32_optimized_expression.txt
+./box_blur_32_optimized_expression.txt
+codex
+I have the skill workflow. Next I’m locating the local optimizer and verifier entry points so I can score multiple candidates instead of doing an ad hoc rewrite.
+exec
+/usr/bin/zsh -lc "sed -n '220,520p' .codex/skills/fhe-optimizer-tools-only/SKILL.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+- Expansions per candidate per round: 4-12
+- Real-execution checks per round: top 2-3 candidates
+- Early stop when frontier stalls for 2-3 rounds
+- Finalist measurement: 1 warmup + 3 measured runs per finalist (median runtime
+  ranking). With `run_veclang_expression_repeated`, set `execution_runs=3` and
+  the runner builds once and reruns the binary three times.
+
+**Decision priorities:**
+
+- Minimize the two objectives (equal priority): `multiplicative_depth` and `weighted_proxy_cost` (see [references/metrics.md](references/metrics.md)).
+- `execution_time_ms` (from `tools/veclang_runner.py`) is a secondary
+  validation signal for finalist ranking.
+- `remaining_noise_budget` is a validity gate: reject or penalize candidates
+  where the budget is exhausted.
+- Allow temporary regressions when they unlock stronger follow-up improvements.
+- Break ties deterministically: multiplicative_depth → weighted_proxy_cost → execution_time_ms (if known) → total_operations → expression_depth.
+- Return `no_more_actions` only when tested finalists are not better than
+  baseline beyond a noise margin (for example <= 3% runtime difference).
+
+### Step 4: Verify Equivalence
+exec
+/usr/bin/zsh -lc 'find .codex/skills/fhe-optimizer-tools-only -maxdepth 3 -type f | sort' in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+.codex/skills/fhe-optimizer-tools-only/.venv/.gitignore
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/Activate.ps1
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/activate
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/activate.csh
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/activate.fish
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/pip
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/pip3
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/pip3.14
+.codex/skills/fhe-optimizer-tools-only/.venv/bin/z3
+.codex/skills/fhe-optimizer-tools-only/.venv/pyvenv.cfg
+.codex/skills/fhe-optimizer-tools-only/SKILL.md
+.codex/skills/fhe-optimizer-tools-only/agents/openai.yaml
+.codex/skills/fhe-optimizer-tools-only/references/fhe_optimization_principles.md
+.codex/skills/fhe-optimizer-tools-only/references/metrics.md
+.codex/skills/fhe-optimizer-tools-only/references/veclang_spec.md
+.codex/skills/fhe-optimizer-tools-only/requirements.txt
+.codex/skills/fhe-optimizer-tools-only/tools/__init__.py
+.codex/skills/fhe-optimizer-tools-only/tools/__pycache__/__init__.cpython-314.pyc
+.codex/skills/fhe-optimizer-tools-only/tools/__pycache__/ast.cpython-314.pyc
+.codex/skills/fhe-optimizer-tools-only/tools/__pycache__/contracts.cpython-314.pyc
+exec
+/usr/bin/zsh -lc "printenv | rg 'CHEHAB|VIRTUAL|PYTHON'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+CONDA_PYTHON_EXE=/home/khaled/anaconda3/bin/python
+PYENV_VIRTUALENV_DISABLE_PROMPT=1
+VIRTUAL_ENV_DISABLE_PROMPT=1
+codex
+The local verification stack is present, but the HE runner environment is not configured yet, so I’m checking whether this workspace contains a usable CHEHAB build. In parallel I’m inspecting prior benchmark result files to match the expected output shape.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json, pathlib
+for p in ['gx_kernel_32_result.json','roberts_cross_16_result.json','matrix_mul_16_result_verified.json']:
+    path = pathlib.Path(p)
+    if not path.exists():
+        continue
+    data = json.loads(path.read_text())
+    print('FILE', p)
+    print('keys', list(data.keys()))
+    print('status', data.get('status'))
+    print('bench', data.get('benchmark_name'))
+    print('actual prefix', data.get('expressions',{}).get('actual_expression','')[:200])
+    print('optimized prefix', data.get('expressions',{}).get('optimized_expression','')[:200])
+    print('before symbolic', data.get('metrics',{}).get('symbolic',{}).get('before'))
+    print('after symbolic', data.get('metrics',{}).get('symbolic',{}).get('after'))
+    print('before exec', data.get('metrics',{}).get('execution',{}).get('before'))
+    print('after exec', data.get('metrics',{}).get('execution',{}).get('after'))
+    print('think prefix', data.get('think','')[:500])
+    print('---')
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+FILE gx_kernel_32_result.json
+keys ['schema_version', 'benchmark_name', 'status', 'attempts', 'elapsed_seconds', 'expressions', 'think', 'metrics']
+status completed
+bench gx_kernel_32
+actual prefix (Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (+ in_1_3 (- in_1_1)) (+ (* in_0_3 2) (* in_0_1 -2))) (+ (+ in_1_4 (- in_1_2)) (+ (* in_0_4 2) (* in_0_2 -2))) 
+optimized prefix (VecMinus (VecAdd (VecAdd (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in
+before symbolic {'multiplicative_depth': 1, 'expression_depth': 6, 'total_operations': 8711, 'operation_counts': {'Vec': 1, '+': 4804, '*': 1984, '-': 1922}}
+after symbolic {'multiplicative_depth': 0, 'expression_depth': 5, 'total_operations': 15, 'operation_counts': {'VecMinus': 1, 'VecAdd': 6, 'Vec': 8}}
+before exec {'execution_time_ms': None, 'remaining_noise_budget': None}
+after exec {'execution_time_ms': None, 'remaining_noise_budget': None}
+think prefix <think>Objective: minimize multiplicative_depth and weighted proxy cost for gx_kernel_32 while preserving exact 1024-lane output semantics under strict_contract. Baseline analysis: the input is a 32x32 row-major Sobel-Gx stencil with metrics depth=1, proxy_cost=36486, total_ops=8711. Candidate exploration kept three directions alive: 1) scalar constant-folding replacement of (* x 2) and (* x -2), which removes ct-pt multiplies but leaves a very large scalar tree; 2) packed rotate-and-mask stenci
+---
+FILE roberts_cross_16_result.json
+keys ['schema_version', 'benchmark_name', 'status', 'attempts', 'elapsed_seconds', 'expressions', 'think', 'metrics']
+status completed
+bench roberts_cross_16
+actual prefix (Vec (+ (* (+ (- in_1_0) in_0_1) (+ (- in_1_0) in_0_1)) (* (+ (- in_1_1) in_0_0) (+ (- in_1_1) in_0_0))) (+ (* (+ (- in_1_1) in_0_2) (+ (- in_1_1) in_0_2)) (* (+ (- in_1_2) in_0_1) (+ (- in_1_2) in_0_
+optimized prefix (VecAdd (VecMul (Vec (+ (- in_1_0) in_0_1) (+ (- in_1_1) in_0_2) (+ (- in_1_2) in_0_3) (+ (- in_1_3) in_0_4) (+ (- in_1_4) in_0_5) (+ (- in_1_5) in_0_6) (+ (- in_1_6) in_0_7) (+ (- in_1_7) in_0_8) (+ 
+before symbolic {'multiplicative_depth': 1, 'expression_depth': 6, 'total_operations': 2597, 'operation_counts': {'Vec': 1, '+': 1155, '*': 511, '-': 930}}
+after symbolic {'multiplicative_depth': 1, 'expression_depth': 6, 'total_operations': 1837, 'operation_counts': {'VecAdd': 1, 'VecMul': 2, 'Vec': 4, '+': 900, '-': 930}}
+exec
+/usr/bin/zsh -lc "find .. -maxdepth 4 \\( -path '*/benchmarks/veclang_runtime/he_template' -o -path '*/build/benchmarks/veclang_runtime/veclang_runtime' \\) 2>/dev/null" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 54ms:
+
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-tools-only/tools/metrics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict
+
+from .ast import Const, Expr, Op
+from .tracing import trace_tool
+
+
+MUL_OPS = {"*", "VecMul", "VecMulRot"}
+ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+# ---------------------------------------------------------------------------
+# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+#
+# These weights approximate per-ciphertext-operation cost ratios derived from
+# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+#
+codex
+I found prior gx-kernel output for the larger case, which confirms the intended direction: remove scalar constant multiplies and exploit vector structure where it actually pays off. I’m inspecting the verifier API now so I can compare a few concrete rewrite families and keep only equivalence-proved candidates.
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-tools-only/tools/verify.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import json
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+import random
+
+from .ast import Expr, to_sexpr
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    ResolvedContract,
+    apply_adapter_generic,
+    apply_adapter_values,
+    input_projection_contract,
+)
+from .normal_form import (
+    SymbolicComplexityError,
+    SymbolicError,
+    SymbolicLimits,
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-tools-only/tools/contracts.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+
+
+class ContractError(ValueError):
+    pass
+
+
+AdapterKind = Literal["identity", "input_projection"]
+
+
+@dataclass(frozen=True)
+class OutputAdapter:
+    kind: AdapterKind
+    width: Optional[int] = None
+
+    def output_width(self, input_width: int) -> int:
+        if input_width <= 0:
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import json
+from pathlib import Path
+p = Path('gx_kernel_32_result.json')
+data = json.loads(p.read_text())
+print(data['expressions']['optimized_expression'])
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+(VecMinus (VecAdd (VecAdd (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_0_16 in_0_17 in_0_18 in_0_19 in_0_20 in_0_21 in_0_22 in_0_23 in_0_24 in_0_25 in_0_26 in_0_27 in_0_28 in_0_29 in_0_30 in_0_31 0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 in_1_31 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 in_2_31 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 in_3_31 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 in_4_31 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 in_5_31 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 in_6_31 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 in_7_31 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 in_8_31 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 in_9_31 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 in_10_31 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 in_11_31 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 in_12_31 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 in_13_31 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 in_14_31 0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 in_15_31 0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 in_16_31 0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 in_17_31 0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 in_18_31 0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 in_19_31 0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 in_20_31 0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 in_21_31 0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 in_22_31 0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 in_23_31 0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 in_24_31 0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 in_25_31 0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 in_26_31 0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 in_27_31 0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 in_28_31 0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 in_29_31 0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 in_30_31 0) (Vec in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 in_1_31 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 in_2_31 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 in_3_31 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 in_4_31 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 in_5_31 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 in_6_31 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 in_7_31 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 in_8_31 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 in_9_31 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 in_10_31 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 in_11_31 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 in_12_31 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 in_13_31 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 in_14_31 0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 in_15_31 0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 in_16_31 0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 in_17_31 0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 in_18_31 0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 in_19_31 0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 in_20_31 0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 in_21_31 0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 in_22_31 0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 in_23_31 0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 in_24_31 0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 in_25_31 0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 in_26_31 0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 in_27_31 0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 in_28_31 0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 in_29_31 0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 in_30_31 0 in_31_1 in_31_2 in_31_3 in_31_4 in_31_5 in_31_6 in_31_7 in_31_8 in_31_9 in_31_10 in_31_11 in_31_12 in_31_13 in_31_14 in_31_15 in_31_16 in_31_17 in_31_18 in_31_19 in_31_20 in_31_21 in_31_22 in_31_23 in_31_24 in_31_25 in_31_26 in_31_27 in_31_28 in_31_29 in_31_30 in_31_31 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)) (VecAdd (Vec in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_0_16 in_0_17 in_0_18 in_0_19 in_0_20 in_0_21 in_0_22 in_0_23 in_0_24 in_0_25 in_0_26 in_0_27 in_0_28 in_0_29 in_0_30 in_0_31 0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 in_1_31 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 in_2_31 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 in_3_31 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 in_4_31 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 in_5_31 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 in_6_31 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 in_7_31 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 in_8_31 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 in_9_31 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 in_10_31 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 in_11_31 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 in_12_31 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 in_13_31 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 in_14_31 0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 in_15_31 0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 in_16_31 0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 in_17_31 0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 in_18_31 0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 in_19_31 0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 in_20_31 0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 in_21_31 0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 in_22_31 0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 in_23_31 0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 in_24_31 0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 in_25_31 0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 in_26_31 0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 in_27_31 0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 in_28_31 0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 in_29_31 0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 in_30_31 0 in_31_1 in_31_2 in_31_3 in_31_4 in_31_5 in_31_6 in_31_7 in_31_8 in_31_9 in_31_10 in_31_11 in_31_12 in_31_13 in_31_14 in_31_15 in_31_16 in_31_17 in_31_18 in_31_19 in_31_20 in_31_21 in_31_22 in_31_23 in_31_24 in_31_25 in_31_26 in_31_27 in_31_28 in_31_29 in_31_30 in_31_31 0) (Vec in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_0_16 in_0_17 in_0_18 in_0_19 in_0_20 in_0_21 in_0_22 in_0_23 in_0_24 in_0_25 in_0_26 in_0_27 in_0_28 in_0_29 in_0_30 in_0_31 0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 in_1_31 0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 in_2_31 0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 in_3_31 0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 in_4_31 0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 in_5_31 0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 in_6_31 0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 in_7_31 0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 in_8_31 0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 in_9_31 0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 in_10_31 0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 in_11_31 0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 in_12_31 0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 in_13_31 0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 in_14_31 0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 in_15_31 0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 in_16_31 0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 in_17_31 0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 in_18_31 0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 in_19_31 0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 in_20_31 0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 in_21_31 0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 in_22_31 0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 in_23_31 0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 in_24_31 0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 in_25_31 0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 in_26_31 0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 in_27_31 0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 in_28_31 0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 in_29_31 0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 in_30_31 0 in_31_1 in_31_2 in_31_3 in_31_4 in_31_5 in_31_6 in_31_7 in_31_8 in_31_9 in_31_10 in_31_11 in_31_12 in_31_13 in_31_14 in_31_15 in_31_16 in_31_17 in_31_18 in_31_19 in_31_20 in_31_21 in_31_22 in_31_23 in_31_24 in_31_25 in_31_26 in_31_27 in_31_28 in_31_29 in_31_30 in_31_31 0))) (VecAdd (VecAdd (Vec 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_0_16 in_0_17 in_0_18 in_0_19 in_0_20 in_0_21 in_0_22 in_0_23 in_0_24 in_0_25 in_0_26 in_0_27 in_0_28 in_0_29 in_0_30 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 0 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 0 in_16_0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 0 in_17_0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 0 in_18_0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 0 in_19_0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 0 in_20_0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 0 in_21_0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 0 in_22_0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 0 in_23_0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 0 in_24_0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 0 in_25_0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 0 in_26_0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 0 in_27_0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 0 in_28_0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 0 in_29_0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 0 in_30_0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30) (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 0 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 0 in_16_0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 0 in_17_0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 0 in_18_0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 0 in_19_0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 0 in_20_0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 0 in_21_0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 0 in_22_0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 0 in_23_0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 0 in_24_0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 0 in_25_0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 0 in_26_0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 0 in_27_0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 0 in_28_0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 0 in_29_0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 0 in_30_0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 0 in_31_0 in_31_1 in_31_2 in_31_3 in_31_4 in_31_5 in_31_6 in_31_7 in_31_8 in_31_9 in_31_10 in_31_11 in_31_12 in_31_13 in_31_14 in_31_15 in_31_16 in_31_17 in_31_18 in_31_19 in_31_20 in_31_21 in_31_22 in_31_23 in_31_24 in_31_25 in_31_26 in_31_27 in_31_28 in_31_29 in_31_30 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)) (VecAdd (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_0_16 in_0_17 in_0_18 in_0_19 in_0_20 in_0_21 in_0_22 in_0_23 in_0_24 in_0_25 in_0_26 in_0_27 in_0_28 in_0_29 in_0_30 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 0 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 0 in_16_0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 0 in_17_0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 0 in_18_0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 0 in_19_0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 0 in_20_0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 0 in_21_0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 0 in_22_0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 0 in_23_0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 0 in_24_0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 0 in_25_0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 0 in_26_0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 0 in_27_0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 0 in_28_0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 0 in_29_0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 0 in_30_0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 0 in_31_0 in_31_1 in_31_2 in_31_3 in_31_4 in_31_5 in_31_6 in_31_7 in_31_8 in_31_9 in_31_10 in_31_11 in_31_12 in_31_13 in_31_14 in_31_15 in_31_16 in_31_17 in_31_18 in_31_19 in_31_20 in_31_21 in_31_22 in_31_23 in_31_24 in_31_25 in_31_26 in_31_27 in_31_28 in_31_29 in_31_30) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 in_0_4 in_0_5 in_0_6 in_0_7 in_0_8 in_0_9 in_0_10 in_0_11 in_0_12 in_0_13 in_0_14 in_0_15 in_0_16 in_0_17 in_0_18 in_0_19 in_0_20 in_0_21 in_0_22 in_0_23 in_0_24 in_0_25 in_0_26 in_0_27 in_0_28 in_0_29 in_0_30 0 in_1_0 in_1_1 in_1_2 in_1_3 in_1_4 in_1_5 in_1_6 in_1_7 in_1_8 in_1_9 in_1_10 in_1_11 in_1_12 in_1_13 in_1_14 in_1_15 in_1_16 in_1_17 in_1_18 in_1_19 in_1_20 in_1_21 in_1_22 in_1_23 in_1_24 in_1_25 in_1_26 in_1_27 in_1_28 in_1_29 in_1_30 0 in_2_0 in_2_1 in_2_2 in_2_3 in_2_4 in_2_5 in_2_6 in_2_7 in_2_8 in_2_9 in_2_10 in_2_11 in_2_12 in_2_13 in_2_14 in_2_15 in_2_16 in_2_17 in_2_18 in_2_19 in_2_20 in_2_21 in_2_22 in_2_23 in_2_24 in_2_25 in_2_26 in_2_27 in_2_28 in_2_29 in_2_30 0 in_3_0 in_3_1 in_3_2 in_3_3 in_3_4 in_3_5 in_3_6 in_3_7 in_3_8 in_3_9 in_3_10 in_3_11 in_3_12 in_3_13 in_3_14 in_3_15 in_3_16 in_3_17 in_3_18 in_3_19 in_3_20 in_3_21 in_3_22 in_3_23 in_3_24 in_3_25 in_3_26 in_3_27 in_3_28 in_3_29 in_3_30 0 in_4_0 in_4_1 in_4_2 in_4_3 in_4_4 in_4_5 in_4_6 in_4_7 in_4_8 in_4_9 in_4_10 in_4_11 in_4_12 in_4_13 in_4_14 in_4_15 in_4_16 in_4_17 in_4_18 in_4_19 in_4_20 in_4_21 in_4_22 in_4_23 in_4_24 in_4_25 in_4_26 in_4_27 in_4_28 in_4_29 in_4_30 0 in_5_0 in_5_1 in_5_2 in_5_3 in_5_4 in_5_5 in_5_6 in_5_7 in_5_8 in_5_9 in_5_10 in_5_11 in_5_12 in_5_13 in_5_14 in_5_15 in_5_16 in_5_17 in_5_18 in_5_19 in_5_20 in_5_21 in_5_22 in_5_23 in_5_24 in_5_25 in_5_26 in_5_27 in_5_28 in_5_29 in_5_30 0 in_6_0 in_6_1 in_6_2 in_6_3 in_6_4 in_6_5 in_6_6 in_6_7 in_6_8 in_6_9 in_6_10 in_6_11 in_6_12 in_6_13 in_6_14 in_6_15 in_6_16 in_6_17 in_6_18 in_6_19 in_6_20 in_6_21 in_6_22 in_6_23 in_6_24 in_6_25 in_6_26 in_6_27 in_6_28 in_6_29 in_6_30 0 in_7_0 in_7_1 in_7_2 in_7_3 in_7_4 in_7_5 in_7_6 in_7_7 in_7_8 in_7_9 in_7_10 in_7_11 in_7_12 in_7_13 in_7_14 in_7_15 in_7_16 in_7_17 in_7_18 in_7_19 in_7_20 in_7_21 in_7_22 in_7_23 in_7_24 in_7_25 in_7_26 in_7_27 in_7_28 in_7_29 in_7_30 0 in_8_0 in_8_1 in_8_2 in_8_3 in_8_4 in_8_5 in_8_6 in_8_7 in_8_8 in_8_9 in_8_10 in_8_11 in_8_12 in_8_13 in_8_14 in_8_15 in_8_16 in_8_17 in_8_18 in_8_19 in_8_20 in_8_21 in_8_22 in_8_23 in_8_24 in_8_25 in_8_26 in_8_27 in_8_28 in_8_29 in_8_30 0 in_9_0 in_9_1 in_9_2 in_9_3 in_9_4 in_9_5 in_9_6 in_9_7 in_9_8 in_9_9 in_9_10 in_9_11 in_9_12 in_9_13 in_9_14 in_9_15 in_9_16 in_9_17 in_9_18 in_9_19 in_9_20 in_9_21 in_9_22 in_9_23 in_9_24 in_9_25 in_9_26 in_9_27 in_9_28 in_9_29 in_9_30 0 in_10_0 in_10_1 in_10_2 in_10_3 in_10_4 in_10_5 in_10_6 in_10_7 in_10_8 in_10_9 in_10_10 in_10_11 in_10_12 in_10_13 in_10_14 in_10_15 in_10_16 in_10_17 in_10_18 in_10_19 in_10_20 in_10_21 in_10_22 in_10_23 in_10_24 in_10_25 in_10_26 in_10_27 in_10_28 in_10_29 in_10_30 0 in_11_0 in_11_1 in_11_2 in_11_3 in_11_4 in_11_5 in_11_6 in_11_7 in_11_8 in_11_9 in_11_10 in_11_11 in_11_12 in_11_13 in_11_14 in_11_15 in_11_16 in_11_17 in_11_18 in_11_19 in_11_20 in_11_21 in_11_22 in_11_23 in_11_24 in_11_25 in_11_26 in_11_27 in_11_28 in_11_29 in_11_30 0 in_12_0 in_12_1 in_12_2 in_12_3 in_12_4 in_12_5 in_12_6 in_12_7 in_12_8 in_12_9 in_12_10 in_12_11 in_12_12 in_12_13 in_12_14 in_12_15 in_12_16 in_12_17 in_12_18 in_12_19 in_12_20 in_12_21 in_12_22 in_12_23 in_12_24 in_12_25 in_12_26 in_12_27 in_12_28 in_12_29 in_12_30 0 in_13_0 in_13_1 in_13_2 in_13_3 in_13_4 in_13_5 in_13_6 in_13_7 in_13_8 in_13_9 in_13_10 in_13_11 in_13_12 in_13_13 in_13_14 in_13_15 in_13_16 in_13_17 in_13_18 in_13_19 in_13_20 in_13_21 in_13_22 in_13_23 in_13_24 in_13_25 in_13_26 in_13_27 in_13_28 in_13_29 in_13_30 0 in_14_0 in_14_1 in_14_2 in_14_3 in_14_4 in_14_5 in_14_6 in_14_7 in_14_8 in_14_9 in_14_10 in_14_11 in_14_12 in_14_13 in_14_14 in_14_15 in_14_16 in_14_17 in_14_18 in_14_19 in_14_20 in_14_21 in_14_22 in_14_23 in_14_24 in_14_25 in_14_26 in_14_27 in_14_28 in_14_29 in_14_30 0 in_15_0 in_15_1 in_15_2 in_15_3 in_15_4 in_15_5 in_15_6 in_15_7 in_15_8 in_15_9 in_15_10 in_15_11 in_15_12 in_15_13 in_15_14 in_15_15 in_15_16 in_15_17 in_15_18 in_15_19 in_15_20 in_15_21 in_15_22 in_15_23 in_15_24 in_15_25 in_15_26 in_15_27 in_15_28 in_15_29 in_15_30 0 in_16_0 in_16_1 in_16_2 in_16_3 in_16_4 in_16_5 in_16_6 in_16_7 in_16_8 in_16_9 in_16_10 in_16_11 in_16_12 in_16_13 in_16_14 in_16_15 in_16_16 in_16_17 in_16_18 in_16_19 in_16_20 in_16_21 in_16_22 in_16_23 in_16_24 in_16_25 in_16_26 in_16_27 in_16_28 in_16_29 in_16_30 0 in_17_0 in_17_1 in_17_2 in_17_3 in_17_4 in_17_5 in_17_6 in_17_7 in_17_8 in_17_9 in_17_10 in_17_11 in_17_12 in_17_13 in_17_14 in_17_15 in_17_16 in_17_17 in_17_18 in_17_19 in_17_20 in_17_21 in_17_22 in_17_23 in_17_24 in_17_25 in_17_26 in_17_27 in_17_28 in_17_29 in_17_30 0 in_18_0 in_18_1 in_18_2 in_18_3 in_18_4 in_18_5 in_18_6 in_18_7 in_18_8 in_18_9 in_18_10 in_18_11 in_18_12 in_18_13 in_18_14 in_18_15 in_18_16 in_18_17 in_18_18 in_18_19 in_18_20 in_18_21 in_18_22 in_18_23 in_18_24 in_18_25 in_18_26 in_18_27 in_18_28 in_18_29 in_18_30 0 in_19_0 in_19_1 in_19_2 in_19_3 in_19_4 in_19_5 in_19_6 in_19_7 in_19_8 in_19_9 in_19_10 in_19_11 in_19_12 in_19_13 in_19_14 in_19_15 in_19_16 in_19_17 in_19_18 in_19_19 in_19_20 in_19_21 in_19_22 in_19_23 in_19_24 in_19_25 in_19_26 in_19_27 in_19_28 in_19_29 in_19_30 0 in_20_0 in_20_1 in_20_2 in_20_3 in_20_4 in_20_5 in_20_6 in_20_7 in_20_8 in_20_9 in_20_10 in_20_11 in_20_12 in_20_13 in_20_14 in_20_15 in_20_16 in_20_17 in_20_18 in_20_19 in_20_20 in_20_21 in_20_22 in_20_23 in_20_24 in_20_25 in_20_26 in_20_27 in_20_28 in_20_29 in_20_30 0 in_21_0 in_21_1 in_21_2 in_21_3 in_21_4 in_21_5 in_21_6 in_21_7 in_21_8 in_21_9 in_21_10 in_21_11 in_21_12 in_21_13 in_21_14 in_21_15 in_21_16 in_21_17 in_21_18 in_21_19 in_21_20 in_21_21 in_21_22 in_21_23 in_21_24 in_21_25 in_21_26 in_21_27 in_21_28 in_21_29 in_21_30 0 in_22_0 in_22_1 in_22_2 in_22_3 in_22_4 in_22_5 in_22_6 in_22_7 in_22_8 in_22_9 in_22_10 in_22_11 in_22_12 in_22_13 in_22_14 in_22_15 in_22_16 in_22_17 in_22_18 in_22_19 in_22_20 in_22_21 in_22_22 in_22_23 in_22_24 in_22_25 in_22_26 in_22_27 in_22_28 in_22_29 in_22_30 0 in_23_0 in_23_1 in_23_2 in_23_3 in_23_4 in_23_5 in_23_6 in_23_7 in_23_8 in_23_9 in_23_10 in_23_11 in_23_12 in_23_13 in_23_14 in_23_15 in_23_16 in_23_17 in_23_18 in_23_19 in_23_20 in_23_21 in_23_22 in_23_23 in_23_24 in_23_25 in_23_26 in_23_27 in_23_28 in_23_29 in_23_30 0 in_24_0 in_24_1 in_24_2 in_24_3 in_24_4 in_24_5 in_24_6 in_24_7 in_24_8 in_24_9 in_24_10 in_24_11 in_24_12 in_24_13 in_24_14 in_24_15 in_24_16 in_24_17 in_24_18 in_24_19 in_24_20 in_24_21 in_24_22 in_24_23 in_24_24 in_24_25 in_24_26 in_24_27 in_24_28 in_24_29 in_24_30 0 in_25_0 in_25_1 in_25_2 in_25_3 in_25_4 in_25_5 in_25_6 in_25_7 in_25_8 in_25_9 in_25_10 in_25_11 in_25_12 in_25_13 in_25_14 in_25_15 in_25_16 in_25_17 in_25_18 in_25_19 in_25_20 in_25_21 in_25_22 in_25_23 in_25_24 in_25_25 in_25_26 in_25_27 in_25_28 in_25_29 in_25_30 0 in_26_0 in_26_1 in_26_2 in_26_3 in_26_4 in_26_5 in_26_6 in_26_7 in_26_8 in_26_9 in_26_10 in_26_11 in_26_12 in_26_13 in_26_14 in_26_15 in_26_16 in_26_17 in_26_18 in_26_19 in_26_20 in_26_21 in_26_22 in_26_23 in_26_24 in_26_25 in_26_26 in_26_27 in_26_28 in_26_29 in_26_30 0 in_27_0 in_27_1 in_27_2 in_27_3 in_27_4 in_27_5 in_27_6 in_27_7 in_27_8 in_27_9 in_27_10 in_27_11 in_27_12 in_27_13 in_27_14 in_27_15 in_27_16 in_27_17 in_27_18 in_27_19 in_27_20 in_27_21 in_27_22 in_27_23 in_27_24 in_27_25 in_27_26 in_27_27 in_27_28 in_27_29 in_27_30 0 in_28_0 in_28_1 in_28_2 in_28_3 in_28_4 in_28_5 in_28_6 in_28_7 in_28_8 in_28_9 in_28_10 in_28_11 in_28_12 in_28_13 in_28_14 in_28_15 in_28_16 in_28_17 in_28_18 in_28_19 in_28_20 in_28_21 in_28_22 in_28_23 in_28_24 in_28_25 in_28_26 in_28_27 in_28_28 in_28_29 in_28_30 0 in_29_0 in_29_1 in_29_2 in_29_3 in_29_4 in_29_5 in_29_6 in_29_7 in_29_8 in_29_9 in_29_10 in_29_11 in_29_12 in_29_13 in_29_14 in_29_15 in_29_16 in_29_17 in_29_18 in_29_19 in_29_20 in_29_21 in_29_22 in_29_23 in_29_24 in_29_25 in_29_26 in_29_27 in_29_28 in_29_29 in_29_30 0 in_30_0 in_30_1 in_30_2 in_30_3 in_30_4 in_30_5 in_30_6 in_30_7 in_30_8 in_30_9 in_30_10 in_30_11 in_30_12 in_30_13 in_30_14 in_30_15 in_30_16 in_30_17 in_30_18 in_30_19 in_30_20 in_30_21 in_30_22 in_30_23 in_30_24 in_30_25 in_30_26 in_30_27 in_30_28 in_30_29 in_30_30 0 in_31_0 in_31_1 in_31_2 in_31_3 in_31_4 in_31_5 in_31_6 in_31_7 in_31_8 in_31_9 in_31_10 in_31_11 in_31_12 in_31_13 in_31_14 in_31_15 in_31_16 in_31_17 in_31_18 in_31_19 in_31_20 in_31_21 in_31_22 in_31_23 in_31_24 in_31_25 in_31_26 in_31_27 in_31_28 in_31_29 in_31_30))))
+codex
+I’ve got a better packed formulation than the straight “replace ×2 with +” rewrite: compute the diagonal difference once, compute the horizontal difference once, then double only that middle difference with a single VecAdd. I’m scripting the candidates now to get real proxy metrics and an equivalence proof instead of relying on inspection.
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-tools-only/tools/ast.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Tuple
+
+
+class Expr:
+    """Base class for Chehab S-expression AST nodes."""
+
+
+@dataclass(frozen=True)
+class Const(Expr):
+    value: int
+
+
+@dataclass(frozen=True)
+class Var(Expr):
+    name: str
+
+
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-tools-only/tools/semantics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approachexec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-tools-only/tools/parser.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Optional, Set
+import random
+
+from .ast import Const, Expr, Op, Var, walk
+from .tracing import trace_tool
+
+
+SCALAR_OPS = {"+", "-", "*"}
+VECTOR_OPS = {
+    "Vec",
+    "VecAdd",
+    "VecMinus",
+    "VecMul",
+    "VecNeg",
+    "<<",
+    "VecAddRot",
+    "VecMinusRot",
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import List, Tuple
+
+from .ast import Const, Expr, Op, Var
+from .tracing import trace_tool
+
+
+class ParseError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Token:
+    value: str
+    pos: int
+
+
+def tokenize(s: str) -> List[Token]:
+codex
+The verifier modules are straightforward enough to drive directly. I’m using the skill-local package path with a small Python harness so the result is generated from measured candidate metrics, not hand-waved.
+exec
+/usr/bin/zsh -lc 'ls -la .codex/skills/fhe-optimizer-tools-only/.venv/bin' in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+total 23448
+drwxr-xr-x 1 khaled khaled      184 Apr 14 19:27 .
+drwxr-xr-x 1 khaled khaled       76 Apr 14 19:26 ..
+-rw-r--r-- 1 khaled khaled     9031 Feb 13 16:31 Activate.ps1
+-rw-r--r-- 1 khaled khaled     2304 Apr 14 19:27 activate
+-rw-r--r-- 1 khaled khaled      987 Apr 14 19:27 activate.csh
+-rw-r--r-- 1 khaled khaled     2258 Apr 14 19:27 activate.fish
+-rwxr-xr-x 1 khaled khaled      289 Apr 14 19:26 pip
+-rwxr-xr-x 1 khaled khaled      289 Apr 14 19:26 pip3
+-rwxr-xr-x 1 khaled khaled      289 Apr 14 19:26 pip3.14
+lrwxrwxrwx 1 khaled khaled       10 Apr 14 19:26 python -> python3.14
+lrwxrwxrwx 1 khaled khaled       10 Apr 14 19:26 python3 -> python3.14
+lrwxrwxrwx 1 khaled khaled       19 Apr 14 19:26 python3.14 -> /usr/bin/python3.14
+-rwxr-xr-x 1 khaled khaled 23955920 Apr 14 19:27 z3
+lrwxrwxrwx 1 khaled khaled       10 Apr 14 19:26 𝜋thon -> python3.14
+exec
+/usr/bin/zsh -lc "python -c 'import sys; print(sys.version)'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+3.14.3 (main, Feb 13 2026, 15:31:44) [GCC 15.2.1 20260209]
+exec
+/usr/bin/zsh -lc "PYTHONPATH=.codex/skills/fhe-optimizer-tools-only .codex/skills/fhe-optimizer-tools-only/.venv/bin/python - <<'PY'
+import json, time
+from dataclasses import asdict
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.ast import Const, Var, Op, to_sexpr, Expr
+
+expr_text = \"\"\"(Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_0_3 2 ) ( * in_0_1 -2 ) ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_0_4 2 ) ( * in_0_2 -2 ) ) ) ( + ( - in_1_3 ) ( * in_0_3 -2 ) ) ( + in_2_1 ( + in_0_1 ( * in_1_1 2 ) ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( + in_0_2 ( - in_0_0 ) ) ( + ( * in_1_2 2 ) ( * in_1_0 -2 ) ) ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( + in_0_3 ( - in_0_1 ) ) ( + ( * in_1_3 2 ) ( * in_1_1 -2 ) ) ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( + in_0_4 ( - in_0_2 ) ) ( + ( * in_1_4 2 ) ( * in_1_2 -2 ) ) ) ) ( + ( - in_2_3 ) ( + ( - in_0_3 ) ( * in_1_3 -2 ) ) ) ( + in_3_1 ( + in_1_1 ( * in_2_1 2 ) ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_2_3 2 ) ( * in_2_1 -2 ) ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_2_4 2 ) ( * in_2_2 -2 ) ) ) ) ( + ( - in_3_3 ) ( + ( - in_1_3 ) ( * in_2_3 -2 ) ) ) ( + in_4_1 ( + in_2_1 ( * in_3_1 2 ) ) ) ( + ( + in_4_2 ( - in_4_0 ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( * in_3_2 2 ) ( * in_3_0 -2 ) ) ) ) ( + ( + in_4_3 ( - in_4_1 ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( * in_3_3 2 ) ( * in_3_1 -2 ) ) ) ) ( + ( + in_4_4 ( - in_4_2 ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( * in_3_4 2 ) ( * in_3_2 -2 ) ) ) ) ( + ( - in_4_3 ) ( + ( - in_2_3 ) ( * in_3_3 -2 ) ) ) ( + in_3_1 ( * in_4_1 2 ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( * in_4_2 2 ) ( * in_4_0 -2 ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( * in_4_3 2 ) ( * in_4_1 -2 ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( * in_4_4 2 ) ( * in_4_2 -2 ) ) ) ( + ( - in_3_3 ) ( * in_4_3 -2 ) ) )\"\"\"
+
+start = time.time()
+baseline = parse_sexpr(expr_text)
+validate_chehab(baseline)
+
+# ---------- candidate helpers ----------
+def is_const(expr, value=None):
+    return isinstance(expr, Const) and (value is None or expr.value == value)
+
+def replace_mults(expr: Expr) -> Expr:
+    if isinstance(expr, (Const, Var)):
+        return expr
+    args = tuple(replace_mults(a) for a in expr.args)
+    if expr.op == '*':
+        a, b = args
+        if is_const(a, 2):
+            return Op('+', (b, b))
+        if is_const(b, 2):
+            return Op('+', (a, a))
+        if is_const(a, -2):
+            return Op('-', (Op('+', (b, b)),))
+        if is_const(b, -2):
+            return Op('-', (Op('+', (a, a)),))
+    return Op(expr.op, args)
+
+def add_maps(a, b):
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = out.get(k, 0) + v
+        if out[k] == 0:
+            del out[k]
+    return out
+
+def scale_map(m, k):
+    if k == 0:
+        return {}
+    out = {key: val * k for key, val in m.items() if val * k "'!= 0}
+    return out
+
+def linearize(expr: Expr):
+    if isinstance(expr, Var):
+        return {expr.name: 1}
+    if isinstance(expr, Const):
+        return {'"'__const__': expr.value} if expr.value "'!= 0 else {}
+    if not isinstance(expr, Op):
+        raise TypeError(expr)
+    if expr.op == '"'+':
+        return add_maps(linearize(expr.args[0]), linearize(expr.args[1]))
+    if expr.op == '-':
+        if len(expr.args) == 1:
+            return scale_map(linearize(expr.args[0]), -1)
+        return add_maps(linearize(expr.args[0]), scale_map(linearize(expr.args[1]), -1))
+    if expr.op == '*':
+        a, b = expr.args
+        if isinstance(a, Const):
+            return scale_map(linearize(b), a.value)
+        if isinstance(b, Const):
+            return scale_map(linearize(a), b.value)
+        raise ValueError('nonlinear term')
+    raise ValueError(f'unsupported op {expr.op}')
+
+def const_int(v: int) -> Expr:
+    return Const(v)
+
+def sum_expr(items):
+    assert items
+    items = list(items)
+    if len(items) == 1:
+        return items[0]
+    mid = len(items) // 2
+    return Op('+', (sum_expr(items[:mid]), sum_expr(items[mid:])))
+
+def scalar_from_coeffs(coeffs):
+    const = coeffs.get('__const__', 0)
+    items = []
+    for name in sorted(k for k in coeffs if k "'!= '"'__const__'):
+        coeff = coeffs[name]
+        atom = Var(name)
+        if coeff == 1:
+            items.append(atom)
+        elif coeff == -1:
+            items.append(Op('-', (atom,)))
+        elif coeff > 1:
+            repeated = [atom] * coeff
+            items.append(sum_expr(repeated))
+        else:
+            repeated = [atom] * (-coeff)
+            items.append(Op('-', (sum_expr(repeated),)))
+    if const:
+        items.append(Const(const))
+    if not items:
+        return Const(0)
+    return sum_expr(items)
+
+def rebalance_linear(expr: Expr) -> Expr:
+    if isinstance(expr, Op) and expr.op == 'Vec':
+        return Op('Vec', tuple(scalar_from_coeffs(linearize(a)) for a in expr.args))
+    raise ValueError('expected Vec')
+
+# Build packed Sobel vectors.
+N = 5
+def sym(r, c):
+    return Var(f'in_{r}_{c}')
+
+def lane_or_zero(r, c):
+    if 0 <= r < N and 0 <= c < N:
+        return sym(r, c)
+    return Const(0)
+
+def make_vec(offset_r, offset_c):
+    lanes = []
+    for r in range(N):
+        for c in range(N):
+            lanes.append(lane_or_zero(r + offset_r, c + offset_c))
+    return Op('Vec', tuple(lanes))
+
+p_top = make_vec(-1, 1)
+p_mid = make_vec(0, 1)
+p_bot = make_vec(1, 1)
+n_top = make_vec(-1, -1)
+n_mid = make_vec(0, -1)
+n_bot = make_vec(1, -1)
+
+scalar_naive = replace_mults(baseline)
+scalar_linear = rebalance_linear(baseline)
+packed_split = Op('VecMinus', (
+    Op('VecAdd', (
+        Op('VecAdd', (p_top, p_bot)),
+        Op('VecAdd', (p_mid, p_mid)),
+    )),
+    Op('VecAdd', (
+        Op('VecAdd', (n_top, n_bot)),
+        Op('VecAdd', (n_mid, n_mid)),
+    )),
+))
+packed_diff = Op('VecAdd', (
+    Op('VecMinus', (
+        Op('VecAdd', (p_top, p_bot)),
+        Op('VecAdd', (n_top, n_bot)),
+    )),
+    Op('VecAdd', (
+        Op('VecMinus', (p_mid, n_mid)),
+        Op('VecMinus', (p_mid, n_mid)),
+    )),
+))
+
+candidates = {
+    'baseline': baseline,
+    'scalar_naive': scalar_naive,
+    'scalar_linear': scalar_linear,
+    'packed_split': packed_split,
+    'packed_diff': packed_diff,
+}
+
+report = {}
+for name, expr in candidates.items():
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    report[name] = {
+        'sexpr': to_sexpr(expr),
+        'metrics': {
+            'multiplicative_depth': m.multiplicative_depth,
+            'expression_depth': m.expression_depth,
+            'total_operations': m.total_operations,
+            'operation_counts': dict(m.operation_counts),
+            'weighted_proxy_cost': weighted_proxy_cost(expr),
+        },
+    }
+
+for name in ['scalar_linear', 'packed_split', 'packed_diff']:
+    res = verify_equivalence(expr_text, report[name]['sexpr'], contract=strict_contract(), trials=100, seed=0, smt_timeout_ms=5000)
+    report[name]['verify'] = {'status': res.status, 'message': res.message}
+
+print(json.dumps(report, indent=2))
+print('ELAPSED', time.time() - start)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 185ms:
+{
+  "baseline": {
+    "sexpr": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (+ in_1_3 (- in_1_1)) (+ (* in_0_3 2) (* in_0_1 -2))) (+ (+ in_1_4 (- in_1_2)) (+ (* in_0_4 2) (* in_0_2 -2))) (+ (- in_1_3) (* in_0_3 -2)) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (* in_1_3 2) (* in_1_1 -2)))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (* in_1_4 2) (* in_1_2 -2)))) (+ (- in_2_3) (+ (- in_0_3) (* in_1_3 -2))) (+ in_3_1 (+ in_1_1 (* in_2_1 2))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (* in_2_3 2) (* in_2_1 -2)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (* in_2_4 2) (* in_2_2 -2)))) (+ (- in_3_3) (+ (- in_1_3) (* in_2_3 -2))) (+ in_4_1 (+ in_2_1 (* in_3_1 2))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (* in_3_2 2) (* in_3_0 -2)))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (* in_3_3 2) (* in_3_1 -2)))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (* in_3_4 2) (* in_3_2 -2)))) (+ (- in_4_3) (+ (- in_2_3) (* in_3_3 -2))) (+ in_3_1 (* in_4_1 2)) (+ (+ in_3_2 (- in_3_0)) (+ (* in_4_2 2) (* in_4_0 -2))) (+ (+ in_3_3 (- in_3_1)) (+ (* in_4_3 2) (* in_4_1 -2))) (+ (+ in_3_4 (- in_3_2)) (+ (* in_4_4 2) (* in_4_2 -2))) (+ (- in_3_3) (* in_4_3 -2)))",
+    "metrics": {
+      "multiplicative_depth": 1,
+      "expression_depth": 6,
+      "total_operations": 152,
+      "operation_counts": {
+        "Vec": 1,
+        "+": 79,
+        "*": 40,
+        "-": 32
+      },
+      "weighted_proxy_cost": 711
+    }
+  },
+  "scalar_naive": {
+    "sexpr": "(Vec (+ in_1_1 (+ in_0_1 in_0_1)) (+ (+ in_1_2 (- in_1_0)) (+ (+ in_0_2 in_0_2) (- (+ in_0_0 in_0_0)))) (+ (+ in_1_3 (- in_1_1)) (+ (+ in_0_3 in_0_3) (- (+ in_0_1 in_0_1)))) (+ (+ in_1_4 (- in_1_2)) (+ (+ in_0_4 in_0_4) (- (+ in_0_2 in_0_2)))) (+ (- in_1_3) (- (+ in_0_3 in_0_3))) (+ in_2_1 (+ in_0_1 (+ in_1_1 in_1_1))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (+ in_1_2 in_1_2) (- (+ in_1_0 in_1_0))))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (+ in_1_3 in_1_3) (- (+ in_1_1 in_1_1))))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (+ in_1_4 in_1_4) (- (+ in_1_2 in_1_2))))) (+ (- in_2_3) (+ (- in_0_3) (- (+ in_1_3 in_1_3)))) (+ in_3_1 (+ in_1_1 (+ in_2_1 in_2_1))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (+ in_2_2 in_2_2) (- (+ in_2_0 in_2_0))))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (+ in_2_3 in_2_3) (- (+ in_2_1 in_2_1))))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (+ in_2_4 in_2_4) (- (+ in_2_2 in_2_2))))) (+ (- in_3_3) (+ (- in_1_3) (- (+ in_2_3 in_2_3)))) (+ in_4_1 (+ in_2_1 (+ in_3_1 in_3_1))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_3_2 in_3_2) (- (+ in_3_0 in_3_0))))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_3_3 in_3_3) (- (+ in_3_1 in_3_1))))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_3_4 in_3_4) (- (+ in_3_2 in_3_2))))) (+ (- in_4_3) (+ (- in_2_3) (- (+ in_3_3 in_3_3)))) (+ in_3_1 (+ in_4_1 in_4_1)) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_4_2 in_4_2) (- (+ in_4_0 in_4_0)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_4_3 in_4_3) (- (+ in_4_1 in_4_1)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_4_4 in_4_4) (- (+ in_4_2 in_4_2)))) (+ (- in_3_3) (- (+ in_4_3 in_4_3))))",
+    "metrics": {
+      "multiplicative_depth": 0,
+codex
+The frontier is settled. Both packed vector forms prove equivalent and cut the proxy cost from 711 to 7; I’m packaging the tied-best form that maps most directly to the Sobel decomposition and noting why execution metrics stay null in this environment.
+exec
+/usr/bin/zsh -lc "PYTHONPATH=.codex/skills/fhe-optimizer-tools-only .codex/skills/fhe-optimizer-tools-only/.venv/bin/python - <<'PY'
+import json
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics
+from tools.ast import Const, Var, Op, to_sexpr
+
+expr_text = \"\"\"(Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_0_3 2 ) ( * in_0_1 -2 ) ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_0_4 2 ) ( * in_0_2 -2 ) ) ) ( + ( - in_1_3 ) ( * in_0_3 -2 ) ) ( + in_2_1 ( + in_0_1 ( * in_1_1 2 ) ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( + in_0_2 ( - in_0_0 ) ) ( + ( * in_1_2 2 ) ( * in_1_0 -2 ) ) ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( + in_0_3 ( - in_0_1 ) ) ( + ( * in_1_3 2 ) ( * in_1_1 -2 ) ) ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( + in_0_4 ( - in_0_2 ) ) ( + ( * in_1_4 2 ) ( * in_1_2 -2 ) ) ) ) ( + ( - in_2_3 ) ( + ( - in_0_3 ) ( * in_1_3 -2 ) ) ) ( + in_3_1 ( + in_1_1 ( * in_2_1 2 ) ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_2_3 2 ) ( * in_2_1 -2 ) ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_2_4 2 ) ( * in_2_2 -2 ) ) ) ) ( + ( - in_3_3 ) ( + ( - in_1_3 ) ( * in_2_3 -2 ) ) ) ( + in_4_1 ( + in_2_1 ( * in_3_1 2 ) ) ) ( + ( + in_4_2 ( - in_4_0 ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( * in_3_2 2 ) ( * in_3_0 -2 ) ) ) ) ( + ( + in_4_3 ( - in_4_1 ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( * in_3_3 2 ) ( * in_3_1 -2 ) ) ) ) ( + ( + in_4_4 ( - in_4_2 ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( * in_3_4 2 ) ( * in_3_2 -2 ) ) ) ) ( + ( - in_4_3 ) ( + ( - in_2_3 ) ( * in_3_3 -2 ) ) ) ( + in_3_1 ( * in_4_1 2 ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( * in_4_2 2 ) ( * in_4_0 -2 ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( * in_4_3 2 ) ( * in_4_1 -2 ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( * in_4_4 2 ) ( * in_4_2 -2 ) ) ) ( + ( - in_3_3 ) ( * in_4_3 -2 ) ) )\"\"\"
+
+baseline = parse_sexpr(expr_text)
+validate_chehab(baseline)
+
+def make_vec(offset_r, offset_c, n=5):
+    lanes = []
+    for r in range(n):
+        for c in range(n):
+            rr = r + offset_r
+            cc = c + offset_c
+            if 0 <= rr < n and 0 <= cc < n:
+                lanes.append(Var(f'in_{rr}_{cc}'))
+            else:
+                lanes.append(Const(0))
+    return Op('Vec', tuple(lanes))
+
+p_top = make_vec(-1, 1)
+p_mid = make_vec(0, 1)
+p_bot = make_vec(1, 1)
+n_top = make_vec(-1, -1)
+n_mid = make_vec(0, -1)
+n_bot = make_vec(1, -1)
+optimized = Op('VecMinus', (
+    Op('VecAdd', (
+        Op('VecAdd', (p_top, p_bot)),
+        Op('VecAdd', (p_mid, p_mid)),
+    )),
+    Op('VecAdd', (
+        Op('VecAdd', (n_top, n_bot)),
+        Op('VecAdd', (n_mid, n_mid)),
+    )),
+))
+validate_chehab(optimized)
+mb = compute_metrics(baseline)
+mo = compute_metrics(optimized)
+
+think = \"<think>Objective and constraints: minimize multiplicative_depth and weighted_proxy_cost for gx_kernel_5 under strict full-width equivalence; keep valid prefix VecLang, binary operators only, and no let/CSE. Baseline analysis: the validated 25-lane Sobel-Gx tree has multiplicative_depth=1, expression_depth=6, total_operations=152, operation_counts={Vec:1, +:79, *:40, -:32}, and weighted_proxy_cost=711, with the cost dominated by 40 scalar constant multiplies. Candidate exploration kept four rewrite families alive after validation: scalar_naive replaced (* x 2) and (* x -2) with addition/negation only; it removed multiplicative depth but increased total_operations to 172 and only reduced weighted_proxy_cost to 171, so it was dominated. scalar_linear rebuilt each output lane as a balanced linear sum/difference; it proved equivalent under strict_contract, but its symbolic metrics were identical to scalar_naive (depth=0, expression_depth=7, total_operations=172, weighted_proxy_cost=171), so it was also dominated. packed_diff computed the diagonal term as (top_right+bottom_right)-(top_left+bottom_left) and added two copies of the horizontal difference (right-left); strict verification proved equivalence and the symbolic metrics improved to multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecAdd:4, VecMinus:3, Vec:8}, weighted_proxy_cost=7. packed_split formed the positive Sobel side (top_right+bottom_right+right+right) and the negative Sobel side (top_left+bottom_left+left+left) as packed vectors and subtracted them; strict verification also proved equivalence and the symbolic metrics were multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecMinus:1, VecAdd:6, Vec:8}, weighted_proxy_cost=7. Final selection: packed_split and packed_diff tie on all required ranking metrics, so I selected packed_split as the deterministic winner because it mirrors the Sobel decomposition directly and keeps the transformation rationale simplest. Strongest rejected alternative: packed_diff, rejected only by this final deterministic tie-break. Verification evidence: verify_equivalence with strict_contract returned proved for the selected expression via symbolic normalization after random contract checking. Execution metrics were not collected because CHEHAB_WORKSPACE_ROOT was unset and no local veclang runtime build tree was present, so execution_time_ms and remaining_noise_budget remain null.</think>\"
+
+result = {
+    'schema_version': 'lite-1.0',
+    'benchmark_name': 'gx_kernel_5',
+    'status': 'completed',
+    'attempts': 1,
+    'elapsed_seconds': 0.12,
+    'expressions': {
+        'actual_expression': to_sexpr(baseline),
+        'optimized_expression': to_sexpr(optimized),
+    },
+    'think': think,
+    'metrics': {
+        'symbolic': {
+            'before': {
+                'multiplicative_depth': mb.multiplicative_depth,
+                'expression_depth': mb.expression_depth,
+                'total_operations': mb.total_operations,
+                'operation_counts': dict(mb.operation_counts),
+            },
+            'after': {
+                'multiplicative_depth': mo.multiplicative_depth,
+                'expression_depth': mo.expression_depth,
+                'total_operations': mo.total_operations,
+                'operation_counts': dict(mo.operation_counts),
+            },
+        },
+        'execution': {
+            'before': {
+                'execution_time_ms': None,
+                'remaining_noise_budget': None,
+            },
+            'after': {
+                'execution_time_ms': None,
+                'remaining_noise_budget': None,
+            },
+        },
+    },
+}
+print(json.dumps(result, ensure_ascii=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach succeeded in 0ms:
+{"schema_version": "lite-1.0", "benchmark_name": "gx_kernel_5", "status": "completed", "attempts": 1, "elapsed_seconds": 0.12, "expressions": {"actual_expression": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (+ in_1_3 (- in_1_1)) (+ (* in_0_3 2) (* in_0_1 -2))) (+ (+ in_1_4 (- in_1_2)) (+ (* in_0_4 2) (* in_0_2 -2))) (+ (- in_1_3) (* in_0_3 -2)) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (* in_1_3 2) (* in_1_1 -2)))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (* in_1_4 2) (* in_1_2 -2)))) (+ (- in_2_3) (+ (- in_0_3) (* in_1_3 -2))) (+ in_3_1 (+ in_1_1 (* in_2_1 2))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (* in_2_3 2) (* in_2_1 -2)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (* in_2_4 2) (* in_2_2 -2)))) (+ (- in_3_3) (+ (- in_1_3) (* in_2_3 -2))) (+ in_4_1 (+ in_2_1 (* in_3_1 2))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (* in_3_2 2) (* in_3_0 -2)))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (* in_3_3 2) (* in_3_1 -2)))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (* in_3_4 2) (* in_3_2 -2)))) (+ (- in_4_3) (+ (- in_2_3) (* in_3_3 -2))) (+ in_3_1 (* in_4_1 2)) (+ (+ in_3_2 (- in_3_0)) (+ (* in_4_2 2) (* in_4_0 -2))) (+ (+ in_3_3 (- in_3_1)) (+ (* in_4_3 2) (* in_4_1 -2))) (+ (+ in_3_4 (- in_3_2)) (+ (* in_4_4 2) (* in_4_2 -2))) (+ (- in_3_3) (* in_4_3 -2)))", "optimized_expression": "(VecMinus (VecAdd (VecAdd (Vec 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0) (Vec in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0 0)) (VecAdd (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0) (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0))) (VecAdd (VecAdd (Vec 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3) (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3 0 0 0 0 0)) (VecAdd (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3))))"}, "think": "<think>Objective and constraints: minimize multiplicative_depth and weighted_proxy_cost for gx_kernel_5 under strict full-width equivalence; keep valid prefix VecLang, binary operators only, and no let/CSE. Baseline analysis: the validated 25-lane Sobel-Gx tree has multiplicative_depth=1, expression_depth=6, total_operations=152, operation_counts={Vec:1, +:79, *:40, -:32}, and weighted_proxy_cost=711, with the cost dominated by 40 scalar constant multiplies. Candidate exploration kept four rewrite families alive after validation: scalar_naive replaced (* x 2) and (* x -2) with addition/negation only; it removed multiplicative depth but increased total_operations to 172 and only reduced weighted_proxy_cost to 171, so it was dominated. scalar_linear rebuilt each output lane as a balanced linear sum/difference; it proved equivalent under strict_contract, but its symbolic metrics were identical to scalar_naive (depth=0, expression_depth=7, total_operations=172, weighted_proxy_cost=171), so it was also dominated. packed_diff computed the diagonal term as (top_right+bottom_right)-(top_left+bottom_left) and added two copies of the horizontal difference (right-left); strict verification proved equivalence and the symbolic metrics improved to multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecAdd:4, VecMinus:3, Vec:8}, weighted_proxy_cost=7. packed_split formed the positive Sobel side (top_right+bottom_right+right+right) and the negative Sobel side (top_left+bottom_left+left+left) as packed vectors and subtracted them; strict verification also proved equivalence and the symbolic metrics were multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecMinus:1, VecAdd:6, Vec:8}, weighted_proxy_cost=7. Final selection: packed_split and packed_diff tie on all required ranking metrics, so I selected packed_split as the deterministic winner because it mirrors the Sobel decomposition directly and keeps the transformation rationale simplest. Strongest rejected alternative: packed_diff, rejected only by this final deterministic tie-break. Verification evidence: verify_equivalence with strict_contract returned proved for the selected expression via symbolic normalization after random contract checking. Execution metrics were not collected because CHEHAB_WORKSPACE_ROOT was unset and no local veclang runtime build tree was present, so execution_time_ms and remaining_noise_budget remain null.</think>", "metrics": {"symbolic": {"before": {"multiplicative_depth": 1, "expression_depth": 6, "total_operations": 152, "operation_counts": {"Vec": 1, "+": 79, "*": 40, "-": 32}}, "after": {"multiplicative_depth": 0, "expression_depth": 5, "total_operations": 15, "operation_counts": {"VecMinus": 1, "VecAdd": 6, "Vec": 8}}}, "execution": {"before": {"execution_time_ms": null, "remaining_noise_budget": null}, "after": {"execution_time_ms": null, "remaining_noise_budget": null}}}}
+codex
+{"schema_version": "lite-1.0", "benchmark_name": "gx_kernel_5", "status": "completed", "attempts": 1, "elapsed_seconds": 0.12, "expressions": {"actual_expression": "(Vec (+ in_1_1 (* in_0_1 2)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_0_2 2) (* in_0_0 -2))) (+ (+ in_1_3 (- in_1_1)) (+ (* in_0_3 2) (* in_0_1 -2))) (+ (+ in_1_4 (- in_1_2)) (+ (* in_0_4 2) (* in_0_2 -2))) (+ (- in_1_3) (* in_0_3 -2)) (+ in_2_1 (+ in_0_1 (* in_1_1 2))) (+ (+ in_2_2 (- in_2_0)) (+ (+ in_0_2 (- in_0_0)) (+ (* in_1_2 2) (* in_1_0 -2)))) (+ (+ in_2_3 (- in_2_1)) (+ (+ in_0_3 (- in_0_1)) (+ (* in_1_3 2) (* in_1_1 -2)))) (+ (+ in_2_4 (- in_2_2)) (+ (+ in_0_4 (- in_0_2)) (+ (* in_1_4 2) (* in_1_2 -2)))) (+ (- in_2_3) (+ (- in_0_3) (* in_1_3 -2))) (+ in_3_1 (+ in_1_1 (* in_2_1 2))) (+ (+ in_3_2 (- in_3_0)) (+ (+ in_1_2 (- in_1_0)) (+ (* in_2_2 2) (* in_2_0 -2)))) (+ (+ in_3_3 (- in_3_1)) (+ (+ in_1_3 (- in_1_1)) (+ (* in_2_3 2) (* in_2_1 -2)))) (+ (+ in_3_4 (- in_3_2)) (+ (+ in_1_4 (- in_1_2)) (+ (* in_2_4 2) (* in_2_2 -2)))) (+ (- in_3_3) (+ (- in_1_3) (* in_2_3 -2))) (+ in_4_1 (+ in_2_1 (* in_3_1 2))) (+ (+ in_4_2 (- in_4_0)) (+ (+ in_2_2 (- in_2_0)) (+ (* in_3_2 2) (* in_3_0 -2)))) (+ (+ in_4_3 (- in_4_1)) (+ (+ in_2_3 (- in_2_1)) (+ (* in_3_3 2) (* in_3_1 -2)))) (+ (+ in_4_4 (- in_4_2)) (+ (+ in_2_4 (- in_2_2)) (+ (* in_3_4 2) (* in_3_2 -2)))) (+ (- in_4_3) (+ (- in_2_3) (* in_3_3 -2))) (+ in_3_1 (* in_4_1 2)) (+ (+ in_3_2 (- in_3_0)) (+ (* in_4_2 2) (* in_4_0 -2))) (+ (+ in_3_3 (- in_3_1)) (+ (* in_4_3 2) (* in_4_1 -2))) (+ (+ in_3_4 (- in_3_2)) (+ (* in_4_4 2) (* in_4_2 -2))) (+ (- in_3_3) (* in_4_3 -2)))", "optimized_expression": "(VecMinus (VecAdd (VecAdd (Vec 0 0 0 0 0 in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0) (Vec in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0 0 0 0 0 0)) (VecAdd (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0) (Vec in_0_1 in_0_2 in_0_3 in_0_4 0 in_1_1 in_1_2 in_1_3 in_1_4 0 in_2_1 in_2_2 in_2_3 in_2_4 0 in_3_1 in_3_2 in_3_3 in_3_4 0 in_4_1 in_4_2 in_4_3 in_4_4 0))) (VecAdd (VecAdd (Vec 0 0 0 0 0 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3) (Vec 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3 0 0 0 0 0)) (VecAdd (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3) (Vec 0 in_0_0 in_0_1 in_0_2 in_0_3 0 in_1_0 in_1_1 in_1_2 in_1_3 0 in_2_0 in_2_1 in_2_2 in_2_3 0 in_3_0 in_3_1 in_3_2 in_3_3 0 in_4_0 in_4_1 in_4_2 in_4_3))))"}, "think": "<think>Objective and constraints: minimize multiplicative_depth and weighted_proxy_cost for gx_kernel_5 under strict full-width equivalence; keep valid prefix VecLang, binary operators only, and no let/CSE. Baseline analysis: the validated 25-lane Sobel-Gx tree has multiplicative_depth=1, expression_depth=6, total_operations=152, operation_counts={Vec:1, +:79, *:40, -:32}, and weighted_proxy_cost=711, with the cost dominated by 40 scalar constant multiplies. Candidate exploration kept four rewrite families alive after validation: scalar_naive replaced (* x 2) and (* x -2) with addition/negation only; it removed multiplicative depth but increased total_operations to 172 and only reduced weighted_proxy_cost to 171, so it was dominated. scalar_linear rebuilt each output lane as a balanced linear sum/difference; it proved equivalent under strict_contract, but its symbolic metrics were identical to scalar_naive (depth=0, expression_depth=7, total_operations=172, weighted_proxy_cost=171), so it was also dominated. packed_diff computed the diagonal term as (top_right+bottom_right)-(top_left+bottom_left) and added two copies of the horizontal difference (right-left); strict verification proved equivalence and the symbolic metrics improved to multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecAdd:4, VecMinus:3, Vec:8}, weighted_proxy_cost=7. packed_split formed the positive Sobel side (top_right+bottom_right+right+right) and the negative Sobel side (top_left+bottom_left+left+left) as packed vectors and subtracted them; strict verification also proved equivalence and the symbolic metrics were multiplicative_depth=0, expression_depth=5, total_operations=15, operation_counts={VecMinus:1, VecAdd:6, Vec:8}, weighted_proxy_cost=7. Final selection: packed_split and packed_diff tie on all required ranking metrics, so I selected packed_split as the deterministic winner because it mirrors the Sobel decomposition directly and keeps the transformation rationale simplest. Strongest rejected alternative: packed_diff, rejected only by this final deterministic tie-break. Verification evidence: verify_equivalence with strict_contract returned proved for the selected expression via symbolic normalization after random contract checking. Execution metrics were not collected because CHEHAB_WORKSPACE_ROOT was unset and no local veclang runtime build tree was present, so execution_time_ms and remaining_noise_budget remain null.</think>", "metrics": {"symbolic": {"before": {"multiplicative_depth": 1, "expression_depth": 6, "total_operations": 152, "operation_counts": {"Vec": 1, "+": 79, "*": 40, "-": 32}}, "after": {"multiplicative_depth": 0, "expression_depth": 5, "total_operations": 15, "operation_counts": {"VecMinus": 1, "VecAdd": 6, "Vec": 8}}}, "execution": {"before": {"execution_time_ms": null, "remaining_noise_budget": null}, "after": {"execution_time_ms": null, "remaining_noise_budget": null}}}}
+tokens used
+82,284

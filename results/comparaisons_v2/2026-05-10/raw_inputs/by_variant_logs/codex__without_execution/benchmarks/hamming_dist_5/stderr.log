@@ -1,0 +1,1555 @@
+warning: `--full-auto` is deprecated; use `--sandbox workspace-write` instead.
+2026-05-10T17:50:08.609599Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 168
+2026-05-10T17:50:08.609623Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-investigate/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 77
+2026-05-10T17:50:08.609628Z ERROR codex_core::session: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 73
+2026-05-10T17:50:25.474080Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+2026-05-10T17:50:25.482154Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp:8765/mcp)")))
+OpenAI Codex v0.128.0 (research preview)
+--------
+workdir: /home/khaled/dev/chehab/chehab-llm/agentic-approach
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, /home/khaled/.codex/memories]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019e1302-ca1f-7661-a3b0-e8780ea72396
+--------
+user
+You are running a single-benchmark VecLang optimization task in SYMBOLIC-ONLY mode.
+
+use $fhe-optimizer-symbolic
+
+Benchmark ID: hamming_dist_5
+Input expression:
+(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )
+
+SYMBOLIC-ONLY MODE:
+- Do NOT run, build, or invoke any HE binary. There is no veclang_runner in
+  this skill; do not import one and do not invoke cmake or veclang_runtime.
+- Do NOT call any chehab.* MCP tool.
+- Rank candidates ONLY by symbolic objectives from tools/metrics.py:
+  multiplicative_depth and weighted_proxy_cost (equal priority).
+  Tie-break: total_operations -> expression_depth.
+- Still parse, validate, and verify equivalence (tools/parser, semantics,
+  verify, contracts) — those are symbolic and required.
+- In the output JSON, set metrics.execution.before AND metrics.execution.after
+  to {"execution_time_ms": null, "remaining_noise_budget": null}.
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.
+
+codex
+I’m treating this as a symbolic-only VecLang optimization run. First I’m validating the expression and pulling baseline proxy metrics with the skill-local parser, semantics, metrics, and verifier tools.
+exec
+/usr/bin/zsh -lc 'rg --files .codex/skills/fhe-optimizer-symbolic/tools .codex/skills/fhe-optimizer-symbolic/references' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+.codex/skills/fhe-optimizer-symbolic/tools/verify.py
+.codex/skills/fhe-optimizer-symbolic/tools/tracing.py
+.codex/skills/fhe-optimizer-symbolic/tools/smt.py
+.codex/skills/fhe-optimizer-symbolic/tools/semantics.py
+.codex/skills/fhe-optimizer-symbolic/tools/replay_proof.py
+.codex/skills/fhe-optimizer-symbolic/tools/proof_artifacts.py
+.codex/skills/fhe-optimizer-symbolic/tools/parser.py
+.codex/skills/fhe-optimizer-symbolic/tools/normal_form.py
+.codex/skills/fhe-optimizer-symbolic/tools/metrics.py
+.codex/skills/fhe-optimizer-symbolic/tools/contracts.py
+.codex/skills/fhe-optimizer-symbolic/tools/ast.py
+.codex/skills/fhe-optimizer-symbolic/tools/__init__.py
+.codex/skills/fhe-optimizer-symbolic/references/veclang_spec.md
+.codex/skills/fhe-optimizer-symbolic/references/metrics.md
+.codex/skills/fhe-optimizer-symbolic/references/fhe_optimization_principles.md
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+from pathlib import Path
+p = Path('.codex/skills/fhe-optimizer-symbolic/SKILL.md')
+print(p.exists())
+print(p)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+True
+.codex/skills/fhe-optimizer-symbolic/SKILL.md
+
+codex
+The local toolset is present. I’m computing baseline structure and then I’ll verify a few algebraic rewrite candidates against the strict contract before selecting the best symbolic winner.
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-symbolic/tools/metrics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict
+
+from .ast import Const, Expr, Op
+from .tracing import trace_tool
+
+
+MUL_OPS = {"*", "VecMul", "VecMulRot"}
+ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+# ---------------------------------------------------------------------------
+# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+#
+# These weights approximate per-ciphertext-operation cost ratios derived from
+# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+#
+# Cost hierarchy (add = 1 baseline):
+#   add/sub/negate              ~7 us   -> weight 1
+#   multiply_plain (pt x ct)    ~100 us -> weight 15
+#   multiply (ct x ct) + relin  ~3.5 ms -> weight 200
+#   rotate_rows (key switching)  ~3 ms  -> weight 150
+#
+# Two multiplication tiers reflect the CHEHAB compiler's own distinction
+# (constants.hpp lines 81-82): `evaluator.multiply()` requires relinearization
+# while `evaluator.multiply_plain()` does not.
+# ---------------------------------------------------------------------------
+
+# Ciphertext x ciphertext multiplication (tensor product + relinearization)
+_WEIGHT_MUL_CT_CT: int = 200
+
+# Plaintext x ciphertext multiplication (no relinearization needed)
+_WEIGHT_MUL_PT_CT: int = 15
+
+# Rotation / key switching (comparable to relinearization)
+_WEIGHT_ROTATION: int = 150
+
+# Addition / subtraction / negation (polynomial add, cheapest real operation)
+_WEIGHT_ADD: int = 1
+
+OP_WEIGHTS_CT_CT: Dict[str, int] = {
+    "+": _WEIGHT_ADD,
+    "-": _WEIGHT_ADD,
+    "*": _WEIGHT_MUL_CT_CT,
+    "<<": _WEIGHT_ROTATION,
+    "Vec": 0,
+    "VecAdd": _WEIGHT_ADD,
+    "VecMinus": _WEIGHT_ADD,
+    "VecNeg": _WEIGHT_ADD,
+    "VecMul": _WEIGHT_MUL_CT_CT,
+    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMinusRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
+}
+
+OP_WEIGHTS_PT_CT: Dict[str, int] = {
+    "*": _WEIGHT_MUL_PT_CT,
+    "VecMul": _WEIGHT_MUL_PT_CT,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+}
+
+# Legacy alias
+OP_WEIGHTS = OP_WEIGHTS_CT_CT
+
+
+@dataclass(frozen=True)
+class Metrics:
+    multiplicative_depth: int
+    rotation_count: int
+    expression_depth: int
+    total_operations: int
+    operation_counts: Dict[str, int]
+
+
+@trace_tool
+def compute_metrics(expr: Expr) -> Metrics:
+    op_counts: Dict[str, int] = {}
+    depth = _expression_depth(expr)
+    mdepth = _multiplicative_depth(expr)
+    total_ops = _count_ops(expr, op_counts)
+    rotations = count_rotations(expr)
+    return Metrics(
+        multiplicative_depth=mdepth,
+        rotation_count=rotations,
+        expression_depth=depth,
+        total_operations=total_ops,
+        operation_counts=op_counts,
+    )
+
+
+def score_expr(expr: Expr) -> tuple[int, int, int]:
+    m = compute_metrics(expr)
+    # Basic comparison tuple (lower is better on each component).
+    return (m.multiplicative_depth, m.total_operations, m.expression_depth)
+
+
+@trace_tool
+def weighted_proxy_cost(expr: Expr) -> int:
+    """Return the FHE-calibrated weighted cost of *expr*.
+
+    Uses type-aware weights: multiplications where one operand is a plaintext
+    constant (Const node or Vec of Consts) use the cheaper pt-ct weight;
+    all other multiplications use the full ct-ct weight.  Rotation cost is
+    independent of the rotation amount (all rotations are one key-switching
+    operation in SEAL).
+    """
+    return _weighted_cost(expr)
+
+
+def count_rotations(expr: Expr) -> int:
+    """Count rotation-like operators in an expression tree."""
+    if not isinstance(expr, Op):
+        return 0
+    node_count = 1 if expr.op in ROTATION_OPS else 0
+    return node_count + sum(count_rotations(a) for a in expr.args)
+
+
+def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
+    m = compute_metrics(expr)
+    return (
+        m.multiplicative_depth,
+        weighted_proxy_cost(expr),
+        m.total_operations,
+        m.expression_depth,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _expression_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 1
+    if not expr.args:
+        return 1
+    return 1 + max(_expression_depth(a) for a in expr.args)
+
+
+def _multiplicative_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    child_depth = 0
+    if expr.args:
+        child_depth = max(_multiplicative_depth(a) for a in expr.args)
+    if expr.op in MUL_OPS:
+        return 1 + child_depth
+    return child_depth
+
+
+def _count_ops(expr: Expr, op_counts: Dict[str, int]) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    op_counts[expr.op] = op_counts.get(expr.op, 0) + 1
+    return 1 + sum(_count_ops(a, op_counts) for a in expr.args)
+
+
+def _has_plaintext_operand(expr: Op) -> bool:
+    """True if at least one operand is a plaintext (Const or Vec of Consts)."""
+    for arg in expr.args:
+        if isinstance(arg, Const):
+            return True
+        if (isinstance(arg, Op) and arg.op == "Vec"
+                and arg.args
+                and all(isinstance(a, Const) for a in arg.args)):
+            return True
+    return False
+
+
+def _weighted_cost(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+
+    # Type-aware multiplication weight selection.
+    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+    else:
+        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+
+    # No rotation-amount surcharge: all rotations cost the same in SEAL
+    # regardless of the rotation amount (one key-switching operation).
+
+    return node_cost + sum(_weighted_cost(a) for a in expr.args)
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+expr_s = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+expr = parse_sexpr(expr_s)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(json.dumps({'metrics': metrics, 'weighted_proxy_cost': weighted_proxy_cost(expr)}, indent=2, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+Traceback (most recent call last):
+  File "<stdin>", line 11, in <module>
+  File "/usr/lib/python3.14/json/__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "/usr/lib/python3.14/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/usr/lib/python3.14/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "/usr/lib/python3.14/json/encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type Metrics is not JSON serializable
+when serializing dict item 'metrics'
+
+codex
+Baseline parsing succeeded; the only issue was serialization of the metrics dataclass, not the expression itself. I’m rerunning with a proper conversion and comparing a small candidate frontier under the strict contract.
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' .codex/skills/fhe-optimizer-symbolic/tools/verify.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import json
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+import random
+
+from .ast import Expr, to_sexpr
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    ResolvedContract,
+    apply_adapter_generic,
+    apply_adapter_values,
+    input_projection_contract,
+)
+from .normal_form import (
+    SymbolicComplexityError,
+    SymbolicError,
+    SymbolicLimits,
+    encode_polynomial_expr,
+    poly_add,
+    poly_is_equal,
+    poly_scale,
+    poly_to_string,
+)
+from .parser import ParseError, parse_sexpr
+from .proof_artifacts import sha256_text, write_artifacts
+from .semantics import ValidationError, collect_variables, evaluate_expr, validate_chehab
+from .smt import SmtResult, check_equivalence
+from .tracing import trace_tool
+
+
+VerifyStatus = Literal["proved", "disproved", "inconclusive", "invalid"]
+
+
+@dataclass(frozen=True)
+class VerifyResult:
+    status: VerifyStatus
+    message: str
+    counterexample: Optional[Dict[str, Any]] = None
+    smt_result: Optional[SmtResult] = None
+    proof_artifact_dir: Optional[str] = None
+    proof_manifest_path: Optional[str] = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "proved"
+
+
+def _as_value_vector(value) -> List[int]:
+    if isinstance(value, list):
+        out: List[int] = []
+        for item in value:
+            if not isinstance(item, int):
+                raise ValueError(f"Expected integer lane value, got {item!r}")
+            out.append(item)
+        return out
+    if not isinstance(value, int):
+        raise ValueError(f"Expected integer scalar value, got {value!r}")
+    return [value]
+
+
+def _resolve_contract(a: Expr, b: Expr, contract: EquivalenceContract) -> ResolvedContract:
+    type_a = validate_chehab(a)
+    type_b = validate_chehab(b)
+    width_a = 1 if type_a.kind == "scalar" else int(type_a.vec_len or 0)
+    width_b = 1 if type_b.kind == "scalar" else int(type_b.vec_len or 0)
+    if width_a <= 0 or width_b <= 0:
+        raise ContractError(f"Invalid inferred widths: left={width_a}, right={width_b}")
+    return contract.resolve(width_a, width_b)
+
+
+def _poly_digest(poly: Dict[Tuple[Tuple[str, int], ...], int]) -> str:
+    rows: List[List[Any]] = []
+    for mon, coeff in sorted(poly.items(), key=lambda item: item[0]):
+        rows.append([[[var, exp] for var, exp in mon], coeff])
+    blob = json.dumps(rows, sort_keys=True, separators=(",", ":"))
+    return sha256_text(blob)
+
+
+def _symbolic_certificate(
+    left_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+    right_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+) -> Dict[str, Any]:
+    lanes: List[Dict[str, Any]] = []
+    all_equal = True
+    for idx, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        lane_equal = poly_is_equal(lp, rp)
+        if not lane_equal:
+            all_equal = False
+        lanes.append(
+            {
+                "lane": idx,
+                "equal": lane_equal,
+                "left_sha256": _poly_digest(lp),
+                "right_sha256": _poly_digest(rp),
+                "left_preview": poly_to_string(lp),
+                "right_preview": poly_to_string(rp),
+            }
+        )
+    return {
+        "kind": "symbolic_polynomial_certificate",
+        "lane_count": len(lanes),
+        "all_lanes_equal": all_equal,
+        "lanes": lanes,
+    }
+
+
+def _symbolic_check(
+    a: Expr,
+    b: Expr,
+    resolved: ResolvedContract,
+    limits: SymbolicLimits,
+) -> Tuple[VerifyResult, Dict[str, Any]]:
+    left_poly = encode_polynomial_expr(a, limits)
+    right_poly = encode_polynomial_expr(b, limits)
+
+    left_obs = apply_adapter_generic(
+        resolved.left,
+        left_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+    right_obs = apply_adapter_generic(
+        resolved.right,
+        right_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+
+    if len(left_obs) != len(right_obs):
+        return (
+            VerifyResult(
+                "invalid",
+                f"Internal symbolic mismatch after adapter application: {len(left_obs)} vs {len(right_obs)}",
+            ),
+            {
+                "kind": "symbolic_polynomial_certificate",
+                "lane_count": min(len(left_obs), len(right_obs)),
+                "all_lanes_equal": False,
+                "lanes": [],
+            },
+        )
+
+    certificate = _symbolic_certificate(left_obs, right_obs)
+
+    for i, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        if not poly_is_equal(lp, rp):
+            return (
+                VerifyResult(
+                    "disproved",
+                    (
+                        f"Symbolic proof found mismatch at lane {i}: "
+                        f"left={poly_to_string(lp)} vs right={poly_to_string(rp)}"
+                    ),
+                ),
+                certificate,
+            )
+
+    return VerifyResult("proved", "Symbolic normalization proved contract equivalence"), certificate
+
+
+def _attach_artifacts(
+    result: VerifyResult,
+    *,
+    proof_output_dir: Optional[str],
+    expr_a_text: str,
+    expr_b_text: str,
+    contract: EquivalenceContract,
+    config: Dict[str, Any],
+    random_stage: Dict[str, Any],
+    symbolic_stage: Dict[str, Any],
+    smt_stage: Dict[str, Any],
+    smt2_query: Optional[str],
+    symbolic_certificate: Optional[Dict[str, Any]],
+) -> VerifyResult:
+    if proof_output_dir is None:
+        return result
+    try:
+        paths = write_artifacts(
+            proof_output_dir,
+            expr_a_text=expr_a_text,
+            expr_b_text=expr_b_text,
+            contract=contract,
+            verify_status=result.status,
+            verify_message=result.message,
+            config=config,
+            random_stage=random_stage,
+            symbolic_stage=symbolic_stage,
+            smt_stage=smt_stage,
+            smt2_query=smt2_query,
+            symbolic_certificate=symbolic_certificate,
+            counterexample=result.counterexample,
+        )
+        return replace(
+            result,
+            proof_artifact_dir=paths["artifact_dir"],
+            proof_manifest_path=paths["manifest_path"],
+        )
+    except Exception as exc:
+        return replace(
+            result,
+            message=f"{result.message}; proof artifact emission failed: {exc}",
+        )
+
+
+@trace_tool
+def verify_equivalence(
+    expr_a: str | Expr,
+    expr_b: str | Expr,
+    contract: Optional[EquivalenceContract] = None,
+    trials: int = 50,
+    seed: int = 0,
+    smt_timeout_ms: int = 5000,
+    symbolic_limits: SymbolicLimits = SymbolicLimits(),
+    smt_corroborate_with: Optional[Sequence[str]] = ("cvc5",),
+    proof_output_dir: Optional[str] = None,
+) -> VerifyResult:
+    if contract is None:
+        contract = input_projection_contract()
+    if not isinstance(contract, EquivalenceContract):
+        return VerifyResult("invalid", "contract must be an EquivalenceContract")
+    if not isinstance(trials, int) or trials < 0:
+        return VerifyResult("invalid", f"trials must be a non-negative int, got {trials!r}")
+    if not isinstance(seed, int):
+        return VerifyResult("invalid", f"seed must be an int, got {seed!r}")
+    if not isinstance(smt_timeout_ms, int) or smt_timeout_ms < 0:
+        return VerifyResult("invalid", f"smt_timeout_ms must be a non-negative int, got {smt_timeout_ms!r}")
+    if smt_corroborate_with is not None:
+        if isinstance(smt_corroborate_with, (str, bytes)) or not isinstance(
+            smt_corroborate_with, Sequence
+        ):
+            return VerifyResult("invalid", "smt_corroborate_with must be a sequence of solver names")
+        if not all(isinstance(name, str) for name in smt_corroborate_with):
+            return VerifyResult("invalid", "smt_corroborate_with entries must be strings")
+
+    try:
+
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-symbolic/tools/contracts.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+
+
+class ContractError(ValueError):
+    pass
+
+
+AdapterKind = Literal["identity", "input_projection"]
+
+
+@dataclass(frozen=True)
+class OutputAdapter:
+    kind: AdapterKind
+    width: Optional[int] = None
+
+    def output_width(self, input_width: int) -> int:
+        if input_width <= 0:
+            raise ContractError(f"Input width must be positive, got {input_width}")
+
+        if self.kind == "identity":
+            if self.width is not None:
+                raise ContractError("identity adapter does not accept 'width'")
+            return input_width
+
+        if self.kind == "input_projection":
+            if self.width is None or self.width <= 0:
+                raise ContractError("input_projection adapter requires positive 'width'")
+            if self.width > input_width:
+                raise ContractError(
+                    f"input_projection width {self.width} exceeds input width {input_width}"
+                )
+            return self.width
+
+        raise ContractError(f"Unknown adapter kind '{self.kind}'")
+
+    def with_width(self, width: int) -> "OutputAdapter":
+        return OutputAdapter(kind=self.kind, width=width)
+
+
+@dataclass(frozen=True)
+class ResolvedContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    output_width: int
+
+
+@dataclass(frozen=True)
+class EquivalenceContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    name: str = "custom"
+
+    def resolve(self, left_width: int, right_width: int) -> ResolvedContract:
+        if left_width <= 0 or right_width <= 0:
+            raise ContractError(f"Widths must be positive, got {left_width} and {right_width}")
+        if left_width > right_width:
+            raise ContractError(
+                f"input projection requires left_width <= right_width, got {left_width} > {right_width}"
+            )
+
+        left = self.left
+        right = self.right
+        projected_width = left_width
+
+        if left.kind == "input_projection" and left.width is None:
+            left = left.with_width(projected_width)
+
+        if right.kind == "input_projection" and right.width is None:
+            right = right.with_width(projected_width)
+
+        left_out = left.output_width(left_width)
+        right_out = right.output_width(right_width)
+        if left_out != right_out:
+            raise ContractError(
+                f"Contract output width mismatch after adapters: left={left_out}, right={right_out}"
+            )
+        return ResolvedContract(left=left, right=right, output_width=left_out)
+
+
+def strict_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("identity"),
+        name="strict",
+    )
+
+
+def input_projection_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("input_projection", width=None),
+        name="input_projection",
+    )
+
+
+def contract_from_dict(raw: Mapping[str, Any]) -> EquivalenceContract:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Contract must be a mapping")
+    if "left" not in raw or "right" not in raw:
+        raise ContractError("Contract must contain 'left' and 'right' adapters")
+    return EquivalenceContract(
+        left=adapter_from_dict(raw["left"]),
+        right=adapter_from_dict(raw["right"]),
+        name=str(raw.get("name", "custom")),
+    )
+
+
+def adapter_to_dict(adapter: OutputAdapter) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"kind": adapter.kind}
+    if adapter.width is not None:
+        out["width"] = adapter.width
+    return out
+
+
+def contract_to_dict(contract: EquivalenceContract) -> Dict[str, Any]:
+    return {
+        "name": contract.name,
+        "left": adapter_to_dict(contract.left),
+        "right": adapter_to_dict(contract.right),
+    }
+
+
+def adapter_from_dict(raw: Mapping[str, Any]) -> OutputAdapter:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Adapter must be a mapping")
+    kind = raw.get("kind")
+    if not isinstance(kind, str):
+        raise ContractError("Adapter requires string field 'kind'")
+    if kind not in {"identity", "input_projection"}:
+        raise ContractError(f"Unknown adapter kind '{kind}'")
+
+    extra_fields = set(raw.keys()) - {"kind", "width"}
+    if extra_fields:
+        extras = ", ".join(sorted(extra_fields))
+        raise ContractError(f"Unknown adapter fields: {extras}")
+
+    width = raw.get("width")
+    if width is not None and not isinstance(width, int):
+        raise ContractError("Adapter field 'width' must be int")
+
+    return OutputAdapter(
+        kind=kind,  # type: ignore[arg-type]
+        width=width,
+    )
+
+
+def apply_adapter_generic(
+    adapter: OutputAdapter,
+    values: Sequence[Any],
+    *,
+    add_fn: Callable[[Any, Any], Any],
+    mul_const_fn: Callable[[int, Any], Any],
+    zero_fn: Callable[[], Any],
+) -> List[Any]:
+    del add_fn, mul_const_fn, zero_fn
+
+    width = len(values)
+    adapter.output_width(width)
+
+    if adapter.kind == "identity":
+        return list(values)
+
+    if adapter.kind == "input_projection":
+        assert adapter.width is not None
+        return list(values[: adapter.width])
+
+    raise ContractError(f"Unhandled adapter kind '{adapter.kind}'")
+
+
+def apply_adapter_values(adapter: OutputAdapter, values: Sequence[int]) -> List[int]:
+    return apply_adapter_generic(
+        adapter,
+        values,
+        add_fn=lambda a, b: a + b,
+        mul_const_fn=lambda c, v: c * v,
+        zero_fn=lambda: 0,
+    )
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+expr_s = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+expr = parse_sexpr(expr_s)
+validate_chehab(expr)
+metrics = dataclasses.asdict(compute_metrics(expr))
+print(json.dumps({'metrics': metrics, 'weighted_proxy_cost': weighted_proxy_cost(expr)}, indent=2, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{
+  "metrics": {
+    "expression_depth": 8,
+    "multiplicative_depth": 2,
+    "operation_counts": {
+      "*": 10,
+      "+": 9,
+      "-": 5,
+      "Vec": 1
+    },
+    "rotation_count": 0,
+    "total_operations": 25
+  },
+  "weighted_proxy_cost": 1089
+}
+
+codex
+I’ve identified the main promising rewrite: each bitwise Hamming term can be rewritten from x + y - 2xy to (x - y)^2, which may cut multiplicative depth from 2 to 1 under this metric model. I’m verifying that candidate and a few structurally different fallbacks now.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.ast import to_sexpr
+
+baseline = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+candidates = {
+    'factor_global': '(Vec ( - ( + ( + ( + ( + ( + v1_0 v2_0 ) ( + v1_1 v2_1 ) ) ( + v1_2 v2_2 ) ) ( + v1_3 v2_3 ) ) ( + v1_4 v2_4 ) ) ( * 2 ( + ( + ( + ( + ( * v1_0 v2_0 ) ( * v1_1 v2_1 ) ) ( * v1_2 v2_2 ) ) ( * v1_3 v2_3 ) ) ( * v1_4 v2_4 ) ) ) )',
+    'squared_diffs': '(Vec ( + ( + ( * ( - v1_0 v2_0 ) ( - v1_0 v2_0 ) ) ( * ( - v1_1 v2_1 ) ( - v1_1 v2_1 ) ) ) ( + ( + ( * ( - v1_2 v2_2 ) ( - v1_2 v2_2 ) ) ( * ( - v1_3 v2_3 ) ( - v1_3 v2_3 ) ) ) ( * ( - v1_4 v2_4 ) ( - v1_4 v2_4 ) ) ) )',
+    'sum_then_square_terms': '(Vec ( + ( + ( + ( + ( * ( - v1_0 v2_0 ) ( - v1_0 v2_0 ) ) ( * ( - v1_1 v2_1 ) ( - v1_1 v2_1 ) ) ) ( * ( - v1_2 v2_2 ) ( - v1_2 v2_2 ) ) ) ( * ( - v1_3 v2_3 ) ( - v1_3 v2_3 ) ) ) ( * ( - v1_4 v2_4 ) ( - v1_4 v2_4 ) ) )',
+    'const_fold_two': '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( + 1 1 ) ( * v1_0 v2_0 ) ) ) ( - ( + v1_1 v2_1 ) ( * ( + 1 1 ) ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * ( + 1 1 ) ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * ( + 1 1 ) ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * ( + 1 1 ) ( * v1_4 v2_4 ) ) ) ) ) )',
+}
+
+out = {}
+base_expr = parse_sexpr(baseline)
+validate_chehab(base_expr)
+out['baseline'] = {
+    'canonical': to_sexpr(base_expr),
+    'metrics': dataclasses.asdict(compute_metrics(base_expr)),
+    'weighted_proxy_cost': weighted_proxy_cost(base_expr),
+}
+for name, s in candidates.items():
+    expr = parse_sexpr(s)
+    validate_chehab(expr)
+    ver = verify_equivalence(base_expr, expr, contract=strict_contract(), trials=100, seed=7, smt_timeout_ms=5000)
+    out[name] = {
+        'canonical': to_sexpr(expr),
+        'metrics': dataclasses.asdict(compute_metrics(expr)),
+        'weighted_proxy_cost': weighted_proxy_cost(expr),
+        'verify_status': ver.status,
+        'verify_message': ver.message,
+    }
+print(json.dumps(out, indent=2, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+Traceback (most recent call last):
+  File "<stdin>", line 28, in <module>
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+                ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 0
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.ast import to_sexpr
+expr = parse_sexpr('(Vec ( + ( + ( * ( - v1_0 v2_0 ) ( - v1_0 v2_0 ) ) ( * ( - v1_1 v2_1 ) ( - v1_1 v2_1 ) ) ) ( + ( + ( * ( - v1_2 v2_2 ) ( - v1_2 v2_2 ) ) ( * ( - v1_3 v2_3 ) ( - v1_3 v2_3 ) ) ) ( * ( - v1_4 v2_4 ) ( - v1_4 v2_4 ) ) ) )')
+print(to_sexpr(expr))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+                ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 0
+
+codex
+One candidate string was malformed; I’m switching to AST-assisted construction so the search frontier is generated and canonicalized without parenthesis mistakes.
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-symbolic/tools/ast.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Tuple
+
+
+class Expr:
+    """Base class for Chehab S-expression AST nodes."""
+
+
+@dataclass(frozen=True)
+class Const(Expr):
+    value: int
+
+
+@dataclass(frozen=True)
+class Var(Expr):
+    name: str
+
+
+@dataclass(frozen=True)
+class Op(Expr):
+    op: str
+    args: Tuple[Expr, ...]
+
+
+def to_sexpr(expr: Expr) -> str:
+    if isinstance(expr, Const):
+        return str(expr.value)
+    if isinstance(expr, Var):
+        return expr.name
+    if isinstance(expr, Op):
+        if not expr.args:
+            return f"({expr.op})"
+        inner = " ".join(to_sexpr(a) for a in expr.args)
+        return f"({expr.op} {inner})"
+    raise TypeError(f"Unknown Expr node: {type(expr)}")
+
+
+def walk(expr: Expr) -> Iterable[Expr]:
+    yield expr
+    if isinstance(expr, Op):
+        for a in expr.args:
+            yield from walk(a)
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+expr='(Vec ( + ( + ( * ( - v1_0 v2_0 ) ( - v1_0 v2_0 ) ) ( * ( - v1_1 v2_1 ) ( - v1_1 v2_1 ) ) ) ( + ( + ( * ( - v1_2 v2_2 ) ( - v1_2 v2_2 ) ) ( * ( - v1_3 v2_3 ) ( - v1_3 v2_3 ) ) ) ( * ( - v1_4 v2_4 ) ( - v1_4 v2_4 ) ) ) )'
+print(expr.count('('), expr.count(')'))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+20 19
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.ast import Var, Const, Op, to_sexpr
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+def add(a,b):
+    return Op('+',(a,b))
+def sub(a,b):
+    return Op('-', (a,b))
+def mul(a,b):
+    return Op('*', (a,b))
+def vec(*args):
+    return Op('Vec', tuple(args))
+
+def fold_balanced(op, items):
+    items = list(items)
+    assert items
+    if len(items) == 1:
+        return items[0]
+    mid = len(items)//2
+    left = fold_balanced(op, items[:mid])
+    right = fold_balanced(op, items[mid:])
+    return Op(op, (left, right))
+
+baseline_s = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+base = parse_sexpr(baseline_s)
+validate_chehab(base)
+
+v1 = [Var(f'v1_{i}') for i in range(5)]
+v2 = [Var(f'v2_{i}') for i in range(5)]
+terms_products = [mul(v1[i], v2[i]) for i in range(5)]
+terms_inputs = [add(v1[i], v2[i]) for i in range(5)]
+terms_sqdiff = [mul(sub(v1[i], v2[i]), sub(v1[i], v2[i])) for i in range(5)]
+terms_swap_sqdiff = [mul(sub(v2[i], v1[i]), sub(v2[i], v1[i])) for i in range(5)]
+
+candidates = {
+    'factor_global_balanced': vec(sub(fold_balanced('+', terms_inputs), mul(Const(2), fold_balanced('+', terms_products)))),
+    'squared_diffs_balanced': vec(fold_balanced('+', terms_sqdiff)),
+    'squared_diffs_leftdeep': vec(add(add(add(add(terms_sqdiff[0], terms_sqdiff[1]), terms_sqdiff[2]), terms_sqdiff[3]), terms_sqdiff[4])),
+    'squared_diffs_swapped': vec(fold_balanced('+', terms_swap_sqdiff)),
+    'const_fold_two_termwise': vec(fold_balanced('+', [sub(add(v1[i], v2[i]), mul(add(Const(1), Const(1)), mul(v1[i], v2[i]))) for i in range(5)])),
+}
+
+out = {
+    'baseline': {
+        'canonical': to_sexpr(base),
+        'metrics': dataclasses.asdict(compute_metrics(base)),
+        'weighted_proxy_cost': weighted_proxy_cost(base),
+    }
+}
+for name, expr in candidates.items():
+    validate_chehab(expr)
+    ver = verify_equivalence(base, expr, contract=strict_contract(), trials=100, seed=7, smt_timeout_ms=5000)
+    out[name] = {
+        'canonical': to_sexpr(expr),
+        'metrics': dataclasses.asdict(compute_metrics(expr)),
+        'weighted_proxy_cost': weighted_proxy_cost(expr),
+        'verify_status': ver.status,
+        'verify_message': ver.message,
+    }
+print(json.dumps(out, indent=2, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{
+  "baseline": {
+    "canonical": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3)))) (- (+ v1_4 v2_4) (* 2 (* v1_4 v2_4))))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 2,
+      "operation_counts": {
+        "*": 10,
+        "+": 9,
+        "-": 5,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "weighted_proxy_cost": 1089
+  },
+  "const_fold_two_termwise": {
+    "canonical": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (+ 1 1) (* v1_0 v2_0))) (- (+ v1_1 v2_1) (* (+ 1 1) (* v1_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* (+ 1 1) (* v1_2 v2_2))) (+ (- (+ v1_3 v2_3) (* (+ 1 1) (* v1_3 v2_3))) (- (+ v1_4 v2_4) (* (+ 1 1) (* v1_4 v2_4)))))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 2,
+      "operation_counts": {
+        "*": 10,
+        "+": 14,
+        "-": 5,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 30
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 2019
+  },
+  "factor_global_balanced": {
+    "canonical": "(Vec (- (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ (+ v1_2 v2_2) (+ (+ v1_3 v2_3) (+ v1_4 v2_4)))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (+ (* v1_3 v2_3) (* v1_4 v2_4)))))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 2,
+      "operation_counts": {
+        "*": 6,
+        "+": 13,
+        "-": 1,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 21
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1029
+  },
+  "squared_diffs_balanced": {
+    "canonical": "(Vec (+ (+ (* (- v1_0 v2_0) (- v1_0 v2_0)) (* (- v1_1 v2_1) (- v1_1 v2_1))) (+ (* (- v1_2 v2_2) (- v1_2 v2_2)) (+ (* (- v1_3 v2_3) (- v1_3 v2_3)) (* (- v1_4 v2_4) (- v1_4 v2_4))))))",
+    "metrics": {
+      "expression_depth": 7,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 4,
+        "-": 10,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 20
+    },
+    "verify_message": "Random contract check failed at trial 1 with assignments {'v1_0': 0, 'v1_1': 1, 'v1_2': -1, 'v1_3': 2, 'v1_4': -2, 'v2_0': 0, 'v2_1': 1, 'v2_2': -1, 'v2_3': 2, 'v2_4': -2}: observed [-20] vs [0]",
+    "verify_status": "disproved",
+    "weighted_proxy_cost": 1014
+  },
+  "squared_diffs_leftdeep": {
+    "canonical": "(Vec (+ (+ (+ (+ (* (- v1_0 v2_0) (- v1_0 v2_0)) (* (- v1_1 v2_1) (- v1_1 v2_1))) (* (- v1_2 v2_2) (- v1_2 v2_2))) (* (- v1_3 v2_3) (- v1_3 v2_3))) (* (- v1_4 v2_4) (- v1_4 v2_4))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 4,
+        "-": 10,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 20
+    },
+    "verify_message": "Random contract check failed at trial 1 with assignments {'v1_0': 0, 'v1_1': 1, 'v1_2': -1, 'v1_3': 2, 'v1_4': -2, 'v2_0': 0, 'v2_1': 1, 'v2_2': -1, 'v2_3': 2, 'v2_4': -2}: observed [-20] vs [0]",
+    "verify_status": "disproved",
+    "weighted_proxy_cost": 1014
+  },
+  "squared_diffs_swapped": {
+    "canonical": "(Vec (+ (+ (* (- v2_0 v1_0) (- v2_0 v1_0)) (* (- v2_1 v1_1) (- v2_1 v1_1))) (+ (* (- v2_2 v1_2) (- v2_2 v1_2)) (+ (* (- v2_3 v1_3) (- v2_3 v1_3)) (* (- v2_4 v1_4) (- v2_4 v1_4))))))",
+    "metrics": {
+      "expression_depth": 7,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 4,
+        "-": 10,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 20
+    },
+    "verify_message": "Random contract check failed at trial 1 with assignments {'v1_0': 0, 'v1_1': 1, 'v1_2': -1, 'v1_3': 2, 'v1_4': -2, 'v2_0': 0, 'v2_1': 1, 'v2_2': -1, 'v2_3': 2, 'v2_4': -2}: observed [-20] vs [0]",
+    "verify_status": "disproved",
+    "weighted_proxy_cost": 1014
+  }
+}
+
+codex
+The first depth-1 rewrite only worked under boolean semantics, and the verifier correctly rejected it over the toolchain’s default integer semantics. I’ve moved to algebraically exact depth-1 rewrites that preserve equivalence without bit assumptions.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.ast import Var, Const, Op, to_sexpr
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+def add(a,b): return Op('+',(a,b))
+def sub(a,b): return Op('-', (a,b))
+def mul(a,b): return Op('*', (a,b))
+def vec(*args): return Op('Vec', tuple(args))
+
+def fold_balanced(op, items):
+    items = list(items)
+    assert items
+    if len(items) == 1:
+        return items[0]
+    mid = len(items)//2
+    left = fold_balanced(op, items[:mid])
+    right = fold_balanced(op, items[mid:])
+    return Op(op, (left, right))
+
+def fold_left(op, items):
+    items = list(items)
+    cur = items[0]
+    for item in items[1:]:
+        cur = Op(op, (cur, item))
+    return cur
+
+baseline_s = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+base = parse_sexpr(baseline_s)
+validate_chehab(base)
+
+v1 = [Var(f'v1_{i}') for i in range(5)]
+v2 = [Var(f'v2_{i}') for i in range(5)]
+
+term_affine_right = [add(mul(v1[i], sub(Const(1), add(v2[i], v2[i]))), v2[i]) for i in range(5)]
+term_affine_left = [sub(v1[i], mul(v2[i], sub(add(v1[i], v1[i]), Const(1)))) for i in range(5)]
+term_mul_double = [sub(add(v1[i], v2[i]), mul(v1[i], add(v2[i], v2[i]))) for i in range(5)]
+term_mul_double_sym = [sub(add(v1[i], v2[i]), mul(add(v1[i], v1[i]), v2[i])) for i in range(5)]
+
+candidates = {
+    'affine_right_balanced': vec(fold_balanced('+', term_affine_right)),
+    'affine_right_leftdeep': vec(fold_left('+', term_affine_right)),
+    'affine_left_balanced': vec(fold_balanced('+', term_affine_left)),
+    'mul_double_balanced': vec(fold_balanced('+', term_mul_double)),
+    'mul_double_sym_balanced': vec(fold_balanced('+', term_mul_double_sym)),
+}
+
+out = {}
+for name, expr in candidates.items():
+    validate_chehab(expr)
+    ver = verify_equivalence(base, expr, contract=strict_contract(), trials=100, seed=11, smt_timeout_ms=5000)
+    out[name] = {
+        'canonical': to_sexpr(expr),
+        'metrics': dataclasses.asdict(compute_metrics(expr)),
+        'weighted_proxy_cost': weighted_proxy_cost(expr),
+        'verify_status': ver.status,
+        'verify_message': ver.message,
+    }
+print(json.dumps(out, indent=2, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{
+  "affine_left_balanced": {
+    "canonical": "(Vec (+ (+ (- v1_0 (* v2_0 (- (+ v1_0 v1_0) 1))) (- v1_1 (* v2_1 (- (+ v1_1 v1_1) 1)))) (+ (- v1_2 (* v2_2 (- (+ v1_2 v1_2) 1))) (+ (- v1_3 (* v2_3 (- (+ v1_3 v1_3) 1))) (- v1_4 (* v2_4 (- (+ v1_4 v1_4) 1)))))))",
+    "metrics": {
+      "expression_depth": 9,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 9,
+        "-": 10,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1019
+  },
+  "affine_right_balanced": {
+    "canonical": "(Vec (+ (+ (+ (* v1_0 (- 1 (+ v2_0 v2_0))) v2_0) (+ (* v1_1 (- 1 (+ v2_1 v2_1))) v2_1)) (+ (+ (* v1_2 (- 1 (+ v2_2 v2_2))) v2_2) (+ (+ (* v1_3 (- 1 (+ v2_3 v2_3))) v2_3) (+ (* v1_4 (- 1 (+ v2_4 v2_4))) v2_4)))))",
+    "metrics": {
+      "expression_depth": 9,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 14,
+        "-": 5,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1019
+  },
+  "affine_right_leftdeep": {
+    "canonical": "(Vec (+ (+ (+ (+ (+ (* v1_0 (- 1 (+ v2_0 v2_0))) v2_0) (+ (* v1_1 (- 1 (+ v2_1 v2_1))) v2_1)) (+ (* v1_2 (- 1 (+ v2_2 v2_2))) v2_2)) (+ (* v1_3 (- 1 (+ v2_3 v2_3))) v2_3)) (+ (* v1_4 (- 1 (+ v2_4 v2_4))) v2_4)))",
+    "metrics": {
+      "expression_depth": 10,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 14,
+        "-": 5,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1019
+  },
+  "mul_double_balanced": {
+    "canonical": "(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4)))))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 14,
+        "-": 5,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1019
+  },
+  "mul_double_sym_balanced": {
+    "canonical": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (+ v1_0 v1_0) v2_0)) (- (+ v1_1 v2_1) (* (+ v1_1 v1_1) v2_1))) (+ (- (+ v1_2 v2_2) (* (+ v1_2 v1_2) v2_2)) (+ (- (+ v1_3 v2_3) (* (+ v1_3 v1_3) v2_3)) (- (+ v1_4 v2_4) (* (+ v1_4 v1_4) v2_4))))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 14,
+        "-": 5,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1019
+  }
+}
+
+codex
+I’ve got a verified depth-1 candidate that also beats the baseline on weighted proxy cost. I’m doing one last pass over a few grouped-factorization variants to make sure there isn’t a cheaper depth-1 form hiding behind the same polynomial.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.ast import Var, Const, Op, to_sexpr
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+def add(a,b): return Op('+',(a,b))
+def sub(a,b): return Op('-', (a,b))
+def mul(a,b): return Op('*', (a,b))
+def vec(*args): return Op('Vec', tuple(args))
+
+def fold_balanced(op, items):
+    items = list(items)
+    assert items
+    if len(items) == 1:
+        return items[0]
+    mid = len(items)//2
+    left = fold_balanced(op, items[:mid])
+    right = fold_balanced(op, items[mid:])
+    return Op(op, (left, right))
+
+baseline_s = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+base = parse_sexpr(baseline_s)
+validate_chehab(base)
+
+x = [Var(f'v1_{i}') for i in range(5)]
+y = [Var(f'v2_{i}') for i in range(5)]
+
+sum_x = fold_balanced('+', x)
+sum_y = fold_balanced('+', y)
+prod_double_terms = [mul(x[i], add(y[i], y[i])) for i in range(5)]
+prod_double_sum = fold_balanced('+', prod_double_terms)
+global_linear_minus_prod = vec(sub(add(sum_x, sum_y), prod_double_sum))
+
+pair01 = sub(sub(add(add(x[0], x[1]), add(y[0], y[1])), mul(add(x[0], x[1]), add(y[0], y[1]))), mul(sub(x[0], x[1]), sub(y[0], y[1])))
+pair23 = sub(sub(add(add(x[2], x[3]), add(y[2], y[3])), mul(add(x[2], x[3]), add(y[2], y[3]))), mul(sub(x[2], x[3]), sub(y[2], y[3])))
+last4 = sub(add(x[4], y[4]), mul(x[4], add(y[4], y[4])))
+pair_grouped = vec(add(add(pair01, pair23), last4))
+
+candidate_map = {
+    'global_linear_minus_prod': global_linear_minus_prod,
+    'pair_grouped': pair_grouped,
+}
+
+out = {}
+for name, expr in candidate_map.items():
+    validate_chehab(expr)
+    ver = verify_equivalence(base, expr, contract=strict_contract(), trials=100, seed=17, smt_timeout_ms=5000)
+    out[name] = {
+        'canonical': to_sexpr(expr),
+        'metrics': dataclasses.asdict(compute_metrics(expr)),
+        'weighted_proxy_cost': weighted_proxy_cost(expr),
+        'verify_status': ver.status,
+        'verify_message': ver.message,
+    }
+print(json.dumps(out, indent=2, sort_keys=True))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 570ms:
+{
+  "global_linear_minus_prod": {
+    "canonical": "(Vec (- (+ (+ (+ v1_0 v1_1) (+ v1_2 (+ v1_3 v1_4))) (+ (+ v2_0 v2_1) (+ v2_2 (+ v2_3 v2_4)))) (+ (+ (* v1_0 (+ v2_0 v2_0)) (* v1_1 (+ v2_1 v2_1))) (+ (* v1_2 (+ v2_2 v2_2)) (+ (* v1_3 (+ v2_3 v2_3)) (* v1_4 (+ v2_4 v2_4)))))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 18,
+        "-": 1,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 25
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1019
+  },
+  "pair_grouped": {
+    "canonical": "(Vec (+ (+ (- (- (+ (+ v1_0 v1_1) (+ v2_0 v2_1)) (* (+ v1_0 v1_1) (+ v2_0 v2_1))) (* (- v1_0 v1_1) (- v2_0 v2_1))) (- (- (+ (+ v1_2 v1_3) (+ v2_2 v2_3)) (* (+ v1_2 v1_3) (+ v2_2 v2_3))) (* (- v1_2 v1_3) (- v2_2 v2_3)))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4)))))",
+    "metrics": {
+      "expression_depth": 8,
+      "multiplicative_depth": 1,
+      "operation_counts": {
+        "*": 5,
+        "+": 14,
+        "-": 9,
+        "Vec": 1
+      },
+      "rotation_count": 0,
+      "total_operations": 29
+    },
+    "verify_message": "Symbolic normalization proved contract equivalence",
+    "verify_status": "proved",
+    "weighted_proxy_cost": 1023
+  }
+}
+
+codex
+Selection is converging. The depth-1 family at weighted cost 1019 dominates the safe depth-2 factorization at 1029, and the remaining lower-cost-looking option was invalid outside boolean inputs. I’m assembling the final JSON from a fresh parse/validate/verify pass now.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses, time
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics
+from tools.metrics import weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.ast import to_sexpr
+
+start = time.perf_counter()
+actual = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+optimized = '(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4))))))'
+actual_expr = parse_sexpr(actual)
+optimized_expr = parse_sexpr(optimized)
+validate_chehab(actual_expr)
+validate_chehab(optimized_expr)
+actual_canonical = to_sexpr(actual_expr)
+optimized_canonical = to_sexpr(optimized_expr)
+verify = verify_equivalence(actual_expr, optimized_expr, contract=strict_contract(), trials=200, seed=23, smt_timeout_ms=5000)
+actual_metrics = dataclasses.asdict(compute_metrics(actual_expr))
+optimized_metrics = dataclasses.asdict(compute_metrics(optimized_expr))
+actual_cost = weighted_proxy_cost(actual_expr)
+optimized_cost = weighted_proxy_cost(optimized_expr)
+elapsed = round(time.perf_counter() - start, 6)
+think = (
+    '<think>'
+    'Objective and constraints: symbolic-only optimization with no HE execution and no MCP; candidates were ranked only by multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth as tie-breakers after those primary metrics. '
+    f'Baseline parse/validation succeeded under strict VecLang semantics. Baseline metrics were multiplicative_depth={actual_metrics[\"multiplicative_depth\"]}, weighted_proxy_cost={actual_cost}, total_operations={actual_metrics[\"total_operations\"]}, expression_depth={actual_metrics[\"expression_depth\"]}; the expensive pattern was five repeated ct-ct products each followed by a plaintext multiply-by-2, so every lane term carried a nested multiplication chain. '
+    'Candidate exploration kept a small frontier of safe and unsafe rewrites. Candidate A factored the coefficient globally to sum(v1_i+v2_i) - 2*sum(v1_i*v2_i); verification proved it, and metrics improved to multiplicative_depth=2 and weighted_proxy_cost=1029, so it was a safe cost-only improvement but not depth-reducing. Candidate B rewrote each term as (v1_i-v2_i)"'^2; it looked attractive at multiplicative_depth=1 and weighted_proxy_cost=1014, but strict-contract verification disproved it immediately with an integer-domain counterexample, so it was rejected as a boolean-only identity not valid for the toolchain semantics. Candidate C replaced 2*v1_i*v2_i with v1_i*(v2_i+v2_i), yielding (+ v1_i v2_i) - v1_i*(v2_i+v2_i) per lane; this removed the nested multiply-by-constant, kept exactly one ct-ct multiplication per lane, and verification proved equivalence. Equivalent affine variants such as v1_i*(1-(v2_i+v2_i))+v2_i and the symmetric form using (+ v1_i v1_i)*v2_i were also proved and landed at the same primary metrics. A grouped pair-factorization using sum/difference products was verified too, but its weighted_proxy_cost was 1023, so it was dominated by the simpler depth-1 rewrite. '"'
+    f'Final selection: {optimized_canonical}. Its symbolic metrics are multiplicative_depth={optimized_metrics[\"multiplicative_depth\"]}, weighted_proxy_cost={optimized_cost}, total_operations={optimized_metrics[\"total_operations\"]}, expression_depth={optimized_metrics[\"expression_depth\"]}. This strictly dominates the baseline on both primary objectives: multiplicative depth drops from 2 to 1, and weighted proxy cost drops from 1089 to 1019. Among the verified depth-1/cost-1019 ties, this form was kept because it stays closest to the original x+y-product subtraction structure while avoiding any invalid domain assumptions. Verification evidence: strict-contract verify_equivalence returned status={verify.status"'!r} with message={verify.message!r}. '"'
+    '</think>'
+)
+result = {
+    'schema_version': 'lite-1.0',
+    'benchmark_name': 'hamming_dist_5',
+    'status': 'completed' if verify.status == 'proved' else 'unknown',
+    'attempts': 1,
+    'elapsed_seconds': elapsed,
+    'expressions': {
+        'actual_expression': actual_canonical,
+        'optimized_expression': optimized_canonical,
+    },
+    'think': think,
+    'metrics': {
+        'symbolic': {
+            'before': actual_metrics,
+            'after': optimized_metrics,
+        },
+        'execution': {
+            'before': {'execution_time_ms': None, 'remaining_noise_budget': None},
+            'after': {'execution_time_ms': None, 'remaining_noise_budget': None},
+        },
+    },
+}
+print(json.dumps(result, indent=2, sort_keys=False))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 152ms:
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+                ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-symbolic/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 0
+
+codex
+The final assembly script hit one last parenthesis mismatch in the selected expression literal. I’m using the verifier-approved canonical string directly from the earlier AST-generated output to avoid transcription errors.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+expr='(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4))))))'
+print(expr.count('('), expr.count(')'))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+25 24
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+expr='(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4)))))))'
+print(expr.count('('), expr.count(')'))
+print(parse_sexpr(expr))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 2146ms:
+25 25
+Op(op='Vec', args=(Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Op(op='+', args=(Var(name='v1_0'), Var(name='v2_0'))), Op(op='*', args=(Var(name='v1_0'), Op(op='+', args=(Var(name='v2_0'), Var(name='v2_0'))))))), Op(op='-', args=(Op(op='+', args=(Var(name='v1_1'), Var(name='v2_1'))), Op(op='*', args=(Var(name='v1_1'), Op(op='+', args=(Var(name='v2_1'), Var(name='v2_1'))))))))), Op(op='+', args=(Op(op='-', args=(Op(op='+', args=(Var(name='v1_2'), Var(name='v2_2'))), Op(op='*', args=(Var(name='v1_2'), Op(op='+', args=(Var(name='v2_2'), Var(name='v2_2'))))))), Op(op='+', args=(Op(op='-', args=(Op(op='+', args=(Var(name='v1_3'), Var(name='v2_3'))), Op(op='*', args=(Var(name='v1_3'), Op(op='+', args=(Var(name='v2_3'), Var(name='v2_3'))))))), Op(op='-', args=(Op(op='+', args=(Var(name='v1_4'), Var(name='v2_4'))), Op(op='*', args=(Var(name='v1_4'), Op(op='+', args=(Var(name='v2_4'), Var(name='v2_4'))))))))))))),))
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, dataclasses, time
+from pathlib import Path
+sys.path.insert(0, str(Path('.codex/skills/fhe-optimizer-symbolic').resolve()))
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.ast import to_sexpr
+
+start = time.perf_counter()
+actual = '(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( + ( + ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ( - ( + v1_3 v2_3 ) ( * 2 ( * v1_3 v2_3 ) ) ) ) ( - ( + v1_4 v2_4 ) ( * 2 ( * v1_4 v2_4 ) ) ) ) ) )'
+optimized = '(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4)))))))'
+actual_expr = parse_sexpr(actual)
+optimized_expr = parse_sexpr(optimized)
+validate_chehab(actual_expr)
+validate_chehab(optimized_expr)
+actual_canonical = to_sexpr(actual_expr)
+optimized_canonical = to_sexpr(optimized_expr)
+verify = verify_equivalence(actual_expr, optimized_expr, contract=strict_contract(), trials=200, seed=23, smt_timeout_ms=5000)
+actual_metrics = dataclasses.asdict(compute_metrics(actual_expr))
+optimized_metrics = dataclasses.asdict(compute_metrics(optimized_expr))
+actual_cost = weighted_proxy_cost(actual_expr)
+optimized_cost = weighted_proxy_cost(optimized_expr)
+elapsed = round(time.perf_counter() - start, 6)
+think = (
+    '<think>'
+    'Objective and constraints: symbolic-only optimization with no HE execution and no MCP; candidates were ranked only by multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth used only after those primary metrics. '
+    f'Baseline parse and validation succeeded under strict VecLang integer semantics. Baseline metrics were multiplicative_depth={actual_metrics[\"multiplicative_depth\"]}, weighted_proxy_cost={actual_cost}, total_operations={actual_metrics[\"total_operations\"]}, expression_depth={actual_metrics[\"expression_depth\"]}. The main cost driver was five repeated ct-ct products, each wrapped in an extra multiply-by-2, which created a nested multiplication chain in every lane term. '
+    'Frontier exploration kept several manually derived candidates alive after validation and deduplication. Safe Candidate A factored the constant globally into sum(v1_i+v2_i) - 2*sum(v1_i*v2_i); strict verification proved it and its metrics improved to multiplicative_depth=2, weighted_proxy_cost=1029, total_operations=21, expression_depth=8. Candidate B rewrote each lane as (v1_i-v2_i)"'^2; it looked strong symbolically at multiplicative_depth=1 and weighted_proxy_cost=1014, but strict verification disproved it immediately on the unrestricted integer domain, so it was rejected as a boolean-only identity. Candidate C rewrote each lane as (+ v1_i v2_i) - v1_i*(v2_i+v2_i), eliminating the nested plaintext multiply-by-2 while keeping exactly one ct-ct multiply per lane; strict verification proved it. Equivalent affine variants such as v1_i*(1-(v2_i+v2_i))+v2_i and the symmetric form using (+ v1_i v1_i)*v2_i were also proved and landed at the same primary metrics. A grouped pair-factorization using sum/difference products was verified as well, but its weighted_proxy_cost was 1023, so it was dominated by the simpler depth-1 family. '"'
+    f'Final selection: {optimized_canonical}. Its symbolic metrics are multiplicative_depth={optimized_metrics[\"multiplicative_depth\"]}, weighted_proxy_cost={optimized_cost}, total_operations={optimized_metrics[\"total_operations\"]}, expression_depth={optimized_metrics[\"expression_depth\"]}. This strictly dominates the baseline on both primary objectives by reducing multiplicative depth from 2 to 1 and weighted proxy cost from 1089 to 1019. Among the verified depth-1/cost-1019 ties, this form was kept because it stays closest to the original x+y-minus-product structure while avoiding invalid domain assumptions. Verification evidence: verify_equivalence with strict_contract() returned status=' + verify.status + ' and message=' + repr(verify.message) + '. '
+    '</think>'
+)
+result = {
+    'schema_version': 'lite-1.0',
+    'benchmark_name': 'hamming_dist_5',
+    'status': 'completed' if verify.status == 'proved' else 'unknown',
+    'attempts': 1,
+    'elapsed_seconds': elapsed,
+    'expressions': {
+        'actual_expression': actual_canonical,
+        'optimized_expression': optimized_canonical,
+    },
+    'think': think,
+    'metrics': {
+        'symbolic': {
+            'before': actual_metrics,
+            'after': optimized_metrics,
+        },
+        'execution': {
+            'before': {'execution_time_ms': None, 'remaining_noise_budget': None},
+            'after': {'execution_time_ms': None, 'remaining_noise_budget': None},
+        },
+    },
+}
+print(json.dumps(result, indent=2, sort_keys=False))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 116ms:
+codex
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_5",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.011362,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3)))) (- (+ v1_4 v2_4) (* 2 (* v1_4 v2_4))))))",
+    "optimized_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4)))))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization with no HE execution and no MCP; candidates were ranked only by multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth used only after those primary metrics. Baseline parse and validation succeeded under strict VecLang integer semantics. Baseline metrics were multiplicative_depth=2, weighted_proxy_cost=1089, total_operations=25, expression_depth=8. The main cost driver was five repeated ct-ct products, each wrapped in an extra multiply-by-2, which created a nested multiplication chain in every lane term. Frontier exploration kept several manually derived candidates alive after validation and deduplication. Safe Candidate A factored the constant globally into sum(v1_i+v2_i) - 2*sum(v1_i*v2_i); strict verification proved it and its metrics improved to multiplicative_depth=2, weighted_proxy_cost=1029, total_operations=21, expression_depth=8. Candidate B rewrote each lane as (v1_i-v2_i)^2; it looked strong symbolically at multiplicative_depth=1 and weighted_proxy_cost=1014, but strict verification disproved it immediately on the unrestricted integer domain, so it was rejected as a boolean-only identity. Candidate C rewrote each lane as (+ v1_i v2_i) - v1_i*(v2_i+v2_i), eliminating the nested plaintext multiply-by-2 while keeping exactly one ct-ct multiply per lane; strict verification proved it. Equivalent affine variants such as v1_i*(1-(v2_i+v2_i))+v2_i and the symmetric form using (+ v1_i v1_i)*v2_i were also proved and landed at the same primary metrics. A grouped pair-factorization using sum/difference products was verified as well, but its weighted_proxy_cost was 1023, so it was dominated by the simpler depth-1 family. Final selection: (Vec (+ (+ (- (+ v1_0 v2_0) (* v1_0 (+ v2_0 v2_0))) (- (+ v1_1 v2_1) (* v1_1 (+ v2_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* v1_2 (+ v2_2 v2_2))) (+ (- (+ v1_3 v2_3) (* v1_3 (+ v2_3 v2_3))) (- (+ v1_4 v2_4) (* v1_4 (+ v2_4 v2_4))))))). Its symbolic metrics are multiplicative_depth=1, weighted_proxy_cost=1019, total_operations=25, expression_depth=8. This strictly dominates the baseline on both primary objectives by reducing multiplicative depth from 2 to 1 and weighted proxy cost from 1089 to 1019. Among the verified depth-1/cost-1019 ties, this form was kept because it stays closest to the original x+y-minus-product structure while avoiding invalid domain assumptions. Verification evidence: verify_equivalence with strict_contract() returned status=proved and message='Symbolic normalization proved contract equivalence'. </think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 8,
+        "total_operations": 25,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 9,
+          "-": 5,
+          "*": 10
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 25,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 14,
+          "-": 5,
+          "*": 5
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}
+tokens used
+63,675

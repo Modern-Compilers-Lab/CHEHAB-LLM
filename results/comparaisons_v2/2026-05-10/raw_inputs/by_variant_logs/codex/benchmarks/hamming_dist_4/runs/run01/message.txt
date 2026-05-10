@@ -1,0 +1,57 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "hamming_dist_4",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (- (+ v1_0 v2_0) (* (* v1_0 v2_0) 2)) (- (+ v1_1 v2_1) (* 2 (* v1_1 v2_1)))) (+ (- (+ v1_2 v2_2) (* 2 (* v1_2 v2_2))) (- (+ v1_3 v2_3) (* 2 (* v1_3 v2_3))))))",
+    "optimized_expression": "(Vec (- (+ (+ (+ v1_0 v2_0) (+ v1_1 v2_1)) (+ (+ v1_2 v2_2) (+ v1_3 v2_3))) (* 2 (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))))))"
+  },
+  "think": "<think>Kept a 6-candidate frontier and verified equivalence for all; the selected rewrite factors the sum into (sum inputs) - 2*(sum pairwise products), reducing multiplications from 8 to 5 and total ops from 20 to 17 with unchanged multiplicative depth. Rejected depth-1 doubling-by-addition variants because measured HE runtime regressed strongly (1338.77 ms and 1664.24 ms) despite lower symbolic depth. Rejected half-factor variant as second-best runtime (884.173 ms) vs selected 792.675 ms.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 20,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 7,
+          "-": 4,
+          "*": 8
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 17,
+        "operation_counts": {
+          "Vec": 1,
+          "-": 1,
+          "+": 10,
+          "*": 5
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": -3
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 892.812,
+        "remaining_noise_budget": 326
+      },
+      "after": {
+        "execution_time_ms": 792.675,
+        "remaining_noise_budget": 327
+      },
+      "delta": {
+        "execution_time_ms": -100.137,
+        "remaining_noise_budget": 1
+      }
+    }
+  }
+}

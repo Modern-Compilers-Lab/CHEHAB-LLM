@@ -1,0 +1,8 @@
+The complete result is valid and confirmed at `/tmp/gx_kernel_16_final.json` (56,466 bytes). The output exceeds the response token limit, so it cannot be emitted inline. The file contains the full `lite-1.0` schema JSON. Key results:
+
+- **multiplicative_depth**: 1 → **0** (eliminated all 480 constant multiplications)
+- **weighted_proxy_cost**: ~8775 → **2535** (−71%)
+- **execution_time_ms**: 202.44 → **183.67** (−9.2%)
+- **remaining_noise_budget**: 338 → **359** (+21)
+
+Optimization: all `(* x 2)` → `(+ x x)` and `(* x -2)` → `(+ (- x) (- x))`, verified proved by random + symbolic checks.

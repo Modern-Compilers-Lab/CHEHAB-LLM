@@ -1,0 +1,55 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "dot_product_32",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 48.7,
+  "expressions": {
+    "actual_expression": "(Vec (+ (+ (+ (+ (+ (* v1_0 v2_0) (* v1_1 v2_1)) (+ (* v1_2 v2_2) (* v1_3 v2_3))) (+ (+ (* v1_4 v2_4) (* v1_5 v2_5)) (+ (* v1_6 v2_6) (* v1_7 v2_7)))) (+ (+ (+ (* v1_8 v2_8) (* v1_9 v2_9)) (+ (* v1_10 v2_10) (* v1_11 v2_11))) (+ (+ (* v1_12 v2_12) (* v1_13 v2_13)) (+ (* v1_14 v2_14) (* v1_15 v2_15))))) (+ (+ (+ (+ (* v1_16 v2_16) (* v1_17 v2_17)) (+ (* v1_18 v2_18) (* v1_19 v2_19))) (+ (+ (* v1_20 v2_20) (* v1_21 v2_21)) (+ (* v1_22 v2_22) (* v1_23 v2_23)))) (+ (+ (+ (* v1_24 v2_24) (* v1_25 v2_25)) (+ (* v1_26 v2_26) (* v1_27 v2_27))) (+ (+ (* v1_28 v2_28) (* v1_29 v2_29)) (+ (* v1_30 v2_30) (* v1_31 v2_31)))))))",
+    "optimized_expression": "(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15 v1_16 v1_17 v1_18 v1_19 v1_20 v1_21 v1_22 v1_23 v1_24 v1_25 v1_26 v1_27 v1_28 v1_29 v1_30 v1_31) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15 v2_16 v2_17 v2_18 v2_19 v2_20 v2_21 v2_22 v2_23 v2_24 v2_25 v2_26 v2_27 v2_28 v2_29 v2_30 v2_31)) 16) 8) 4) 2) 1)"
+  },
+  "think": "<think>Kept a 4-candidate frontier (baseline plus three VecAddRot reduction orders), validated all candidates, and verified equivalence against baseline using random testing + SMT lane-0 projection. Selected the 16->8->4->2->1 reduction because it had the best measured HE runtime (5587.44 ms) among equivalent candidates while preserving acceptable noise budget (325). Rejected 1->2->4->8->16 and 8->16->4->2->1 due slower runtime. Final layout changes from a Vec of length 1 to a vector of length 32 with equivalent lane-0 output.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 64,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 31,
+          "*": 32
+        }
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 8,
+        "total_operations": 8,
+        "operation_counts": {
+          "VecAddRot": 5,
+          "VecMul": 1,
+          "Vec": 2
+        }
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": 0,
+        "total_operations": -56
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 5864.03,
+        "remaining_noise_budget": 326
+      },
+      "after": {
+        "execution_time_ms": 5587.44,
+        "remaining_noise_budget": 325
+      },
+      "delta": {
+        "execution_time_ms": -276.59,
+        "remaining_noise_budget": -1
+      }
+    }
+  }
+}

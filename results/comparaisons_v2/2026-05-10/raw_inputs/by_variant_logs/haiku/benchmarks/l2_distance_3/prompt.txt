@@ -1,0 +1,22 @@
+You are running a single-benchmark VecLang optimization task.
+
+use $fhe-optimizer
+
+Benchmark ID: l2_distance_3
+Input expression:
+(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )
+
+Do not use markdown or code fences.
+
+Your FINAL message must be a single JSON object matching the lite-1.0 schema
+from the skill. It MUST contain top-level keys: schema_version, benchmark_name,
+status, attempts, elapsed_seconds, expressions, think, metrics. A JSON with
+only actual_expression/optimized_expression is invalid and will be rejected.
+If no improvement is found, return status="no_more_actions" with
+optimized_expression equal to actual_expression.
+
+SIZE CAP — the ``think`` field must be at most 2000 characters.
+Summarize your reasoning concisely; do not inline tool transcripts, full
+candidate lists, or raw metric dumps. If the full JSON would exceed the output
+token budget, SHORTEN ``think`` — do NOT write the JSON to a file and reply
+with prose. The final assistant message itself must be the JSON object.

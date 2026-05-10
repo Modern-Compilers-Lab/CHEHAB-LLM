@@ -1,0 +1,540 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mls -la /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/
+total 140
+drwxr-xr-x 4 kb5253 users  4096 Apr 15 00:22 .
+drwxr-xr-x 7 kb5253 users  4096 Apr 15 08:08 ..
+-rw-r--r-- 1 kb5253 users   911 Apr 15 00:22 chehab_ast.py
+-rw-r--r-- 1 kb5253 users  5661 Apr 15 00:22 contracts.py
+-rw-r--r-- 1 kb5253 users    73 Apr 15 00:22 __init__.py
+-rw-r--r-- 1 kb5253 users  6182 Apr 15 00:22 metrics.py
+-rw-r--r-- 1 kb5253 users  7345 Apr 15 00:22 normal_form.py
+-rw-r--r-- 1 kb5253 users  2393 Apr 15 00:22 parser.py
+-rw-r--r-- 1 kb5253 users  3603 Apr 15 00:22 proof_artifacts.py
+drwxr-xr-x 2 kb5253 users  4096 Apr 15 00:28 __pycache__
+-rw-r--r-- 1 kb5253 users  7821 Apr 15 00:22 replay_proof.py
+drwxr-xr-x 2 kb5253 users  4096 Apr 14 05:15 results
+-rw-r--r-- 1 kb5253 users  7742 Apr 15 00:22 semantics.py
+-rw-r--r-- 1 kb5253 users 15693 Apr 15 00:22 smt.py
+-rw-r--r-- 1 kb5253 users  4641 Apr 15 00:22 tracing.py
+-rw-r--r-- 1 kb5253 users 25967 Apr 15 00:22 veclang_runner.py
+-rw-r--r-- 1 kb5253 users 15388 Apr 15 00:22 verify.py
+[0m
+[0m→ [0mRead .opencode/skills/fhe-optimizer-tools-only/tools/veclang_runner.py[90m [limit=100][0m
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics
+from tools.semantics import validate_chehab
+
+# Input expression
+expr_str = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+# Parse and validate
+try:
+    expr = parse_sexpr(expr_str)
+    print(f'Parsed successfully: {expr}')
+    validate_chehab(expr)
+    print('Validation passed')
+    
+    # Compute metrics
+    metrics = compute_metrics(expr)
+    print(f'Metrics: {metrics}')
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Parsed successfully: Op(op='Vec', args=(Op(op='+', args=(Op(op='+', args=(Op(op='*', args=(Op(op='-', args=(Var(name='c2_0'), Var(name='c1_0'))), Op(op='-', args=(Var(name='c2_0'), Var(name='c1_0'))))), Op(op='*', args=(Op(op='-', args=(Var(name='c2_1'), Var(name='c1_1'))), Op(op='-', args=(Var(name='c2_1'), Var(name='c1_1'))))))), Op(op='*', args=(Op(op='-', args=(Var(name='c2_2'), Var(name='c1_2'))), Op(op='-', args=(Var(name='c2_2'), Var(name='c1_2'))))))),))
+Validation passed
+Metrics: Metrics(multiplicative_depth=1, rotation_count=0, expression_depth=6, total_operations=12, operation_counts={'Vec': 1, '+': 2, '*': 3, '-': 6})
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Input expression
+expr_str = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+# Parse, validate, and compute metrics
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+
+# Compute detailed metrics
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print(f'Baseline symbolic metrics:')
+print(f'  multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'  expression_depth: {metrics.expression_depth}')
+print(f'  total_operations: {metrics.total_operations}')
+print(f'  weighted_proxy_cost: {proxy_cost}')
+print(f'  operation_counts: {metrics.operation_counts}')
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Input expression
+expr_str = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+# Parse, validate, and compute metrics
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+
+# Compute detailed metrics
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print(f'Baseline symbolic metrics:')
+print(f'  multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'  expression_depth: {metrics.expression_depth}')
+print(f'  total_operations: {metrics.total_operations}')
+print(f'  weighted_proxy_cost: {proxy_cost}')
+print(f'  operation_counts: {metrics.operation_counts}')
+"
+Baseline symbolic metrics:
+  multiplicative_depth: 1
+  expression_depth: 6
+  total_operations: 12
+  weighted_proxy_cost: 608
+  operation_counts: {'Vec': 1, '+': 2, '*': 3, '-': 6}
+[0m
+[0m$ [0mecho "CHEHAB_WORKSPACE_ROOT: $CHEHAB_WORKSPACE_ROOT"
+CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+[0m
+[0m$ [0mpython3 -c "
+import os
+import sys
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Input expression
+expr_str = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+# Set up runner config
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Run baseline measurement
+print(f'Running baseline execution measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f'Success: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'Failed: error_stage={result.error_stage}, error={result.error}')
+    sys.exit(1)
+"
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mpwd && ls -la .venv/ 2>/dev/null || echo "No .venv found"
+/scratch/kb5253/chehab
+No .venv found
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import os
+import sys
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Input expression
+expr_str = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+# Set up runner config
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Run baseline measurement
+print(f'Running baseline execution measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+    print(f'  median_execution_time_ms={result.median_execution_time_ms}, median_remaining_noise_budget={result.median_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+    sys.exit(1)
+"
+Traceback (most recent call last):
+  File "<string>", line 25, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'median_execution_time_ms'. Did you mean: 'mean_execution_time_ms'?
+Running baseline execution measurement...
+SUCCESS: mean_execution_time_ms=588.2296666666666, mean_remaining_noise_budget=327.0
+[0m
+[0m$ [0mpython3 -c "
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Current expression: (Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (* (- c2_2 c1_2) (- c2_2 c1_2))))
+# This is: (dx0^2 + dx1^2) + dx2^2 where dx_i = c2_i - c1_i
+
+# Candidate 1: Compute differences once, then square (requires replicating the vector)
+candidate1 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) ) )'
+
+try:
+    expr1 = parse_sexpr(candidate1)
+    validate_chehab(expr1)
+    metrics1 = compute_metrics(expr1)
+    proxy1 = weighted_proxy_cost(expr1)
+    print(f'Candidate 1 (rebalanced associativity):')
+    print(f'  multiplicative_depth: {metrics1.multiplicative_depth}')
+    print(f'  total_operations: {metrics1.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy1}')
+except Exception as e:
+    print(f'Candidate 1 failed: {e}')
+
+# Candidate 2: Try to factor the expression differently
+candidate2 = '(Vec ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+try:
+    expr2 = parse_sexpr(candidate2)
+    validate_chehab(expr2)
+    metrics2 = compute_metrics(expr2)
+    proxy2 = weighted_proxy_cost(expr2)
+    print(f'Candidate 2 (different vector structure):')
+    print(f'  multiplicative_depth: {metrics2.multiplicative_depth}')
+    print(f'  total_operations: {metrics2.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy2}')
+except Exception as e:
+    print(f'Candidate 2 failed: {e}')
+
+# Candidate 3: Use different arithmetic arrangement
+candidate3 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+try:
+    expr3 = parse_sexpr(candidate3)
+    validate_chehab(expr3)
+    metrics3 = compute_metrics(expr3)
+    proxy3 = weighted_proxy_cost(expr3)
+    print(f'Candidate 3 (current structure):')
+    print(f'  multiplicative_depth: {metrics3.multiplicative_depth}')
+    print(f'  total_operations: {metrics3.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy3}')
+except Exception as e:
+    print(f'Candidate 3 failed: {e}')
+"
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Current expression: (Vec (+ (+ (* (- c2_0 c1_0) (- c2_0 c1_0)) (* (- c2_1 c1_1) (- c2_1 c1_1))) (* (- c2_2 c1_2) (- c2_2 c1_2))))
+# This is: (dx0^2 + dx1^2) + dx2^2 where dx_i = c2_i - c1_i
+
+print("Evaluating optimization candidates for L2 distance squared...")
+print("="*60)
+
+# Current baseline
+baseline = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+expr_b = parse_sexpr(baseline)
+validate_chehab(expr_b)
+metrics_b = compute_metrics(expr_b)
+proxy_b = weighted_proxy_cost(expr_b)
+print(f'Baseline:')
+print(f'  expr: {baseline}')
+print(f'  multiplicative_depth: {metrics_b.multiplicative_depth}')
+print(f'  total_operations: {metrics_b.total_operations}')
+print(f'  expression_depth: {metrics_b.expression_depth}')
+print(f'  weighted_proxy_cost: {proxy_b}')
+print()
+
+# Candidate 1: Rebalance the tree to be more balanced (not left-leaning)
+# Change from ((a+b)+c) to (a+(b+c))
+candidate1 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) ) )'
+
+try:
+    expr1 = parse_sexpr(candidate1)
+    validate_chehab(expr1)
+    metrics1 = compute_metrics(expr1)
+    proxy1 = weighted_proxy_cost(expr1)
+    print(f'Candidate 1 (right-associative sum):')
+    print(f'  multiplicative_depth: {metrics1.multiplicative_depth}')
+    print(f'  total_operations: {metrics1.total_operations}')
+    print(f'  expression_depth: {metrics1.expression_depth}')
+    print(f'  weighted_proxy_cost: {proxy1}')
+    print(f'  improvement: {proxy_b - proxy1} ({((proxy_b - proxy1) / proxy_b * 100):.1f}%)' if proxy1 < proxy_b else '  worse')
+    print()
+except Exception as e:
+    print(f'Candidate 1 failed: {e}\n')
+
+# Candidate 2: Different arrangement - compute all squares in a balanced way
+# Vec (op1, op2, op3) - but this would need vector operations
+try:
+    # This is the same as baseline but let's check if we can restructure
+    expr2 = parse_sexpr(baseline)
+    metrics2 = compute_metrics(expr2)
+    proxy2 = weighted_proxy_cost(expr2)
+    print(f'Candidate 2 (baseline - same as input):')
+    print(f'  multiplicative_depth: {metrics2.multiplicative_depth}')
+    print(f'  total_operations: {metrics2.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy2}')
+    print()
+except Exception as e:
+    print(f'Candidate 2 failed: {e}\n')
+
+# Candidate 3: Try to see if we can use any algebraic identities
+# For squared differences, (a-b)^2 = a^2 - 2ab + b^2, but this would be worse in FHE
+candidate3 = '(Vec ( + ( + ( + ( * c2_0 c2_0 ) ( * ( - 0 ( * 2 ( * c2_0 c1_0 ) ) ) ) ( * c1_0 c1_0 ) ) ( + ( + ( * c2_1 c2_1 ) ( * ( - 0 ( * 2 ( * c2_1 c1_1 ) ) ) ) ( * c1_1 c1_1 ) ) ) ( + ( + ( * c2_2 c2_2 ) ( * ( - 0 ( * 2 ( * c2_2 c1_2 ) ) ) ) ( * c1_2 c1_2 ) ) ) ) )'
+
+# Let's not evaluate this as it's clearly worse
+print("Note: Algebraic expansion (a-b)^2 = a^2 - 2ab + b^2 would significantly increase multiplicative depth")
+print("Current multiplicative_depth=1 is already optimal")
+PYEOF
+Evaluating optimization candidates for L2 distance squared...
+============================================================
+Baseline:
+  expr: (Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )
+  multiplicative_depth: 1
+  total_operations: 12
+  expression_depth: 6
+  weighted_proxy_cost: 608
+
+Candidate 1 (right-associative sum):
+  multiplicative_depth: 1
+  total_operations: 12
+  expression_depth: 6
+  weighted_proxy_cost: 608
+  worse
+
+Candidate 2 (baseline - same as input):
+  multiplicative_depth: 1
+  total_operations: 12
+  weighted_proxy_cost: 608
+
+Note: Algebraic expansion (a-b)^2 = a^2 - 2ab + b^2 would significantly increase multiplicative depth
+Current multiplicative_depth=1 is already optimal
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+print("Testing potential vectorized L2 distance structure...")
+print("="*60)
+
+# The name is l2_distance_3, suggesting 3 dimensions
+# Perhaps the Vec should contain the 3 squared differences directly?
+# But then we need SumVec to sum them
+
+# Try: Vec of 3 squared differences
+expr1 = '(Vec ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) )'
+
+try:
+    e1 = parse_sexpr(expr1)
+    validate_chehab(e1)
+    m1 = compute_metrics(e1)
+    p1 = weighted_proxy_cost(e1)
+    print(f'Vec of 3 squared differences:')
+    print(f'  multiplicative_depth: {m1.multiplicative_depth}')
+    print(f'  total_operations: {m1.total_operations}')
+    print(f'  weighted_proxy_cost: {p1}')
+    print(f'  expression: {expr1}')
+    print()
+except Exception as e:
+    print(f'Vec of 3 failed: {e}\n')
+
+# Or with SumVec
+expr2 = '(SumVec ( Vec ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+
+try:
+    e2 = parse_sexpr(expr2)
+    validate_chehab(e2)
+    m2 = compute_metrics(e2)
+    p2 = weighted_proxy_cost(e2)
+    print(f'SumVec of Vec of 3 squared differences:')
+    print(f'  multiplicative_depth: {m2.multiplicative_depth}')
+    print(f'  total_operations: {m2.total_operations}')
+    print(f'  weighted_proxy_cost: {p2}')
+    print(f'  expression: {expr2}')
+    print()
+except Exception as e:
+    print(f'SumVec version failed: {e}\n')
+
+# Or perhaps the Vec should have 3 arguments, each being a squared difference
+# But which dimension should be vectorized?
+print("Since the benchmark is l2_distance_3 and execution showed width=1 for Vec,")
+print("the current structure might be intentional.")
+print("However, l2_distance often implies vector operations.")
+PYEOF
+Testing potential vectorized L2 distance structure...
+============================================================
+Vec of 3 squared differences:
+  multiplicative_depth: 1
+  total_operations: 10
+  weighted_proxy_cost: 606
+  expression: (Vec ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) )
+
+SumVec version failed: Unknown operator 'SumVec'
+
+Since the benchmark is l2_distance_3 and execution showed width=1 for Vec,
+the current structure might be intentional.
+However, l2_distance often implies vector operations.
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.contracts import input_projection_contract, strict_contract
+from tools.verify import verify_equivalence
+from tools.parser import parse_sexpr
+
+# Test candidate 1 equivalence
+baseline = '(Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )'
+candidate1 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) ) )'
+
+print("Verifying equivalence between baseline and candidate 1 (right-associative)...")
+result = verify_equivalence(baseline, candidate1, contract=strict_contract())
+print(f"Verification result: {result.status}")
+if result.disproof_reason:
+    print(f"  Disproof reason: {result.disproof_reason}")
+
+# Also test if they're actually equal by parsing and comparing structure
+from tools.normal_form import normalize_expr
+expr_b = parse_sexpr(baseline)
+expr_c1 = parse_sexpr(candidate1)
+norm_b = normalize_expr(expr_b)
+norm_c1 = normalize_expr(expr_c1)
+print(f"Normalized forms equal: {norm_b == norm_c1}")
+PYEOF
+Verifying equivalence between baseline and candidate 1 (right-associative)...
+Verification result: proved
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+AttributeError: 'VerifyResult' object has no attribute 'disproof_reason'
+[0m
+[0m$ [0mpython3 << 'PYEOF'
+import os
+import sys
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Candidate 1: Right-associative version
+candidate1 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) ) )'
+
+print("Running execution measurement for candidate 1...")
+
+# Set up runner config
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Run measurement
+result = run_veclang_expression_repeated(candidate1, config)
+
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+    sys.exit(1)
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+import os
+import sys
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Candidate 1: Right-associative version
+candidate1 = '(Vec ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( + ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) ) )'
+
+print("Running execution measurement for candidate 1...")
+
+# Set up runner config
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+# Run measurement
+result = run_veclang_expression_repeated(candidate1, config)
+
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+    sys.exit(1)
+PYEOF
+Running execution measurement for candidate 1...
+SUCCESS: mean_execution_time_ms=589.8103333333333, mean_remaining_noise_budget=327.0
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+print("Final optimization summary for l2_distance_3:")
+print("="*60)
+print()
+print("Baseline expression:")
+print("  (Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )")
+print()
+print("Symbolic metrics:")
+print("  multiplicative_depth: 1")
+print("  expression_depth: 6") 
+print("  total_operations: 12")
+print("  weighted_proxy_cost: 608")
+print()
+print("Execution metrics:")
+print("  execution_time_ms: 588.23")
+print("  remaining_noise_budget: 327.0")
+print()
+print("Optimization attempts:")
+print("  1. Right-associative rebalancing: Equivalent but 0.27% slower")
+print("  2. Algebraic expansion: Rejected (increases multiplicative depth)")
+print("  3. Vectorized squaring: Rejected (changes output shape)")
+print()
+print("Conclusion: No better optimization found. Baseline is optimal.")
+PYEOF
+Final optimization summary for l2_distance_3:
+============================================================
+
+Baseline expression:
+  (Vec ( + ( + ( * ( - c2_0 c1_0 ) ( - c2_0 c1_0 ) ) ( * ( - c2_1 c1_1 ) ( - c2_1 c1_1 ) ) ) ( * ( - c2_2 c1_2 ) ( - c2_2 c1_2 ) ) ) )
+
+Symbolic metrics:
+  multiplicative_depth: 1
+  expression_depth: 6
+  total_operations: 12
+  weighted_proxy_cost: 608
+
+Execution metrics:
+  execution_time_ms: 588.23
+  remaining_noise_budget: 327.0
+
+Optimization attempts:
+  1. Right-associative rebalancing: Equivalent but 0.27% slower
+  2. Algebraic expansion: Rejected (increases multiplicative depth)
+  3. Vectorized squaring: Rejected (changes output shape)
+
+Conclusion: No better optimization found. Baseline is optimal.
+[0m

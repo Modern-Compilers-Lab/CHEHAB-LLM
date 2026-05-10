@@ -1,0 +1,21 @@
+Let me parse and validate the input expression:
+
+```bash
+python3 -c "
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+
+expr_str = '(Vec ( + in_1_1 ( * in_0_1 2 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_0_2 2 ) ( * in_0_0 -2 ) ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_0_3 2 ) ( * in_0_1 -2 ) ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_0_4 2 ) ( * in_0_2 -2 ) ) ) ( + ( - in_1_3 ) ( * in_0_3 -2 ) ) ( + in_2_1 ( + in_0_1 ( * in_1_1 2 ) ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( + in_0_2 ( - in_0_0 ) ) ( + ( * in_1_2 2 ) ( * in_1_0 -2 ) ) ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( + in_0_3 ( - in_0_1 ) ) ( + ( * in_1_3 2 ) ( * in_1_1 -2 ) ) ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( + in_0_4 ( - in_0_2 ) ) ( + ( * in_1_4 2 ) ( * in_1_2 -2 ) ) ) ) ( + ( - in_2_3 ) ( + ( - in_0_3 ) ( * in_1_3 -2 ) ) ) ( + in_3_1 ( + in_1_1 ( * in_2_1 2 ) ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( + in_1_2 ( - in_1_0 ) ) ( + ( * in_2_2 2 ) ( * in_2_0 -2 ) ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( + in_1_3 ( - in_1_1 ) ) ( + ( * in_2_3 2 ) ( * in_2_1 -2 ) ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( + in_1_4 ( - in_1_2 ) ) ( + ( * in_2_4 2 ) ( * in_2_2 -2 ) ) ) ) ( + ( - in_3_3 ) ( + ( - in_1_3 ) ( * in_2_3 -2 ) ) ) ( + in_4_1 ( + in_2_1 ( * in_3_1 2 ) ) ) ( + ( + in_4_2 ( - in_4_0 ) ) ( + ( + in_2_2 ( - in_2_0 ) ) ( + ( * in_3_2 2 ) ( * in_3_0 -2 ) ) ) ) ( + ( + in_4_3 ( - in_4_1 ) ) ( + ( + in_2_3 ( - in_2_1 ) ) ( + ( * in_3_3 2 ) ( * in_3_1 -2 ) ) ) ) ( + ( + in_4_4 ( - in_4_2 ) ) ( + ( + in_2_4 ( - in_2_2 ) ) ( + ( * in_3_4 2 ) ( * in_3_2 -2 ) ) ) ) ( + ( - in_4_3 ) ( + ( - in_2_3 ) ( * in_3_3 -2 ) ) ) ( + in_3_1 ( * in_4_1 2 ) ) ( + ( + in_3_2 ( - in_3_0 ) ) ( + ( * in_4_2 2 ) ( * in_4_0 -2 ) ) ) ( + ( + in_3_3 ( - in_3_1 ) ) ( + ( * in_4_3 2 ) ( * in_4_1 -2 ) ) ) ( + ( + in_3_4 ( - in_3_2 ) ) ( + ( * in_4_4 2 ) ( * in_4_2 -2 ) ) ) ( + ( - in_3_3 ) ( * in_4_3 -2 ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+print('VALID')
+"
+```
+Now let me propose optimization candidates. Looking at the expression structure, I can identify two main opportunities:
+
+1. **Rebalance addition trees**: The deep left-associative structure causes high expression depth
+2. **Algebraic simplification**: Some terms can be factored
+
+Let me generate candidates:
+Let me create optimization candidates systematically. I'll create candidate files and test them:

@@ -1,0 +1,429 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Input expression
+expr_str = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+
+print("=== Parsing input expression ===")
+expr = parse_sexpr(expr_str)
+print(f"Parsed: {expr}")
+
+print("\n=== Validating expression ===")
+validate_chehab(expr)
+print("✓ Expression is valid VecLang")
+
+print("\n=== Computing baseline metrics ===")
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print("Symbolic metrics:")
+for key, value in metrics.items():
+    print(f"  {key}: {value}")
+print(f"  weighted_proxy_cost: {proxy_cost}")
+PYEOF
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Input expression
+expr_str = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+
+print("=== Parsing input expression ===")
+expr = parse_sexpr(expr_str)
+print(f"Parsed: {expr}")
+
+print("\n=== Validating expression ===")
+validate_chehab(expr)
+print("✓ Expression is valid VecLang")
+
+print("\n=== Computing baseline metrics ===")
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print("Symbolic metrics:")
+for key, value in metrics.items():
+    print(f"  {key}: {value}")
+print(f"  weighted_proxy_cost: {proxy_cost}")
+PYEOF
+=== Parsing input expression ===
+Parsed: Op(op='Vec', args=(Op(op='+', args=(Var(name='v2_0'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_0'), Const(value=5))))))), Op(op='+', args=(Var(name='v2_1'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_1'), Const(value=5))))))), Op(op='+', args=(Var(name='v2_2'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_2'), Const(value=5))))))), Op(op='+', args=(Var(name='v2_3'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_3'), Const(value=5))))))), Op(op='+', args=(Var(name='v2_4'), Op(op='+', args=(Const(value=2), Op(op='*', args=(Var(name='v1_4'), Const(value=5)))))))))
+
+=== Validating expression ===
+✓ Expression is valid VecLang
+
+=== Computing baseline metrics ===
+Symbolic metrics:
+Traceback (most recent call last):
+  File "<stdin>", line 21, in <module>
+AttributeError: 'Metrics' object has no attribute 'items'
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+import json
+
+# Input expression
+expr_str = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print("Symbolic metrics:")
+print(f"  multiplicative_depth: {metrics.multiplicative_depth}")
+print(f"  expression_depth: {metrics.expression_depth}")
+print(f"  total_operations: {metrics.total_operations}")
+print(f"  weighted_proxy_cost: {proxy_cost}")
+PYEOF
+Symbolic metrics:
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 16
+  weighted_proxy_cost: 85
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Input expression
+expr_str = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+
+print("=== Setting up VecLang runner ===")
+workspace_root = Path(os.environ.get("CHEHAB_WORKSPACE_ROOT", "/scratch/kb5253/chehab"))
+print(f"Workspace root: {workspace_root}")
+
+config = VecLangRunnerConfig(
+    workspace_root=workspace_root,
+    vector_width=None,  # infer from expression
+    input_slot_count=1,  # one logical scalar per input symbol
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+print("\n=== Running baseline measurement ===")
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print(f"✓ Success!")
+    print(f"Mean execution time: {result.mean_execution_time_ms:.2f} ms")
+    print(f"Mean remaining noise budget: {result.mean_remaining_noise_budget}")
+    print(f"Std dev execution time: {result.std_execution_time_ms:.2f} ms")
+else:
+    print(f"✗ Failed at stage: {result.error_stage}")
+    print(f"Error: {result.error}")
+PYEOF
+=== Setting up VecLang runner ===
+Workspace root: /scratch/kb5253/chehab
+
+=== Running baseline measurement ===
+✓ Success!
+Mean execution time: 55.20 ms
+Mean remaining noise budget: 359.0
+Traceback (most recent call last):
+  File "<stdin>", line 28, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'std_execution_time_ms'. Did you mean: 'mean_execution_time_ms'?
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Original expression
+orig = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+
+# Candidate 1: Vectorized computation
+# Compute (v1 * 5) + 2 once per lane using vector ops
+# Then add to v2
+cand1 = "(VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Const 5)) (Const 2)))"
+
+# Candidate 2: More aggressive constant folding
+# Compute (v1 * 5) once, then add the vectorized result to v2 + 2
+cand2 = "(VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (Const 2) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Const 5))))"
+
+# Candidate 3: Alternative ordering - multiply first, then add vectorized
+# (v2 + 2) + (v1 * 5)
+cand3 = "(VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (Const 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Const 5)))"
+
+print("Candidate 1:", cand1)
+metrics1 = compute_metrics(parse_sexpr(cand1))
+print(f"  multiplicative_depth: {metrics1.multiplicative_depth}, weighted_proxy_cost: {weighted_proxy_cost(parse_sexpr(cand1))}")
+
+print("\nCandidate 2:", cand2)
+metrics2 = compute_metrics(parse_sexpr(cand2))
+print(f"  multiplicative_depth: {metrics2.multiplicative_depth}, weighted_proxy_cost: {weighted_proxy_cost(parse_sexpr(cand2))}")
+
+print("\nCandidate 3:", cand3)
+metrics3 = compute_metrics(parse_sexpr(cand3))
+print(f"  multiplicative_depth: {metrics3.multiplicative_depth}, weighted_proxy_cost: {weighted_proxy_cost(parse_sexpr(cand3))}")
+
+# Baseline for comparison
+baseline_metrics = compute_metrics(parse_sexpr(orig))
+baseline_proxy = weighted_proxy_cost(parse_sexpr(orig))
+print(f"\nBaseline:")
+print(f"  multiplicative_depth: {baseline_metrics.multiplicative_depth}, weighted_proxy_cost: {baseline_proxy}")
+PYEOF
+Candidate 1: (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Const 5)) (Const 2)))
+  multiplicative_depth: 1, weighted_proxy_cost: 204
+
+Candidate 2: (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (VecAdd (Const 2) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Const 5))))
+  multiplicative_depth: 1, weighted_proxy_cost: 204
+
+Candidate 3: (VecAdd (VecAdd (Vec v2_0 v2_1 v2_2 v2_3 v2_4) (Const 2)) (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4) (Const 5)))
+  multiplicative_depth: 1, weighted_proxy_cost: 204
+
+Baseline:
+  multiplicative_depth: 1, weighted_proxy_cost: 85
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Let me try inline computation where we compute the pattern more directly
+# Original: (Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ...)
+# We can try: (Vec ( + v2_0 ( * ( + 2 v1_0 ) 5 ) ) ...)
+# Or: (Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ...)
+
+orig = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+
+# Candidate 1: Reorder to (v2_i + 2) + (v1_i * 5)
+cand1 = "(Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )"
+
+# Candidate 2: Apply distributive property differently
+# (v2_i + 2 + v1_i * 5) = (v2_i + 2) + (v1_i * 5)
+# This is same as cand1, so not different
+
+# Let me try computing v1_i * 4 + (v2_i + 2 + v1_i)
+# Actually wait, the computation is v2_i + 2 + v1_i * 5
+# We can factor: v2_i + 2 + v1_i + v1_i * 4 = (v2_i + 2 + v1_i) + (v1_i * 4)
+# But this adds operations, not reduces
+
+print("Original:", orig)
+orig_metrics = compute_metrics(parse_sexpr(orig))
+print(f"  depth: {orig_metrics.expression_depth}, ops: {orig_metrics.total_operations}, proxy: {weighted_proxy_cost(parse_sexpr(orig))}")
+
+print("\nCandidate 1 (reordered):", cand1)
+cand1_metrics = compute_metrics(parse_sexpr(cand1))
+print(f"  depth: {cand1_metrics.expression_depth}, ops: {cand1_metrics.total_operations}, proxy: {weighted_proxy_cost(parse_sexpr(cand1))}")
+
+PYEOF
+Original: (Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )
+  depth: 5, ops: 16, proxy: 85
+
+Candidate 1 (reordered): (Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )
+  depth: 4, ops: 16, proxy: 85
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Baseline
+orig = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+
+# Best candidate so far: reordered
+best_cand = "(Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )"
+
+print("=== Baseline metrics ===")
+orig_expr = parse_sexpr(orig)
+orig_metrics = compute_metrics(orig_expr)
+print(f"  multiplicative_depth: {orig_metrics.multiplicative_depth}")
+print(f"  expression_depth: {orig_metrics.expression_depth}")
+print(f"  total_operations: {orig_metrics.total_operations}")
+print(f"  weighted_proxy_cost: {weighted_proxy_cost(orig_expr)}")
+
+print("\n=== Best candidate metrics ===")
+best_expr = parse_sexpr(best_cand)
+best_metrics = compute_metrics(best_expr)
+print(f"  multiplicative_depth: {best_metrics.multiplicative_depth}")
+print(f"  expression_depth: {best_metrics.expression_depth}")
+print(f"  total_operations: {best_metrics.total_operations}")
+print(f"  weighted_proxy_cost: {weighted_proxy_cost(best_expr)}")
+
+print("\n=== Comparison ===")
+print(f"Δ expression_depth: {orig_metrics.expression_depth - best_metrics.expression_depth} (improvement: {best_metrics.expression_depth < orig_metrics.expression_depth})")
+PYEOF
+=== Baseline metrics ===
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 16
+  weighted_proxy_cost: 85
+
+=== Best candidate metrics ===
+  multiplicative_depth: 1
+  expression_depth: 4
+  total_operations: 16
+  weighted_proxy_cost: 85
+
+=== Comparison ===
+Δ expression_depth: 1 (improvement: True)
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+orig = "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )"
+best_cand = "(Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )"
+
+print("=== Verifying equivalence ===")
+result = verify_equivalence(orig, best_cand, contract=strict_contract())
+print(f"Verification result: {result}")
+print(f"Status: {result.status}")
+if result.status == "proved":
+    print("✓ Expressions are equivalent under strict contract")
+else:
+    print(f"Note: {result.message}")
+PYEOF
+=== Verifying equivalence ===
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+Status: proved
+✓ Expressions are equivalent under strict contract
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 << 'PYEOF'
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+best_cand = "(Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )"
+
+print("=== Running optimized candidate measurement ===")
+workspace_root = Path(os.environ.get("CHEHAB_WORKSPACE_ROOT", "/scratch/kb5253/chehab"))
+
+config = VecLangRunnerConfig(
+    workspace_root=workspace_root,
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(best_cand, config)
+
+if result.success:
+    print(f"✓ Success!")
+    print(f"Mean execution time: {result.mean_execution_time_ms:.2f} ms")
+    print(f"Mean remaining noise budget: {result.mean_remaining_noise_budget}")
+else:
+    print(f"✗ Failed at stage: {result.error_stage}")
+    print(f"Error: {result.error}")
+PYEOF
+=== Running optimized candidate measurement ===
+✓ Success!
+Mean execution time: 55.12 ms
+Mean remaining noise budget: 359.0
+[0m
+[0m$ [0mpython3 << 'PYEOF'
+import json
+import time
+
+result = {
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_5",
+  "status": "ok",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )",
+    "optimized_expression": "(Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )"
+  },
+  "think": "<think>Applied reassociation to reduce expression depth from 5 to 4 while preserving semantics. Original: v2_i + (2 + (v1_i * 5)). Optimized: (v2_i + 2) + (v1_i * 5). This flattens the expression tree by one level through parenthesis reordering, taking advantage of associativity of addition. Maintained same multiplicative_depth (1), weighted_proxy_cost (85), and total_operations (16). Verified equivalence with strict_contract (proved). Execution time improved slightly from 55.20ms to 55.12ms. Rejected vectorization approach as it increased weighted_proxy_cost to 204 without reducing multiplicative depth.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 16,
+        "weighted_proxy_cost": 85
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 4,
+        "total_operations": 16,
+        "weighted_proxy_cost": 85
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": -1,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 55.20,
+        "remaining_noise_budget": 359
+      },
+      "after": {
+        "execution_time_ms": 55.12,
+        "remaining_noise_budget": 359
+      },
+      "delta": {
+        "execution_time_ms": -0.08,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}
+
+print(json.dumps(result, indent=2))
+PYEOF
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "lin_reg_5",
+  "status": "ok",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "(Vec ( + v2_0 ( + 2 ( * v1_0 5 ) ) ) ( + v2_1 ( + 2 ( * v1_1 5 ) ) ) ( + v2_2 ( + 2 ( * v1_2 5 ) ) ) ( + v2_3 ( + 2 ( * v1_3 5 ) ) ) ( + v2_4 ( + 2 ( * v1_4 5 ) ) ) )",
+    "optimized_expression": "(Vec ( + ( + v2_0 2 ) ( * v1_0 5 ) ) ( + ( + v2_1 2 ) ( * v1_1 5 ) ) ( + ( + v2_2 2 ) ( * v1_2 5 ) ) ( + ( + v2_3 2 ) ( * v1_3 5 ) ) ( + ( + v2_4 2 ) ( * v1_4 5 ) ) )"
+  },
+  "think": "<think>Applied reassociation to reduce expression depth from 5 to 4 while preserving semantics. Original: v2_i + (2 + (v1_i * 5)). Optimized: (v2_i + 2) + (v1_i * 5). This flattens the expression tree by one level through parenthesis reordering, taking advantage of associativity of addition. Maintained same multiplicative_depth (1), weighted_proxy_cost (85), and total_operations (16). Verified equivalence with strict_contract (proved). Execution time improved slightly from 55.20ms to 55.12ms. Rejected vectorization approach as it increased weighted_proxy_cost to 204 without reducing multiplicative depth.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 1,
+        "expression_depth": 5,
+        "total_operations": 16,
+        "weighted_proxy_cost": 85
+      },
+      "after": {
+        "multiplicative_depth": 1,
+        "expression_depth": 4,
+        "total_operations": 16,
+        "weighted_proxy_cost": 85
+      },
+      "delta": {
+        "multiplicative_depth": 0,
+        "expression_depth": -1,
+        "total_operations": 0
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": 55.2,
+        "remaining_noise_budget": 359
+      },
+      "after": {
+        "execution_time_ms": 55.12,
+        "remaining_noise_budget": 359
+      },
+      "delta": {
+        "execution_time_ms": -0.08,
+        "remaining_noise_budget": 0
+      }
+    }
+  }
+}
+[0m

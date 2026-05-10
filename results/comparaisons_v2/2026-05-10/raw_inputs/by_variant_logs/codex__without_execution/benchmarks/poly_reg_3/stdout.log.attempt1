@@ -1,0 +1,46 @@
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "poly_reg_3",
+  "status": "completed",
+  "attempts": 1,
+  "elapsed_seconds": 0.004618009,
+  "expressions": {
+    "actual_expression": "(Vec (+ c1_0 (+ c2_0 (* c0_0 (+ c3_0 (* c0_0 c4_0))))) (+ c1_1 (+ c2_1 (* c0_1 (+ c3_1 (* c0_1 c4_1))))) (+ c1_2 (+ c2_2 (* c0_2 (+ c3_2 (* c0_2 c4_2))))))",
+    "optimized_expression": "(VecAdd (VecAdd (Vec c1_0 c1_1 c1_2) (Vec c2_0 c2_1 c2_2)) (VecMul (Vec c0_0 c0_1 c0_2) (VecAdd (Vec c3_0 c3_1 c3_2) (VecMul (Vec c0_0 c0_1 c0_2) (Vec c4_0 c4_1 c4_2)))))"
+  },
+  "think": "<think>Objective and constraints: symbolic-only optimization for poly_reg_3; no HE execution, no MCP, no compiled binaries; candidates ranked only by multiplicative_depth and weighted_proxy_cost, with total_operations then expression_depth used as tie-breaks. Validation: parsed the input and validated it as a width-3 vector expression. All c* symbols are variables, not literal Const nodes, so the weighted cost model applies full ct-ct multiply cost to every multiply in this benchmark. Baseline analysis: the canonical baseline is the parsed actual_expression; its metrics are multiplicative_depth=2, weighted_proxy_cost=1209, total_operations=16, expression_depth=7, rotation_count=0, operation_counts={Vec:1, +:9, *:6}. Candidate exploration: kept a 4-candidate deduplicated frontier consisting of the baseline scalar Horner tree, a SIMD-lifted Horner form, a SIMD-lifted form with shallower outer addition association, and a SIMD-lifted expanded polynomial form. Selected transformation: lift each coefficient family into packed vectors and replace repeated lane-wise scalar arithmetic with VecAdd and VecMul while preserving the two-multiply Horner chain. This produced two non-dominated SIMD Horner variants with the same primary scores: multiplicative_depth=2 and weighted_proxy_cost=403. Strongest rejected alternatives: the expanded SIMD form was proved equivalent but had weighted_proxy_cost=603 and total_operations=13 because expansion introduced an extra VecMul, so it lost on a primary objective; the other SIMD Horner variant matched multiplicative_depth=2, weighted_proxy_cost=403, and total_operations=11 but had expression_depth=7 instead of 6, so it lost on the final tie-break; scalar-only reassociations deduplicated back to the baseline or preserved the baseline primary scores without improvement. Verification: ran verify_equivalence with strict_contract, trials=50, seed=0, smt_timeout_ms=5000 on the baseline and selected optimized expression. The tool returned proved with message Symbolic normalization proved contract equivalence. By the verifier flow, that means the 50 random contract checks passed first and then exact symbolic normalization proved lane-wise equality, so SMT was not needed. Final decision: return completed because the chosen vectorized form strictly improves a primary objective by reducing weighted_proxy_cost from 1209 to 403 while preserving multiplicative_depth=2; it also reduces total_operations from 16 to 11 and expression_depth from 7 to 6.</think>",
+  "metrics": {
+    "symbolic": {
+      "before": {
+        "multiplicative_depth": 2,
+        "expression_depth": 7,
+        "total_operations": 16,
+        "operation_counts": {
+          "Vec": 1,
+          "+": 9,
+          "*": 6
+        }
+      },
+      "after": {
+        "multiplicative_depth": 2,
+        "expression_depth": 6,
+        "total_operations": 11,
+        "operation_counts": {
+          "VecAdd": 3,
+          "Vec": 6,
+          "VecMul": 2
+        }
+      }
+    },
+    "execution": {
+      "before": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      },
+      "after": {
+        "execution_time_ms": null,
+        "remaining_noise_budget": null
+      }
+    }
+  }
+}

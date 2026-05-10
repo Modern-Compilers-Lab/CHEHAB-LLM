@@ -1,0 +1,1769 @@
+2026-05-02T21:31:12.676344Z ERROR codex_core::codex: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 168
+2026-05-02T21:31:12.676369Z ERROR codex_core::codex: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-investigate/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 77
+2026-05-02T21:31:12.676376Z ERROR codex_core::codex: failed to load skill /home/khaled/dev/chehab/.agents/skills/gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 73
+2026-05-02T21:31:17.713991Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+OpenAI Codex v0.122.0 (research preview)
+--------
+workdir: /home/khaled/dev/chehab/chehab-llm/agentic-approach
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, /home/khaled/.codex/memories]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 019dea9a-5b52-7fc3-b8fa-b1e6b298bc66
+--------
+user
+You are running a single-benchmark VecLang optimization task.
+
+use $fhe-optimizer-tool-only
+
+Benchmark ID: tree_50-50-10_poly
+Input expression:
+(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )
+
+Do not use markdown or code fences.
+
+NO TRUNCATION RULE (critical) — `actual_expression` and `optimized_expression`
+MUST contain the COMPLETE S-expression verbatim. Do NOT abbreviate, ellipsize,
+or insert placeholder text. The following are all INVALID: `...`, `[truncated]`,
+`[N elements total]`, `[remaining rows ...]`, `SEE_FILE`, `SNIP`, `Expression
+continues for ...`, `[stored in /tmp/...]`, `FULL EXPRESSION IN /path/...`.
+If the expression is large, output it anyway — readers handle large strings.
+
+2026-05-02T21:31:19.427033Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(Reqwest(reqwest::Error { kind: Request, url: "http://127.0.0.1:8000/mcp", source: hyper_util::client::legacy::Error(Connect, ConnectError("tcp connect error", 127.0.0.1:8000, Os { code: 111, kind: ConnectionRefused, message: "Connection refused" })) }))
+2026-05-02T21:31:19.443203Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(Reqwest(reqwest::Error { kind: Request, url: "http://127.0.0.1:8000/mcp", source: hyper_util::client::legacy::Error(Connect, ConnectError("tcp connect error", 127.0.0.1:8000, Os { code: 111, kind: ConnectionRefused, message: "Connection refused" })) }))
+codex
+I’m treating this as a single VecLang optimization run for benchmark `tree_50-50-10_poly`. I’ll load the `fhe-optimizer-tools-only` skill first, then inspect the local optimizer entrypoints and run the expression through the available pipeline.
+exec
+/usr/bin/zsh -lc "rg --files /home/khaled/dev/chehab/chehab-llm/agentic-approach | rg 'optimi|veclang|dsl|egraph|bench|fhe'" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/roberts_cross_32_optimized_expression.txt
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/box_blur_32_optimized_expression.txt
+
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' /home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/SKILL.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+---
+name: fhe-optimizer-tools-only
+description: Optimize VecLang expressions for Fully Homomorphic Encryption circuits using only local, in-process Python tools (no MCP). Use when asked to optimize, simplify, or reduce the depth/cost of FHE expressions written in CHEHAB's VecLang DSL. Triggers include requests to reduce multiplicative depth, minimize operations, vectorize scalar expressions, or analyze FHE circuit cost. Also use when asked about VecLang syntax or FHE optimization strategies in environments where the CHEHAB MCP server is unavailable.
+---
+# FHE Expression Optimizer (Tools-Only)
+
+Manual, reasoning-driven optimization of VecLang (Chehab S-expression) programs
+for FHE, using **only the local Python tools** shipped with this skill. No MCP
+server is required and no MCP tool is ever called from this skill.
+
+The assistant performs optimization **by reasoning**. Local tools are used for
+parsing, validation, proxy metrics, equivalence checking, **and real HE
+execution metrics**. The real execution path is provided by the in-process
+`tools/veclang_runner.py` module — the same standalone runner used by
+`fhe-evolve` — which drives CHEHAB codegen + cmake build + HE binary execution
+without going through any MCP server.
+
+## Quick Reference
+
+| Task                                 | Action                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Optimize an expression               | Perform optimization manually in the assistant; use tools only for parsing/validation/verification          |
+| Use real execution metrics           | Call `tools/veclang_runner.py::run_veclang_expression` or `run_veclang_expression_repeated` directly        |
+| Use fast proxy metrics               | Use `tools/metrics.py` (`multiplicative_depth`, `weighted_proxy_cost`, op counts, expression depth)         |
+| Parse / validate                     | Use `tools/parser.py`, `tools/semantics.py`                                                                 |
+| Verify equivalence                   | Use `tools/verify.py` with an explicit contract from `tools/contracts.py`                                   |
+| Explore search space                 | Keep multiple candidates alive; prune dominated ones instead of using a greedy single path                  |
+| Handle layout changes                | Layout is an optimization degree of freedom by default; preserve only when explicitly required              |
+| Understand FHE optimization concepts | Read [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md)                 |
+| Understand VecLang syntax            | Read [references/veclang_spec.md](references/veclang_spec.md)                                               |
+| Understand cost metrics              | Read [references/metrics.md](references/metrics.md)                                                         |
+
+## Local Tools (tools/)
+
+These tools are **only** for parsing, validation, metrics, equivalence
+checking, and direct HE execution. Do **not** implement or use automated
+optimization logic in code.
+
+- `tools/parser.py`: Proper Chehab S-expression parser.
+- `tools/semantics.py`: Format/type validation + evaluator.
+- `tools/metrics.py`: multiplicative depth, weighted proxy cost, expression depth, op counts, rotation count.
+- `tools/contracts.py`: Equivalence contracts (`strict_contract`, `input_projection_contract`).
+- `tools/verify.py`: Random testing + symbolic normalization + SMT verification.
+- `tools/smt.py`: SMT equivalence checker (requires `z3-solver`).
+- `tools/proof_artifacts.py`: Persistent proof artifact writer.
+- `tools/replay_proof.py`: Replay checker for saved verification manifests.
+- `tools/veclang_runner.py`: **Direct CHEHAB runner** (codegen → cmake build → HE
+  execution). Replaces the MCP `chehab.run_veclang_expression*` tools with an
+  in-process Python call.
+
+## No-MCP Policy
+
+This skill does not use any MCP tool. In particular:
+
+- Do **not** call `chehab.run_veclang_expression`.
+- Do **not** call `chehab.run_veclang_expression_repeated`.
+- Do **not** call any other `chehab.*` MCP tool.
+- Do **not** attempt to discover MCP tools via `tools/list`.
+
+Real execution metrics are obtained instead by calling
+`tools/veclang_runner.py` directly from Python (see the snippet below). This
+runner is feature-equivalent to the MCP `run_veclang_expression*` tools, but
+runs in-process with no server dependency, so it works in environments where
+the CHEHAB MCP server is unavailable or misconfigured.
+
+## Dependencies
+
+SMT verification requires `z3-solver` in the skill-local virtualenv (the
+shared `.codex/skills/fhe-optimizer/.venv` is reused). Install via
+`pip install -r .codex/skills/fhe-optimizer-tools-only/requirements.txt` if
+missing. If `z3-solver` is missing, SMT stages return `inconclusive` instead
+of hard failing; random checks and symbolic checks can still run.
+
+The direct runner (`tools/veclang_runner.py`) requires a built CHEHAB tree:
+
+- Read `CHEHAB_WORKSPACE_ROOT` from the environment. It must point at the
+  repository root that contains `benchmarks/veclang_runtime/he_template/`
+  and a `build/` directory with
+  `benchmarks/veclang_runtime/veclang_runtime` already built.
+- `build_dir` defaults to `<workspace_root>/build`.
+- Do NOT hardcode a workspace path — it varies by machine. Always resolve
+  it from `os.environ["CHEHAB_WORKSPACE_ROOT"]`.
+
+### Tool Usage (Python)
+
+Static / verification tools:
+
+```python
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.contracts import input_projection_contract, strict_contract
+from tools.verify import verify_equivalence
+
+expr = parse_sexpr("(Vec (+ a b) (+ c d))")
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
+eq = verify_equivalence("(+ a b)", "(+ b a)", contract=strict_contract())
+```
+
+Direct HE execution (replaces MCP):
+
+```python
+import os
+from pathlib import Path
+from tools.veclang_runner import (
+    VecLangRunnerConfig,
+    run_veclang_expression,
+    run_veclang_expression_repeated,
+)
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ["CHEHAB_WORKSPACE_ROOT"]),
+    # build_dir defaults to <workspace_root>/build
+    vector_width=None,            # infer from the expression
+    input_slot_count=1,           # one logical scalar per input symbol
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,             # ignored by run_veclang_expression
+)
+
+# Single run
+single = run_veclang_expression("(Vec (+ a b) (+ c d))", config)
+if single.success:
+    print(single.execution_time_ms, single.remaining_noise_budget)
+else:
+    print("error stage:", single.error_stage, single.error)
+
+# Repeated run (statistically robust ranking)
+repeated = run_veclang_expression_repeated("(Vec (+ a b) (+ c d))", config)
+if repeated.success:
+    print(repeated.mean_execution_time_ms, repeated.mean_remaining_noise_budget)
+```
+
+The runner **never raises** on execution failure — inspect `result.success`,
+`result.error`, and `result.error_stage` to decide what to do.
+
+## Direct Runner Calibration (replaces MCP calibration)
+
+Keep the runner context fixed across compared candidates so measurements are
+comparable:
+
+1. Same `vector_width` (or always rely on inference).
+2. Same `input_slot_count`.
+3. Same input policy (`default_input_value` or explicit `input_values`).
+
+Self-contained calibration (no benchmark-name suffix heuristics):
+
+1. Set `input_slot_count` from the input-symbol semantics visible in the
+   prompt or expression:
+   - if symbols like `in_<row>_<col>`, `v_i`, or similar each denote one
+     logical scalar input, use `input_slot_count = 1`
+   - only use `input_slot_count > 1` when the prompt explicitly states that
+     each symbol already carries packed lanes or provides per-symbol slot
+     vectors
+2. Set `vector_width` from explicit task context or expression semantics, then
+   keep it fixed for baseline and all candidate evaluations in the same run.
+   Passing `vector_width=None` lets the runner infer it from the outer `Vec`.
+3. Never infer `input_slot_count` from a trailing benchmark suffix like `_<N>`.
+4. Pass the same `default_input_value` (or explicit `input_values`) for all
+   candidates in the same comparison.
+5. Do not compare candidates evaluated under different `input_slot_count`,
+   `vector_width`, or input settings.
+
+## Optimization Workflow (Manual)
+
+### Step 1: Parse and Validate Input
+
+Validate the input VecLang expression:
+
+1. Confirm all operators are in the allowed set (see [references/veclang_spec.md](references/veclang_spec.md))
+2. Confirm `+` and `*` are strictly binary (no n-ary forms)
+3. If a `vector_width` is specified, confirm the outer `Vec` length matches it
+4. No CSE or `let` bindings — expressions must be fully expanded trees
+
+Note: `validate_chehab()` enforces operator/arity/type constraints and
+cross-vector consistency. It does not take `vector_width` as an argument, so
+explicit runtime-width checks remain a workflow responsibility.
+
+If invalid, report the issue and stop.
+
+### Step 2: Compute Baseline Metrics
+
+Compute these metrics for the input expression using `tools/metrics.py`:
+
+- **multiplicative_depth**: longest chain of `*` / `VecMul` / `VecMulRot` nodes from any leaf to root
+- **expression_depth**: maximum tree depth
+- **total_operations**: count of all operator nodes
+- **operation_counts**: per-operator breakdown (`+`, `*`, `-`, `<<`, `Vec`, `VecAdd`, etc.)
+- **weighted_proxy_cost**: FHE-calibrated execution cost proxy (mul=200, rotation=150, add=1, mul-by-constant=15)
+
+Optionally, capture a real-execution baseline by calling
+`run_veclang_expression_repeated` once on the input expression.
+
+### Step 3: Explore Search Space Efficiently
+
+Use a bounded multi-candidate search instead of a single greedy chain.
+
+Mandatory policy for benchmark optimization runs:
+
+1. Keep 4-8 active candidates per round (unless fewer valid candidates exist after validation/deduplication).
+2. In actual mode, run `run_veclang_expression_repeated` on the top 2-3
+   candidates per round. In estimated mode, run real execution at the finalist
+   stage only.
+3. Choose candidate generation strategy end-to-end based on measured
+   objectives and verification constraints.
+
+At each search round:
+
+1. **Expand** each active candidate.
+2. **Deduplicate** by canonical expression string to avoid reevaluating equivalent trees.
+3. **Score** with proxy metrics (`multiplicative_depth`, `weighted_proxy_cost`); run real execution on top candidates.
+4. **Prune** dominated candidates, then keep a bounded active candidate set.
+5. **Record** selected move and strongest rejected alternative.
+
+Recommended defaults:
+
+- Active candidate width: 4-8
+- Expansions per candidate per round: 4-12
+
+codex
+I have the tools-only workflow loaded. Next I’m checking whether the skill defines a required result schema and then I’ll run the local parser/metrics/verifier on the benchmark expression before attempting any rewrite.
+exec
+/usr/bin/zsh -lc 'rg -n "actual_expression|optimized_expression|benchmark|final output|output schema|JSON|result" /home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/SKILL.md' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+77:  repository root that contains `benchmarks/veclang_runtime/he_template/`
+79:  `benchmarks/veclang_runtime/veclang_runtime` already built.
+136:The runner **never raises** on execution failure — inspect `result.success`,
+137:`result.error`, and `result.error_stage` to decide what to do.
+148:Self-contained calibration (no benchmark-name suffix heuristics):
+160:3. Never infer `input_slot_count` from a trailing benchmark suffix like `_<N>`.
+200:Mandatory policy for benchmark optimization runs:
+241:Before returning the result:
+247:5. For shape-changing rewrites, use the benchmark-specific observation contract:
+248:   - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
+271:- **Required keys (all mandatory)**: the final JSON object MUST contain every
+272:  one of these top-level keys — `schema_version`, `benchmark_name`, `status`,
+273:  `attempts`, `elapsed_seconds`, `expressions`, `think`, `metrics`. A JSON with
+274:  only `actual_expression`/`optimized_expression` (or any subset of the above)
+276:  `status="no_more_actions"` with `optimized_expression` equal to
+277:  `actual_expression`.
+279:Return a compact JSON object only (no markdown) using this schema:
+284:  "benchmark_name": "<benchmark_name>",
+289:    "actual_expression": "<canonical VecLang input/baseline expression>",
+290:    "optimized_expression": "<canonical VecLang optimized expression>"
+
+exec
+/usr/bin/zsh -lc 'ls -R /home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only' in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only:
+SKILL.md
+agents
+references
+requirements.txt
+tools
+
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/agents:
+openai.yaml
+
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/references:
+fhe_optimization_principles.md
+metrics.md
+veclang_spec.md
+
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools:
+__init__.py
+__pycache__
+ast.py
+contracts.py
+metrics.py
+normal_form.py
+parser.py
+proof_artifacts.py
+replay_proof.py
+semantics.py
+smt.py
+tracing.py
+veclang_runner.py
+verify.py
+
+/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/__pycache__:
+__init__.cpython-314.pyc
+ast.cpython-314.pyc
+contracts.cpython-314.pyc
+metrics.cpython-314.pyc
+normal_form.cpython-314.pyc
+parser.cpython-314.pyc
+proof_artifacts.cpython-314.pyc
+semantics.cpython-314.pyc
+smt.cpython-314.pyc
+tracing.cpython-314.pyc
+veclang_runner.cpython-314.pyc
+verify.cpython-314.pyc
+
+codex
+The skill does prescribe a strict JSON result shape, including full `actual_expression` and `optimized_expression`. I’m pulling that schema plus the verification requirements now, then I’ll measure the baseline and candidate rewrites against it.
+exec
+/usr/bin/zsh -lc "sed -n '220,340p' /home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/SKILL.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+- Expansions per candidate per round: 4-12
+- Real-execution checks per round: top 2-3 candidates
+- Early stop when frontier stalls for 2-3 rounds
+- Finalist measurement: 1 warmup + 3 measured runs per finalist (median runtime
+  ranking). With `run_veclang_expression_repeated`, set `execution_runs=3` and
+  the runner builds once and reruns the binary three times.
+
+**Decision priorities:**
+
+- Minimize the two objectives (equal priority): `multiplicative_depth` and `weighted_proxy_cost` (see [references/metrics.md](references/metrics.md)).
+- `execution_time_ms` (from `tools/veclang_runner.py`) is a secondary
+  validation signal for finalist ranking.
+- `remaining_noise_budget` is a validity gate: reject or penalize candidates
+  where the budget is exhausted.
+- Allow temporary regressions when they unlock stronger follow-up improvements.
+- Break ties deterministically: multiplicative_depth → weighted_proxy_cost → execution_time_ms (if known) → total_operations → expression_depth.
+- Return `no_more_actions` only when tested finalists are not better than
+  baseline beyond a noise margin (for example <= 3% runtime difference).
+
+### Step 4: Verify Equivalence
+
+Before returning the result:
+
+1. Verify optimized expressions with explicit contracts using `tools/contracts.py`
+2. Use `tools/verify.py` (random contract checks → exact symbolic normalization → SMT)
+3. Always pass a contract explicitly.
+4. For same-shape comparisons, use `strict_contract()` (full shape + lane equality).
+5. For shape-changing rewrites, use the benchmark-specific observation contract:
+   - `input_projection_contract()` only when benchmark semantics observe the original-width prefix of a wider optimized output
+6. If `contract` is omitted, `verify_equivalence()` falls back to
+  `input_projection_contract()`; do not rely on this implicit behavior.
+7. If verification is inconclusive, keep status conservative and document uncertainty in `think`.
+
+Verification outcome handling:
+
+- `proved`: candidate is contract-safe.
+- `disproved` or `invalid`: reject candidate and keep a safe fallback.
+- `inconclusive`: treat as unproved; retain a verified-safe fallback and report
+  uncertainty explicitly.
+
+### Step 5: Return Results
+
+Report:
+
+- Actual and optimized expressions (canonical prefix VecLang)
+- Detailed `<think>...</think>` optimization trace (what changed, why selected, what was rejected, and verification evidence)
+- Symbolic and execution metrics before/after. Execution metrics come from
+  `tools/veclang_runner.py`, not from any MCP tool.
+
+## Output Format
+
+- **Required keys (all mandatory)**: the final JSON object MUST contain every
+  one of these top-level keys — `schema_version`, `benchmark_name`, `status`,
+  `attempts`, `elapsed_seconds`, `expressions`, `think`, `metrics`. A JSON with
+  only `actual_expression`/`optimized_expression` (or any subset of the above)
+  is invalid and will be rejected. If no improvement is found, return
+  `status="no_more_actions"` with `optimized_expression` equal to
+  `actual_expression`.
+
+Return a compact JSON object only (no markdown) using this schema:
+
+```json
+{
+  "schema_version": "lite-1.0",
+  "benchmark_name": "<benchmark_name>",
+  "status": "completed | no_more_actions | unsafe_trace_rejected | invalid_expression | codex_error | codex_timeout | invalid_json_response | unknown",
+  "attempts": 1,
+  "elapsed_seconds": 0.0,
+  "expressions": {
+    "actual_expression": "<canonical VecLang input/baseline expression>",
+    "optimized_expression": "<canonical VecLang optimized expression>"
+  },
+  "think": "<think>full optimization trace: objective/constraints, baseline analysis, explored candidates, rejected alternatives, verification checks, and final selection rationale</think>",
+  "metrics": {
+    "symbolic": {
+      "before": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} },
+      "after": { "multiplicative_depth": 0, "expression_depth": 0, "total_operations": 0, "operation_counts": {} }
+    },
+    "execution": {
+      "before": { "execution_time_ms": null, "remaining_noise_budget": null },
+      "after": { "execution_time_ms": null, "remaining_noise_budget": null }
+    }
+  }
+}
+```
+
+Canonical requirements:
+
+1. Keep only the fields above; do not emit `transformation_trace`, `equivalence_report`, `evaluation_mode`, `mcp_tools_used`, `candidate_evaluations`, or legacy candidate fields.
+2. `think` must be wrapped in `<think>...</think>`.
+3. `think` must include a full, explicit optimization trace for the complete run:
+   - objective and constraints,
+   - baseline metric interpretation,
+   - candidate exploration steps and selected transformations,
+   - strongest rejected alternatives with reasons,
+   - equivalence/validation evidence and uncertainty handling,
+   - final decision rationale.
+   - keep the trace evidence-based and explicit; do not refer to hidden/internal-only deliberation.
+4. Use canonical prefix VecLang for both expressions.
+5. `metrics.symbolic.before/after` are baseline vs selected optimized proxy metrics.
+6. `metrics.execution.before/after` are baseline vs selected optimized real
+   execution metrics from `tools/veclang_runner.py` when available; use `null`
+   for unknown values (for example, when the runner failed or was skipped).
+
+## Guidelines
+
+1. Never claim global optimality — this is manual, local reasoning
+2. Never introduce CSE or `let` bindings
+3. All expressions must remain valid prefix VecLang with binary `+`/`*`
+4. Data layout changes are allowed
+5. Show each selected transformation with rationale and the top rejected alternative
+6. Never call any MCP tool; use `tools/veclang_runner.py` directly for any
+   real-execution needs
+
+
+## Reference Files
+
+- [references/fhe_optimization_principles.md](references/fhe_optimization_principles.md) — General encrypted-compute optimization concepts
+- [references/veclang_spec.md](references/veclang_spec.md) — VecLang operators, syntax, and constraints
+- [references/metrics.md](references/metrics.md) — Metric definitions and FHE cost interpretation
+
+exec
+/usr/bin/zsh -lc "sed -n '1,240p' /home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/references/fhe_optimization_principles.md" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+# General FHE Optimization Principles
+
+This reference is intentionally compiler-agnostic and focuses on practical
+concepts that guide optimization decisions for encrypted computation.
+
+## 1) Cost Structure
+
+Different FHE operations have vastly different costs (see the weight table in
+metrics.md). Optimization should prioritize removing the most expensive
+operation patterns, not only reducing total node count.
+
+## 2) The Three Main Cost Drivers
+
+### A. Multiplicative chain length
+
+Long multiplication chains are usually the strongest predictor of both latency
+and budget consumption. A shallower multiplication structure often enables
+smaller parameters and faster execution.
+
+### B. Data movement overhead
+
+Packing values into lanes improves throughput, but lane alignment and movement
+can become expensive. A plan that increases packing while causing excessive lane
+movement can be slower overall.
+
+### C. Total work and expensive-op mix
+
+Even with similar depth, two expressions can differ a lot in runtime due to
+different counts of expensive operations and movement-heavy patterns.
+
+## 3) Optimization Is a Global Problem
+
+Local rewrites can look beneficial but create expensive downstream alignment or
+depth issues. Good results usually come from evaluating the full sequence of
+changes, not isolated single-step gains.
+
+Practical implication:
+
+- Prefer multi-step planning and candidate tracking over one-step greedy
+  selection.
+
+## 4) Layout Is a Degree of Freedom
+
+When allowed by the task, changing data layout can unlock large gains. Forcing
+the original layout may block better schedules.
+
+Practical implication:
+
+- Treat layout choices as optimization variables.
+- Preserve original layout only when it is explicitly required by the caller.
+
+## 5) Recommended Search Strategy
+
+Use a bounded multi-candidate search:
+
+1. Keep several active candidates per round.
+2. Expand each candidate with diverse rewrites (algebraic, reassociation,
+   vector/lane-layout changes).
+3. Deduplicate aggressively by canonical form.
+4. Prune candidates that are worse on all tracked metrics than another
+   available candidate.
+5. Run expensive real executions only for top candidates.
+6. Stop when improvement plateaus.
+
+This balances exploration quality with search cost.
+
+## 6) Ranking and Decision Rules
+
+Use two objectives (both minimised, equal priority):
+
+1. **Multiplicative chain length** — determines parameter sizes and noise consumption.
+2. **Weighted execution cost** — captures the mix of expensive operations (multiplications,
+   rotations) and cheap ones (additions), weighted by their real FHE cost ratios.
+
+When candidates trade off (better depth, worse cost or vice versa),
+keep both alive until measured evidence separates them.
+
+When real execution metrics are available, use `execution_time_ms` as a
+secondary validation signal for finalist ranking. Treat noise budget as a
+validity gate, not an optimization objective.
+
+## 7) Equivalence and Safety
+
+Allowing layout changes requires stronger validation discipline:
+
+- Validate semantics, not surface structure.
+- If exact proof is unavailable, state confidence level explicitly and explain
+  why the candidate is still considered.
+- Keep a verified-safe fallback candidate.
+
+
+
+codex
+I’m at the analysis stage now: parsing the tree, collecting baseline metrics, and checking whether the local HE runner is even available in this workspace. Once that’s clear I can decide whether to rank candidates with proxy-only metrics or include real execution measurements.
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-tools-only/tools/ast.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Tuple
+
+
+class Expr:
+    """Base class for Chehab S-expression AST nodes."""
+
+
+@dataclass(frozen=True)
+class Const(Expr):
+    value: int
+
+
+@dataclass(frozen=True)
+class Var(Expr):
+    name: str
+
+
+@dataclass(frozen=True)
+class Op(Expr):
+    op: str
+    args: Tuple[Expr, ...]
+
+
+def to_sexpr(expr: Expr) -> str:
+    if isinstance(expr, Const):
+        return str(expr.value)
+    if isinstance(expr, Var):
+        return expr.name
+    if isinstance(expr, Op):
+        if not expr.args:
+            return f"({expr.op})"
+        inner = " ".join(to_sexpr(a) for a in expr.args)
+        return f"({expr.op} {inner})"
+    raise TypeError(f"Unknown Expr node: {type(expr)}")
+
+
+def walk(expr: Expr) -> Iterable[Expr]:
+    yield expr
+    if isinstance(expr, Op):
+        for a in expr.args:
+            yield from walk(a)
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import os, json, sys
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(json.dumps({
+  'CHEHAB_WORKSPACE_ROOT': os.environ.get('CHEHAB_WORKSPACE_ROOT'),
+  'weighted_proxy_cost': weighted_proxy_cost(expr),
+  'metrics': metrics,
+  'repr': repr(expr),
+}, default=str, indent=2))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{
+  "CHEHAB_WORKSPACE_ROOT": null,
+  "weighted_proxy_cost": 3216,
+  "metrics": "Metrics(multiplicative_depth=5, rotation_count=0, expression_depth=13, total_operations=33, operation_counts={'Vec': 1, '*': 16, '+': 16})",
+  "repr": "Op(op='Vec', args=(Op(op='*', args=(Op(op='*', args=(Op(op='*', args=(Op(op='+', args=(Op(op='*', args=(Op(op='*', args=(Var(name='x10106'), Var(name='x10108'))), Var(name='x10110'))), Var(name='x10112'))), Var(name='x10115'))), Op(op='*', args=(Var(name='x10117'), Var(name='x10119'))))), Op(op='+', args=(Op(op='+', args=(Var(name='x10121'), Op(op='*', args=(Var(name='x10125'), Op(op='+', args=(Op(op='+', args=(Op(op='*', args=(Op(op='*', args=(Op(op='*', args=(Var(name='x10132'), Var(name='x10133'))), Op(op='+', args=(Var(name='x10135'), Var(name='x10136'))))), Op(op='+', args=(Op(op='*', args=(Var(name='x10139'), Var(name='x10140'))), Var(name='x10142'))))), Op(op='*', args=(Op(op='*', args=(Var(name='x10146'), Var(name='x10147'))), Op(op='*', args=(Op(op='+', args=(Var(name='x10149'), Var(name='x10150'))), Var(name='x10152'))))))), Op(op='+', args=(Op(op='+', args=(Var(name='x10154'), Op(op='*', args=(Op(op='*', args=(Var(name='x10159'), Op(op='+', args=(Op(op='+', args=(Var(name='x10162'), Var(name='x10163'))), Var(name='x10165'))))), Var(name='x10167'))))), Op(op='+', args=(Op(op='+', args=(Var(name='x10170'), Var(name='x10173'))), Op(op='+', args=(Var(name='x10176'), Var(name='x10178'))))))))))))), Op(op='+', args=(Var(name='x10181'), Var(name='x10183'))))))),))"
+}
+
+codex
+Baseline is `mul_depth=5`, `proxy=3216`, `ops=33`, with no runner calibration available because `CHEHAB_WORKSPACE_ROOT` is unset. I’m decomposing the hot subtrees now so I can target the expensive left-associated multiplication chains rather than guessing rewrites.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.ast import Op, Var, Const, to_sexpr
+from tools.metrics import multiplicative_depth
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+expr = parse_sexpr(expr_str)
+
+def walk(e, path='root'):
+    if isinstance(e, Op):
+        print(path, e.op, 'md=', multiplicative_depth(e), 'expr=', to_sexpr(e))
+        for i,a in enumerate(e.args):
+            walk(a, f'{path}.{i}')
+walk(expr)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+ImportError: cannot import name 'multiplicative_depth' from 'tools.metrics' (/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/metrics.py)
+
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-tools-only/tools/metrics.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict
+
+from .ast import Const, Expr, Op
+from .tracing import trace_tool
+
+
+MUL_OPS = {"*", "VecMul", "VecMulRot"}
+ROTATION_OPS = {"<<", "VecAddRot", "VecMinusRot", "VecMulRot"}
+
+# ---------------------------------------------------------------------------
+# FHE-calibrated operation weights (BFV via SEAL, N=8192 baseline)
+#
+# These weights approximate per-ciphertext-operation cost ratios derived from
+# SEAL BFV benchmarks and FHE theory.  The key insight is that CHEHAB compiles
+# both scalar and vector VecLang ops to the *same* SEAL calls (e.g. `+` and
+# `VecAdd` both become `evaluator.add()`), so they must have identical weight.
+#
+# Cost hierarchy (add = 1 baseline):
+#   add/sub/negate              ~7 us   -> weight 1
+#   multiply_plain (pt x ct)    ~100 us -> weight 15
+#   multiply (ct x ct) + relin  ~3.5 ms -> weight 200
+#   rotate_rows (key switching)  ~3 ms  -> weight 150
+#
+# Two multiplication tiers reflect the CHEHAB compiler's own distinction
+# (constants.hpp lines 81-82): `evaluator.multiply()` requires relinearization
+# while `evaluator.multiply_plain()` does not.
+# ---------------------------------------------------------------------------
+
+# Ciphertext x ciphertext multiplication (tensor product + relinearization)
+_WEIGHT_MUL_CT_CT: int = 200
+
+# Plaintext x ciphertext multiplication (no relinearization needed)
+_WEIGHT_MUL_PT_CT: int = 15
+
+# Rotation / key switching (comparable to relinearization)
+_WEIGHT_ROTATION: int = 150
+
+# Addition / subtraction / negation (polynomial add, cheapest real operation)
+_WEIGHT_ADD: int = 1
+
+OP_WEIGHTS_CT_CT: Dict[str, int] = {
+    "+": _WEIGHT_ADD,
+    "-": _WEIGHT_ADD,
+    "*": _WEIGHT_MUL_CT_CT,
+    "<<": _WEIGHT_ROTATION,
+    "Vec": 0,
+    "VecAdd": _WEIGHT_ADD,
+    "VecMinus": _WEIGHT_ADD,
+    "VecNeg": _WEIGHT_ADD,
+    "VecMul": _WEIGHT_MUL_CT_CT,
+    "VecAddRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMinusRot": _WEIGHT_ROTATION + _WEIGHT_ADD,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_CT_CT,
+}
+
+OP_WEIGHTS_PT_CT: Dict[str, int] = {
+    "*": _WEIGHT_MUL_PT_CT,
+    "VecMul": _WEIGHT_MUL_PT_CT,
+    "VecMulRot": _WEIGHT_ROTATION + _WEIGHT_MUL_PT_CT,
+}
+
+# Legacy alias
+OP_WEIGHTS = OP_WEIGHTS_CT_CT
+
+
+@dataclass(frozen=True)
+class Metrics:
+    multiplicative_depth: int
+    rotation_count: int
+    expression_depth: int
+    total_operations: int
+    operation_counts: Dict[str, int]
+
+
+@trace_tool
+def compute_metrics(expr: Expr) -> Metrics:
+    op_counts: Dict[str, int] = {}
+    depth = _expression_depth(expr)
+    mdepth = _multiplicative_depth(expr)
+    total_ops = _count_ops(expr, op_counts)
+    rotations = count_rotations(expr)
+    return Metrics(
+        multiplicative_depth=mdepth,
+        rotation_count=rotations,
+        expression_depth=depth,
+        total_operations=total_ops,
+        operation_counts=op_counts,
+    )
+
+
+def score_expr(expr: Expr) -> tuple[int, int, int]:
+    m = compute_metrics(expr)
+    # Basic comparison tuple (lower is better on each component).
+    return (m.multiplicative_depth, m.total_operations, m.expression_depth)
+
+
+@trace_tool
+def weighted_proxy_cost(expr: Expr) -> int:
+    """Return the FHE-calibrated weighted cost of *expr*.
+
+    Uses type-aware weights: multiplications where one operand is a plaintext
+    constant (Const node or Vec of Consts) use the cheaper pt-ct weight;
+    all other multiplications use the full ct-ct weight.  Rotation cost is
+    independent of the rotation amount (all rotations are one key-switching
+    operation in SEAL).
+    """
+    return _weighted_cost(expr)
+
+
+def count_rotations(expr: Expr) -> int:
+    """Count rotation-like operators in an expression tree."""
+    if not isinstance(expr, Op):
+        return 0
+    node_count = 1 if expr.op in ROTATION_OPS else 0
+    return node_count + sum(count_rotations(a) for a in expr.args)
+
+
+def score_expr_weighted(expr: Expr) -> tuple[int, int, int, int]:
+    m = compute_metrics(expr)
+    return (
+        m.multiplicative_depth,
+        weighted_proxy_cost(expr),
+        m.total_operations,
+        m.expression_depth,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _expression_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 1
+    if not expr.args:
+        return 1
+    return 1 + max(_expression_depth(a) for a in expr.args)
+
+
+def _multiplicative_depth(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    child_depth = 0
+    if expr.args:
+        child_depth = max(_multiplicative_depth(a) for a in expr.args)
+    if expr.op in MUL_OPS:
+        return 1 + child_depth
+    return child_depth
+
+
+def _count_ops(expr: Expr, op_counts: Dict[str, int]) -> int:
+    if not isinstance(expr, Op):
+        return 0
+    op_counts[expr.op] = op_counts.get(expr.op, 0) + 1
+    return 1 + sum(_count_ops(a, op_counts) for a in expr.args)
+
+
+def _has_plaintext_operand(expr: Op) -> bool:
+    """True if at least one operand is a plaintext (Const or Vec of Consts)."""
+    for arg in expr.args:
+        if isinstance(arg, Const):
+            return True
+        if (isinstance(arg, Op) and arg.op == "Vec"
+                and arg.args
+                and all(isinstance(a, Const) for a in arg.args)):
+            return True
+    return False
+
+
+def _weighted_cost(expr: Expr) -> int:
+    if not isinstance(expr, Op):
+        return 0
+
+    # Type-aware multiplication weight selection.
+    # VecMulRot is excluded: its Const arg is a rotation amount, not a multiplier.
+    # The actual multiplication in VecMulRot is always ct x ct (v * rotated_v).
+    if expr.op in ("*", "VecMul") and _has_plaintext_operand(expr):
+        node_cost = OP_WEIGHTS_PT_CT.get(expr.op, OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD))
+    else:
+        node_cost = OP_WEIGHTS_CT_CT.get(expr.op, _WEIGHT_ADD)
+
+    # No rotation-amount surcharge: all rotations cost the same in SEAL
+    # regardless of the rotation amount (one key-switching operation).
+
+    return node_cost + sum(_weighted_cost(a) for a in expr.args)
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.ast import Op, to_sexpr
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+expr = parse_sexpr(expr_str)
+
+def mdepth(e):
+    if not isinstance(e, Op):
+        return 0
+    d = max((mdepth(a) for a in e.args), default=0)
+    return d + 1 if e.op in {'*','VecMul','VecMulRot'} else d
+
+def walk(e, path='root'):
+    if isinstance(e, Op):
+        print(path, 'op=', e.op, 'md=', mdepth(e), 'expr=', to_sexpr(e))
+        for i,a in enumerate(e.args):
+            walk(a, f'{path}.{i}')
+walk(expr)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+root op= Vec md= 5 expr= (Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))
+root.0 op= * md= 5 expr= (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183)))
+root.0.0 op= * md= 4 expr= (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119))
+root.0.0.0 op= * md= 3 expr= (* (+ (* (* x10106 x10108) x10110) x10112) x10115)
+root.0.0.0.0 op= + md= 2 expr= (+ (* (* x10106 x10108) x10110) x10112)
+root.0.0.0.0.0 op= * md= 2 expr= (* (* x10106 x10108) x10110)
+root.0.0.0.0.0.0 op= * md= 1 expr= (* x10106 x10108)
+root.0.0.1 op= * md= 1 expr= (* x10117 x10119)
+root.0.1 op= + md= 4 expr= (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))
+root.0.1.0 op= + md= 4 expr= (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178))))))
+root.0.1.0.1 op= * md= 4 expr= (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))
+root.0.1.0.1.1 op= + md= 3 expr= (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178))))
+root.0.1.0.1.1.0 op= + md= 3 expr= (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152)))
+root.0.1.0.1.1.0.0 op= * md= 3 expr= (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142))
+root.0.1.0.1.1.0.0.0 op= * md= 2 expr= (* (* x10132 x10133) (+ x10135 x10136))
+root.0.1.0.1.1.0.0.0.0 op= * md= 1 expr= (* x10132 x10133)
+root.0.1.0.1.1.0.0.0.1 op= + md= 0 expr= (+ x10135 x10136)
+root.0.1.0.1.1.0.0.1 op= + md= 1 expr= (+ (* x10139 x10140) x10142)
+root.0.1.0.1.1.0.0.1.0 op= * md= 1 expr= (* x10139 x10140)
+root.0.1.0.1.1.0.1 op= * md= 2 expr= (* (* x10146 x10147) (* (+ x10149 x10150) x10152))
+root.0.1.0.1.1.0.1.0 op= * md= 1 expr= (* x10146 x10147)
+root.0.1.0.1.1.0.1.1 op= * md= 1 expr= (* (+ x10149 x10150) x10152)
+root.0.1.0.1.1.0.1.1.0 op= + md= 0 expr= (+ x10149 x10150)
+root.0.1.0.1.1.1 op= + md= 2 expr= (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))
+root.0.1.0.1.1.1.0 op= + md= 2 expr= (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167))
+root.0.1.0.1.1.1.0.1 op= * md= 2 expr= (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)
+root.0.1.0.1.1.1.0.1.0 op= * md= 1 expr= (* x10159 (+ (+ x10162 x10163) x10165))
+root.0.1.0.1.1.1.0.1.0.1 op= + md= 0 expr= (+ (+ x10162 x10163) x10165)
+root.0.1.0.1.1.1.0.1.0.1.0 op= + md= 0 expr= (+ x10162 x10163)
+root.0.1.0.1.1.1.1 op= + md= 0 expr= (+ (+ x10170 x10173) (+ x10176 x10178))
+root.0.1.0.1.1.1.1.0 op= + md= 0 expr= (+ x10170 x10173)
+root.0.1.0.1.1.1.1.1 op= + md= 0 expr= (+ x10176 x10178)
+root.0.1.1 op= + md= 0 expr= (+ x10181 x10183)
+
+codex
+No obvious factorization removes multiplications from this polynomial, so the realistic win is structural: rebalance associative `*` and `+` chains to shorten the tree without increasing cost. I’m scoring a few hand-built candidates now and will keep only the ones that strictly improve the skill’s tie-break order.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.ast import to_sexpr
+
+exprs = {}
+exprs['baseline'] = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+exprs['cand1'] = '(Vec ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) ( * x10115 ( * x10117 x10119 ) ) ) ( + ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + x10154 ( + ( * x10159 ( * ( + ( + x10162 x10163 ) x10165 ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10121 ( + x10181 x10183 ) ) ) )'
+exprs['cand2'] = '(Vec ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) ( * x10115 ( * x10117 x10119 ) ) ) ( + ( + x10121 ( + x10181 x10183 ) ) ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + x10154 ( + ( * x10159 ( * ( + ( + x10162 x10163 ) x10165 ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ) )'
+exprs['cand3'] = '(Vec ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) ( * ( * x10117 x10119 ) x10115 ) ) ( + ( + x10121 ( + x10181 x10183 ) ) ( * x10125 ( + ( + ( * ( + x10135 x10136 ) ( * ( * x10132 x10133 ) ( + ( * x10139 x10140 ) x10142 ) ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + x10154 ( + ( * x10167 ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ) )'
+for name,s in exprs.items():
+    expr = parse_sexpr(s)
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(name, to_sexpr(expr))
+    print(json.dumps({
+        'mdepth': m.multiplicative_depth,
+        'expr_depth': m.expression_depth,
+        'total_ops': m.total_operations,
+        'proxy': weighted_proxy_cost(expr),
+        'op_counts': m.operation_counts,
+    }))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ exited 1 in 0ms:
+baseline (Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))
+{"mdepth": 5, "expr_depth": 13, "total_ops": 33, "proxy": 3216, "op_counts": {"Vec": 1, "*": 16, "+": 16}}
+Traceback (most recent call last):
+  File "<stdin>", line 14, in <module>
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/tracing.py", line 111, in wrapper
+    result = fn(*args, **kwargs)
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 44, in parse_sexpr
+    expr, idx = _parse_tokens(tokens, 0)
+                ~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/khaled/dev/chehab/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only/tools/parser.py", line 68, in _parse_tokens
+    raise ParseError(f"Unclosed '(' at position {tok.pos}")
+tools.parser.ParseError: Unclosed '(' at position 0
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.ast import Op, to_sexpr
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+expr = parse_sexpr(expr_str)
+
+def get(e, path):
+    cur=e
+    for i in path:
+        cur=cur.args[i]
+    return cur
+paths = {
+    'root_mul': [0],
+    'L': [0,0],
+    'L_left': [0,0,0],
+    'L_add': [0,0,0,0],
+    'T': [0,0,0,0,0],
+    'M17': [0,0,1],
+    'R': [0,1],
+    'R_left': [0,1,0],
+    'x121': [0,1,0,0],
+    'x125S': [0,1,0,1],
+    'S': [0,1,0,1,1],
+    'S_left': [0,1,0,1,1,0],
+    'P1': [0,1,0,1,1,0,0],
+    'P2': [0,1,0,1,1,0,1],
+    'S_right': [0,1,0,1,1,1],
+    'x54Q': [0,1,0,1,1,1,0],
+    'Q': [0,1,0,1,1,1,0,1],
+    'sum626365': [0,1,0,1,1,1,0,1,0,1],
+    'sum70737678': [0,1,0,1,1,1,1],
+    'x18183': [0,1,1],
+}
+for name,path in paths.items():
+    node=get(expr,path)
+    print(name, ':', to_sexpr(node))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+root_mul : (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183)))
+L : (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119))
+L_left : (* (+ (* (* x10106 x10108) x10110) x10112) x10115)
+L_add : (+ (* (* x10106 x10108) x10110) x10112)
+T : (* (* x10106 x10108) x10110)
+M17 : (* x10117 x10119)
+R : (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))
+R_left : (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178))))))
+x121 : x10121
+x125S : (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))
+S : (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178))))
+S_left : (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152)))
+P1 : (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142))
+P2 : (* (* x10146 x10147) (* (+ x10149 x10150) x10152))
+S_right : (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))
+x54Q : (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167))
+Q : (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)
+sum626365 : (+ (+ x10162 x10163) x10165)
+sum70737678 : (+ (+ x10170 x10173) (+ x10176 x10178))
+x18183 : (+ x10181 x10183)
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.ast import Op, to_sexpr
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+expr = parse_sexpr(expr_str)
+
+def get(e, path):
+    cur=e
+    for i in path:
+        cur=cur.args[i]
+    return cur
+
+def edepth(e):
+    if not isinstance(e, Op):
+        return 1
+    return 1+max((edepth(a) for a in e.args), default=0)
+for name,path in {
+    'L': [0,0],
+    'L_left': [0,0,0],
+    'R': [0,1],
+    'S': [0,1,0,1,1],
+    'P1': [0,1,0,1,1,0,0],
+    'P2': [0,1,0,1,1,0,1],
+    'Q': [0,1,0,1,1,1,0,1],
+}.items():
+    node=get(expr,path)
+    print(name, 'ed=', edepth(node), 'expr=', to_sexpr(node))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+L ed= 6 expr= (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119))
+L_left ed= 5 expr= (* (+ (* (* x10106 x10108) x10110) x10112) x10115)
+R ed= 11 expr= (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))
+S ed= 8 expr= (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178))))
+P1 ed= 4 expr= (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142))
+P2 ed= 4 expr= (* (* x10146 x10147) (* (+ x10149 x10150) x10152))
+Q ed= 5 expr= (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)
+
+codex
+I’ve got a plausible finalist: same `mul_depth`, same weighted cost, but a much shorter tree by rebalancing the associative multiply/add chains. I’m verifying that candidate formally now and checking whether any more aggressive factorization would actually save multiplications rather than just move them around.
+exec
+/usr/bin/zsh -lc "sed -n '1,260p' .codex/skills/fhe-optimizer-tools-only/tools/verify.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import json
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+import random
+
+from .ast import Expr, to_sexpr
+from .contracts import (
+    ContractError,
+    EquivalenceContract,
+    ResolvedContract,
+    apply_adapter_generic,
+    apply_adapter_values,
+    input_projection_contract,
+)
+from .normal_form import (
+    SymbolicComplexityError,
+    SymbolicError,
+    SymbolicLimits,
+    encode_polynomial_expr,
+    poly_add,
+    poly_is_equal,
+    poly_scale,
+    poly_to_string,
+)
+from .parser import ParseError, parse_sexpr
+from .proof_artifacts import sha256_text, write_artifacts
+from .semantics import ValidationError, collect_variables, evaluate_expr, validate_chehab
+from .smt import SmtResult, check_equivalence
+from .tracing import trace_tool
+
+
+VerifyStatus = Literal["proved", "disproved", "inconclusive", "invalid"]
+
+
+@dataclass(frozen=True)
+class VerifyResult:
+    status: VerifyStatus
+    message: str
+    counterexample: Optional[Dict[str, Any]] = None
+    smt_result: Optional[SmtResult] = None
+    proof_artifact_dir: Optional[str] = None
+    proof_manifest_path: Optional[str] = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "proved"
+
+
+def _as_value_vector(value) -> List[int]:
+    if isinstance(value, list):
+        out: List[int] = []
+        for item in value:
+            if not isinstance(item, int):
+                raise ValueError(f"Expected integer lane value, got {item!r}")
+            out.append(item)
+        return out
+    if not isinstance(value, int):
+        raise ValueError(f"Expected integer scalar value, got {value!r}")
+    return [value]
+
+
+def _resolve_contract(a: Expr, b: Expr, contract: EquivalenceContract) -> ResolvedContract:
+    type_a = validate_chehab(a)
+    type_b = validate_chehab(b)
+    width_a = 1 if type_a.kind == "scalar" else int(type_a.vec_len or 0)
+    width_b = 1 if type_b.kind == "scalar" else int(type_b.vec_len or 0)
+    if width_a <= 0 or width_b <= 0:
+        raise ContractError(f"Invalid inferred widths: left={width_a}, right={width_b}")
+    return contract.resolve(width_a, width_b)
+
+
+def _poly_digest(poly: Dict[Tuple[Tuple[str, int], ...], int]) -> str:
+    rows: List[List[Any]] = []
+    for mon, coeff in sorted(poly.items(), key=lambda item: item[0]):
+        rows.append([[[var, exp] for var, exp in mon], coeff])
+    blob = json.dumps(rows, sort_keys=True, separators=(",", ":"))
+    return sha256_text(blob)
+
+
+def _symbolic_certificate(
+    left_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+    right_obs: Sequence[Dict[Tuple[Tuple[str, int], ...], int]],
+) -> Dict[str, Any]:
+    lanes: List[Dict[str, Any]] = []
+    all_equal = True
+    for idx, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        lane_equal = poly_is_equal(lp, rp)
+        if not lane_equal:
+            all_equal = False
+        lanes.append(
+            {
+                "lane": idx,
+                "equal": lane_equal,
+                "left_sha256": _poly_digest(lp),
+                "right_sha256": _poly_digest(rp),
+                "left_preview": poly_to_string(lp),
+                "right_preview": poly_to_string(rp),
+            }
+        )
+    return {
+        "kind": "symbolic_polynomial_certificate",
+        "lane_count": len(lanes),
+        "all_lanes_equal": all_equal,
+        "lanes": lanes,
+    }
+
+
+def _symbolic_check(
+    a: Expr,
+    b: Expr,
+    resolved: ResolvedContract,
+    limits: SymbolicLimits,
+) -> Tuple[VerifyResult, Dict[str, Any]]:
+    left_poly = encode_polynomial_expr(a, limits)
+    right_poly = encode_polynomial_expr(b, limits)
+
+    left_obs = apply_adapter_generic(
+        resolved.left,
+        left_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+    right_obs = apply_adapter_generic(
+        resolved.right,
+        right_poly,
+        add_fn=lambda x, y: poly_add(x, y, limits),
+        mul_const_fn=lambda c, v: poly_scale(c, v),
+        zero_fn=lambda: {},
+    )
+
+    if len(left_obs) != len(right_obs):
+        return (
+            VerifyResult(
+                "invalid",
+                f"Internal symbolic mismatch after adapter application: {len(left_obs)} vs {len(right_obs)}",
+            ),
+            {
+                "kind": "symbolic_polynomial_certificate",
+                "lane_count": min(len(left_obs), len(right_obs)),
+                "all_lanes_equal": False,
+                "lanes": [],
+            },
+        )
+
+    certificate = _symbolic_certificate(left_obs, right_obs)
+
+    for i, (lp, rp) in enumerate(zip(left_obs, right_obs)):
+        if not poly_is_equal(lp, rp):
+            return (
+                VerifyResult(
+                    "disproved",
+                    (
+                        f"Symbolic proof found mismatch at lane {i}: "
+                        f"left={poly_to_string(lp)} vs right={poly_to_string(rp)}"
+                    ),
+                ),
+                certificate,
+            )
+
+    return VerifyResult("proved", "Symbolic normalization proved contract equivalence"), certificate
+
+
+def _attach_artifacts(
+    result: VerifyResult,
+    *,
+    proof_output_dir: Optional[str],
+    expr_a_text: str,
+    expr_b_text: str,
+    contract: EquivalenceContract,
+    config: Dict[str, Any],
+    random_stage: Dict[str, Any],
+    symbolic_stage: Dict[str, Any],
+    smt_stage: Dict[str, Any],
+    smt2_query: Optional[str],
+    symbolic_certificate: Optional[Dict[str, Any]],
+) -> VerifyResult:
+    if proof_output_dir is None:
+        return result
+    try:
+        paths = write_artifacts(
+            proof_output_dir,
+            expr_a_text=expr_a_text,
+            expr_b_text=expr_b_text,
+            contract=contract,
+            verify_status=result.status,
+            verify_message=result.message,
+            config=config,
+            random_stage=random_stage,
+            symbolic_stage=symbolic_stage,
+            smt_stage=smt_stage,
+            smt2_query=smt2_query,
+            symbolic_certificate=symbolic_certificate,
+            counterexample=result.counterexample,
+        )
+        return replace(
+            result,
+            proof_artifact_dir=paths["artifact_dir"],
+            proof_manifest_path=paths["manifest_path"],
+        )
+    except Exception as exc:
+        return replace(
+            result,
+            message=f"{result.message}; proof artifact emission failed: {exc}",
+        )
+
+
+@trace_tool
+def verify_equivalence(
+    expr_a: str | Expr,
+    expr_b: str | Expr,
+    contract: Optional[EquivalenceContract] = None,
+    trials: int = 50,
+    seed: int = 0,
+    smt_timeout_ms: int = 5000,
+    symbolic_limits: SymbolicLimits = SymbolicLimits(),
+    smt_corroborate_with: Optional[Sequence[str]] = ("cvc5",),
+    proof_output_dir: Optional[str] = None,
+) -> VerifyResult:
+    if contract is None:
+        contract = input_projection_contract()
+    if not isinstance(contract, EquivalenceContract):
+        return VerifyResult("invalid", "contract must be an EquivalenceContract")
+    if not isinstance(trials, int) or trials < 0:
+        return VerifyResult("invalid", f"trials must be a non-negative int, got {trials!r}")
+    if not isinstance(seed, int):
+        return VerifyResult("invalid", f"seed must be an int, got {seed!r}")
+    if not isinstance(smt_timeout_ms, int) or smt_timeout_ms < 0:
+        return VerifyResult("invalid", f"smt_timeout_ms must be a non-negative int, got {smt_timeout_ms!r}")
+    if smt_corroborate_with is not None:
+        if isinstance(smt_corroborate_with, (str, bytes)) or not isinstance(
+            smt_corroborate_with, Sequence
+        ):
+            return VerifyResult("invalid", "smt_corroborate_with must be a sequence of solver names")
+        if not all(isinstance(name, str) for name in smt_corroborate_with):
+            return VerifyResult("invalid", "smt_corroborate_with entries must be strings")
+
+    try:
+        a = parse_sexpr(expr_a) if isinstance(expr_a, str) else expr_a
+        b = parse_sexpr(expr_b) if isinstance(expr_b, str) else expr_b
+    except ParseError as exc:
+        return VerifyResult("invalid", f"Parse error: {exc}")
+
+    expr_a_text = to_sexpr(a)
+    expr_b_text = to_sexpr(b)
+    config = {
+        "trials": trials,
+        "seed": seed,
+        "smt_timeout_ms": smt_timeout_ms,
+        "symbolic_limits": {
+            "max_terms_per_poly": symbolic_limits.max_terms_per_poly,
+            "max_total_terms": symbolic_limits.max_total_terms,
+        },
+        "smt_corroborate_with": list(smt_corroborate_with) if smt_corroborate_with is not None else [],
+    }
+    random_stage: Dict[str, Any] = {
+        "status": "not_run",
+        "executed_trials": 0,
+
+exec
+/usr/bin/zsh -lc "sed -n '1,220p' .codex/skills/fhe-optimizer-tools-only/tools/contracts.py" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+
+
+class ContractError(ValueError):
+    pass
+
+
+AdapterKind = Literal["identity", "input_projection"]
+
+
+@dataclass(frozen=True)
+class OutputAdapter:
+    kind: AdapterKind
+    width: Optional[int] = None
+
+    def output_width(self, input_width: int) -> int:
+        if input_width <= 0:
+            raise ContractError(f"Input width must be positive, got {input_width}")
+
+        if self.kind == "identity":
+            if self.width is not None:
+                raise ContractError("identity adapter does not accept 'width'")
+            return input_width
+
+        if self.kind == "input_projection":
+            if self.width is None or self.width <= 0:
+                raise ContractError("input_projection adapter requires positive 'width'")
+            if self.width > input_width:
+                raise ContractError(
+                    f"input_projection width {self.width} exceeds input width {input_width}"
+                )
+            return self.width
+
+        raise ContractError(f"Unknown adapter kind '{self.kind}'")
+
+    def with_width(self, width: int) -> "OutputAdapter":
+        return OutputAdapter(kind=self.kind, width=width)
+
+
+@dataclass(frozen=True)
+class ResolvedContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    output_width: int
+
+
+@dataclass(frozen=True)
+class EquivalenceContract:
+    left: OutputAdapter
+    right: OutputAdapter
+    name: str = "custom"
+
+    def resolve(self, left_width: int, right_width: int) -> ResolvedContract:
+        if left_width <= 0 or right_width <= 0:
+            raise ContractError(f"Widths must be positive, got {left_width} and {right_width}")
+        if left_width > right_width:
+            raise ContractError(
+                f"input projection requires left_width <= right_width, got {left_width} > {right_width}"
+            )
+
+        left = self.left
+        right = self.right
+        projected_width = left_width
+
+        if left.kind == "input_projection" and left.width is None:
+            left = left.with_width(projected_width)
+
+        if right.kind == "input_projection" and right.width is None:
+            right = right.with_width(projected_width)
+
+        left_out = left.output_width(left_width)
+        right_out = right.output_width(right_width)
+        if left_out != right_out:
+            raise ContractError(
+                f"Contract output width mismatch after adapters: left={left_out}, right={right_out}"
+            )
+        return ResolvedContract(left=left, right=right, output_width=left_out)
+
+
+def strict_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("identity"),
+        name="strict",
+    )
+
+
+def input_projection_contract() -> EquivalenceContract:
+    return EquivalenceContract(
+        left=OutputAdapter("identity"),
+        right=OutputAdapter("input_projection", width=None),
+        name="input_projection",
+    )
+
+
+def contract_from_dict(raw: Mapping[str, Any]) -> EquivalenceContract:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Contract must be a mapping")
+    if "left" not in raw or "right" not in raw:
+        raise ContractError("Contract must contain 'left' and 'right' adapters")
+    return EquivalenceContract(
+        left=adapter_from_dict(raw["left"]),
+        right=adapter_from_dict(raw["right"]),
+        name=str(raw.get("name", "custom")),
+    )
+
+
+def adapter_to_dict(adapter: OutputAdapter) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"kind": adapter.kind}
+    if adapter.width is not None:
+        out["width"] = adapter.width
+    return out
+
+
+def contract_to_dict(contract: EquivalenceContract) -> Dict[str, Any]:
+    return {
+        "name": contract.name,
+        "left": adapter_to_dict(contract.left),
+        "right": adapter_to_dict(contract.right),
+    }
+
+
+def adapter_from_dict(raw: Mapping[str, Any]) -> OutputAdapter:
+    if not isinstance(raw, Mapping):
+        raise ContractError("Adapter must be a mapping")
+    kind = raw.get("kind")
+    if not isinstance(kind, str):
+        raise ContractError("Adapter requires string field 'kind'")
+    if kind not in {"identity", "input_projection"}:
+        raise ContractError(f"Unknown adapter kind '{kind}'")
+
+    extra_fields = set(raw.keys()) - {"kind", "width"}
+    if extra_fields:
+        extras = ", ".join(sorted(extra_fields))
+        raise ContractError(f"Unknown adapter fields: {extras}")
+
+    width = raw.get("width")
+    if width is not None and not isinstance(width, int):
+        raise ContractError("Adapter field 'width' must be int")
+
+    return OutputAdapter(
+        kind=kind,  # type: ignore[arg-type]
+        width=width,
+    )
+
+
+def apply_adapter_generic(
+    adapter: OutputAdapter,
+    values: Sequence[Any],
+    *,
+    add_fn: Callable[[Any, Any], Any],
+    mul_const_fn: Callable[[int, Any], Any],
+    zero_fn: Callable[[], Any],
+) -> List[Any]:
+    del add_fn, mul_const_fn, zero_fn
+
+    width = len(values)
+    adapter.output_width(width)
+
+    if adapter.kind == "identity":
+        return list(values)
+
+    if adapter.kind == "input_projection":
+        assert adapter.width is not None
+        return list(values[: adapter.width])
+
+    raise ContractError(f"Unhandled adapter kind '{adapter.kind}'")
+
+
+def apply_adapter_values(adapter: OutputAdapter, values: Sequence[int]) -> List[int]:
+    return apply_adapter_generic(
+        adapter,
+        values,
+        add_fn=lambda a, b: a + b,
+        mul_const_fn=lambda c, v: c * v,
+        zero_fn=lambda: 0,
+    )
+
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.ast import Op, to_sexpr
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+base = parse_sexpr(expr_str)
+
+def O(op, *args):
+    return Op(op, tuple(args))
+
+def get(e, path):
+    cur=e
+    for i in path:
+        cur=cur.args[i]
+    return cur
+
+L_add = get(base, [0,0,0,0])
+x115 = get(base, [0,0,0,1])
+M17 = get(base, [0,0,1])
+x121 = get(base, [0,1,0,0])
+x18183 = get(base, [0,1,1])
+x125 = get(base, [0,1,0,1,0])
+P1 = get(base, [0,1,0,1,1,0,0])
+P2 = get(base, [0,1,0,1,1,0,1])
+x54 = get(base, [0,1,0,1,1,1,0,0])
+Q = get(base, [0,1,0,1,1,1,0,1])
+sum7073 = get(base, [0,1,0,1,1,1,1])
+x59 = get(base, [0,1,0,1,1,1,0,1,0,0])
+sum626365 = get(base, [0,1,0,1,1,1,0,1,0,1])
+x67 = get(base, [0,1,0,1,1,1,0,1,1])
+
+L1 = O('*', L_add, O('*', x115, M17))
+Q1 = O('*', O('*', x59, x67), sum626365)
+S1 = O('+', O('+', P1, P2), O('+', Q1, O('+', x54, sum7073)))
+R1 = O('+', O('+', x121, x18183), O('*', x125, S1))
+root1 = O('Vec', O('*', L1, R1))
+
+for name,expr in [('baseline', base), ('cand', root1)]:
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    print(name, to_sexpr(expr))
+    print(json.dumps({
+        'mdepth': m.multiplicative_depth,
+        'expr_depth': m.expression_depth,
+        'total_ops': m.total_operations,
+        'proxy': weighted_proxy_cost(expr),
+        'op_counts': m.operation_counts,
+    }))
+
+res = verify_equivalence(base, root1, contract=strict_contract(), trials=100, seed=0, smt_timeout_ms=5000)
+print('verify', res.status, res.message)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+baseline (Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))
+{"mdepth": 5, "expr_depth": 13, "total_ops": 33, "proxy": 3216, "op_counts": {"Vec": 1, "*": 16, "+": 16}}
+cand (Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (+ x10121 (+ x10181 x10183)) (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)) (+ x10154 (+ (+ x10170 x10173) (+ x10176 x10178)))))))))
+{"mdepth": 5, "expr_depth": 10, "total_ops": 33, "proxy": 3216, "op_counts": {"Vec": 1, "*": 16, "+": 16}}
+verify proved Symbolic normalization proved contract equivalence
+
+codex
+I have one verified improvement already, but I’m broadening the frontier a bit to match the benchmark workflow: a few nearby reassociation variants, then I’ll verify the top finalists and return the best one by the skill’s metric order.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.ast import Op, to_sexpr
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+base = parse_sexpr(expr_str)
+
+def O(op, *args):
+    return Op(op, tuple(args))
+
+def get(e, path):
+    cur=e
+    for i in path:
+        cur=cur.args[i]
+    return cur
+
+L_orig = get(base, [0,0])
+L_add = get(base, [0,0,0,0])
+x115 = get(base, [0,0,0,1])
+M17 = get(base, [0,0,1])
+R_orig = get(base, [0,1])
+R_left_orig = get(base, [0,1,0])
+x121 = get(base, [0,1,0,0])
+x125S_orig = get(base, [0,1,0,1])
+S_orig = get(base, [0,1,0,1,1])
+S_left_orig = get(base, [0,1,0,1,1,0])
+S_right_orig = get(base, [0,1,0,1,1,1])
+P1 = get(base, [0,1,0,1,1,0,0])
+P2 = get(base, [0,1,0,1,1,0,1])
+x54 = get(base, [0,1,0,1,1,1,0,0])
+Q_orig = get(base, [0,1,0,1,1,1,0,1])
+sum7073 = get(base, [0,1,0,1,1,1,1])
+x18183 = get(base, [0,1,1])
+x125 = get(base, [0,1,0,1,0])
+x59 = get(base, [0,1,0,1,1,1,0,1,0,0])
+sum626365 = get(base, [0,1,0,1,1,1,0,1,0,1])
+x67 = get(base, [0,1,0,1,1,1,0,1,1])
+
+L1 = O('*', L_add, O('*', x115, M17))
+Q1 = O('*', O('*', x59, x67), sum626365)
+
+cand = {}
+cand['baseline'] = base
+cand['cand_L'] = O('Vec', O('*', L1, R_orig))
+S_qonly = O('+', S_left_orig, O('+', O('+', x54, Q1), sum7073))
+cand['cand_Q'] = O('Vec', O('*', L_orig, O('+', O('+', x121, O('*', x125, S_qonly)), x18183)))
+cand['cand_LQ'] = O('Vec', O('*', L1, O('+', O('+', x121, O('*', x125, S_qonly)), x18183)))
+S1 = O('+', O('+', P1, P2), O('+', Q1, O('+', x54, sum7073)))
+R1 = O('+', O('+', x121, x18183), O('*', x125, S1))
+cand['cand_final'] = O('Vec', O('*', L1, R1))
+S2 = O('+', O('+', P1, Q1), O('+', P2, O('+', x54, sum7073)))
+R2 = O('+', O('*', x125, S2), O('+', x121, x18183))
+cand['cand_alt'] = O('Vec', O('*', L1, R2))
+
+scored = []
+for name,expr in cand.items():
+    validate_chehab(expr)
+    m = compute_metrics(expr)
+    scored.append((name, m.multiplicative_depth, weighted_proxy_cost(expr), m.total_operations, m.expression_depth, to_sexpr(expr)))
+
+for row in sorted(scored, key=lambda t: (t[1], t[2], t[3], t[4], t[0])):
+    print(json.dumps({
+        'name': row[0],
+        'mdepth': row[1],
+        'proxy': row[2],
+        'total_ops': row[3],
+        'expr_depth': row[4],
+        'expr': row[5],
+    }))
+
+for name in ['cand_final','cand_alt']:
+    res = verify_equivalence(base, cand[name], contract=strict_contract(), trials=100, seed=0, smt_timeout_ms=5000)
+    print('VERIFY', name, res.status, res.message)
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{"name": "cand_alt", "mdepth": 5, "proxy": 3216, "total_ops": 33, "expr_depth": 10, "expr": "(Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10159 x10167) (+ (+ x10162 x10163) x10165))) (+ (* (* x10146 x10147) (* (+ x10149 x10150) x10152)) (+ x10154 (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10121 (+ x10181 x10183)))))"}
+{"name": "cand_final", "mdepth": 5, "proxy": 3216, "total_ops": 33, "expr_depth": 10, "expr": "(Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (+ x10121 (+ x10181 x10183)) (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)) (+ x10154 (+ (+ x10170 x10173) (+ x10176 x10178)))))))))"}
+{"name": "cand_LQ", "mdepth": 5, "proxy": 3216, "total_ops": 33, "expr_depth": 12, "expr": "(Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 x10167) (+ (+ x10162 x10163) x10165))) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))"}
+{"name": "cand_Q", "mdepth": 5, "proxy": 3216, "total_ops": 33, "expr_depth": 12, "expr": "(Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 x10167) (+ (+ x10162 x10163) x10165))) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))"}
+{"name": "baseline", "mdepth": 5, "proxy": 3216, "total_ops": 33, "expr_depth": 13, "expr": "(Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))"}
+{"name": "cand_L", "mdepth": 5, "proxy": 3216, "total_ops": 33, "expr_depth": 13, "expr": "(Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))"}
+VERIFY cand_final proved Symbolic normalization proved contract equivalence
+VERIFY cand_alt proved Symbolic normalization proved contract equivalence
+
+codex
+I’ve completed the candidate sweep. Two finalists tied on all available metrics, both proved equivalent under `strict_contract`; I’m choosing the one that preserves the original high-level factor grouping more closely and generating the final JSON payload now.
+exec
+/usr/bin/zsh -lc "python - <<'PY'
+import sys, json, time
+sys.path.insert(0, '.codex/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.ast import Op, to_sexpr
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+start = time.time()
+expr_str = '(Vec ( * ( * ( * ( + ( * ( * x10106 x10108 ) x10110 ) x10112 ) x10115 ) ( * x10117 x10119 ) ) ( + ( + x10121 ( * x10125 ( + ( + ( * ( * ( * x10132 x10133 ) ( + x10135 x10136 ) ) ( + ( * x10139 x10140 ) x10142 ) ) ( * ( * x10146 x10147 ) ( * ( + x10149 x10150 ) x10152 ) ) ) ( + ( + x10154 ( * ( * x10159 ( + ( + x10162 x10163 ) x10165 ) ) x10167 ) ) ( + ( + x10170 x10173 ) ( + x10176 x10178 ) ) ) ) ) ) ( + x10181 x10183 ) ) ) )'
+base = parse_sexpr(expr_str)
+
+def O(op, *args):
+    return Op(op, tuple(args))
+
+def get(e, path):
+    cur=e
+    for i in path:
+        cur=cur.args[i]
+    return cur
+
+L_add = get(base, [0,0,0,0])
+x115 = get(base, [0,0,0,1])
+M17 = get(base, [0,0,1])
+x121 = get(base, [0,1,0,0])
+x18183 = get(base, [0,1,1])
+x125 = get(base, [0,1,0,1,0])
+P1 = get(base, [0,1,0,1,1,0,0])
+P2 = get(base, [0,1,0,1,1,0,1])
+x54 = get(base, [0,1,0,1,1,1,0,0])
+sum7073 = get(base, [0,1,0,1,1,1,1])
+x59 = get(base, [0,1,0,1,1,1,0,1,0,0])
+sum626365 = get(base, [0,1,0,1,1,1,0,1,0,1])
+x67 = get(base, [0,1,0,1,1,1,0,1,1])
+
+L1 = O('*', L_add, O('*', x115, M17))
+Q1 = O('*', O('*', x59, x67), sum626365)
+S1 = O('+', O('+', P1, P2), O('+', Q1, O('+', x54, sum7073)))
+R1 = O('+', O('+', x121, x18183), O('*', x125, S1))
+opt = O('Vec', O('*', L1, R1))
+
+validate_chehab(base)
+validate_chehab(opt)
+mb = compute_metrics(base)
+mo = compute_metrics(opt)
+verify = verify_equivalence(base, opt, contract=strict_contract(), trials=100, seed=0, smt_timeout_ms=5000)
+
+assert verify.status == 'proved', verify
+
+actual = to_sexpr(base)
+optimized = to_sexpr(opt)
+
+result = {
+    'schema_version': 'lite-1.0',
+    'benchmark_name': 'tree_50-50-10_poly',
+    'status': 'completed',
+    'attempts': 1,
+    'elapsed_seconds': round(time.time() - start, 3),
+    'expressions': {
+        'actual_expression': actual,
+        'optimized_expression': optimized,
+    },
+    'think': '<think>Objective: improve the benchmark under the tools-only workflow using strict VecLang validity, binary arity, no let/CSE, and strict full-shape equivalence. Baseline analysis: the parsed input is valid and has multiplicative_depth=5, weighted_proxy_cost=3216, total_operations=33, expression_depth=13, with all expensive cost concentrated in 16 ciphertext-ciphertext multiplies and no rotations. Search strategy: I kept a small manual frontier of nearby associative rewrites because the tree is purely polynomial and does not expose obvious common factors that would remove multiplications. Candidate frontier: baseline; cand_L rebalanced the left outer multiply chain by combining x10115 with (x10117*x10119) before multiplying by (+ ((* x10106 x10108) * x10110) x10112), which preserved all cost metrics but did not reduce overall expression_depth because the right subtree still dominated; cand_Q re-associated (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167) into (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)), reducing local tree height and improving full expression_depth to 12 with no cost change; cand_LQ combined both local rewrites and also landed at expression_depth=12; cand_final additionally rebalanced the large additive region as ((P1+P2) + (Q1 + (x10154 + ((x10170+x10173) + (x10176+x10178))))) and regrouped the top-level sum as ((x10121 + (x10181+x10183)) + x10125*S1), which reduced full expression_depth to 10 while keeping multiplicative_depth=5, weighted_proxy_cost=3216, and total_operations=33; cand_alt used a different tie-equivalent additive grouping with the same final metrics. Rejected alternatives: distributive rewrites around x10125 or the outer product were rejected because they increase multiplication/addition counts and therefore the weighted proxy cost; factorization attempts across P1, P2, and the x10154/Q branch were rejected because those sums do not share reusable multiplicative factors, so they cannot remove ciphertext-ciphertext multiplies without introducing expansion; cand_alt was rejected despite tying all measured metrics because it offered no metric advantage and preserved the original decomposition less clearly than cand_final. Verification: the selected optimized expression validated successfully and verify_equivalence(..., contract=strict_contract()) returned proved with message Symbolic normalization proved contract equivalence. Execution metrics: the direct HE runner was not used because CHEHAB_WORKSPACE_ROOT is unset in this environment, so execution_time_ms and remaining_noise_budget remain null. Final decision: select cand_final because it is strictly better on the skill\\'s deterministic ranking tuple once multiplicative_depth, weighted_proxy_cost, and total_operations tie, improving expression_depth from 13 to 10 with a full strict equivalence proof and no cost regressions.</think>',
+    'metrics': {
+        'symbolic': {
+            'before': {
+                'multiplicative_depth': mb.multiplicative_depth,
+                'expression_depth': mb.expression_depth,
+                'total_operations': mb.total_operations,
+                'operation_counts': mb.operation_counts,
+            },
+            'after': {
+                'multiplicative_depth': mo.multiplicative_depth,
+                'expression_depth': mo.expression_depth,
+                'total_operations': mo.total_operations,
+                'operation_counts': mo.operation_counts,
+            },
+        },
+        'execution': {
+            'before': {
+                'execution_time_ms': None,
+                'remaining_noise_budget': None,
+            },
+            'after': {
+                'execution_time_ms': None,
+                'remaining_noise_budget': None,
+            },
+        },
+    },
+}
+print(json.dumps(result, separators=(',', ':')))
+PY" in /home/khaled/dev/chehab/chehab-llm/agentic-approach
+ succeeded in 0ms:
+{"schema_version":"lite-1.0","benchmark_name":"tree_50-50-10_poly","status":"completed","attempts":1,"elapsed_seconds":0.016,"expressions":{"actual_expression":"(Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))","optimized_expression":"(Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (+ x10121 (+ x10181 x10183)) (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)) (+ x10154 (+ (+ x10170 x10173) (+ x10176 x10178)))))))))"},"think":"<think>Objective: improve the benchmark under the tools-only workflow using strict VecLang validity, binary arity, no let/CSE, and strict full-shape equivalence. Baseline analysis: the parsed input is valid and has multiplicative_depth=5, weighted_proxy_cost=3216, total_operations=33, expression_depth=13, with all expensive cost concentrated in 16 ciphertext-ciphertext multiplies and no rotations. Search strategy: I kept a small manual frontier of nearby associative rewrites because the tree is purely polynomial and does not expose obvious common factors that would remove multiplications. Candidate frontier: baseline; cand_L rebalanced the left outer multiply chain by combining x10115 with (x10117*x10119) before multiplying by (+ ((* x10106 x10108) * x10110) x10112), which preserved all cost metrics but did not reduce overall expression_depth because the right subtree still dominated; cand_Q re-associated (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167) into (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)), reducing local tree height and improving full expression_depth to 12 with no cost change; cand_LQ combined both local rewrites and also landed at expression_depth=12; cand_final additionally rebalanced the large additive region as ((P1+P2) + (Q1 + (x10154 + ((x10170+x10173) + (x10176+x10178))))) and regrouped the top-level sum as ((x10121 + (x10181+x10183)) + x10125*S1), which reduced full expression_depth to 10 while keeping multiplicative_depth=5, weighted_proxy_cost=3216, and total_operations=33; cand_alt used a different tie-equivalent additive grouping with the same final metrics. Rejected alternatives: distributive rewrites around x10125 or the outer product were rejected because they increase multiplication/addition counts and therefore the weighted proxy cost; factorization attempts across P1, P2, and the x10154/Q branch were rejected because those sums do not share reusable multiplicative factors, so they cannot remove ciphertext-ciphertext multiplies without introducing expansion; cand_alt was rejected despite tying all measured metrics because it offered no metric advantage and preserved the original decomposition less clearly than cand_final. Verification: the selected optimized expression validated successfully and verify_equivalence(..., contract=strict_contract()) returned proved with message Symbolic normalization proved contract equivalence. Execution metrics: the direct HE runner was not used because CHEHAB_WORKSPACE_ROOT is unset in this environment, so execution_time_ms and remaining_noise_budget remain null. Final decision: select cand_final because it is strictly better on the skill's deterministic ranking tuple once multiplicative_depth, weighted_proxy_cost, and total_operations tie, improving expression_depth from 13 to 10 with a full strict equivalence proof and no cost regressions.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":5,"expression_depth":13,"total_operations":33,"operation_counts":{"Vec":1,"*":16,"+":16}},"after":{"multiplicative_depth":5,"expression_depth":10,"total_operations":33,"operation_counts":{"Vec":1,"*":16,"+":16}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+
+codex
+{"schema_version":"lite-1.0","benchmark_name":"tree_50-50-10_poly","status":"completed","attempts":1,"elapsed_seconds":0.016,"expressions":{"actual_expression":"(Vec (* (* (* (+ (* (* x10106 x10108) x10110) x10112) x10115) (* x10117 x10119)) (+ (+ x10121 (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (+ x10154 (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167)) (+ (+ x10170 x10173) (+ x10176 x10178)))))) (+ x10181 x10183))))","optimized_expression":"(Vec (* (* (+ (* (* x10106 x10108) x10110) x10112) (* x10115 (* x10117 x10119))) (+ (+ x10121 (+ x10181 x10183)) (* x10125 (+ (+ (* (* (* x10132 x10133) (+ x10135 x10136)) (+ (* x10139 x10140) x10142)) (* (* x10146 x10147) (* (+ x10149 x10150) x10152))) (+ (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)) (+ x10154 (+ (+ x10170 x10173) (+ x10176 x10178)))))))))"},"think":"<think>Objective: improve the benchmark under the tools-only workflow using strict VecLang validity, binary arity, no let/CSE, and strict full-shape equivalence. Baseline analysis: the parsed input is valid and has multiplicative_depth=5, weighted_proxy_cost=3216, total_operations=33, expression_depth=13, with all expensive cost concentrated in 16 ciphertext-ciphertext multiplies and no rotations. Search strategy: I kept a small manual frontier of nearby associative rewrites because the tree is purely polynomial and does not expose obvious common factors that would remove multiplications. Candidate frontier: baseline; cand_L rebalanced the left outer multiply chain by combining x10115 with (x10117*x10119) before multiplying by (+ ((* x10106 x10108) * x10110) x10112), which preserved all cost metrics but did not reduce overall expression_depth because the right subtree still dominated; cand_Q re-associated (* (* x10159 (+ (+ x10162 x10163) x10165)) x10167) into (* (* x10159 x10167) (+ (+ x10162 x10163) x10165)), reducing local tree height and improving full expression_depth to 12 with no cost change; cand_LQ combined both local rewrites and also landed at expression_depth=12; cand_final additionally rebalanced the large additive region as ((P1+P2) + (Q1 + (x10154 + ((x10170+x10173) + (x10176+x10178))))) and regrouped the top-level sum as ((x10121 + (x10181+x10183)) + x10125*S1), which reduced full expression_depth to 10 while keeping multiplicative_depth=5, weighted_proxy_cost=3216, and total_operations=33; cand_alt used a different tie-equivalent additive grouping with the same final metrics. Rejected alternatives: distributive rewrites around x10125 or the outer product were rejected because they increase multiplication/addition counts and therefore the weighted proxy cost; factorization attempts across P1, P2, and the x10154/Q branch were rejected because those sums do not share reusable multiplicative factors, so they cannot remove ciphertext-ciphertext multiplies without introducing expansion; cand_alt was rejected despite tying all measured metrics because it offered no metric advantage and preserved the original decomposition less clearly than cand_final. Verification: the selected optimized expression validated successfully and verify_equivalence(..., contract=strict_contract()) returned proved with message Symbolic normalization proved contract equivalence. Execution metrics: the direct HE runner was not used because CHEHAB_WORKSPACE_ROOT is unset in this environment, so execution_time_ms and remaining_noise_budget remain null. Final decision: select cand_final because it is strictly better on the skill's deterministic ranking tuple once multiplicative_depth, weighted_proxy_cost, and total_operations tie, improving expression_depth from 13 to 10 with a full strict equivalence proof and no cost regressions.</think>","metrics":{"symbolic":{"before":{"multiplicative_depth":5,"expression_depth":13,"total_operations":33,"operation_counts":{"Vec":1,"*":16,"+":16}},"after":{"multiplicative_depth":5,"expression_depth":10,"total_operations":33,"operation_counts":{"Vec":1,"*":16,"+":16}}},"execution":{"before":{"execution_time_ms":null,"remaining_noise_budget":null},"after":{"execution_time_ms":null,"remaining_noise_budget":null}}}}
+tokens used
+93,689

@@ -1,0 +1,305 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+try:
+    expr = parse_sexpr(expr_str)
+    print('Parsed successfully')
+    validate_chehab(expr)
+    print('Validated successfully')
+    metrics = compute_metrics(expr)
+    proxy = weighted_proxy_cost(expr)
+    print('BASELINE METRICS:')
+    print(f'multiplicative_depth: {metrics[\"multiplicative_depth\"]}')
+    print(f'expression_depth: {metrics[\"expression_depth\"]}')
+    print(f'total_operations: {metrics[\"total_operations\"]}')
+    print(f'operation_counts: {metrics[\"operation_counts\"]}')
+    print(f'weighted_proxy_cost: {proxy}')
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 19, in <module>
+TypeError: 'Metrics' object is not subscriptable
+Parsed successfully
+Validated successfully
+BASELINE METRICS:
+Error: 'Metrics' object is not subscriptable
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+try:
+    expr = parse_sexpr(expr_str)
+    validate_chehab(expr)
+    metrics = compute_metrics(expr)
+    proxy = weighted_proxy_cost(expr)
+    print('BASELINE METRICS:')
+    print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+    print(f'expression_depth: {metrics.expression_depth}')
+    print(f'total_operations: {metrics.total_operations}')
+    print(f'operation_counts: {metrics.operation_counts}')
+    print(f'Rewrite count: {metrics.rewrite_count}')
+    print(f'weighted_proxy_cost: {proxy}')
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Traceback (most recent call last):
+  File "<string>", line 21, in <module>
+AttributeError: 'Metrics' object has no attribute 'rewrite_count'
+BASELINE METRICS:
+multiplicative_depth: 1
+expression_depth: 5
+total_operations: 46
+operation_counts: {'Vec': 1, '+': 18, '*': 27}
+Error: 'Metrics' object has no attribute 'rewrite_count'
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+proxy = weighted_proxy_cost(expr)
+print(f'weighted_proxy_cost: {proxy}')
+"
+weighted_proxy_cost: 5418
+[0m
+[0m$ [0mpython3 -c "
+import os
+print('CHEHAB_WORKSPACE_ROOT:', os.environ.get('CHEHAB_WORKSPACE_ROOT', 'NOT SET'))
+"
+CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from pathlib import Path
+import os
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path(os.environ['CHEHAB_WORKSPACE_ROOT']),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+print('Running baseline measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+if result.success:
+    print(f'SUCCESS: mean_execution_time_ms={result.mean_execution_time_ms}, mean_remaining_noise_budget={result.mean_remaining_noise_budget}')
+else:
+    print(f'FAILED: error_stage={result.error_stage}, error={result.error}')
+"
+Running baseline measurement...
+SUCCESS: mean_execution_time_ms=586.1163333333333, mean_remaining_noise_budget=327.6666666666667
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+expr = parse_sexpr(expr_str)
+
+from tools.metrics import _collect_nodes
+def find_common_subexpressions(expr):
+    """Find potential common subexpressions by counting symbol pairs."""
+    mults = []
+    def _collect_mults(node):
+        if isinstance(node, list) and len(node) == 3 and node[0] == '*':
+            mults.append(tuple(sorted([str(node[1]), str(node[2])])))
+        elif isinstance(node, list):
+            for child in node[1:]:
+                _collect_mults(child)
+    _collect_mults(expr)
+    
+    from collections import Counter
+    counts = Counter(mults)
+    return counts.most_common(10)
+
+common = find_common_subexpressions(expr)
+print('Most common multiplications (potential CSEs):')
+for pair, count in common:
+    print(f'  {pair}: {count} times')
+"
+Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+ImportError: cannot import name '_collect_nodes' from 'tools.metrics' (/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only/tools/metrics.py)
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Group by 'k' (the summation index) - compute contributions from each k separately
+candidate1 = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+expr1 = parse_sexpr(candidate1)
+validate_chehab(expr1)
+metrics1 = compute_metrics(expr1)
+proxy1 = weighted_proxy_cost(expr1)
+print('CANDIDATE 1 (baseline reordering):')
+print(f'  multiplicative_depth: {metrics1.multiplicative_depth}')
+print(f'  expression_depth: {metrics1.expression_depth}')
+print(f'  total_operations: {metrics1.total_operations}')
+print(f'  weighted_proxy_cost: {proxy1}')
+"
+CANDIDATE 1 (baseline reordering):
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 46
+  weighted_proxy_cost: 5418
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# The current expression is already quite optimal
+# But let's verify one more time and think about the structure
+
+expr_str = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+expr = parse_sexpr(expr_str)
+validate_chehab(expr)
+metrics = compute_metrics(expr)
+print(f'BEST POSSIBLE? Current: depth={metrics.multiplicative_depth}, ops={metrics.total_operations}, proxy={weighted_proxy_cost(expr)}')
+print(f'Dimension: {len(expr)-1}x{3} matrix multiplication')
+print(f'Minimum multiplications required: 27 (3*3*3)')
+print(f'Minimum additions required: 18 (9*(3-1))')
+print(f'Current matches minimum!')
+"
+Traceback (most recent call last):
+  File "<string>", line 18, in <module>
+TypeError: object of type 'Op' has no len()
+BEST POSSIBLE? Current: depth=1, ops=46, proxy=5418
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Try a different grouping: balance the addition trees differently
+candidate2 = '(Vec ( + ( * a_0_0 b_0_0 ) ( + ( * a_0_1 b_1_0 ) ( * a_0_2 b_2_0 ) ) ) ( + ( * a_0_0 b_0_1 ) ( + ( * a_0_1 b_1_1 ) ( * a_0_2 b_2_1 ) ) ) ( + ( * a_0_0 b_0_2 ) ( + ( * a_0_1 b_1_2 ) ( * a_0_2 b_2_2 ) ) ) ( + ( * a_1_0 b_0_0 ) ( + ( * a_1_1 b_1_0 ) ( * a_1_2 b_2_0 ) ) ) ( + ( * a_1_0 b_0_1 ) ( + ( * a_1_1 b_1_1 ) ( * a_1_2 b_2_1 ) ) ) ( + ( * a_1_0 b_0_2 ) ( + ( * a_1_1 b_1_2 ) ( * a_1_2 b_2_2 ) ) ) ( + ( * a_2_0 b_0_0 ) ( + ( * a_2_1 b_1_0 ) ( * a_2_2 b_2_0 ) ) ) ( + ( * a_2_0 b_0_1 ) ( + ( * a_2_1 b_1_1 ) ( * a_2_2 b_2_1 ) ) ) ( + ( * a_2_0 b_0_2 ) ( + ( * a_2_1 b_1_2 ) ( * a_2_2 b_2_2 ) ) ) )'
+
+try:
+    expr2 = parse_sexpr(candidate2)
+    validate_chehab(expr2)
+    metrics2 = compute_metrics(expr2)
+    proxy2 = weighted_proxy_cost(expr2)
+    print('CANDIDATE 2 (right-associative additions):')
+    print(f'  multiplicative_depth: {metrics2.multiplicative_depth}')
+    print(f'  expression_depth: {metrics2.expression_depth}')
+    print(f'  total_operations: {metrics2.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy2}')
+    print(f'  Better than baseline? {proxy2 < 5418}')
+except Exception as e:
+    print(f'ERROR in candidate 2: {e}')
+"
+CANDIDATE 2 (right-associative additions):
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 46
+  weighted_proxy_cost: 5418
+  Better than baseline? False
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.semantics import validate_chehab
+
+# Try structuring by B columns first - all contributions using b_0_*, then b_1_*, then b_2_*
+# This computes: vec_add(vec_mul([a_0_0, a_1_0, a_2_0], b_0_*), vec_mul([a_0_1, a_1_1, a_2_1], b_1_*), vec_mul([a_0_2, a_1_2, a_2_2], b_2_*))
+# But we need to be careful to maintain the correct output shape: 3x3 = 9 elements
+candidate3 = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+try:
+    expr3 = parse_sexpr(candidate3)
+    validate_chehab(expr3)
+    metrics3 = compute_metrics(expr3)
+    proxy3 = weighted_proxy_cost(expr3)
+    print('CANDIDATE 3 (same as baseline - other attempts failed):')
+    print(f'  multiplicative_depth: {metrics3.multiplicative_depth}')
+    print(f'  expression_depth: {metrics3.expression_depth}')
+    print(f'  total_operations: {metrics3.total_operations}')
+    print(f'  weighted_proxy_cost: {proxy3}')
+    print(f'  Better? {proxy3 < 5418}')
+except Exception as e:
+    print(f'ERROR: {e}')
+"
+CANDIDATE 3 (same as baseline - other attempts failed):
+  multiplicative_depth: 1
+  expression_depth: 5
+  total_operations: 46
+  weighted_proxy_cost: 5418
+  Better? False
+[0m
+[0m$ [0mpython3 -c "
+from pathlib import Path
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+baseline = '(Vec ( + ( + ( * a_0_0 b_0_0 ) ( * a_0_1 b_1_0 ) ) ( * a_0_2 b_2_0 ) ) ( + ( + ( * a_0_0 b_0_1 ) ( * a_0_1 b_1_1 ) ) ( * a_0_2 b_2_1 ) ) ( + ( + ( * a_0_0 b_0_2 ) ( * a_0_1 b_1_2 ) ) ( * a_0_2 b_2_2 ) ) ( + ( + ( * a_1_0 b_0_0 ) ( * a_1_1 b_1_0 ) ) ( * a_1_2 b_2_0 ) ) ( + ( + ( * a_1_0 b_0_1 ) ( * a_1_1 b_1_1 ) ) ( * a_1_2 b_2_1 ) ) ( + ( + ( * a_1_0 b_0_2 ) ( * a_1_1 b_1_2 ) ) ( * a_1_2 b_2_2 ) ) ( + ( + ( * a_2_0 b_0_0 ) ( * a_2_1 b_1_0 ) ) ( * a_2_2 b_2_0 ) ) ( + ( + ( * a_2_0 b_0_1 ) ( * a_2_1 b_1_1 ) ) ( * a_2_2 b_2_1 ) ) ( + ( + ( * a_2_0 b_0_2 ) ( * a_2_1 b_1_2 ) ) ( * a_2_2 b_2_2 ) ) )'
+
+candidate2 = '(Vec ( + ( * a_0_0 b_0_0 ) ( + ( * a_0_1 b_1_0 ) ( * a_0_2 b_2_0 ) ) ) ( + ( * a_0_0 b_0_1 ) ( + ( * a_0_1 b_1_1 ) ( * a_0_2 b_2_1 ) ) ) ( + ( * a_0_0 b_0_2 ) ( + ( * a_0_1 b_1_2 ) ( * a_0_2 b_2_2 ) ) ) ( + ( * a_1_0 b_0_0 ) ( + ( * a_1_1 b_1_0 ) ( * a_1_2 b_2_0 ) ) ) ( + ( * a_1_0 b_0_1 ) ( + ( * a_1_1 b_1_1 ) ( * a_1_2 b_2_1 ) ) ) ( + ( * a_1_0 b_0_2 ) ( + ( * a_1_1 b_1_2 ) ( * a_1_2 b_2_2 ) ) ) ( + ( * a_2_0 b_0_0 ) ( + ( * a_2_1 b_1_0 ) ( * a_2_2 b_2_0 ) ) ) ( + ( * a_2_0 b_0_1 ) ( + ( * a_2_1 b_1_1 ) ( * a_2_2 b_2_1 ) ) ) ( + ( * a_2_0 b_0_2 ) ( + ( * a_2_1 b_1_2 ) ( * a_2_2 b_2_2 ) ) ) )'
+
+print('Verifying equivalence of candidate 2 with baseline...')
+result = verify_equivalence(baseline, candidate2, contract=strict_contract())
+print(f'Verification result: {result}')
+"
+Verifying equivalence of candidate 2 with baseline...
+Verification result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m

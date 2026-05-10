@@ -1,0 +1,829 @@
+[0m
+> fhe-tools-only · moonshotai/kimi-k2-thinking
+[0m
+[0m→ [0mSkill "fhe-optimizer-tools-only"
+[0m
+[0m$ [0mcat > /scratch/kb5253/chehab/input_expr.txt << 'EOF'
+(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_4 ) ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( + ( - in_0_3 ) ( * in_0_4 -2 ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_4 ) ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( + ( - in_1_3 ) ( * in_1_4 -2 ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( + ( - in_2_4 ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( + ( - in_2_3 ) ( * in_2_4 -2 ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( * in_3_0 -2 ) ) ( + ( - in_3_2 ) ( + ( * in_3_1 -2 ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( * in_3_2 -2 ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( * in_3_3 -2 ) ) ) ( + ( - in_3_3 ) ( * in_3_4 -2 ) ) )
+EOF
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import sys
+sys.path.insert(0, '.')
+from tools.parser import parse_sexpr
+from tools.semantics import validate_chehab
+
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+try:
+    expr = parse_sexpr(expr_str)
+    print('Parse successful')
+    print('Parsed AST:', expr)
+    print()
+    
+    # Validate
+    validate_chehab(expr)
+    print('Validation successful')
+except Exception as e:
+    print('Error:', e)
+    sys.exit(1)
+"
+Parse successful
+Parsed AST: Op(op='Vec', args=(Op(op='+', args=(Var(name='in_1_1'), Op(op='*', args=(Var(name='in_1_0'), Const(value=2))))), Op(op='+', args=(Var(name='in_1_2'), Op(op='+', args=(Op(op='*', args=(Var(name='in_1_1'), Const(value=2))), Var(name='in_1_0'))))), Op(op='+', args=(Var(name='in_1_3'), Op(op='+', args=(Var(name='in_1_1'), Op(op='*', args=(Var(name='in_1_2'), Const(value=2))))))), Op(op='+', args=(Var(name='in_1_4'), Op(op='+', args=(Var(name='in_1_2'), Op(op='*', args=(Var(name='in_1_3'), Const(value=2))))))), Op(op='+', args=(Var(name='in_1_3'), Op(op='*', args=(Var(name='in_1_4'), Const(value=2))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_0_1'),)), Op(op='*', args=(Var(name='in_0_0'), Const(value=-2))))), Op(op='+', args=(Var(name='in_2_1'), Op(op='*', args=(Var(name='in_2_0'), Const(value=2))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_0_2'),)), Op(op='+', args=(Op(op='*', args=(Var(name='in_0_1'), Const(value=-2))), Op(op='-', args=(Var(name='in_0_0'),)))))), Op(op='+', args=(Var(name='in_2_2'), Op(op='+', args=(Op(op='*', args=(Var(name='in_2_1'), Const(value=2))), Var(name='in_2_0'))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_0_3'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_0_1'),)), Op(op='*', args=(Var(name='in_0_2'), Const(value=-2))))))), Op(op='+', args=(Var(name='in_2_3'), Op(op='+', args=(Var(name='in_2_1'), Op(op='*', args=(Var(name='in_2_2'), Const(value=2))))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_0_4'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_0_2'),)), Op(op='*', args=(Var(name='in_0_3'), Const(value=-2))))))), Op(op='+', args=(Var(name='in_2_4'), Op(op='+', args=(Var(name='in_2_2'), Op(op='*', args=(Var(name='in_2_3'), Const(value=2))))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_0_3'),)), Op(op='*', args=(Var(name='in_0_4'), Const(value=-2))))), Op(op='+', args=(Var(name='in_2_3'), Op(op='*', args=(Var(name='in_2_4'), Const(value=2))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_1_1'),)), Op(op='*', args=(Var(name='in_1_0'), Const(value=-2))))), Op(op='+', args=(Var(name='in_3_1'), Op(op='*', args=(Var(name='in_3_0'), Const(value=2))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_1_2'),)), Op(op='+', args=(Op(op='*', args=(Var(name='in_1_1'), Const(value=-2))), Op(op='-', args=(Var(name='in_1_0'),)))))), Op(op='+', args=(Var(name='in_3_2'), Op(op='+', args=(Op(op='*', args=(Var(name='in_3_1'), Const(value=2))), Var(name='in_3_0'))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_1_3'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_1_1'),)), Op(op='*', args=(Var(name='in_1_2'), Const(value=-2))))))), Op(op='+', args=(Var(name='in_3_3'), Op(op='+', args=(Var(name='in_3_1'), Op(op='*', args=(Var(name='in_3_2'), Const(value=2))))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_1_4'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_1_2'),)), Op(op='*', args=(Var(name='in_1_3'), Const(value=-2))))))), Op(op='+', args=(Var(name='in_3_4'), Op(op='+', args=(Var(name='in_3_2'), Op(op='*', args=(Var(name='in_3_3'), Const(value=2))))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_1_3'),)), Op(op='*', args=(Var(name='in_1_4'), Const(value=-2))))), Op(op='+', args=(Var(name='in_3_3'), Op(op='*', args=(Var(name='in_3_4'), Const(value=2))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_2_1'),)), Op(op='*', args=(Var(name='in_2_0'), Const(value=-2))))), Op(op='+', args=(Var(name='in_4_1'), Op(op='*', args=(Var(name='in_4_0'), Const(value=2))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_2_2'),)), Op(op='+', args=(Op(op='*', args=(Var(name='in_2_1'), Const(value=-2))), Op(op='-', args=(Var(name='in_2_0'),)))))), Op(op='+', args=(Var(name='in_4_2'), Op(op='+', args=(Op(op='*', args=(Var(name='in_4_1'), Const(value=2))), Var(name='in_4_0'))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_2_3'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_2_1'),)), Op(op='*', args=(Var(name='in_2_2'), Const(value=-2))))))), Op(op='+', args=(Var(name='in_4_3'), Op(op='+', args=(Var(name='in_4_1'), Op(op='*', args=(Var(name='in_4_2'), Const(value=2))))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_2_4'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_2_2'),)), Op(op='*', args=(Var(name='in_2_3'), Const(value=-2))))))), Op(op='+', args=(Var(name='in_4_4'), Op(op='+', args=(Var(name='in_4_2'), Op(op='*', args=(Var(name='in_4_3'), Const(value=2))))))))), Op(op='+', args=(Op(op='+', args=(Op(op='-', args=(Var(name='in_2_3'),)), Op(op='*', args=(Var(name='in_2_4'), Const(value=-2))))), Op(op='+', args=(Var(name='in_4_3'), Op(op='*', args=(Var(name='in_4_4'), Const(value=2))))))), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_1'),)), Op(op='*', args=(Var(name='in_3_0'), Const(value=-2))))), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_2'),)), Op(op='+', args=(Op(op='*', args=(Var(name='in_3_1'), Const(value=-2))), Op(op='-', args=(Var(name='in_3_0'),)))))), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_3'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_1'),)), Op(op='*', args=(Var(name='in_3_2'), Const(value=-2))))))), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_4'),)), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_2'),)), Op(op='*', args=(Var(name='in_3_3'), Const(value=-2))))))), Op(op='+', args=(Op(op='-', args=(Var(name='in_3_3'),)), Op(op='*', args=(Var(name='in_3_4'), Const(value=-2)))))))
+
+Validation successful
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import sys
+sys.path.insert(0, '.')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+expr = parse_sexpr(expr_str)
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print('BASELINE METRICS:')
+print(f'multiplicative_depth: {metrics[\"multiplicative_depth\"]}')
+print(f'expression_depth: {metrics[\"expression_depth\"]}')
+print(f'total_operations: {metrics[\"total_operations\"]}')
+print(f'weighted_proxy_cost: {proxy_cost}')
+print()
+print('Operation counts:')
+for op, count in metrics['operation_counts'].items():
+    print(f'  {op}: {count}')
+"
+Traceback (most recent call last):
+  File "<string>", line 15, in <module>
+TypeError: 'Metrics' object is not subscriptable
+BASELINE METRICS:
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only && python3 -c "
+import sys
+sys.path.insert(0, '.')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+
+expr = parse_sexpr(expr_str)
+metrics = compute_metrics(expr)
+proxy_cost = weighted_proxy_cost(expr)
+
+print('BASELINE METRICS:')
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'weighted_proxy_cost: {proxy_cost}')
+print()
+print('Operation counts:')
+for op, count in metrics.operation_counts.items():
+    print(f'  {op}: {count}')
+"
+BASELINE METRICS:
+multiplicative_depth: 1
+expression_depth: 6
+total_operations: 152
+weighted_proxy_cost: 711
+
+Operation counts:
+  Vec: 1
+  +: 79
+  *: 40
+  -: 32
+[0m
+[0m$ [0mcd /scratch/kb5253/chehab && python3 -c "
+import os
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+check_env = os.environ.get('CHEHAB_WORKSPACE_ROOT')
+print('CHEHAB_WORKSPACE_ROOT:', check_env)
+print('Build dir exists:', Path('/scratch/kb5253/chehab/build').exists() if check_env else 'N/A')
+"
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+ModuleNotFoundError: No module named 'tools'
+[0m
+[0m$ [0mpython3 -c "
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.parser import parse_sexpr
+
+check_env = os.environ.get('CHEHAB_WORKSPACE_ROOT')
+print('CHEHAB_WORKSPACE_ROOT:', check_env)
+print('Build dir exists:', Path('/scratch/kb5253/chehab/build').exists() if check_env else 'N/A')
+
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+    
+config = VecLangRunnerConfig(
+    workspace_root=Path('/scratch/kb5253/chehab'),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+print('Running baseline measurement...')
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print('SUCCESS')
+    print(f'Mean execution time: {result.mean_execution_time_ms:.2f} ms')
+    print(f'Mean remaining noise budget: {result.mean_remaining_noise_budget}')
+    print(f'Std dev time: {result.std_execution_time_ms:.2f} ms')
+    print(f'Std dev noise: {result.std_remaining_noise_budget}')
+else:
+    print('FAILED')
+    print(f'Error stage: {result.error_stage}')
+    print(f'Error: {result.error}')
+"
+Traceback (most recent call last):
+  File "<string>", line 34, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'std_execution_time_ms'. Did you mean: 'mean_execution_time_ms'?
+CHEHAB_WORKSPACE_ROOT: /scratch/kb5253/chehab
+Build dir exists: True
+Running baseline measurement...
+SUCCESS
+Mean execution time: 487.93 ms
+Mean remaining noise budget: 335.0
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+    
+config = VecLangRunnerConfig(
+    workspace_root=Path('/scratch/kb5253/chehab'),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(expr_str, config)
+
+if result.success:
+    print('BASELINE EXECUTION METRICS:')
+    print(f'Mean execution time: {result.mean_execution_time_ms:.2f} ms')
+    print(f'Mean remaining noise budget: {result.mean_remaining_noise_budget}')
+    print(f'Std dev time: {result.std_time_ms:.2f} ms')
+    print(f'Std dev noise: {result.std_noise:.2f}')
+else:
+    print('FAILED')
+    print(f'Error stage: {result.error_stage}')
+    print(f'Error: {result.error}')
+"
+Traceback (most recent call last):
+  File "<string>", line 26, in <module>
+AttributeError: 'RepeatedRunResult' object has no attribute 'std_time_ms'
+BASELINE EXECUTION METRICS:
+Mean execution time: 487.68 ms
+Mean remaining noise budget: 335.0
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_str = f.read().strip()
+    
+config = VecLangRunnerConfig(
+    workspace_root=Path('/scratch/kb5253/chehab'),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=1,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result = run_veclang_expression_repeated(expr_str, config)
+
+print('Result attributes:', dir(result))
+if result.success:
+    print('SUCCESS')
+    print(f'Mean time: {result.mean_execution_time_ms:.2f} ms')
+    print(f'Mean noise: {result.mean_remaining_noise_budget}')
+else:
+    print('FAILED')
+"
+Result attributes: ['__annotations__', '__class__', '__dataclass_fields__', '__dataclass_params__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__match_args__', '__module__', '__ne__', '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', 'error', 'error_stage', 'execution_runs', 'mean_execution_time_ms', 'mean_remaining_noise_budget', 'per_run_execution_time_ms', 'per_run_remaining_noise_budget', 'run_root', 'success']
+SUCCESS
+Mean time: 487.57 ms
+Mean noise: 335.0
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Original expression
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+    
+# Candidate 1: Simplified with less nesting (still tree form)
+# Reducing depth by flattening some additions
+
+expr_candidate1 = '''(Vec
+  (+ in_1_1 (* in_1_0 2))
+  (+ in_1_2 (+ (* in_1_1 2) in_1_0))
+  (+ in_1_3 (+ in_1_1 (* in_1_2 2)))
+  (+ in_1_4 (+ in_1_2 (* in_1_3 2)))
+  (+ in_1_3 (* in_1_4 2))
+  (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2)))
+  (+ (+ (- in_0_2) (+ (* in_0_1 -2) (- in_0_0))) (+ in_2_2 (+ (* in_2_1 2) in_2_0)))
+  (+ (+ (- in_0_3) (+ (- in_0_1) (* in_0_2 -2))) (+ in_2_3 (+ in_2_1 (* in_2_2 2))))
+  (+ (+ (- in_0_4) (+ (- in_0_2) (* in_0_3 -2))) (+ in_2_4 (+ in_2_2 (* in_2_3 2))))
+  (+ (+ (- in_0_3) (* in_0_4 -2)) (+ in_2_3 (* in_2_4 2)))
+  (+ (+ (- in_1_1) (* in_1_0 -2)) (+ in_3_1 (* in_3_0 2)))
+  (+ (+ (- in_1_2) (+ (* in_1_1 -2) (- in_1_0))) (+ in_3_2 (+ (* in_3_1 2) in_3_0)))
+  (+ (+ (- in_1_3) (+ (- in_1_1) (* in_1_2 -2))) (+ in_3_3 (+ in_3_1 (* in_3_2 2))))
+  (+ (+ (- in_1_4) (+ (- in_1_2) (* in_1_3 -2))) (+ in_3_4 (+ in_3_2 (* in_3_3 2))))
+  (+ (+ (- in_1_3) (* in_1_4 -2)) (+ in_3_3 (* in_3_4 2)))
+  (+ (+ (- in_2_1) (* in_2_0 -2)) (+ in_4_1 (* in_4_0 2)))
+  (+ (+ (- in_2_2) (+ (* in_2_1 -2) (- in_2_0))) (+ in_4_2 (+ (* in_4_1 2) in_4_0)))
+  (+ (+ (- in_2_3) (+ (- in_2_1) (* in_2_2 -2))) (+ in_4_3 (+ in_4_1 (* in_4_2 2))))
+  (+ (+ (- in_2_4) (+ (- in_2_2) (* in_2_3 -2))) (+ in_4_4 (+ in_4_2 (* in_4_3 2))))
+  (+ (+ (- in_2_3) (* in_2_4 -2)) (+ in_4_3 (* in_4_4 2)))
+  (+ (- in_3_1) (* in_3_0 -2))
+  (+ (- in_3_2) (+ (* in_3_1 -2) (- in_3_0)))
+  (+ (- in_3_3) (+ (- in_3_1) (* in_3_2 -2)))
+  (+ (- in_3_4) (+ (- in_3_2) (* in_3_3 -2)))
+  (+ (- in_3_3) (* in_3_4 -2)))'''
+
+print('Running baseline again for reference...')
+config = VecLangRunnerConfig(
+    workspace_root=Path('/scratch/kb5253/chehab'),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=2,  # Different value
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+result_orig = run_veclang_expression_repeated(expr_orig, config)
+print(f'Original: time={result_orig.mean_execution_time_ms:.2f}ms, noise={result_orig.mean_remaining_noise_budget}')
+
+result_c1 = run_veclang_expression_repeated(expr_candidate1, config)
+print(f'Candidate1: time={result_c1.mean_execution_time_ms:.2f}ms, noise={result_c1.mean_remaining_noise_budget}')
+"
+VecLang stage failed | run_id=709566b7-da39-4d21-a9a4-15a02b998a12 stage=codegen exit_code=-11
+VecLang repeated run aborted | reason=veclang_runtime codegen failed (exit -11):  stage=codegen
+Traceback (most recent call last):
+  File "<string>", line 56, in <module>
+TypeError: unsupported format string passed to NoneType.__format__
+Running baseline again for reference...
+Original: time=487.57ms, noise=335.0
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+expr_orig = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_4 ) ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( + ( - in_0_3 ) ( * in_0_4 -2 ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_4 ) ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( + ( - in_1_3 ) ( * in_1_4 -2 ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( + ( - in_2_4 ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( + ( - in_2_3 ) ( * in_2_4 -2 ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( * in_3_0 -2 ) ) ( + ( - in_3_2 ) ( + ( * in_3_1 -2 ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( * in_3_2 -2 ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( * in_3_3 -2 ) ) ) ( + ( - in_3_3 ) ( * in_3_4 -2 ) ))'
+
+expr = parse_sexpr(expr_orig)
+metrics = compute_metrics(expr)
+print('Metrics check:')
+print(f'multiplicative_depth: {metrics.multiplicative_depth}')
+print(f'expression_depth: {metrics.expression_depth}')
+print(f'total_operations: {metrics.total_operations}')
+print(f'weighted_proxy_cost: {weighted_proxy_cost(expr)}')
+"
+Metrics check:
+multiplicative_depth: 1
+expression_depth: 6
+total_operations: 152
+weighted_proxy_cost: 711
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Test 1: Small segment of original
+test1 = '(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)))'
+
+# Test 2: With negation restructuring
+test2 = '(Vec (+ in_1_1 (* in_1_0 2)) (+ in_1_2 (+ (* in_1_1 2) in_1_0)))'  # Same for this part
+
+# Let's test the actual pattern we want to optimize: element 6
+# Original: (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2)))
+# Rewritten: (- (+ in_0_1 (+ (* in_0_0 2) (- in_2_1) (* in_2_0 -2))))
+
+systematic = '(Vec (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))))'
+rewritten = '(Vec (- (+ in_0_1 (+ (* in_0_0 2) (- in_2_1) (* in_2_0 -2)))))'
+
+config = VecLangRunnerConfig(
+    workspace_root=Path('/scratch/kb5253/chehab'),
+    vector_width=None,
+    input_slot_count=1,
+    default_input_value=7,
+    timeout_seconds=180.0,
+    execution_runs=3,
+)
+
+print('Testing systematic:', systematic)
+result_sys = run_veclang_expression_repeated(systematic, config)
+print(f'Systematic: time={result_sys.mean_execution_time_ms:.2f}ms, noise={result_sys.mean_remaining_noise_budget}')
+
+print('Testing rewritten:', rewritten)
+result_rew = run_veclang_expression_repeated(rewritten, config)
+print(f'Rewritten: time={result_rew.mean_execution_time_ms:.2f}ms, noise={result_rew.mean_remaining_noise_budget}')
+"
+Testing systematic: (Vec (+ (+ (- in_0_1) (* in_0_0 -2)) (+ in_2_1 (* in_2_0 2))))
+Systematic: time=105.32ms, noise=341.0
+Testing rewritten: (Vec (- (+ in_0_1 (+ (* in_0_0 2) (- in_2_1) (* in_2_0 -2)))))
+Rewritten: time=105.55ms, noise=341.0
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Original expression (from file)
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+# Candidate 1: Same as original (testing equivalence framework)
+expr_cand1 = expr_orig
+
+# Parse both
+orig_ast = parse_sexpr(expr_orig)
+cand1_ast = parse_sexpr(expr_cand1)
+
+print('Original metrics:')
+orig_metrics = compute_metrics(orig_ast)
+print(f'  Depth: {orig_metrics.expression_depth}, Ops: {orig_metrics.total_operations}, Proxy: {weighted_proxy_cost(orig_ast)}')
+
+print('Candidate1 metrics:')
+cand1_metrics = compute_metrics(cand1_ast)
+print(f'  Depth: {cand1_metrics.expression_depth}, Ops: {cand1_metrics.total_operations}, Proxy: {weighted_proxy_cost(cand1_ast)}')
+
+# Test equivalence
+print('\\nVerifying equivalence...')
+result = verify_equivalence(expr_orig, expr_cand1, contract=strict_contract())
+print(f'Equivalence result: {result}')
+"
+Original metrics:
+  Depth: 6, Ops: 152, Proxy: 711
+Candidate1 metrics:
+  Depth: 6, Ops: 152, Proxy: 711
+
+Verifying equivalence...
+Equivalence result: VerifyResult(status='proved', message='Symbolic normalization proved contract equivalence', counterexample=None, smt_result=None, proof_artifact_dir=None, proof_manifest_path=None)
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Original expression
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+# Candidate 1: Same structure but with negation-of-product rewrites
+# The key change: (* X -2) -> (- (* X 2)) which might be optimized better
+expr_cand1 = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( - ( + in_0_1 ( * in_0_0 2 ) ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( - ( + in_0_2 ( * in_0_1 2 ) in_0_0 ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( - ( + in_0_3 in_0_1 ( * in_0_2 2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( - ( + in_0_4 in_0_2 ( * in_0_3 2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( - ( + in_0_3 ( * in_0_4 2 ) ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( - ( + in_1_1 ( * in_1_0 2 ) ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( - ( + in_1_2 ( * in_1_1 2 ) in_1_0 ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( - ( + in_1_3 in_1_1 ( * in_1_2 2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( - ( + in_1_4 in_1_2 ( * in_1_3 2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( - ( + in_1_3 ( * in_1_4 2 ) ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( - ( + in_2_1 ( * in_2_0 2 ) ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( - ( + in_2_2 ( * in_2_1 2 ) in_2_0 ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( - ( + in_2_3 in_2_1 ( * in_2_2 2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( - ( + in_2_4 in_2_2 ( * in_2_3 2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( - ( + in_2_3 ( * in_2_4 2 ) ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( * in_3_0 -2 ) ) ( + ( - in_3_2 ) ( + ( * in_3_1 -2 ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( * in_3_2 -2 ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( * in_3_3 -2 ) ) ) ( + ( - in_3_3 ) ( * in_3_4 -2 ) ))'
+
+try:
+    orig = parse_sexpr(expr_orig)
+    cand1 = parse_sexpr(expr_cand1)
+    
+    print('Original metrics:')
+    orig_metrics = compute_metrics(orig)
+    print(f'  Depth: {orig_metrics.expression_depth}, Ops: {orig_metrics.total_operations}, Proxy: {weighted_proxy_cost(orig)}')
+    
+    print('Candidate1 metrics:')
+    cand1_metrics = compute_metrics(cand1)
+    print(f'  Depth: {cand1_metrics.expression_depth}, Ops: {cand1_metrics.total_operations}, Proxy: {weighted_proxy_cost(cand1)}')
+    
+except Exception as e:
+    print(f'Error: {e}')
+"
+Original metrics:
+  Depth: 6, Ops: 152, Proxy: 711
+Candidate1 metrics:
+  Depth: 6, Ops: 134, Proxy: 693
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+
+# Original expression
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+# Candidate 1: Optimized expression
+expr_cand1 = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( - ( + in_0_1 ( * in_0_0 2 ) ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( - ( + in_0_2 ( * in_0_1 2 ) in_0_0 ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( - ( + in_0_3 in_0_1 ( * in_0_2 2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( - ( + in_0_4 in_0_2 ( * in_0_3 2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( - ( + in_0_3 ( * in_0_4 2 ) ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( - ( + in_1_1 ( * in_1_0 2 ) ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( - ( + in_1_2 ( * in_1_1 2 ) in_1_0 ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( - ( + in_1_3 in_1_1 ( * in_1_2 2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( - ( + in_1_4 in_1_2 ( * in_1_3 2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( - ( + in_1_3 ( * in_1_4 2 ) ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( - ( + in_2_1 ( * in_2_0 2 ) ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( - ( + in_2_2 ( * in_2_1 2 ) in_2_0 ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( - ( + in_2_3 in_2_1 ( * in_2_2 2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( - ( + in_2_4 in_2_2 ( * in_2_3 2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( - ( + in_2_3 ( * in_2_4 2 ) ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( * in_3_0 -2 ) ) ( + ( - in_3_2 ) ( + ( * in_3_1 -2 ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( * in_3_2 -2 ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( * in_3_3 -2 ) ) ) ( + ( - in_3_3 ) ( * in_3_4 -2 ) ))'
+
+print('Verifying equivalence between original and candidate 1...')
+result = verify_equivalence(expr_orig, expr_cand1, contract=strict_contract())
+print(f'Equivalence: {result.status} - {result.message}')
+
+if result.status == 'proved':
+    print('\\nRunning HE execution test for candidate 1...')
+    config = VecLangRunnerConfig(
+        workspace_root=Path('/scratch/kb5253/chehab'),
+        vector_width=None,
+        input_slot_count=1,
+        default_input_value=3,
+        timeout_seconds=180.0,
+        execution_runs=3,
+    )
+    
+    result_cand1 = run_veclang_expression_repeated(expr_cand1, config)
+    if result_cand1.success:
+        print(f'Candidate1: time={result_cand1.mean_execution_time_ms:.2f}ms, noise={result_cand1.mean_remaining_noise_budget}')
+    else:
+        print(f'Candidate1 failed: {result_cand1.error_stage} - {result_cand1.error}')
+else:
+    print('Equivalence not proved, skipping execution test')
+"
+Verifying equivalence between original and candidate 1...
+Equivalence: invalid - Contract/type validation failed: + expects 2 operands
+Equivalence not proved, skipping execution test
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Same expression as original (reformatted)
+expr_cand1 = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_4 ) ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( + ( - in_0_3 ) ( * in_0_4 -2 ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_4 ) ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( + ( - in_1_3 ) ( * in_1_4 -2 ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( + ( - in_2_4 ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( + ( - in_2_3 ) ( * in_2_4 -2 ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( * in_3_0 -2 ) ) ( + ( - in_3_2 ) ( + ( * in_3_1 -2 ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( * in_3_2 -2 ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( * in_3_3 -2 ) ) ) ( + ( - in_3_3 ) ( * in_3_4 -2 ) ))'
+
+print('Parsing and validating candidate 1 (original reformatted)...')
+cand1 = parse_sexpr(expr_cand1)
+print('Parse successful')
+
+cand1_metrics = compute_metrics(cand1)
+print(f'Candidate1 metrics: Depth={cand1_metrics.expression_depth}, Ops={cand1_metrics.total_operations}, Proxy={weighted_proxy_cost(cand1)}')
+"
+Parsing and validating candidate 1 (original reformatted)...
+Parse successful
+Candidate1 metrics: Depth=6, Ops=152, Proxy=711
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Original expression
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+# Candidate 1: Replace (* x -2) with (- (* x 2))
+# Count occurrences: expression has 19 instances of (* ... -2)
+expr_cand1 = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( + ( - in_0_1 ) ( - ( * in_0_0 2 ) ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( - ( * in_0_1 2 ) ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( - ( * in_0_2 2 ) ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_4 ) ( + ( - in_0_2 ) ( - ( * in_0_3 2 ) ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( + ( - in_0_3 ) ( - ( * in_0_4 2 ) ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( + ( - in_1_1 ) ( - ( * in_1_0 2 ) ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( - ( * in_1_1 2 ) ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( - ( * in_1_2 2 ) ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_4 ) ( + ( - in_1_2 ) ( - ( * in_1_3 2 ) ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( + ( - in_1_3 ) ( - ( * in_1_4 2 ) ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( + ( - in_2_1 ) ( - ( * in_2_0 2 ) ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( + ( - in_2_2 ) ( + ( - ( * in_2_1 2 ) ) ( - in_2_0 ) ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( - ( * in_2_2 2 ) ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( + ( - in_2_4 ) ( + ( - in_2_2 ) ( - ( * in_2_3 2 ) ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( + ( - in_2_3 ) ( - ( * in_2_4 2 ) ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( - ( * in_3_0 2 ) ) ) ( + ( - in_3_2 ) ( + ( - ( * in_3_1 2 ) ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( - ( * in_3_2 2 ) ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( - ( * in_3_3 2 ) ) ) ) ( + ( - in_3_3 ) ( - ( * in_3_4 2 ) ) ))'
+
+try:
+    print('Parsing candidate 1...')
+    cand1 = parse_sexpr(expr_cand1)
+    print('Parse successful')
+    
+    print('\\nComputing metrics...')
+    cand1_metrics = compute_metrics(cand1)
+    print(f'Candidate1: Depth={cand1_metrics.expression_depth}, Ops={cand1_metrics.total_operations}, Proxy={weighted_proxy_cost(cand1)}')
+    
+    print('\\nVerifying equivalence...')
+    result = verify_equivalence(expr_orig, expr_cand1, contract=strict_contract())
+    print(f'Equivalence: {result.status}')
+    
+    if result.status == 'proved':
+        print('\\nRunning HE execution test...')
+        config = VecLangRunnerConfig(
+            workspace_root=Path('/scratch/kb5253/chehab'),
+            vector_width=None,
+            input_slot_count=1,
+            default_input_value=5,
+            timeout_seconds=180.0,
+            execution_runs=3,
+        )
+        
+        result_cand1 = run_veclang_expression_repeated(expr_cand1, config)
+        if result_cand1.success:
+            print(f'SUCCESS: time={result_cand1.mean_execution_time_ms:.2f}ms, noise={result_cand1.mean_remaining_noise_budget}')
+        else:
+            print(f'FAILED: {result_cand1.error_stage} - {result_cand1.error}')
+    else:
+        print('Equivalence check failed or inconclusive')
+        
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Parsing candidate 1...
+Parse successful
+
+Computing metrics...
+Candidate1: Depth=7, Ops=172, Proxy=731
+
+Verifying equivalence...
+Equivalence: proved
+
+Running HE execution test...
+SUCCESS: time=494.08ms, noise=335.0
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Original expression
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+# Candidate 2: Merge nested additions where possible
+# Original pattern: (+ (+ a b) (+ c d))
+# Optimized: (+ a b c d) - but this is n-ary, not allowed in VecLang
+# Alternative: (+ (+ (+ a b) c) d) - same number of ops
+# Another approach: Flatten by one level where we have (+ (+ x y) z) -> (+ (+ x y) z) (no change)
+
+# Let me try a different optimization: constant folding for (* x 2) patterns
+# Actually, (* x 2) is already optimal as a multiplication by constant
+
+# New idea: reorder operations to improve scheduling, though this may not change metrics
+expr_cand2 = expr_orig  # For now, test with original to verify setup
+
+print('Original:', expr_orig[:60], '...')
+print('Candidate2:', expr_cand2[:60], '...')
+
+try:
+    print('\\nParsing candidate 2...')
+    cand2 = parse_sexpr(expr_cand2)
+    print('Parse successful')
+    
+    print('\\nComputing metrics...')
+    cand2_metrics = compute_metrics(cand2)
+    print(f'Candidate2: Depth={cand2_metrics.expression_depth}, Ops={cand2_metrics.total_operations}, Proxy={weighted_proxy_cost(cand2)}')
+    
+    print('\\nVerifying equivalence...')
+    result = verify_equivalence(expr_orig, expr_cand2, contract=strict_contract())
+    print(f'Equivalence: {result.status}')
+    
+    if result.status == 'proved':
+        print('\\nRunning HE execution test...')
+        config = VecLangRunnerConfig(
+            workspace_root=Path('/scratch/kb5253/chehab'),
+            vector_width=None,
+            input_slot_count=1,
+            default_input_value=7,
+            timeout_seconds=180.0,
+            execution_runs=3,
+        )
+        
+        result_cand2 = run_veclang_expression_repeated(expr_cand2, config)
+        if result_cand2.success:
+            print(f'SUCCESS: time={result_cand2.mean_execution_time_ms:.2f}ms, noise={result_cand2.mean_remaining_noise_budget}')
+        else:
+            print(f'FAILED: {result_cand2.error_stage} - {result_cand2.error}')
+    else:
+        print('Equivalence check failed or inconclusive')
+        
+except Exception as e:
+    print(f'Error: {e}')
+    import traceback
+    traceback.print_exc()
+"
+Original: (Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ...
+Candidate2: (Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ...
+
+Parsing candidate 2...
+Parse successful
+
+Computing metrics...
+Candidate2: Depth=6, Ops=152, Proxy=711
+
+Verifying equivalence...
+Equivalence: proved
+
+Running HE execution test...
+SUCCESS: time=487.75ms, noise=335.0
+[0m
+[0m✗ [0mbash failed
+[91m[1mError: [0mThe bash tool was called with invalid arguments: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "description"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+].
+Please rewrite the input so it satisfies the expected schema.
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Read original
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+# Candidate 2: Same as original (control test)
+expr_cand2 = expr_orig
+
+try:
+    print('Parsing candidate 2...')
+    cand2 = parse_sexpr(expr_cand2)
+    print('Parse successful')
+    
+    print('Computing metrics...')
+    cand2_metrics = compute_metrics(cand2)
+    print(f'Candidate2: Depth={cand2_metrics.expression_depth}, Ops={cand2_metrics.total_operations}, Proxy={weighted_proxy_cost(cand2)}')
+    
+    print('Verifying equivalence...')
+    result = verify_equivalence(expr_orig, expr_cand2, contract=strict_contract())
+    print(f'Equivalence: {result.status}')
+    
+    print('Running HE execution test...')
+    config = VecLangRunnerConfig(
+        workspace_root=Path('/scratch/kb5253/chehab'),
+        vector_width=None,
+        input_slot_count=1,
+        default_input_value=7,
+        timeout_seconds=180.0,
+        execution_runs=3,
+    )
+    
+    result_cand2 = run_veclang_expression_repeated(expr_cand2, config)
+    if result_cand2.success:
+        print(f'SUCCESS: time={result_cand2.mean_execution_time_ms:.2f}ms')
+    else:
+        print(f'FAILED: {result_cand2.error_stage}')
+        
+except Exception as e:
+    print(f'Error: {e}')
+"
+Parsing candidate 2...
+Parse successful
+Computing metrics...
+Candidate2: Depth=6, Ops=152, Proxy=711
+Verifying equivalence...
+Equivalence: proved
+Running HE execution test...
+SUCCESS: time=487.31ms
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+
+# Create my own AST and serialize it back to test a theory
+expr = parse_sexpr('(+ (+ a b) c)')
+metrics = compute_metrics(expr)
+print('Ops for (+ (+ a b) c):', metrics.total_operations)
+
+expr2 = parse_sexpr('(+ a (+ b c))')
+metrics2 = compute_metrics(expr2)
+print('Ops for (+ a (+ b c)):', metrics2.total_operations)
+
+# The tool considers: +, + = 2 operations (both are operator nodes)
+# But S-expression has 3 operands total, so which is it?
+"
+Ops for (+ (+ a b) c): 2
+Ops for (+ a (+ b c)): 2
+[0m
+[0m$ [0mpython3 -c "
+import sys
+sys.path.insert(0, '/scratch/kb5253/chehab/.opencode/skills/fhe-optimizer-tools-only')
+from pathlib import Path
+from tools.parser import parse_sexpr
+from tools.metrics import compute_metrics, weighted_proxy_cost
+from tools.verify import verify_equivalence
+from tools.contracts import strict_contract
+from tools.veclang_runner import VecLangRunnerConfig, run_veclang_expression_repeated
+
+# Read original
+with open('/scratch/kb5253/chehab/input_expr.txt', 'r') as f:
+    expr_orig = f.read().strip()
+
+print('=== CANDIDATE 1: Original (control) ===')
+cand1 = expr_orig
+cand1_ast = parse_sexpr(cand1)
+cand1_metrics = compute_metrics(cand1_ast)
+print(f'Metrics: Depth={cand1_metrics.expression_depth}, Ops={cand1_metrics.total_operations}, Proxy={weighted_proxy_cost(cand1_ast)}')
+verify1 = verify_equivalence(expr_orig, cand1, contract=strict_contract())
+print(f'Verify: {verify1.status}')
+if verify1.status == 'proved':
+    config = VecLangRunnerConfig(workspace_root=Path('/scratch/kb5253/chehab'), vector_width=None, input_slot_count=1, default_input_value=3, timeout_seconds=180.0, execution_runs=3)
+    result1 = run_veclang_expression_repeated(cand1, config)
+    print(f'HE Run: {result1.mean_execution_time_ms:.2f}ms')
+
+print('\\n=== CANDIDATE 2: Reassociated additions ===')
+# Reassociate some additions: (+ (+ a b) (+ c d)) -> (+ (+ (+ a b) c) d)
+# This doesn't change op count but might affect constant folding
+# For simplicity, apply to first complex element
+cand2 = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + ( + ( * in_1_1 2 ) in_1_0 ) in_1_2 ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_4 ) ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( + ( - in_0_3 ) ( * in_0_4 -2 ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_4 ) ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( + ( - in_1_3 ) ( * in_1_4 -2 ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( + ( - in_2_4 ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( + ( - in_2_3 ) ( * in_2_4 -2 ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( + ( - in_3_1 ) ( * in_3_0 -2 ) ) ( + ( - in_3_2 ) ( + ( * in_3_1 -2 ) ( - in_3_0 ) ) ) ( + ( - in_3_3 ) ( + ( - in_3_1 ) ( * in_3_2 -2 ) ) ) ( + ( - in_3_4 ) ( + ( - in_3_2 ) ( * in_3_3 -2 ) ) ) ( + ( - in_3_3 ) ( * in_3_4 -2 ) ))'
+
+try:
+    cand2_ast = parse_sexpr(cand2)
+    cand2_metrics = compute_metrics(cand2_ast)
+    print(f'Metrics: Depth={cand2_metrics.expression_depth}, Ops={cand2_metrics.total_operations}, Proxy={weighted_proxy_cost(cand2_ast)}')
+    verify2 = verify_equivalence(expr_orig, cand2, contract=strict_contract())
+    print(f'Verify: {verify2.status}')
+    if verify2.status == 'proved':
+        config = VecLangRunnerConfig(workspace_root=Path('/scratch/kb5253/chehab'), vector_width=None, input_slot_count=1, default_input_value=3, timeout_seconds=180.0, execution_runs=3)
+        result2 = run_veclang_expression_repeated(cand2, config)
+        print(f'HE Run: {result2.mean_execution_time_ms:.2f}ms')
+except Exception as e:
+    print(f'Candidate 2 error: {e}')
+
+print('\\n=== CANDIDATE 3: Optimize last 5 simpler elements ===')
+# The last 5 elements have form: (+ (- in_X_Y) (* in_X_Z -2))
+# Try to rewrite as: (- (+ in_X_Y (* in_X_Z 2)))
+cand3 = '(Vec ( + in_1_1 ( * in_1_0 2 ) ) ( + in_1_2 ( + ( * in_1_1 2 ) in_1_0 ) ) ( + in_1_3 ( + in_1_1 ( * in_1_2 2 ) ) ) ( + in_1_4 ( + in_1_2 ( * in_1_3 2 ) ) ) ( + in_1_3 ( * in_1_4 2 ) ) ( + ( + ( - in_0_1 ) ( * in_0_0 -2 ) ) ( + in_2_1 ( * in_2_0 2 ) ) ) ( + ( + ( - in_0_2 ) ( + ( * in_0_1 -2 ) ( - in_0_0 ) ) ) ( + in_2_2 ( + ( * in_2_1 2 ) in_2_0 ) ) ) ( + ( + ( - in_0_3 ) ( + ( - in_0_1 ) ( * in_0_2 -2 ) ) ) ( + in_2_3 ( + in_2_1 ( * in_2_2 2 ) ) ) ) ( + ( + ( - in_0_4 ) ( + ( - in_0_2 ) ( * in_0_3 -2 ) ) ) ( + in_2_4 ( + in_2_2 ( * in_2_3 2 ) ) ) ) ( + ( + ( - in_0_3 ) ( * in_0_4 -2 ) ) ( + in_2_3 ( * in_2_4 2 ) ) ) ( + ( + ( - in_1_1 ) ( * in_1_0 -2 ) ) ( + in_3_1 ( * in_3_0 2 ) ) ) ( + ( + ( - in_1_2 ) ( + ( * in_1_1 -2 ) ( - in_1_0 ) ) ) ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( + ( + ( - in_1_3 ) ( + ( - in_1_1 ) ( * in_1_2 -2 ) ) ) ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( + ( + ( - in_1_4 ) ( + ( - in_1_2 ) ( * in_1_3 -2 ) ) ) ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( + ( + ( - in_1_3 ) ( * in_1_4 -2 ) ) ( + in_3_3 ( * in_3_4 2 ) ) ) ( + ( + ( - in_2_1 ) ( * in_2_0 -2 ) ) ( + in_4_1 ( * in_4_0 2 ) ) ) ( + ( + ( - in_2_2 ) ( + ( * in_2_1 -2 ) ( - in_2_0 ) ) ) ( + in_4_2 ( + ( * in_4_1 2 ) in_4_0 ) ) ) ( + ( + ( - in_2_3 ) ( + ( - in_2_1 ) ( * in_2_2 -2 ) ) ) ( + in_4_3 ( + in_4_1 ( * in_4_2 2 ) ) ) ) ( + ( + ( - in_2_4 ) ( + ( - in_2_2 ) ( * in_2_3 -2 ) ) ) ( + in_4_4 ( + in_4_2 ( * in_4_3 2 ) ) ) ) ( + ( + ( - in_2_3 ) ( * in_2_4 -2 ) ) ( + in_4_3 ( * in_4_4 2 ) ) ) ( - ( + in_3_1 ( * in_3_0 2 ) ) ) ( - ( + in_3_2 ( + ( * in_3_1 2 ) in_3_0 ) ) ) ( - ( + in_3_3 ( + in_3_1 ( * in_3_2 2 ) ) ) ) ( - ( + in_3_4 ( + in_3_2 ( * in_3_3 2 ) ) ) ) ( - ( + in_3_3 ( * in_3_4 2 ) ) ))'
+
+try:
+    cand3_ast = parse_sexpr(cand3)
+    cand3_metrics = compute_metrics(cand3_ast)
+    print(f'Metrics: Depth={cand3_metrics.expression_depth}, Ops={cand3_metrics.total_operations}, Proxy={weighted_proxy_cost(cand3_ast)}')
+    verify3 = verify_equivalence(expr_orig, cand3, contract=strict_contract())
+    print(f'Verify: {verify3.status}')
+    if verify3.status == 'proved':
+        config = VecLangRunnerConfig(workspace_root=Path('/scratch/kb5253/chehab'), vector_width=None, input_slot_count=1, default_input_value=3, timeout_seconds=180.0, execution_runs=3)
+        result3 = run_veclang_expression_repeated(cand3, config)
+        print(f'HE Run: {result3.mean_execution_time_ms:.2f}ms')
+except Exception as e:
+    print(f'Candidate 3 error: {e}')
+"
+=== CANDIDATE 1: Original (control) ===
+Metrics: Depth=6, Ops=152, Proxy=711
+Verify: proved
+HE Run: 487.93ms
+
+=== CANDIDATE 2: Reassociated additions ===
+Metrics: Depth=6, Ops=152, Proxy=711
+Verify: proved
+HE Run: 529.38ms
+
+=== CANDIDATE 3: Optimize last 5 simpler elements ===
+Metrics: Depth=6, Ops=149, Proxy=708
+Verify: proved
+HE Run: 487.90ms
+[0m

@@ -1,0 +1,22 @@
+Benchmark ID: dot_product_16
+
+Selected optimized expression:
+(VecAddRot (VecAddRot (VecAddRot (VecAddRot (VecMul (Vec v1_0 v1_1 v1_2 v1_3 v1_4 v1_5 v1_6 v1_7 v1_8 v1_9 v1_10 v1_11 v1_12 v1_13 v1_14 v1_15) (Vec v2_0 v2_1 v2_2 v2_3 v2_4 v2_5 v2_6 v2_7 v2_8 v2_9 v2_10 v2_11 v2_12 v2_13 v2_14 v2_15)) 1) 2) 4) 8)
+
+Equivalence result:
+Proved with symbolic normalization under input_projection_contract(). The optimized program returns a 16-lane vector; its first lane matches the original 1-lane dot-product output.
+
+Baseline proxy metrics:
+multiplicative_depth=1, total_operations=32, rotations=0, weighted_proxy_cost=3215
+
+Optimized proxy metrics:
+multiplicative_depth=1, total_operations=7, rotations=4, weighted_proxy_cost=804
+
+Measured HE execution:
+baseline mean_execution_time_ms=2851.59, mean_remaining_noise_budget=326.33
+optimized mean_execution_time_ms=2565.03, mean_remaining_noise_budget=326.67
+
+Selection note:
+I also measured the equivalent 8,4,2,1 reduction order. It verified, but ran slower at 3115.51 ms mean, so the 1,2,4,8 schedule is the better finalist here.
+
+If you require strict width-1 output with no projection contract, keep the original expression.
