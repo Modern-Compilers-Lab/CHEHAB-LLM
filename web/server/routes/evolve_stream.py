@@ -31,11 +31,14 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Mapping, MutableMapping
+
+import yaml
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from typing import Literal
 
 from ..config import RESULTS_DIR, WORKSPACE_ROOT
 from ..sessions import RecordRequest
@@ -53,9 +56,27 @@ log = logging.getLogger(__name__)
 # Paths / defaults
 # ---------------------------------------------------------------------------
 
-FHE_EVOLVE_DIR = WORKSPACE_ROOT / "chehab-llm" / "fhe-evolve"
-DEFAULT_CONFIG_PATH = FHE_EVOLVE_DIR / "test_run" / "test_config.yaml"
-DEFAULT_EVALUATOR = FHE_EVOLVE_DIR / "evaluate_veclang.py"
+# Each version ships its own top-level `fhe_evolve` package. They share a name
+# but differ in algorithm + config schema, so we cannot have both on sys.path
+# at once. _load_fhe_evolve() swaps sys.path + sys.modules per run.
+VERSION_DIRS = {
+    "v1": WORKSPACE_ROOT / "chehab-llm" / "fhe-evolve-v1",
+    "v2": WORKSPACE_ROOT / "chehab-llm" / "fhe-evolve-v2",
+}
+# Default config used when no version-specific override applies. v2 uses c3
+# (reflection on, everything else off) as the demo baseline; v1 has a single
+# test_run/test_config.yaml.
+DEFAULT_CONFIG_FOR_VERSION = {
+    "v1": "test_run/test_config.yaml",
+    "v2": "configs/ablations/c3_bare_reflection.yaml",
+}
+# v2 ablation YAMLs are *overlays* — they only carry the diff from
+# ``default_config.yaml`` (e.g. just ``adaptive: { reflection_enabled: true }``)
+# and must be deep-merged onto the base config before they're loadable.
+# Loading an overlay directly leaves ``llm.models`` empty, which makes
+# LLMEnsemble.__init__ refuse to start. Mirrors scripts/ablation/merge_config.py.
+V2_BASE_CONFIG = "configs/default_config.yaml"
+DEFAULT_EVALUATOR_NAME = "evaluate_veclang.py"
 BENCHMARKS_FILE = WORKSPACE_ROOT / "RL" / "fhe_rl" / "datasets" / "benchmarks_run_benchmarks_full.txt"
 TMP_ROOT = WORKSPACE_ROOT / "tmp" / "evolve_runs"
 KEEP_ROOT = RESULTS_DIR / "fhe_evolve_live"
@@ -71,11 +92,37 @@ _run_lock = asyncio.Semaphore(1)
 _active_request_id: str | None = None
 
 
-def _ensure_fhe_evolve_on_path() -> None:
-    """Make ``fhe_evolve`` importable even when not pip-installed."""
-    entry = str(FHE_EVOLVE_DIR)
-    if entry not in sys.path:
-        sys.path.insert(0, entry)
+def _load_fhe_evolve(version: str) -> tuple[Any, Any, Path, Path]:
+    """Make the chosen ``fhe_evolve`` package importable.
+
+    v1 and v2 ship a top-level ``fhe_evolve`` namespace; only one can live on
+    sys.path at a time. We pop any cached submodules first so the next
+    ``import fhe_evolve`` re-resolves cleanly. Concurrency is bounded by the
+    ``_run_lock`` semaphore (Semaphore(1)), so this swap is safe.
+
+    Returns ``(FHEEvolve, Config, version_dir, evaluator_path)``.
+    """
+    if version not in VERSION_DIRS:
+        raise ValueError(f"unknown version: {version}")
+    version_dir = VERSION_DIRS[version]
+    evaluator_path = version_dir / DEFAULT_EVALUATOR_NAME
+
+    # Drop cached fhe_evolve* submodules from a prior run. New imports below
+    # will repopulate from the right tree.
+    stale = [m for m in list(sys.modules) if m == "fhe_evolve" or m.startswith("fhe_evolve.")]
+    for m in stale:
+        sys.modules.pop(m, None)
+
+    # Remove any other version's path; insert this one at the front.
+    for v_dir in VERSION_DIRS.values():
+        p = str(v_dir)
+        while p in sys.path:
+            sys.path.remove(p)
+    sys.path.insert(0, str(version_dir))
+
+    from fhe_evolve import FHEEvolve  # type: ignore[import-not-found]
+    from fhe_evolve.config import Config  # type: ignore[import-not-found]
+    return FHEEvolve, Config, version_dir, evaluator_path
 
 
 def _load_benchmark_expression(name: str) -> str | None:
@@ -99,9 +146,76 @@ def _alias_openai_key() -> None:
         os.environ["OPENAI_API_KEY"] = os.environ["OPENROUTER_API_KEY"]
 
 
+def _deep_merge(base: MutableMapping[str, Any], overlay: Mapping[str, Any]) -> None:
+    """In-place recursive deep-merge of ``overlay`` onto ``base``.
+
+    Mirrors scripts/ablation/merge_config.py: nested mappings recurse,
+    everything else (including lists) replaces wholesale."""
+    for key, ov in overlay.items():
+        if (
+            key in base
+            and isinstance(base[key], MutableMapping)
+            and isinstance(ov, Mapping)
+        ):
+            _deep_merge(base[key], ov)
+        else:
+            base[key] = ov
+
+
+def _resolve_v2_config(overlay_path: Path, version_dir: Path, output_dir: Path) -> Path:
+    """Materialise a self-contained v2 config by merging *overlay_path* onto
+    ``default_config.yaml``.
+
+    The repo's ablation YAMLs (``configs/ablations/c*.yaml``) are intentionally
+    sparse — they carry only the fields that diverge from the base. Loading
+    one directly via ``Config.from_yaml`` leaves required fields like
+    ``llm.models`` empty, which trips ``LLMEnsemble.__init__``. The ablation
+    runner script handles this by writing a merged YAML to disk; we do the
+    same in-process here.
+
+    If the overlay is the base config itself (e.g. someone passes
+    ``configs/default_config.yaml`` directly), the merge is a no-op and we
+    just return the original path."""
+    base_path = version_dir / V2_BASE_CONFIG
+    if overlay_path.resolve() == base_path.resolve():
+        return overlay_path
+    if not base_path.exists():
+        # Defensive: fall back to the overlay if the base is missing rather
+        # than crashing — the same ValueError the user already saw will
+        # surface from LLMEnsemble.__init__ but with the original path in
+        # the traceback.
+        return overlay_path
+    with base_path.open("r", encoding="utf-8") as f:
+        merged: dict[str, Any] = yaml.safe_load(f) or {}
+    with overlay_path.open("r", encoding="utf-8") as f:
+        overlay: dict[str, Any] = yaml.safe_load(f) or {}
+    _deep_merge(merged, overlay)
+    # Resolve prompt.template_dir relative to the base config's directory so
+    # the resolved YAML is portable (mirrors merge_config.py).
+    try:
+        td = merged.get("prompt", {}).get("template_dir")
+        if td and not Path(td).is_absolute():
+            merged["prompt"]["template_dir"] = str((base_path.parent / td).resolve())
+    except Exception:  # noqa: BLE001
+        pass
+    resolved_path = output_dir / "_resolved_config.yaml"
+    with resolved_path.open("w", encoding="utf-8") as f:
+        yaml.safe_dump(merged, f, sort_keys=False, default_flow_style=False)
+    return resolved_path
+
+
 # ---------------------------------------------------------------------------
 # Request / response models
 # ---------------------------------------------------------------------------
+
+
+class LiveOptions(BaseModel):
+    """v2-only feature toggles. v1 ignores everything except `reflection`,
+    which is hardcoded on in v1 anyway."""
+    reflection: bool | None = None
+    stagnation_diagnosis: bool | None = None
+    breakthrough_guidance: bool | None = None
+    skill_memory: bool | None = None
 
 
 class RunEvolveStreamRequest(BaseModel):
@@ -113,6 +227,8 @@ class RunEvolveStreamRequest(BaseModel):
     model: str | None = None
     request_id: str | None = None
     keep_output: bool = False
+    version: Literal["v1", "v2"] = "v1"
+    live_options: LiveOptions | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -161,7 +277,7 @@ async def stream_evolve(req: RunEvolveStreamRequest, request: Request) -> Stream
                     is_client_disconnected=_is_disconnected,
                     record=RecordRequest(
                         solution="4-evolve",
-                        agent="fhe-evolve",
+                        agent=f"fhe-evolve-{req.version}",
                         prompt=req.expression,
                         benchmark=req.benchmark,
                         model=req.model,
@@ -169,6 +285,12 @@ async def stream_evolve(req: RunEvolveStreamRequest, request: Request) -> Stream
                             "iterations": req.iterations,
                             "target_score": req.target_score,
                             "keep_output": req.keep_output,
+                            "version": req.version,
+                            "live_options": (
+                                req.live_options.model_dump(exclude_none=True)
+                                if req.live_options
+                                else None
+                            ),
                         },
                     ),
                 ):
@@ -190,8 +312,15 @@ async def _produce(
     cancel: asyncio.Event,
 ) -> AsyncIterator[tuple[str, Any]]:
     """Async generator of SSE event tuples for one evolve run."""
-    _ensure_fhe_evolve_on_path()
     _alias_openai_key()
+    try:
+        FHEEvolve, Config, version_dir, evaluator_path = _load_fhe_evolve(req.version)
+    except Exception as exc:  # noqa: BLE001
+        yield ("error", {
+            "message": f"Failed to load fhe-evolve {req.version}: {exc}",
+            "kind": "load_failed",
+        })
+        return
 
     # Resolve inputs.
     expression: str
@@ -213,16 +342,19 @@ async def _produce(
             yield ("error", {"message": "Empty expression.", "kind": "bad_request"})
             return
 
-    config_path = Path(req.config_path) if req.config_path else DEFAULT_CONFIG_PATH
+    if req.config_path:
+        config_path = Path(req.config_path)
+    else:
+        config_path = version_dir / DEFAULT_CONFIG_FOR_VERSION[req.version]
     if not config_path.exists():
         yield ("error", {
             "message": f"Config not found: {config_path}",
             "kind": "config_missing",
         })
         return
-    if not DEFAULT_EVALUATOR.exists():
+    if not evaluator_path.exists():
         yield ("error", {
-            "message": f"Evaluator not found: {DEFAULT_EVALUATOR}",
+            "message": f"Evaluator not found: {evaluator_path}",
             "kind": "evaluator_missing",
         })
         return
@@ -234,10 +366,18 @@ async def _produce(
     initial_program_path = output_dir / "initial_program.vec"
     initial_program_path.write_text(expression + "\n", encoding="utf-8")
 
-    # Lazy imports so module-import never triggers fhe-evolve's heavyweight
-    # dependencies (numpy, openai, z3, ...).
-    from fhe_evolve import FHEEvolve
-    from fhe_evolve.config import Config
+    # v2 ablation YAMLs are sparse overlays on default_config.yaml. Resolve
+    # them to a flat self-contained config first, otherwise required fields
+    # like llm.models stay empty and LLMEnsemble.__init__ refuses to start.
+    if req.version == "v2":
+        try:
+            config_path = _resolve_v2_config(config_path, version_dir, output_dir)
+        except Exception as exc:  # noqa: BLE001
+            yield ("error", {
+                "message": f"Failed to resolve v2 overlay {config_path}: {exc}",
+                "kind": "config_resolve_failed",
+            })
+            return
 
     # Load + override config.
     config = Config.from_yaml(config_path)
@@ -252,6 +392,11 @@ async def _produce(
         config.llm.primary_model = req.model
         config.llm.secondary_model = None
         config.llm.rebuild_models()
+
+    # Apply per-run feature toggles. Only meaningful for v2 — v1's config
+    # schema lacks stagnation/guidance/skill-memory fields and reflection is
+    # always-on, so the toggles silently no-op there.
+    _apply_live_options(config, req.live_options, req.version)
 
     # Log/trace/checkpoint sinks all live under output_dir (see _setup_logging).
     trace_path = output_dir / "evolution_trace.jsonl"
@@ -341,13 +486,19 @@ async def _produce(
     try:
         fhe_evolve = FHEEvolve(
             initial_program_path=str(initial_program_path),
-            evaluation_file=str(DEFAULT_EVALUATOR),
+            evaluation_file=str(evaluator_path),
             config=config,
             output_dir=str(output_dir),
         )
 
+        # v2's FHEEvolve.run() dropped the ``target_score`` kwarg that v1
+        # accepted — gate on the version so v2 doesn't blow up on an
+        # unexpected keyword argument when target_score isn't even set.
+        run_kwargs: dict[str, Any] = {"iterations": req.iterations}
+        if req.version == "v1":
+            run_kwargs["target_score"] = req.target_score
         worker_task = asyncio.create_task(
-            fhe_evolve.run(iterations=req.iterations, target_score=req.target_score),
+            fhe_evolve.run(**run_kwargs),
             name=f"fhe-evolve-worker-{request_id[:8]}",
         )
         tailer_task = asyncio.create_task(_pump_iterations(), name="fhe-evolve-tailer")
@@ -480,6 +631,40 @@ async def _produce(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def _apply_live_options(
+    config: Any, options: LiveOptions | None, version: str
+) -> None:
+    """Translate UI-side toggles into config field overrides.
+
+    v2 fields:
+      - reflection            -> config.reflection_enabled
+      - stagnation_diagnosis  -> config.stagnation_diagnosis_enabled
+      - breakthrough_guidance -> config.guidance_enabled
+      - skill_memory          -> config.skill_memory.enabled
+
+    v1 has no stagnation/guidance/skill_memory equivalents and reflection is
+    always-on. We silently skip fields the loaded config does not expose so
+    a UI sending the full v2 payload to a v1 run is safe.
+    """
+    if options is None:
+        return
+    field_map = {
+        "reflection": ("reflection_enabled", None),
+        "stagnation_diagnosis": ("stagnation_diagnosis_enabled", None),
+        "breakthrough_guidance": ("guidance_enabled", None),
+        "skill_memory": ("enabled", "skill_memory"),
+    }
+    for opt_name, (field, sub_attr) in field_map.items():
+        value = getattr(options, opt_name, None)
+        if value is None:
+            continue
+        target = config if sub_attr is None else getattr(config, sub_attr, None)
+        if target is None:
+            continue
+        if hasattr(target, field):
+            setattr(target, field, value)
 
 
 def _strip_heavy_fields(entry: dict[str, Any]) -> dict[str, Any]:

@@ -318,6 +318,33 @@ def cached_variants() -> list[dict[str, Any]]:
     return out
 
 
+@router.get("/cached/benchmarks")
+def cached_benchmark_names(
+    version: str = "v1", kind: str = "cot"
+) -> dict[str, Any]:
+    """Return the set of benchmarks present in the cached GRPO run for the
+    requested ``(version, kind)``. The theater-mode benchmark dropdown uses
+    this to hide options without a cached run on disk."""
+    dir_name = GRPO_CACHED_DIRS.get((version, kind))
+    if dir_name is None:
+        return {"version": version, "kind": kind, "benchmarks": []}
+    path = WORKSPACE_ROOT / "results" / "grpo" / dir_name / "opt_loop_multi.json"
+    if not path.exists():
+        return {"version": version, "kind": kind, "benchmarks": []}
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {"version": version, "kind": kind, "benchmarks": []}
+    names = sorted(
+        {
+            entry.get("name")
+            for entry in data.get("benchmarks", [])
+            if isinstance(entry.get("name"), str)
+        }
+    )
+    return {"version": version, "kind": kind, "benchmarks": list(names)}
+
+
 @router.get("/cached/{benchmark}")
 def cached_run(
     benchmark: str, version: str = "v1", kind: str = "cot"

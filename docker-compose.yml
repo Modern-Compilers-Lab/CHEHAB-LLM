@@ -65,6 +65,16 @@ services:
     volumes:
       # Live-edit results without rebuilding the image.
       - ./results:/app/results
+      # Hot-reload Python backend code without rebuilding the image.
+      - ./web/server:/app/web/server
+      # Aggregator + tooling scripts. Lets us run rebuild-on-demand jobs
+      # like `build_evolve_aggregates.py` without rebuilding the image.
+      - ./scripts:/app/scripts
+      # Source for fhe-evolve v1 and v2 — the live-stream + cached endpoints
+      # import these by sys.path swap and read their `results/` subtrees for
+      # cached theater playback. NOT in the baked image.
+      - ./chehab-llm/fhe-evolve-v1:/app/chehab-llm/fhe-evolve-v1
+      - ./chehab-llm/fhe-evolve-v2:/app/chehab-llm/fhe-evolve-v2
       # Auth/config dirs — container runs as root so $HOME is /root/.
       # Mounts are read-write so token refreshes and session files persist back.
       - ${HOME}/.claude:/root/.claude

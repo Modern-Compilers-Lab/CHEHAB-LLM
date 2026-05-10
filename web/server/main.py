@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from .routes import (  # noqa: E402
     agent,
     benchmarks,
+    compare,
     evolve_stream,
     grpo,
     history,
@@ -44,6 +45,7 @@ app.include_router(agent.router)
 app.include_router(evolve_stream.router)
 app.include_router(grpo.router)
 app.include_router(history.router)
+app.include_router(compare.router)
 
 
 @app.get("/api/health")
