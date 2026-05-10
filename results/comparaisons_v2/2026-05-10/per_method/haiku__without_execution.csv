@@ -1,0 +1,100 @@
+benchmark,variant,bench_name,slot_count,add,sub,multiply_plain,rotate_rows,negate,multiply,Depth,Multplicative Depth,compile_time (s),execution_time (s),Remaining_noise_budget,compile_samples,execution_samples,noise_samples,timed_out,agent_status,codegen_status,error,source_path,source_sha256
+max_4,haiku__without_execution,max,4,14,0,0,0,7,14,8,N/A,0.010,1.889,262,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+max_3,haiku__without_execution,max,3,6,0,0,0,3,6,7,2,0.009,0.845,295,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+max_5,haiku__without_execution,max,5,30,0,0,0,15,30,11,4,0.013,3.931,229,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+sort_3,haiku__without_execution,sort,3,10,0,0,0,5,10,9,3,0.010,1.388,263,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+box_blur_3,haiku__without_execution,box_blur,3,13,0,0,0,0,0,6,0,0.010,0.264,359,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+box_blur_4,haiku__without_execution,box_blur,4,13,0,0,0,0,0,6,0,0.011,0.264,359,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+sort_4,haiku__without_execution,sort,4,40,18,0,0,11,40,16,6,0.017,5.425,164,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+box_blur_5,haiku__without_execution,box_blur,5,13,0,0,0,0,0,6,0,0.012,0.264,359,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+box_blur_32,haiku__without_execution,box_blur,32,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,output_size_limit,runtime_codegen_failed,"runtime_codegen_failed:agentic_without_execution:iteration_1:/usr/include/c++/15.2.1/bits/stl_vector.h:1282: std::vector<_Tp, _Alloc>::const_reference std::vector<_Tp, _Alloc>::operator[](size_type) const [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >; const_reference = const std::__cxx11::basic_string<char>&; size_type = long unsigned int]: Assertion '__n < this->size()' failed. | runtime_codegen_failed:agentic_without_execution:iteration_2:/usr/include/c++/15.2.1/bits/stl_vector.h:1282: std::vector<_Tp, _Alloc>::const_reference std::vector<_Tp, _Alloc>::operator[](size_type) const [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >; const_reference = const std::__cxx11::basic_string<char>&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.",raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+box_blur_8,haiku__without_execution,box_blur,8,13,0,0,0,0,0,6,0,0.017,0.265,359,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+lin_reg_3,haiku__without_execution,lin_reg,3,1,0,1,0,0,1,N/A,N/A,0.008,0.040,359,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+lin_reg_4,haiku__without_execution,lin_reg,4,2,0,1,0,0,1,4,1,0.009,0.043,359,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+lin_reg_5,haiku__without_execution,lin_reg,5,2,0,1,0,0,1,5,1,0.008,0.041,359,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+lin_reg_16,haiku__without_execution,lin_reg,16,2,0,1,0,0,1,5,1,0.052,0.039,359,2,5,5,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+lin_reg_8,haiku__without_execution,lin_reg,8,2,0,1,0,0,1,4,1,0.009,0.041,359,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+lin_reg_32,haiku__without_execution,lin_reg,32,2,0,1,0,0,1,5,1,0.010,0.041,359,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+hamming_dist_3,haiku__without_execution,hamming_dist,3,5,3,3,0,0,6,7,2,0.009,0.487,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+hamming_dist_4,haiku__without_execution,hamming_dist,4,7,4,4,0,0,8,7,2,0.009,0.647,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+hamming_dist_5,haiku__without_execution,hamming_dist,5,9,5,5,0,0,10,8,2,0.010,0.805,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+hamming_dist_16,haiku__without_execution,hamming_dist,16,47,16,0,0,0,32,9,1,0.017,4.489,325,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+hamming_dist_8,haiku__without_execution,hamming_dist,8,15,8,8,0,0,16,8,2,0.011,1.282,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+box_blur_16,haiku__without_execution,box_blur,16,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,1,no_more_actions,runtime_codegen_timeout,runtime_codegen_timeout:agentic_without_execution:iteration_1,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+poly_reg_3,haiku__without_execution,poly_reg,3,3,0,0,0,0,2,7,2,0.009,0.341,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+poly_reg_4,haiku__without_execution,poly_reg,4,3,0,0,0,0,2,7,2,0.009,0.341,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+poly_reg_8,haiku__without_execution,poly_reg,8,3,0,0,0,0,2,7,2,0.009,0.341,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+poly_reg_5,haiku__without_execution,poly_reg,5,3,0,0,0,0,2,7,2,0.009,0.342,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+poly_reg_16,haiku__without_execution,poly_reg,16,3,0,0,0,0,2,7,2,0.010,0.342,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+l2_distance_3,haiku__without_execution,l2_distance,3,2,6,0,0,0,3,6,1,0.008,0.482,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+poly_reg_32,haiku__without_execution,poly_reg,32,3,0,0,0,0,2,7,2,0.012,0.342,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+l2_distance_4,haiku__without_execution,l2_distance,4,3,8,0,0,0,4,6,1,0.009,0.643,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+hamming_dist_32,haiku__without_execution,hamming_dist,32,63,32,32,0,0,64,10,2,0.073,9.558,325,2,5,5,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+l2_distance_5,haiku__without_execution,l2_distance,5,4,10,0,0,0,5,7,1,0.009,0.801,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+l2_distance_16,haiku__without_execution,l2_distance,16,15,32,0,0,0,16,8,1,0.014,2.554,325,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+l2_distance_8,haiku__without_execution,l2_distance,8,7,16,0,0,0,8,7,1,0.010,1.276,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+l2_distance_32,haiku__without_execution,l2_distance,32,31,64,0,0,0,32,9,1,0.024,5.104,325,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+dot_product_4,haiku__without_execution,dot_product,4,3,0,0,0,0,4,5,1,0.008,0.640,328,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+dot_product_3,haiku__without_execution,dot_product,3,2,0,0,0,0,3,5,1,0.008,0.480,328,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+dot_product_5,haiku__without_execution,dot_product,5,4,0,0,0,0,5,6,1,0.009,0.797,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+dot_product_16,haiku__without_execution,dot_product,16,15,0,0,0,0,16,7,1,0.012,2.543,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+dot_product_8,haiku__without_execution,dot_product,8,7,0,0,0,0,8,6,1,0.009,1.270,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+dot_product_32,haiku__without_execution,dot_product,32,31,0,0,0,0,32,8,1,0.017,5.066,326,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gx_kernel_3,haiku__without_execution,gx_kernel,3,10,0,5,0,2,5,6,1,0.010,0.285,335,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gx_kernel_4,haiku__without_execution,gx_kernel,4,10,0,5,0,2,5,6,1,0.011,0.276,340,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gx_kernel_8,haiku__without_execution,gx_kernel,8,10,0,5,0,2,5,6,1,0.017,0.276,339,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gx_kernel_5,haiku__without_execution,gx_kernel,5,9,2,2,0,2,2,6,1,0.012,0.258,335,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gx_kernel_32,haiku__without_execution,gx_kernel,32,10,0,5,0,2,5,N/A,N/A,0.036,N/A,N/A,2,0,0,0,no_more_actions,error,"he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent | he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent | he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent | he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent | he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent | he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent | he_main_failed:opt
+terminate called after throwing an instance of 'std::logic_error'
+  what():  result ciphertext is transparent",raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gy_kernel_3,haiku__without_execution,gy_kernel,3,11,0,6,0,2,6,6,1,0.010,0.319,335,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gy_kernel_5,haiku__without_execution,gy_kernel,5,13,0,8,0,1,8,6,1,0.013,0.387,335,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gy_kernel_4,haiku__without_execution,gy_kernel,4,13,0,8,0,1,8,6,1,0.011,0.373,339,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gy_kernel_32,haiku__without_execution,gy_kernel,32,5,0,3,0,0,3,N/A,N/A,0.021,0.158,339,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gx_kernel_16,haiku__without_execution,gx_kernel,16,10,0,5,0,2,5,6,1,0.048,0.278,338,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+roberts_cross_3,haiku__without_execution,roberts_cross,3,10,0,0,0,4,3,6,1,0.010,0.505,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gy_kernel_8,haiku__without_execution,gy_kernel,8,13,0,8,0,1,8,6,1,0.018,0.374,338,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+roberts_cross_4,haiku__without_execution,roberts_cross,4,10,0,0,0,4,3,6,1,0.011,0.505,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+gy_kernel_16,haiku__without_execution,gy_kernel,16,13,0,8,0,1,8,6,1,0.051,0.375,337,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+roberts_cross_5,haiku__without_execution,roberts_cross,5,10,0,0,0,4,3,6,1,0.012,0.505,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+roberts_cross_32,haiku__without_execution,roberts_cross,32,5,0,0,0,4,2,N/A,N/A,0.017,0.326,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+matrix_mul_3,haiku__without_execution,matrix_mul,3,2,0,0,0,0,3,5,1,0.009,0.480,328,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+roberts_cross_8,haiku__without_execution,roberts_cross,8,10,0,0,0,4,3,6,1,0.018,0.505,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+matrix_mul_4,haiku__without_execution,matrix_mul,4,3,0,0,0,0,4,5,1,0.011,0.640,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+matrix_mul_16,haiku__without_execution,matrix_mul,16,16,0,0,0,0,16,N/A,N/A,0.020,N/A,N/A,2,0,0,0,no_more_actions,error,"he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll | he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll | he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll | he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll | he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll | he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll | he_main_failed:opt
+terminate called after throwing an instance of 'std::invalid_argument'
+  what():  stoll",raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+roberts_cross_16,haiku__without_execution,roberts_cross,16,9,0,0,0,4,2,6,1,0.112,0.288,327,2,5,5,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+matrix_mul_32,haiku__without_execution,matrix_mul,32,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,0,0,0,0,output_size_limit,no_expression_available,no_expression_available:agentic_without_execution,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+matrix_mul_5,haiku__without_execution,matrix_mul,5,4,0,0,0,0,5,6,1,0.012,0.796,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+matrix_mul_8,haiku__without_execution,matrix_mul,8,7,0,0,0,0,8,6,1,0.033,1.272,327,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+tree_50-50-5_poly,haiku__without_execution,polynomials_coyote,1,4,0,0,0,0,2,6,2,0.009,0.378,296,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+tree_50-50-10_poly,haiku__without_execution,polynomials_coyote,1,16,0,0,0,0,16,13,5,0.011,2.551,198,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+tree_100-50-5_poly,haiku__without_execution,polynomials_coyote,1,16,0,0,0,0,15,7,3,0.011,2.412,263,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+tree_100-100-5_poly,haiku__without_execution,polynomials_coyote,1,2,0,0,0,0,29,N/A,N/A,0.012,4.097,229,3,7,7,0,completed,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+tree_100-50-10_poly,haiku__without_execution,polynomials_coyote,1,504,0,0,0,0,519,N/A,N/A,0.872,81.701,100,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be
+tree_100-100-10_poly,haiku__without_execution,polynomials_coyote,1,1,0,0,0,0,1022,12,9,1.440,142.635,63,3,7,7,0,no_more_actions,ok,N/A,raw_inputs/by_variant/haiku__without_execution/agent.json,0c52dad7591437231af07965051781dd0c3ad64e475d780f4d1a88f0fca8f3be

@@ -3,3 +3,7 @@ results/grpo/outputs_constrained_nocod_new/*.json filter=lfs diff=lfs merge=lfs 
 results/grpo/outputs_constrained_nocod_new/*.log filter=lfs diff=lfs merge=lfs -text
 chehab-llm/agentic-approach/results/agentic_tool_trace.jsonl filter=lfs diff=lfs merge=lfs -text
 results/new_benchmarks_agentic_results.json filter=lfs diff=lfs merge=lfs -text
+# comparaisons_v2 logs: per-benchmark agent.json under each variant. The
+# rule was missing originally even though the files were committed as LFS
+# pointers, so `git lfs checkout` was a no-op for these paths.
+results/comparaisons_v2/**/*.json filter=lfs diff=lfs merge=lfs -text

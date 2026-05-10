@@ -393,6 +393,9 @@ def adapter_agentic_json(slug: str, cfg: dict, manifest: Manifest, sub_path: str
 
         metrics = (item.get("metrics") or {}).get("symbolic") or {}
         after = metrics.get("after") or {}
+        exec_after = (
+            ((item.get("metrics") or {}).get("execution") or {}).get("after") or {}
+        )
 
         def _scalar(v):
             return v if v not in (None, "") else None
@@ -402,6 +405,11 @@ def adapter_agentic_json(slug: str, cfg: dict, manifest: Manifest, sub_path: str
         # successful agentic rows; the agent reported them, so we surface them.
         agent_depth = _scalar(after.get("expression_depth"))
         agent_mdepth = _scalar(after.get("multiplicative_depth"))
+        # Execution metrics: same idea, but for variants whose JSON already
+        # captured codegen-timing (e.g. fhe-evolve runs the FHE compiler in
+        # the loop). We expose them when no metric_source CSV provides them.
+        agent_exec_ms = _scalar(exec_after.get("execution_time_ms"))
+        agent_noise = _scalar(exec_after.get("remaining_noise_budget"))
 
         # Pull metrics from the legacy CSV if a row exists.
         m = metric_index.get(bench)
@@ -445,6 +453,12 @@ def adapter_agentic_json(slug: str, cfg: dict, manifest: Manifest, sub_path: str
             row["Depth"] = agent_depth
         if row.get("Multplicative Depth", NA) == NA and agent_mdepth is not None:
             row["Multplicative Depth"] = agent_mdepth
+        # Backfill execution metrics from agent JSON. Convert ms->s for
+        # `execution_time (s)` to match the legacy CSV unit.
+        if row.get("execution_time (s)", NA) == NA and agent_exec_ms is not None:
+            row["execution_time (s)"] = agent_exec_ms / 1000.0
+        if row.get("Remaining_noise_budget", NA) == NA and agent_noise is not None:
+            row["Remaining_noise_budget"] = agent_noise
 
         expr = item.get("expressions") or {}
         opt = (expr.get("optimized_expression") or "").strip()

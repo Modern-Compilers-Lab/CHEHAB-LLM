@@ -30,10 +30,58 @@ variants:
     legacy_variant: rl
     accepted_failures: true
 
-  # NOTE: fhe_evolve and fhe_evolve__long_timeout were removed from this
-  # comparison on 2026-05-03. The pre-removal build is preserved at
-  # archive/2026-05-02-with-fhe-evolve/ for reference. To revive, re-add the
-  # variant blocks here (the source JSONs at results/fhe-evolve/ are intact).
+  # fhe-evolve evolutionary optimizer. v1 is the original run; v2 is the
+  # second-generation pipeline with mutation/crossover/reflection and a set
+  # of config ablations (c3 = baseline; c4–c7 = ablations). All entries are
+  # produced by `scripts/build_evolve_aggregates.py` from the per-run
+  # `evolution_summary.json` files; per-benchmark dedup keeps the
+  # lowest-`raw_weighted_cost` correct run.
+
+  # v1: best-of merge across the raw run + named-seed reruns (seed_a, seed_b,
+  # seed_rc3). The `_long_timeout` and `_hard_*` JSONs are deliberately
+  # excluded — they use non-default budgets/configs that would skew the
+  # comparison. No metric_source: per-FHE-op counts (multiply/add/...) in the
+  # legacy CSV reflect the original raw expressions only; for the few
+  # benchmarks where a seed rerun wins the best-of, those columns would be
+  # inconsistent with the chosen expression. We surface execution_time and
+  # noise budget from the JSON instead and leave op counts N/A.
+  fhe_evolve_v1:
+    kind: agentic_json
+    source: ../fhe-evolve/fhe_evolve_optimizer_results_merged.json
+
+  # v2 c3: baseline config. Sources merged with best-of dedup are
+  # mutation_crossover_reflection (combined seeds), v1_validation/c3,
+  # v1_validation_2axis/c3, and v1_validation_2axis/c3hvfix.
+  fhe_evolve_v2__c3:
+    kind: agentic_json
+    source: ../fhe-evolve-v2/fhe_evolve_v2_optimizer_results.json
+
+  # v2 ablations: each one isolates a single config. The aggregator merges
+  # phase7/<config> with v1_validation_2axis/<config> when both exist.
+  fhe_evolve_v2__c4:
+    kind: agentic_json
+    source: ../fhe-evolve-v2/fhe_evolve_v2_optimizer_results_c4.json
+    intentionally_sparse: true
+
+  fhe_evolve_v2__c5:
+    kind: agentic_json
+    source: ../fhe-evolve-v2/fhe_evolve_v2_optimizer_results_c5.json
+    intentionally_sparse: true
+
+  fhe_evolve_v2__c45:
+    kind: agentic_json
+    source: ../fhe-evolve-v2/fhe_evolve_v2_optimizer_results_c45.json
+    intentionally_sparse: true
+
+  fhe_evolve_v2__c6:
+    kind: agentic_json
+    source: ../fhe-evolve-v2/fhe_evolve_v2_optimizer_results_c6.json
+    intentionally_sparse: true
+
+  fhe_evolve_v2__c7:
+    kind: agentic_json
+    source: ../fhe-evolve-v2/fhe_evolve_v2_optimizer_results_c7.json
+    intentionally_sparse: true
 
   claude_sonnet__without_execution:
     kind: agentic_json
