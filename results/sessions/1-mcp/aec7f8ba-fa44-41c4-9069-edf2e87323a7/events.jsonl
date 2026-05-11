@@ -1,0 +1,14 @@
+{"ts":1778534655.0033722,"event":"start","payload":{"request_id":"c6de577d-2f4d-4425-b863-5b96d486ec0c","agent":"optimize_llm","session_id":"aec7f8ba-fa44-41c4-9069-edf2e87323a7","solution":"1-mcp"}}
+{"ts":1778534729.3803842,"event":"baseline","payload":{"expression":"(Vec (+ (* o1 c1) (* o2 c2)))","objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":4,"num_symbols":4},"execution":{"execution_time_ms":1128.1203333333333,"remaining_noise_budget":328.0,"multiplicative_depth":null}}}
+{"ts":1778534729.3965607,"event":"iteration_start","payload":{"iteration":0,"of_total":2}}
+{"ts":1778534729.4036748,"event":"proposer_start","payload":{"iteration":0}}
+{"ts":1778534732.3577108,"event":"proposer_candidates","payload":{"iteration":0,"count":1}}
+{"ts":1778534732.3781772,"event":"candidate_proposed","payload":{"iteration":0,"index":0,"expression":"(+ (* o1 c1) (* o2 c2))"}}
+{"ts":1778534732.386012,"event":"candidate_rejected","payload":{"iteration":0,"index":0,"verified":{"expression":"(+ (* o1 c1) (* o2 c2))","source":"llm","parse_ok":true,"random_testing_ok":false,"smt_ok":null,"notes":"random: disagreement on trial 1","execution_error":null,"objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":3,"num_symbols":4},"execution":null}}}
+{"ts":1778534732.3916972,"event":"iteration_end","payload":{"iteration":0,"verified_count":0,"rejected_count":1}}
+{"ts":1778534732.3988676,"event":"iteration_start","payload":{"iteration":1,"of_total":2}}
+{"ts":1778534732.4070933,"event":"proposer_start","payload":{"iteration":1}}
+{"ts":1778534734.9316573,"event":"proposer_candidates","payload":{"iteration":1,"count":1}}
+{"ts":1778534734.9431908,"event":"iteration_end","payload":{"iteration":1,"verified_count":0,"rejected_count":0}}
+{"ts":1778534734.9538836,"event":"result","payload":{"chosen_expression":"(Vec (+ (* o1 c1) (* o2 c2)))","verified_count":0,"rejected_count":1,"iterations":2}}
+{"ts":1778534735.0810502,"event":"done","payload":{"reason":"completed"}}

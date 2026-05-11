@@ -1,0 +1,45 @@
+{"ts":1778354459.1515675,"event":"start","payload":{"request_id":"bcbdad40-c682-430b-b460-2c72f98487f0","agent":"fhe-evolve","session_id":"35ff8f3e-16a3-4e39-b7cf-e8b7f46bd726","solution":"4-evolve"}}
+{"ts":1778354459.9134698,"event":"evolve_baseline","payload":{"benchmark":"hamming_dist_3","expression":"(Vec ( + ( + ( - ( + v1_0 v2_0 ) ( * ( * v1_0 v2_0 ) 2 ) ) ( - ( + v1_1 v2_1 ) ( * 2 ( * v1_1 v2_1 ) ) ) ) ( - ( + v1_2 v2_2 ) ( * 2 ( * v1_2 v2_2 ) ) ) ) )","iterations":200,"output_dir":"/app/tmp/evolve_runs/bcbdad40-c682-430b-b460-2c72f98487f0","request_id":"bcbdad40-c682-430b-b460-2c72f98487f0"}}
+{"ts":1778354460.2681274,"event":"thinking","payload":{"delta":"[INFO] Logging to /app/tmp/evolve_runs/bcbdad40-c682-430b-b460-2c72f98487f0/logs/fhe_evolve_20260509_192059.log\n"}}
+{"ts":1778354460.2741885,"event":"thinking","payload":{"delta":"[INFO] Set random seed to 42\n"}}
+{"ts":1778354460.280504,"event":"thinking","payload":{"delta":"[INFO] Loaded initial program | path=/app/tmp/evolve_runs/bcbdad40-c682-430b-b460-2c72f98487f0/initial_program.vec chars=157\n"}}
+{"ts":1778354460.2871652,"event":"thinking","payload":{"delta":"[INFO] Using default veclang expression validator\n"}}
+{"ts":1778354460.7994902,"event":"thinking","payload":{"delta":"[INFO] Initialized prompt sampler\n"}}
+{"ts":1778354460.814808,"event":"thinking","payload":{"delta":"[INFO] Initialized program database with 0 programs\n"}}
+{"ts":1778354460.8209097,"event":"thinking","payload":{"delta":"[INFO] Successfully loaded evaluation function from /app/chehab-llm/fhe-evolve-v1/evaluate_veclang.py\n"}}
+{"ts":1778354460.8336496,"event":"thinking","payload":{"delta":"[INFO] Initialized evaluator with /app/chehab-llm/fhe-evolve-v1/evaluate_veclang.py\n"}}
+{"ts":1778354460.8389022,"event":"thinking","payload":{"delta":"[INFO] Initialized FHEEvolve with /app/tmp/evolve_runs/bcbdad40-c682-430b-b460-2c72f98487f0/initial_program.vec\n"}}
+{"ts":1778354460.8437278,"event":"thinking","payload":{"delta":"[INFO] Evolution tracer initialized: /app/tmp/evolve_runs/bcbdad40-c682-430b-b460-2c72f98487f0/evolution_trace.jsonl\n"}}
+{"ts":1778354460.8504226,"event":"thinking","payload":{"delta":"[INFO] Evolution tracing enabled: /app/tmp/evolve_runs/bcbdad40-c682-430b-b460-2c72f98487f0/evolution_trace.jsonl\n"}}
+{"ts":1778354460.8561969,"event":"thinking","payload":{"delta":"[INFO] Run configuration | requested_iterations=None resolved_iterations=200 target_score=None workers=4 islands=4 checkpoint_interval=10\n"}}
+{"ts":1778354460.861467,"event":"thinking","payload":{"delta":"[INFO] Adding initial expression to database\n"}}
+{"ts":1778354460.86889,"event":"thinking","payload":{"delta":"[INFO] Evaluation start | program_id=7797d025-98b9-4b8f-98ed-cdcb7352308e code_chars=157 cascade=False timeout=1500s max_retries=3\n"}}
+{"ts":1778354460.8736427,"event":"thinking","payload":{"delta":"[INFO] Evaluation attempt | program_id=7797d025-98b9-4b8f-98ed-cdcb7352308e attempt=1/4\n"}}
+{"ts":1778354460.8781064,"event":"thinking","payload":{"delta":"[INFO] Evaluated program 7797d025-98b9-4b8f-98ed-cdcb7352308e in 0.05s: combined_score=0.3696, correctness=0.0000, error=compiler failure (codegen): veclang_runtime executable not found: /app/web/build-linux/benchmarks/veclang_runtime/veclang_runtime, penalty_coeff=0.1500, raw_weighted_cost=653.0000, raw_mul_depth=2.0000, raw_rotation_count=0.0000, raw_total_ops=15.0000, raw_expression_depth=7.0000\n"}}
+{"ts":1778354460.882828,"event":"thinking","payload":{"delta":"[INFO] Initial expression evaluation complete | program_id=7797d025-98b9-4b8f-98ed-cdcb7352308e elapsed=0.05s metrics=combined_score=0.3696, correctness=0.0000, error=compiler failure (codegen): veclang_runtime executable not found: /app/web/build-linux/benchmarks/veclang_runtime/veclang_runtime, penalty_coeff=0.1500, raw_weighted_cost=653.0000, raw_mul_depth=2.0000, raw_rotation_count=0.0000, raw_total_ops=15.0000, raw_expression_depth=7.0000\n"}}
+{"ts":1778354460.8874996,"event":"thinking","payload":{"delta":"[INFO] AdaptiveController initialized | islands=4 rho=0.920 i_range=[0.10, 0.70] ucb_c=1.414\n"}}
+{"ts":1778354460.8994892,"event":"thinking","payload":{"delta":"[INFO] Adaptive evolution enabled | i_range=[0.10,0.70] ucb_c=1.414 crossover=15% retries=2\n"}}
+{"ts":1778354460.905927,"event":"thinking","payload":{"delta":"[INFO] Initialized OpenAI LLM with model: google/gemini-2.5-flash\n"}}
+{"ts":1778354460.9109783,"event":"thinking","payload":{"delta":"[INFO] Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 1.00)\n"}}
+{"ts":1778354460.9163234,"event":"thinking","payload":{"delta":"[INFO] LLM reflection enabled | timeout=15.0s min_delta=0.5 max_per_window=10 model=google/gemini-2.5-flash\n"}}
+{"ts":1778354460.9215465,"event":"thinking","payload":{"delta":"[INFO] Breakthrough guidance enabled\n"}}
+{"ts":1778354460.9271188,"event":"thinking","payload":{"delta":"[INFO] Initialized process parallel controller with 4 workers\n"}}
+{"ts":1778354460.9374297,"event":"thinking","payload":{"delta":"[INFO] Set max None tasks per child\n"}}
+{"ts":1778354460.943564,"event":"thinking","payload":{"delta":"[INFO] Started process pool with 4 processes\n"}}
+{"ts":1778354460.9485025,"event":"thinking","payload":{"delta":"[INFO] Using island-based evolution with 4 islands\n"}}
+{"ts":1778354460.953678,"event":"thinking","payload":{"delta":"[INFO]  * Island 0: 0 programs, best=0.0000, avg=0.0000\n"}}
+{"ts":1778354460.959379,"event":"thinking","payload":{"delta":"[INFO]    Island 1: 0 programs, best=0.0000, avg=0.0000\n"}}
+{"ts":1778354460.964944,"event":"thinking","payload":{"delta":"[INFO]    Island 2: 0 programs, best=0.0000, avg=0.0000\n"}}
+{"ts":1778354460.9745083,"event":"thinking","payload":{"delta":"[INFO]    Island 3: 0 programs, best=0.0000, avg=0.0000\n"}}
+{"ts":1778354460.9823332,"event":"thinking","payload":{"delta":"[INFO] Starting process-based evolution from iteration 1 for 200 iterations (total: 201)\n"}}
+{"ts":1778354460.9881237,"event":"thinking","payload":{"delta":"[INFO] Adaptive controller initialized from database | global_best=0.3696 islands=4\n"}}
+{"ts":1778354460.9944427,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=1 target_island=0 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.001441,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=2 target_island=0 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.0237114,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=3 target_island=1 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.028584,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=4 target_island=1 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.0342624,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=5 target_island=2 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.0404818,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=6 target_island=2 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.0455654,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=7 target_island=3 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=crossover\n"}}
+{"ts":1778354461.0550554,"event":"thinking","payload":{"delta":"[INFO] Submitting iteration | iteration=8 target_island=3 parent=7797d025-98b9-4b8f-98ed-cdcb7352308e parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite\n"}}
+{"ts":1778354461.0613852,"event":"thinking","payload":{"delta":"[INFO] Early stopping: initialized best_score=0.3696 from existing programs\n"}}
+{"ts":1778354461.0683427,"event":"thinking","payload":{"delta":"[INFO] Early stopping enabled: patience=40, threshold=0.001, metric=combined_score\n"}}

@@ -1,0 +1,18 @@
+{"ts":1778510749.0598748,"event":"start","payload":{"request_id":"670f3379-50f0-4e4f-8a57-8a8d7c5d3fe2","agent":"optimize_llm","session_id":"09fa5e34-f9ce-4e47-b013-0209ecbc4b71","solution":"1-mcp"}}
+{"ts":1778510806.2904341,"event":"baseline","payload":{"expression":"(Vec (+ (* o1 c1) (* o2 c2)))","objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":4,"num_symbols":4},"execution":null}}
+{"ts":1778510806.3144667,"event":"iteration_start","payload":{"iteration":0,"of_total":2}}
+{"ts":1778510806.3257473,"event":"proposer_start","payload":{"iteration":0}}
+{"ts":1778510809.2124052,"event":"proposer_candidates","payload":{"iteration":0,"count":3}}
+{"ts":1778510809.2344968,"event":"candidate_proposed","payload":{"iteration":0,"index":0,"expression":"(* (+ o1 o2) c1)"}}
+{"ts":1778510809.2421603,"event":"candidate_rejected","payload":{"iteration":0,"index":0,"verified":{"expression":"(* (+ o1 o2) c1)","source":"llm","parse_ok":true,"random_testing_ok":false,"smt_ok":null,"notes":"random: disagreement on trial 1","execution_error":null,"objective":{"multiplicative_depth":1,"total_ops":2,"num_muls":1,"num_adds":1,"num_rotates":0,"tree_depth":3,"num_symbols":3},"execution":null}}}
+{"ts":1778510809.2516253,"event":"candidate_proposed","payload":{"iteration":0,"index":1,"expression":"(* (+ o1 o2) c2)"}}
+{"ts":1778510809.2602265,"event":"candidate_rejected","payload":{"iteration":0,"index":1,"verified":{"expression":"(* (+ o1 o2) c2)","source":"llm","parse_ok":true,"random_testing_ok":false,"smt_ok":null,"notes":"random: disagreement on trial 1","execution_error":null,"objective":{"multiplicative_depth":1,"total_ops":2,"num_muls":1,"num_adds":1,"num_rotates":0,"tree_depth":3,"num_symbols":3},"execution":null}}}
+{"ts":1778510809.2712188,"event":"candidate_proposed","payload":{"iteration":0,"index":2,"expression":"(+ (* o1 c1) (* o2 c2))"}}
+{"ts":1778510809.2783146,"event":"candidate_rejected","payload":{"iteration":0,"index":2,"verified":{"expression":"(+ (* o1 c1) (* o2 c2))","source":"llm","parse_ok":true,"random_testing_ok":false,"smt_ok":null,"notes":"random: disagreement on trial 1","execution_error":null,"objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":3,"num_symbols":4},"execution":null}}}
+{"ts":1778510809.286024,"event":"iteration_end","payload":{"iteration":0,"verified_count":0,"rejected_count":3}}
+{"ts":1778510809.2940948,"event":"iteration_start","payload":{"iteration":1,"of_total":2}}
+{"ts":1778510809.3052452,"event":"proposer_start","payload":{"iteration":1}}
+{"ts":1778510811.7010725,"event":"proposer_candidates","payload":{"iteration":1,"count":2}}
+{"ts":1778510811.7082443,"event":"iteration_end","payload":{"iteration":1,"verified_count":0,"rejected_count":0}}
+{"ts":1778510811.7148106,"event":"result","payload":{"chosen_expression":"(Vec (+ (* o1 c1) (* o2 c2)))","verified_count":0,"rejected_count":3,"iterations":2}}
+{"ts":1778510811.7982948,"event":"done","payload":{"reason":"completed"}}

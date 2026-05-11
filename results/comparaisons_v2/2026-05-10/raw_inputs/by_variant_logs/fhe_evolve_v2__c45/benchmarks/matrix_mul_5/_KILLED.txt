@@ -1,0 +1,18 @@
+Run was manually terminated at 2026-05-04 02:54 UTC (04:54 CEST) because
+the search hit a rejection deadlock: 84/150 iterations completed with
+ZERO accepted children, ZERO cost milestones, ZERO stagnation diagnoses
+fired. This was on Phase 5 code (cost-plateau trigger present but
+without the Phase 7 tick-on-rejection fix), so the counter could never
+advance past 0 with no acceptances, leaving stagnation diagnosis
+permanently dormant.
+
+The run.log + logs/ + resolved_config.yaml are preserved as evidence of
+the deadlock. No evolution_summary.json was written because the process
+was terminated before completion.
+
+Use the run.log alone for analysis; treat best_iteration as 0 and best
+cost as the seed cost (~25100). This is the same outcome as pre-fix
+c5/matrix_mul_5.
+
+Phase 7 fixes (tick-on-rejection in particular) target exactly this
+deadlock; do NOT confuse this aborted run with a clean Phase 7 run.

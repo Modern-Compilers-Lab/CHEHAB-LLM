@@ -15,6 +15,7 @@ import {
   OptimizeConfigResultCard,
 } from "@/components/solutions/1-mcp/functionality-result";
 import { McpToolCall } from "@/components/solutions/1-mcp/mcp-tool-call";
+import { InterpretationCard } from "@/components/solutions/1-mcp/interpretation-card";
 import { StreamingAnswer } from "@/components/solutions/1-mcp/streaming-answer";
 import { StreamingWorkflow } from "@/components/solutions/1-mcp/streaming-workflow";
 import { ClassifyResultCard } from "@/components/solutions/1-mcp/functionality-result";
@@ -51,6 +52,13 @@ interface McpSessionContextType {
   running: boolean;
   freeInput: string;
   setFreeInput: (v: string) => void;
+  /** Session-level toggles that override the per-request SMT and
+   *  HE-execution flags. Apply to both tile-driven forms and free-text
+   *  requests so the user has one persistent on/off control. */
+  globalUseSmt: boolean;
+  setGlobalUseSmt: (v: boolean) => void;
+  globalMeasureExec: boolean;
+  setGlobalMeasureExec: (v: boolean) => void;
   /** Session model override. ``null`` means defer to the server default. */
   selectedModel: string | null;
   setSelectedModel: (m: string | null) => void;
@@ -86,6 +94,12 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
   const [freeInput, setFreeInput] = useState("");
   const [streamingTargetMsgId, setStreamingTargetMsgId] = useState<string | null>(null);
   const [streamMode, setStreamMode] = useState<StreamMode>("answer");
+  const [streamUserRequest, setStreamUserRequest] = useState<string | null>(null);
+  // Persistent session toggles applied to every outgoing request. Default
+  // true; flipping off makes the orchestrator skip SMT verification or HE
+  // execution measurement for both tile-driven forms and free-text prompts.
+  const [globalUseSmt, setGlobalUseSmt] = useState(true);
+  const [globalMeasureExec, setGlobalMeasureExec] = useState(true);
   // Session model override. Persisted in localStorage so a refresh keeps the
   // user's pick. ``null`` means defer to the server default.
   const [selectedModel, setSelectedModelState] = useState<string | null>(() => {
@@ -142,6 +156,8 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
             workflow={stream.workflow}
             errorMessage={stream.errorMessage}
             onStop={stream.stop}
+            userRequest={streamUserRequest ?? undefined}
+            model={selectedModel ?? undefined}
           />
         ) : (
           <StreamingAnswer
@@ -170,6 +186,8 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
     stream.errorMessage,
     stream.hasThinking,
     stream.stop,
+    streamUserRequest,
+    selectedModel,
     updateMsg,
   ]);
 
@@ -247,6 +265,7 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
         switch (f.id) {
           case "generate-dsl": {
             const resp = await agentApi.generateDsl(values.benchmark!, values.slot_count);
+            const userRequest = buildPromptFromValues(f, values);
             updateMsg(thinkingId, {
               pending: false,
               content: resp.compile_ok ? "Build succeeded." : "Build failed.",
@@ -257,6 +276,12 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
                     args={{ benchmark: values.benchmark, slot_count: values.slot_count }}
                     status={resp.compile_ok ? "success" : "error"}
                   />
+                  <InterpretationCard
+                    kind="compile_benchmark"
+                    userRequest={userRequest}
+                    payload={resp as unknown as Record<string, unknown>}
+                    model={selectedModel ?? undefined}
+                  />
                   <DslResultCard result={resp} />
                 </div>
               ),
@@ -265,12 +290,23 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
           }
           case "verify-veclang": {
             const resp = await agentApi.verifyVeclang(values.expression!);
+            const userRequest = buildPromptFromValues(f, values);
             updateMsg(thinkingId, {
               pending: false,
               content: resp.ok
                 ? `VecLang valid. head=${resp.head} arity=${resp.arity}.`
                 : `VecLang invalid: ${resp.error}`,
-              render: <VeclangVerifyResultCard result={resp} />,
+              render: (
+                <div className="flex flex-col gap-2">
+                  <InterpretationCard
+                    kind="verify_veclang"
+                    userRequest={userRequest}
+                    payload={resp as unknown as Record<string, unknown>}
+                    model={selectedModel ?? undefined}
+                  />
+                  <VeclangVerifyResultCard result={resp} />
+                </div>
+              ),
             });
             break;
           }
@@ -280,6 +316,7 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
               values.slot_count,
               values.strategy,
             );
+            const userRequest = buildPromptFromValues(f, values);
             updateMsg(thinkingId, {
               pending: false,
               content: resp.status === "ok" ? "Config sweep complete." : `Error: ${resp.error}`,
@@ -294,6 +331,14 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
                     }}
                     status={resp.status === "ok" ? "success" : "error"}
                   />
+                  {resp.status === "ok" && (
+                    <InterpretationCard
+                      kind="optimize_config"
+                      userRequest={userRequest}
+                      payload={resp as unknown as Record<string, unknown>}
+                      model={selectedModel ?? undefined}
+                    />
+                  )}
                   <OptimizeConfigResultCard result={resp} />
                 </div>
               ),
@@ -303,15 +348,19 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
           case "optimize-llm": {
             setStreamMode("workflow");
             setStreamingTargetMsgId(thinkingId);
+            setStreamUserRequest(buildPromptFromValues(f, values));
             updateMsg(thinkingId, { pending: true, content: "Connecting to optimize-llm workflow…" });
+            // Global session toggles override per-form values: if the user
+            // toggled SMT or HE-exec off in the toolbar, force the request
+            // accordingly. Otherwise fall back to whatever the form picked.
             stream.start("/api/agent/stream/optimize-llm", {
               expression: values.expression,
               slot_count: values.slot_count,
               model: selectedModel ?? undefined,
               max_iterations: values.max_iterations,
               max_candidates: values.max_candidates,
-              use_smt: values.use_smt,
-              measure_execution: values.measure_execution,
+              use_smt: globalUseSmt ? values.use_smt : false,
+              measure_execution: globalMeasureExec ? values.measure_execution : false,
             });
             return;
           }
@@ -342,6 +391,11 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
   const submitFree = useCallback(async (override?: string) => {
     const text = (override ?? freeInput).trim();
     if (!text) return;
+    // If a previous stream is still in flight, stop it so the new prompt
+    // takes over cleanly (avoids the SDK "unhandled errors in a TaskGroup"
+    // when a second request races the first).
+    stream.stop();
+    setStreamingTargetMsgId(null);
     if (override === undefined) setFreeInput("");
     // Closing the form happens before the network call so the chat layout
     // doesn't fight the routing card for the bottom slot.
@@ -435,6 +489,12 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
           ? mapPayloadToValues(f.id, decision.payload)
           : { values: {} as FormValues, complete: false };
 
+        // Global toggles win over whatever the classifier inferred from the
+        // prompt text. If the user explicitly turned SMT or HE-exec off in
+        // the toolbar, force those fields false on the auto-run path too.
+        if (!globalUseSmt) mapped.values.use_smt = false;
+        if (!globalMeasureExec) mapped.values.measure_execution = false;
+
         if (f && mapped.complete) {
           // Auto-run path: reuse the routing message as the thinking card so
           // the user doesn't see two assistant bubbles for one prompt.
@@ -481,21 +541,37 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
   }, [freeInput, stream, updateMsg, selectedModel, executeForm]);
 
   /**
-   * Capability tiles act as prompt builders. The form translates its values
-   * into a natural-language sentence and pushes it through the same routing
-   * path as a free-text prompt — the orchestrator dispatches, the auto-run
-   * detector picks up the complete payload, and the specialist runs. This
-   * keeps a single execution path and lets the user see exactly what the
-   * router sees.
+   * Capability tiles act as direct entry points. When the user has already
+   * picked the functionality and filled the form, we know exactly which
+   * specialist to run — there is no ambiguity for the classifier to
+   * resolve. We skip the classifier round-trip and call ``executeForm``
+   * directly. This also avoids the classifier occasionally refusing a
+   * valid request because its language wraps it in cautious phrasing
+   * (e.g. "compile and verify ..." reads as a question to the LLM even
+   * though the user picked the compile-and-verify tile).
    */
   const submitForm = useCallback(
     async (values: FormValues) => {
       if (!activeFunctionality) return;
-      const prompt = buildPromptFromValues(activeFunctionality, values);
-      if (!prompt.trim()) return;
-      await submitFree(prompt);
+      const promptText = buildPromptFromValues(activeFunctionality, values);
+      if (!promptText.trim()) return;
+      // Push the user's prompt onto the chat so the trace is intact, then
+      // hand off to executeForm with a fresh assistant message.
+      setMessages((prev) => [...prev, newMsg("user", promptText)]);
+      const thinkingId = crypto.randomUUID();
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: thinkingId,
+          role: "assistant",
+          content: thinkingCopy(activeFunctionality),
+          timestamp: Date.now(),
+          pending: true,
+        },
+      ]);
+      await executeForm(activeFunctionality, values, thinkingId);
     },
-    [activeFunctionality, submitFree],
+    [activeFunctionality, executeForm],
   );
 
   return (
@@ -518,6 +594,10 @@ export function McpSessionProvider({ children }: { children: ReactNode }) {
         submitForm,
         submitFree,
         reset,
+        globalUseSmt,
+        setGlobalUseSmt,
+        globalMeasureExec,
+        setGlobalMeasureExec,
       }}
     >
       {children}
@@ -581,6 +661,7 @@ function mapPayloadToValues(
       const max_candidates =
         num("max_candidates_per_iteration") ?? num("max_candidates");
       const measure_execution = bool("measure_execution");
+      const use_smt = bool("use_smt");
       return {
         values: {
           expression,
@@ -588,6 +669,7 @@ function mapPayloadToValues(
           max_iterations,
           max_candidates,
           measure_execution,
+          use_smt,
         },
         complete: Boolean(expression),
       };

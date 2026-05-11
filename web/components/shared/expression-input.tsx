@@ -37,7 +37,9 @@ export function ExpressionInput({
         className="resize-none rounded-2xl border bg-muted/40 pr-12 pb-10 font-mono text-xs leading-relaxed placeholder:text-muted-foreground/50 focus-visible:ring-1"
         disabled={disabled || isRunning}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          // Enter submits, Shift+Enter inserts a newline. Ctrl/Cmd+Enter
+          // also still submits for users with that muscle memory.
+          if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             if (canSubmit) onSubmit();
           }

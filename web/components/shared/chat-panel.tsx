@@ -36,9 +36,19 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Use scrollIntoView on an anchor at the bottom so the native scroll container
-    // smoothly animates to the newest message regardless of wrapper depth.
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // Only auto-scroll when the user is already within ~80px of the bottom.
+    // If they've scrolled up to read intermediate content, don't yank them
+    // back down on every new tool-call message.
+    const el = endRef.current;
+    if (!el) return;
+    const scroller =
+      (el.closest("[data-radix-scroll-area-viewport]") as HTMLElement | null) ??
+      (el.parentElement as HTMLElement | null);
+    if (!scroller) return;
+    const distanceFromBottom =
+      scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    if (distanceFromBottom > 80) return;
+    el.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length]);
 
   return (

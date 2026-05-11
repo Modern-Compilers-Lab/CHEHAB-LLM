@@ -1,0 +1,170 @@
+max_iterations: 150
+checkpoint_interval: 10
+log_level: INFO
+language: veclang
+file_suffix: .vec
+max_expression_length: 100000
+expression_validator_module: null
+llm:
+  api_base: https://openrouter.ai/api/v1
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 4096
+  timeout: 120
+  retries: 3
+  retry_delay: 5
+  models:
+  - name: google/gemini-2.5-flash
+    weight: 0.7
+  - name: deepseek/deepseek-v3.2
+    weight: 0.2
+  - name: google/gemini-2.5-pro
+    weight: 0.1
+  evaluator_models:
+  - name: google/gemini-2.5-flash
+    weight: 1.0
+  reflection_models:
+  - name: google/gemini-2.5-flash
+    weight: 0.7
+  - name: deepseek/deepseek-v3.2
+    weight: 0.2
+  - name: google/gemini-2.5-pro
+    weight: 0.1
+  stagnation_models:
+  - name: anthropic/claude-opus-4.7
+    weight: 1.0
+  guidance_models:
+  - name: anthropic/claude-sonnet-4.6
+    weight: 1.0
+  tools:
+    enabled: true
+    max_tool_rounds: 3
+    tool_call_timeout: 20.0
+    fail_open: false
+    syntax_tool_enabled: true
+    random_semantics_tool_enabled: true
+    max_n_for_tools: 2
+    random_semantics:
+      trials: 24
+      min_value: -16
+      max_value: 16
+      max_failures_reported: 3
+      default_min_pass_rate: 1.0
+prompt:
+  template_dir: /app/chehab-llm/fhe-evolve-v2/fhe_evolve/prompts/veclang
+  system_message: system_message
+  num_top_programs: 3
+  num_diverse_programs: 2
+  include_artifacts: true
+  use_template_stochasticity: true
+  template_variations:
+    optimization_focus:
+    - "Focus on reducing **multiplicative depth** \u2014 this is the single most impactful\
+      \ optimization for FHE performance. Look for multiplication chains that can\
+      \ be shortened by factoring, reassociating, or distributing."
+    - "Focus on **eliminating redundant operations** \u2014 remove identity ops like\
+      \ (+ x 0), (* x 1), double negations, and unnecessary nesting. Every operation\
+      \ removed is one less encrypted computation."
+    - "Focus on **vectorization** \u2014 look for lanes that compute structurally\
+      \ similar expressions on shifted inputs. Pack them into a single vector and\
+      \ use VecAdd/VecMul with rotations to process all lanes in one SIMD operation."
+    - "Focus on **tree balancing and reassociation** \u2014 flatten left-leaning or\
+      \ right-leaning chains into balanced binary trees. A balanced tree of N additions\
+      \ has depth log2(N) instead of N-1."
+    - "Focus on **algebraic simplification** \u2014 apply commutativity, associativity,\
+      \ and distributivity to find simpler equivalent forms. Look for patterns like\
+      \ (+ (+ a b) (+ a c)) which equals (+ (* 2 a) (+ b c)) \u2014 but only when\
+      \ the algebraic form actually reduces depth or ops."
+    - "Focus on **rotation fusion** \u2014 if the expression rotates a vector and\
+      \ then adds/multiplies it, use VecAddRot/VecMulRot instead. Each fused op saves\
+      \ one rotation step."
+  max_artifact_bytes: 32768
+  artifact_security_filter: true
+  suggest_simplification_after_chars: 10000
+  include_changes_under_chars: 500
+  concise_implementation_max_lines: 10
+  comprehensive_implementation_min_lines: 50
+database:
+  population_size: 200
+  archive_size: 50
+  num_islands: 4
+  feature_dimensions:
+  - vectorization_ratio
+  - rotation_share
+  feature_bins: 10
+  elite_selection_ratio: 0.3
+  migration_interval: 10
+  migration_rate: 0.1
+  dedup_enabled: true
+  db_path: null
+  log_prompts: true
+  cleanup_old_artifacts: true
+  artifact_retention_days: 7
+  hypervolume_ref_auto: true
+  hypervolume_ref_auto_factors:
+  - 1.5
+  - 2.0
+evaluator:
+  parallel_evaluations: 4
+  timeout: 300
+adaptive:
+  enabled: true
+  i_min: 0.1
+  i_max: 0.7
+  rho: 0.92
+  ucb_c: 1.414
+  stagnation_spawn_threshold: 0.02
+  max_islands: 8
+  meta_stagnation_threshold: 0.12
+  meta_pattern_window: 50
+  max_meta_hints: 3
+  max_retries_on_parse_fail: 2
+  temp_min: 0.4
+  temp_max: 1.0
+  offspring_penalty_enabled: true
+  beta_q_base: 0.5
+  beta_time_base: 0.5
+  beta_d_base: 0.5
+  n_candidates_max: 2
+  reflection_enabled: true
+  reflection_timeout: 15.0
+  reflection_min_delta: 0.5
+  reflection_max_per_window: 10
+  stagnation_diagnosis_enabled: false
+  stagnation_threshold: 30
+  break_basin_window: 20
+  stagnation_diagnosis_cooldown: 40
+  stagnation_diagnosis_timeout: 30.0
+  stagnation_diagnosis_max_tokens: 600
+  stagnation_top_archive_window: 20
+  stagnation_mutation_window: 20
+  stagnation_trajectory_window: 30
+  plateau_threshold: 30
+  p_crossover_w1: 1.0
+  p_crossover_w2: 1.0
+  p_crossover_w3: 0.5
+  p_crossover_bias: 3.3
+  gamma_donor: 0.3
+  guidance_enabled: false
+evolution_trace:
+  enabled: true
+  format: jsonl
+  output_path: null
+  include_code: true
+  include_prompts: false
+  buffer_size: 100
+  compress: false
+skill_memory:
+  enabled: false
+  skills_dir: /mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_memory/skills
+  model: google/gemini-2.5-flash
+  curator_model: anthropic/claude-opus-4.7
+  describer_model: anthropic/claude-opus-4.7
+  gate_model: anthropic/claude-haiku-4.5
+  api_base: null
+  api_key: null
+  timeout: 20.0
+  min_improvement_pct: 5.0
+  max_curator_calls_per_window: 5
+  max_pattern_skills_in_context: 3
+  reset_benchmark_skill: false

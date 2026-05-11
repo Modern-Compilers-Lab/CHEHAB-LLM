@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { SparklesIcon } from "lucide-react";
 import { MethodToolbar, PillGroup, ResetButton } from "@/components/shared/method-toolbar";
 import { GroupedBenchmarkSelector } from "@/components/shared/grouped-benchmark-selector";
 import { PlaybackControls } from "@/components/shared/playback-controls";
@@ -92,18 +91,41 @@ export default function Solution3Page() {
       (v) => v.model_id === currentModelId && v.exec_mode === m,
     );
 
+  // Static (modelId, execMode) -> variantId map. Used when the live variants
+  // list hasn't resolved yet so the picker still dispatches a sane variant.
+  const FALLBACK_VARIANT_ID: Record<string, AgenticVariantId> = {
+    "claude_sonnet|with_exec": "claude_with_exec",
+    "claude_sonnet|no_exec": "claude_no_exec",
+    "claude_haiku|no_exec": "haiku_no_exec",
+    "codex|with_exec": "codex_v3",
+    "codex|no_exec": "codex_no_exec",
+    "kimi|with_exec": "kimi",
+  };
   const pickModel = (modelId: string) => {
     const candidate =
       agenticVariants.find(
         (v) => v.model_id === modelId && v.exec_mode === currentExecMode,
       ) ?? agenticVariants.find((v) => v.model_id === modelId);
-    if (candidate) setAgenticVariant(candidate.id as AgenticVariantId);
+    if (candidate) {
+      setAgenticVariant(candidate.id as AgenticVariantId);
+      return;
+    }
+    const fb =
+      FALLBACK_VARIANT_ID[`${modelId}|${currentExecMode}`] ??
+      FALLBACK_VARIANT_ID[`${modelId}|with_exec`] ??
+      FALLBACK_VARIANT_ID[`${modelId}|no_exec`];
+    if (fb) setAgenticVariant(fb);
   };
   const pickExec = (m: AgenticExecMode) => {
     const candidate = agenticVariants.find(
       (v) => v.model_id === currentModelId && v.exec_mode === m,
     );
-    if (candidate) setAgenticVariant(candidate.id as AgenticVariantId);
+    if (candidate) {
+      setAgenticVariant(candidate.id as AgenticVariantId);
+      return;
+    }
+    const fb = currentModelId ? FALLBACK_VARIANT_ID[`${currentModelId}|${m}`] : undefined;
+    if (fb) setAgenticVariant(fb);
   };
 
   const hasContent = selected != null || messages.length > 0;
@@ -237,17 +259,20 @@ export default function Solution3Page() {
         <div className="flex h-[calc(100vh-9rem)] flex-col border-r">
           {messages.length === 0 ? (
             <EmptyState
-              Icon={SparklesIcon}
               title={
                 mode === "theater"
                   ? "Replay an agentic run"
                   : "Run the agentic pipeline live"
               }
-              description={
-                mode === "theater"
-                  ? `Pick a benchmark from the dropdown above. Theater mode replays the cached tool trace for the chosen ${activeVariantInfo?.label ?? "variant"}.`
-                  : "Pick a benchmark from the dropdown above. The agent will plan, call tools, verify equivalence, and report metrics."
-              }
+              description={(() => {
+                const execLabel =
+                  currentExecMode === "with_exec" ? "with HE execution" : "without HE execution";
+                const variantLabel = activeVariantInfo?.label ?? `${currentModelLabel} (${execLabel})`;
+                if (mode === "theater") {
+                  return `Pick a benchmark from the dropdown above. Theater mode replays the cached tool trace for ${variantLabel}.`;
+                }
+                return `Pick a benchmark from the dropdown above. ${currentModelLabel} runs ${execLabel}: it plans, calls tools, verifies equivalence, and reports metrics in real time.`;
+              })()}
             />
           ) : (
             <ChatPanel messages={messages} />

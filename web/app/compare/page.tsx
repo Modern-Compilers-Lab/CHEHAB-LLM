@@ -36,6 +36,8 @@ interface CompareBenchmark {
 
 interface GrpoCompareEntry {
   name: string;
+  best_variant_id?: string;
+  best_variant_label?: string;
   initial_cost: number | null;
   final_cost: number | null;
   cost_delta: number | null;
@@ -48,14 +50,12 @@ interface GrpoCompareEntry {
 const COLUMNS: Array<{
   method_id: CompareVariantRow["method_id"];
   label: string;
-  kind: "baseline" | "llm";
-  accent: string;
 }> = [
-  { method_id: "baseline-egraph", label: "egraph", kind: "baseline", accent: "text-slate-400" },
-  { method_id: "baseline-rl", label: "RL", kind: "baseline", accent: "text-slate-400" },
-  { method_id: "2-grpo", label: "GRPO", kind: "llm", accent: "text-violet-500" },
-  { method_id: "3-agentic", label: "FHE-Agentic", kind: "llm", accent: "text-amber-500" },
-  { method_id: "4-evolve", label: "FHE-Evolve", kind: "llm", accent: "text-emerald-500" },
+  { method_id: "baseline-egraph", label: "egraph" },
+  { method_id: "baseline-rl", label: "RL" },
+  { method_id: "2-grpo", label: "GRPO" },
+  { method_id: "3-agentic", label: "FHE-Agentic" },
+  { method_id: "4-evolve", label: "FHE-Evolve" },
 ];
 
 interface ColumnPayload {
@@ -222,10 +222,10 @@ export default function ComparePage() {
     const grpoEntry = grpoByBench.get(selectedBench.name);
     const grpoWinner: CompareVariantRow | null = grpoEntry
       ? {
-          variant_id: "grpo-v1-cot",
+          variant_id: grpoEntry.best_variant_id ?? "grpo-best",
           method_id: "2-grpo",
           method_label: "GRPO",
-          variant_label: "V1 CoT",
+          variant_label: grpoEntry.best_variant_label ?? "best",
           exec_ms: null,
           compile_s: null,
           mul_depth: null,
@@ -275,15 +275,14 @@ export default function ComparePage() {
 
         <ScrollArea className="h-[calc(100vh-3.5rem)]">
           <div className="p-4">
+            <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+              Cached best result per method
+            </div>
             <div className="mb-3 flex items-center gap-3">
               <div className="font-mono text-base font-semibold">{selected ?? "·"}</div>
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                 {selectedBench?.bench_name ?? ""}
               </span>
-              <div className="ml-auto flex items-center gap-3 text-[10px] uppercase tracking-wider text-muted-foreground">
-                <LegendDot color="bg-slate-400" label="Baseline" />
-                <LegendDot color="bg-primary" label="LLM" />
-              </div>
             </div>
 
             <div className="mb-4 overflow-auto rounded-md border">
@@ -294,14 +293,9 @@ export default function ComparePage() {
                     {COLUMNS.map((c) => (
                       <th
                         key={c.method_id}
-                        className={cn("px-2 py-2 text-right font-medium", c.accent)}
+                        className="px-2 py-2 text-right font-medium"
                       >
-                        <div className="flex flex-col items-end gap-0.5">
-                          <span>{c.label}</span>
-                          <span className="text-[9px] font-normal uppercase tracking-wider text-muted-foreground">
-                            {c.kind}
-                          </span>
-                        </div>
+                        {c.label}
                       </th>
                     ))}
                   </tr>
@@ -356,7 +350,6 @@ export default function ComparePage() {
                 return (
                   <Card key={c.method_id} className="flex flex-col gap-2 p-3">
                     <div className="flex items-center gap-2">
-                      <div className={cn("size-2 rounded-full", c.accent.replace("text-", "bg-"))} />
                       <div className="font-medium">{c.label}</div>
                       {payload?.winner?.variant_label && (
                         <span className="ml-auto text-[10px] text-muted-foreground">
@@ -474,11 +467,3 @@ function MetricRow({ label, columns, pick, digits = 0, lowerIsBetter = false }: 
   );
 }
 
-function LegendDot({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <div className={cn("size-2 rounded-full", color)} />
-      <span>{label}</span>
-    </div>
-  );
-}

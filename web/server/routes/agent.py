@@ -482,6 +482,84 @@ class ExplainResponse(BaseModel):
     stderr_tail: str | None = None
 
 
+class InterpretRequest(BaseModel):
+    kind: str  # compile_benchmark | optimize_config | optimize_llm | verify_veclang
+    user_request: str
+    payload: dict[str, Any]
+    model: str | None = None
+
+
+class InterpretResponse(BaseModel):
+    status: str
+    interpretation: str | None = None
+    error: str | None = None
+
+
+_INTERPRETER_SYSTEM_PROMPT = """You are the Chehab interpreter. You receive a structured tool result and the
+user's original request, and you return a brief natural-language interpretation
+of what the result means — what was tried, what won, by how much, and why it
+matters for the user's goal.
+
+Style:
+- 2-4 sentences, plain markdown, no headings.
+- Lead with the headline finding, then the supporting numbers.
+- Use the field names that appear in the tool output (e.g. "optimization_method=0
+  (egraph)", "execution_time_ms", "multiplicative_depth").
+- If the tool failed or no improvement was found, say so directly.
+- Do not echo the entire tool output back. Do not invent numbers or fields.
+- Do not suggest follow-up commands; the UI already has buttons for that.
+- No em-dashes — use commas, parentheses, or a period instead.
+"""
+
+
+@router.post("/interpret", response_model=InterpretResponse)
+async def interpret(req: InterpretRequest) -> InterpretResponse:
+    """Generate a short natural-language interpretation of a tool result.
+
+    Pure LLM summarization; no MCP tools. Used by the FHE-Assistant result
+    cards to surface a human-readable headline above the structured payload.
+    """
+    if not _has_llm_api_key():
+        return InterpretResponse(status="error", error="No LLM provider API key configured.")
+    try:
+        from pydantic_ai import Agent  # type: ignore
+        from chehab_agent.providers import resolve_model
+        from chehab_agent.settings import Settings
+    except Exception as exc:  # pragma: no cover - import failure surfaced verbatim
+        return InterpretResponse(status="error", error=f"interpreter import failed: {exc!r}")
+
+    base = Settings()
+    model_string = req.model or base.model
+    try:
+        resolved = resolve_model(model_string)
+    except Exception as exc:
+        return InterpretResponse(status="error", error=f"resolve_model failed: {exc!r}")
+
+    payload_json = json.dumps(req.payload, default=str)[:8000]
+    user_prompt = (
+        f"User request:\n{req.user_request}\n\n"
+        f"Tool kind: {req.kind}\n"
+        f"Tool result (JSON):\n{payload_json}\n\n"
+        "Write the interpretation now."
+    )
+    agent = Agent(
+        model=resolved,
+        system_prompt=_INTERPRETER_SYSTEM_PROMPT,
+        defer_model_check=True,
+    )
+    try:
+        result = await asyncio.wait_for(agent.run(user_prompt), timeout=60.0)
+    except asyncio.TimeoutError:
+        return InterpretResponse(status="error", error="interpreter timed out after 60s")
+    except Exception as exc:
+        return InterpretResponse(status="error", error=f"interpreter run failed: {exc!r}")
+    output = getattr(result, "output", None) or getattr(result, "data", None)
+    text = str(output).strip() if output is not None else ""
+    if not text:
+        return InterpretResponse(status="error", error="interpreter returned empty output")
+    return InterpretResponse(status="ok", interpretation=text)
+
+
 @router.post("/classify", response_model=ClassifyResponse)
 async def classify(req: ClassifyRequest) -> ClassifyResponse:
     """Run one orchestrator turn.

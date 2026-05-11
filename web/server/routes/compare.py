@@ -18,12 +18,14 @@ from ..config import RESULTS_DIR
 router = APIRouter(prefix="/api/compare", tags=["compare"])
 
 _COMPARE_CSV = RESULTS_DIR / "comparaisons_v2" / "2026-05-04" / "all_methods.csv"
-# v1-cod-stable is the canonical GRPO run we surface on the Compare page.
-# v2-cod-structural and v1-nocod also exist; the comparison-page Compare
-# column always reads from the strongest cached run rather than asking the
-# user to pick a GRPO variant inline. The benchmark count matches the other
-# columns so rows line up.
-_GRPO_COMPARE_JSON = RESULTS_DIR / "grpo" / "v1-cod-stable" / "opt_loop_multi.json"
+# Compare-page GRPO column: read all three trained variants and pick the
+# best per benchmark by cost_delta (most negative = biggest reduction).
+# That answers "best config per method" without forcing the user to pick.
+_GRPO_VARIANT_SOURCES: list[tuple[str, str, Path]] = [
+    ("v1-cod-stable", "V1 CoT", RESULTS_DIR / "grpo" / "v1-cod-stable" / "opt_loop_multi.json"),
+    ("v2-cod-structural", "V2 CoT", RESULTS_DIR / "grpo" / "v2-cod-structural" / "opt_loop_multi.json"),
+    ("v1-nocod", "V1 No-CoT", RESULTS_DIR / "grpo" / "v1-nocod" / "opt_loop_multi.json"),
+]
 
 # Map raw variant id in the CSV to the method-category id the frontend
 # uses (matches the SolutionId / baseline keys in lib/types).
@@ -143,34 +145,76 @@ def all_results() -> dict[str, Any]:
 def grpo_compare_results() -> dict[str, Any]:
     """Per-benchmark GRPO summary used by the Compare page.
 
-    We surface ``initial_cost`` / ``final_cost`` / ``cost_delta`` /
-    ``steps_taken`` / ``stopped_reason`` so the column has something to
-    show alongside the other methods. GRPO does not run HE execution, so
-    its score is the symbolic weighted-proxy cost rather than ms."""
-    if not _GRPO_COMPARE_JSON.exists():
-        return {"benchmarks": [], "source": str(_GRPO_COMPARE_JSON), "error": "missing"}
-    try:
-        with _GRPO_COMPARE_JSON.open("r", encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, json.JSONDecodeError) as exc:
-        return {"benchmarks": [], "source": str(_GRPO_COMPARE_JSON), "error": str(exc)}
+    Reads v1-cod-stable, v2-cod-structural, and v1-nocod opt_loop_multi.json
+    files. For each benchmark, picks the variant with the most negative
+    ``cost_delta`` (largest absolute reduction). The Compare page surfaces
+    which variant won via ``best_variant_id`` / ``best_variant_label``.
+
+    GRPO does not run HE execution, so its score is the symbolic
+    weighted-proxy cost rather than ms."""
+    # Index every (variant, benchmark) by name.
+    by_bench: dict[str, list[dict[str, Any]]] = {}
+    sources_loaded: list[str] = []
+    for variant_id, variant_label, source_path in _GRPO_VARIANT_SOURCES:
+        if not source_path.exists():
+            continue
+        try:
+            with source_path.open("r", encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        sources_loaded.append(variant_id)
+        for entry in data.get("benchmarks", []):
+            if not isinstance(entry, dict):
+                continue
+            name = entry.get("name")
+            if not name:
+                continue
+            by_bench.setdefault(name, []).append(
+                {
+                    "variant_id": variant_id,
+                    "variant_label": variant_label,
+                    "initial_cost": entry.get("initial_cost"),
+                    "final_cost": entry.get("final_cost"),
+                    "cost_delta": entry.get("cost_delta"),
+                    "steps_taken": entry.get("steps_taken"),
+                    "stopped_reason": entry.get("stopped_reason"),
+                    "initial_expr": entry.get("initial_expr"),
+                    "final_expr": entry.get("final_expr"),
+                }
+            )
+
+    # Pick best-per-benchmark by smallest (most negative) cost_delta. None /
+    # missing deltas sort last.
+    def _delta_key(c: dict[str, Any]) -> float:
+        d = c.get("cost_delta")
+        return float(d) if isinstance(d, (int, float)) else float("inf")
+
     rows: list[dict[str, Any]] = []
-    for entry in data.get("benchmarks", []):
-        if not isinstance(entry, dict):
-            continue
-        name = entry.get("name")
-        if not name:
-            continue
+    for name in sorted(by_bench):
+        candidates = by_bench[name]
+        best = min(candidates, key=_delta_key)
         rows.append(
             {
                 "name": name,
-                "initial_cost": entry.get("initial_cost"),
-                "final_cost": entry.get("final_cost"),
-                "cost_delta": entry.get("cost_delta"),
-                "steps_taken": entry.get("steps_taken"),
-                "stopped_reason": entry.get("stopped_reason"),
-                "initial_expr": entry.get("initial_expr"),
-                "final_expr": entry.get("final_expr"),
+                "best_variant_id": best["variant_id"],
+                "best_variant_label": best["variant_label"],
+                "initial_cost": best["initial_cost"],
+                "final_cost": best["final_cost"],
+                "cost_delta": best["cost_delta"],
+                "steps_taken": best["steps_taken"],
+                "stopped_reason": best["stopped_reason"],
+                "initial_expr": best["initial_expr"],
+                "final_expr": best["final_expr"],
+                "alternatives": [
+                    {
+                        "variant_id": c["variant_id"],
+                        "variant_label": c["variant_label"],
+                        "cost_delta": c["cost_delta"],
+                    }
+                    for c in candidates
+                    if c["variant_id"] != best["variant_id"]
+                ],
             }
         )
-    return {"benchmarks": rows, "source": str(_GRPO_COMPARE_JSON)}
+    return {"benchmarks": rows, "sources_loaded": sources_loaded}

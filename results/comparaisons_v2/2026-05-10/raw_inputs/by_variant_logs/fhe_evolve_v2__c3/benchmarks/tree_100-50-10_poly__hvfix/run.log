@@ -1,0 +1,1660 @@
+2026-05-03 02:42:22.316 | INFO | MainProcess[pid=4018] | MainThread | __main__:113 | CLI start | initial_program=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/reference.vec evaluation_file=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py output=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly iterations=None checkpoint=None
+2026-05-03 02:42:22.322 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.config:1121 | Loading config from YAML | path=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/resolved_config.yaml
+2026-05-03 02:42:22.339 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.config:1296 | Config object constructed | models=3 evaluator_models=1 islands=4 workers=4
+2026-05-03 02:42:22.340 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.config:1144 | Loaded config from YAML | template_dir=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/prompts/veclang validator_module=None
+2026-05-03 02:42:22.340 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.config:1379 | Using YAML config | path=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/resolved_config.yaml
+2026-05-03 02:42:22.340 | INFO | MainProcess[pid=4018] | MainThread | __main__:135 | Loaded configuration | config_path=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/resolved_config.yaml log_level=INFO
+2026-05-03 02:42:22.345 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:427 | Logging to /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/logs/fhe_evolve_20260503_024222.log
+2026-05-03 02:42:22.356 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:228 | Set random seed to 42
+2026-05-03 02:42:22.359 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:509 | Loaded initial program | path=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/reference.vec chars=13313
+2026-05-03 02:42:22.363 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.expression_validator:155 | Using default veclang expression validator
+2026-05-03 02:42:22.404 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.llm.openai:452 | Initialized OpenAI LLM with model: google/gemini-2.5-flash
+2026-05-03 02:42:22.415 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.llm.openai:452 | Initialized OpenAI LLM with model: deepseek/deepseek-v3.2
+2026-05-03 02:42:22.426 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.llm.openai:452 | Initialized OpenAI LLM with model: google/gemini-2.5-pro
+2026-05-03 02:42:22.426 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.llm.ensemble:194 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-05-03 02:42:22.560 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.prompt.sampler:1011 | Initialized prompt sampler
+2026-05-03 02:42:22.561 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.database:477 | Initialized program database with 0 programs
+2026-05-03 02:42:22.654 | INFO | MainProcess[pid=4018] | MainThread | evaluation_module:157 | VecLang evaluator mode | SKIP_COMPILER=False (time metrics enabled)
+2026-05-03 02:42:22.654 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:271 | Successfully loaded evaluation function from /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:42:22.655 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:180 | Initialized evaluator with /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:42:22.656 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:306 | Initialized FHEEvolve with /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/reference.vec
+2026-05-03 02:42:22.657 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.evolution_trace:411 | Evolution tracer initialized: /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/evolution_trace.jsonl
+2026-05-03 02:42:22.657 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:329 | Evolution tracing enabled: /mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/evolution_trace.jsonl
+2026-05-03 02:42:22.658 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:658 | Run configuration | requested_iterations=None resolved_iterations=150 workers=4 islands=4 checkpoint_interval=10
+2026-05-03 02:42:22.658 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:696 | Adding initial expression to database
+2026-05-03 02:42:22.659 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c code_chars=13313 timeout=300s max_retries=3
+2026-05-03 02:42:22.659 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c attempt=1/4
+2026-05-03 02:42:24.639 | WARNING | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 40f7da9a-7f18-4be7-a0e1-7a3b623ae74c: Polynomial term limit exceeded: 100001 > 100000
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 687, in evaluate
+    ref_expr, _ref_metrics, ref_polys, _ = _load_reference()
+                                           ^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 228, in _load_reference
+    _REFERENCE_POLYS = encode_polynomial_expr(
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 397, in encode_polynomial_expr
+    vec = _encode(expr, limits)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 477, in _encode
+    lane = _as_scalar(_encode(child, limits), "Vec")
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 458, in _encode
+    return [poly_mul(a, b, limits)]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 367, in poly_mul
+    _check_poly_size(out, limits)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 620, in _check_poly_size
+    raise SymbolicComplexityError(
+veclang_tools.normal_form.SymbolicComplexityError: Polynomial term limit exceeded: 100001 > 100000
+2026-05-03 02:42:25.684 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c attempt=2/4
+2026-05-03 02:42:27.126 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1225 | VecLang repeated run start | requested_runs=3 effective_runs=3
+2026-05-03 02:42:27.126 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1230 | VecLang repeated run | input_slot_count=1 | vector_width=infer-from-expression
+2026-05-03 02:42:27.134 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:914 | VecLang run start | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b workspace_root=/mnt/d/chehab build_dir=/mnt/d/chehab/build timeout=180.00s execution_runs=3
+2026-05-03 02:42:27.140 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:945 | VecLang run params | input_slot_count=1 | vector_width=1 (inferred)
+2026-05-03 02:42:27.304 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:995 | VecLang stage start | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=codegen cwd=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b/bench command=['/mnt/d/chehab/build/benchmarks/veclang_runtime/veclang_runtime']
+2026-05-03 02:42:27.562 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1005 | VecLang stage end | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=codegen exit_code=0 duration=0.26s timed_out=False stdout_bytes=138 stderr_bytes=0
+2026-05-03 02:42:27.563 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1033 | VecLang stage start | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_configure cwd=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b/bench/he command=['cmake', '-S', '.', '-B', 'build']
+2026-05-03 02:42:37.932 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1042 | VecLang stage end | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_configure exit_code=0 duration=10.37s timed_out=False stdout_bytes=786 stderr_bytes=0
+2026-05-03 02:42:37.933 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1069 | VecLang stage start | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_build cwd=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b/bench/he command=['cmake', '--build', 'build']
+2026-05-03 02:43:58.781 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1078 | VecLang stage end | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_build exit_code=0 duration=76.76s timed_out=False stdout_bytes=681 stderr_bytes=0
+2026-05-03 02:43:58.786 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1119 | VecLang stage start | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_execution cwd=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b/bench/he/build command=['/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b/bench/he/build/main']
+2026-05-03 02:45:15.127 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1129 | VecLang stage end | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_execution exit_code=0 duration=73.88s timed_out=False stdout_bytes=29 stderr_bytes=172
+2026-05-03 02:45:15.159 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1159 | VecLang run success | run_id=f3b9ba3c-16eb-43ca-89e7-c2171797fa1b execution_time_ms=73505.5 remaining_noise_budget=100
+2026-05-03 02:45:15.205 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1277 | VecLang repeated stage start | run_root=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_execution_repeat pass=2/3
+2026-05-03 02:46:44.913 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1284 | VecLang repeated stage end | run_root=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_execution_repeat pass=2/3 exit_code=0 duration=85.26s timed_out=False
+2026-05-03 02:46:44.947 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1277 | VecLang repeated stage start | run_root=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_execution_repeat pass=3/3
+2026-05-03 02:47:36.822 | WARNING | MainProcess[pid=4018] | MainThread | fhe_evolve.evaluator:459 | Evaluation timed out after 300s
+2026-05-03 02:47:36.837 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:707 | Initial expression evaluation complete | program_id=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c elapsed=314.18s metrics=correctness=0.0000, error=timeout after 300s, error_category=timeout, timeout=1.0000, execution_time_ms=0.0000, remaining_noise_budget=0.0000
+2026-05-03 02:47:37.200 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.adaptive:464 | AdaptiveController initialized | islands=4 rho=0.920 i_range=[0.10, 0.70] ucb_c=1.414
+2026-05-03 02:47:37.201 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1602 | Adaptive evolution enabled | i_range=[0.10,0.70] ucb_c=1.414 retries=2 stagnation_diag=False
+2026-05-03 02:47:37.203 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1675 | Stagnation diagnosis disabled
+2026-05-03 02:47:37.519 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.llm.ensemble:194 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-05-03 02:47:37.520 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1700 | LLM reflection enabled | timeout=15.0s min_delta=0.5 max_per_window=10 model=google/gemini-2.5-flash
+2026-05-03 02:47:37.537 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.llm.openai:452 | Initialized OpenAI LLM with model: anthropic/claude-sonnet-4.6
+2026-05-03 02:47:37.680 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1730 | Breakthrough guidance enabled | model=anthropic/claude-sonnet-4.6
+2026-05-03 02:47:37.681 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1735 | Initialized process parallel controller with 4 workers
+2026-05-03 02:47:37.694 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1847 | Set max None tasks per child
+2026-05-03 02:47:37.715 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1858 | Started process pool with 4 processes
+2026-05-03 02:47:37.716 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:1065 | Using island-based evolution with 4 islands
+2026-05-03 02:47:37.719 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.database:3267 |  * Island 0: 0 programs, front=0, cells=0, diversity=0.000
+2026-05-03 02:47:37.721 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.database:3267 |    Island 1: 0 programs, front=0, cells=0, diversity=0.000
+2026-05-03 02:47:37.722 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.database:3267 |    Island 2: 0 programs, front=0, cells=0, diversity=0.000
+2026-05-03 02:47:37.723 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.database:3267 |    Island 3: 0 programs, front=0, cells=0, diversity=0.000
+2026-05-03 02:47:37.725 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2052 | Starting process-based evolution from iteration 1 for 150 iterations (total: 151)
+2026-05-03 02:47:37.734 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=1 target_island=0 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.815 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:388 | Worker initialized | worker=ForkProcess-4 pid=4964 eval_file=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py model_count=3 evaluator_model_count=1
+2026-05-03 02:47:37.815 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:388 | Worker initialized | worker=ForkProcess-3 pid=4963 eval_file=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py model_count=3 evaluator_model_count=1
+2026-05-03 02:47:37.815 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:388 | Worker initialized | worker=ForkProcess-2 pid=4962 eval_file=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py model_count=3 evaluator_model_count=1
+2026-05-03 02:47:37.819 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:388 | Worker initialized | worker=ForkProcess-1 pid=4961 eval_file=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py model_count=3 evaluator_model_count=1
+2026-05-03 02:47:37.818 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=2 target_island=0 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.831 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=3 target_island=1 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.838 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=4 target_island=1 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.840 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=5 target_island=2 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.840 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:434 | Worker component init | worker=ForkProcess-4 pid=4964 component=llm_ensemble models=3
+2026-05-03 02:47:37.840 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:434 | Worker component init | worker=ForkProcess-2 pid=4962 component=llm_ensemble models=3
+2026-05-03 02:47:37.841 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=6 target_island=2 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.841 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:434 | Worker component init | worker=ForkProcess-1 pid=4961 component=llm_ensemble models=3
+2026-05-03 02:47:37.843 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=7 target_island=3 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.866 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:434 | Worker component init | worker=ForkProcess-3 pid=4963 component=llm_ensemble models=3
+2026-05-03 02:47:37.866 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=8 target_island=3 parent=b6046588-6867-45fd-87bf-d215a434dff5 parent_island=3 inspirations=0 island_population=0 total_programs=4 mutation=rewrite n_candidates=2
+2026-05-03 02:47:37.868 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2114 | Early stopping disabled
+2026-05-03 02:47:37.916 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.llm.ensemble:194 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-05-03 02:47:37.921 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:448 | Worker component init | worker=ForkProcess-1 pid=4961 component=prompt_sampler template_dir=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/prompts/veclang
+2026-05-03 02:47:37.944 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.llm.ensemble:194 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-05-03 02:47:37.944 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:448 | Worker component init | worker=ForkProcess-3 pid=4963 component=prompt_sampler template_dir=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/prompts/veclang
+2026-05-03 02:47:37.951 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.llm.ensemble:194 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-05-03 02:47:37.953 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:448 | Worker component init | worker=ForkProcess-2 pid=4962 component=prompt_sampler template_dir=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/prompts/veclang
+2026-05-03 02:47:37.956 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.llm.ensemble:194 | Initialized LLM ensemble with models: google/gemini-2.5-flash (weight: 0.70), deepseek/deepseek-v3.2 (weight: 0.20), google/gemini-2.5-pro (weight: 0.10)
+2026-05-03 02:47:37.957 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:448 | Worker component init | worker=ForkProcess-4 pid=4964 component=prompt_sampler template_dir=/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/prompts/veclang
+2026-05-03 02:47:38.045 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:465 | Worker component init | worker=ForkProcess-1 pid=4961 component=evaluator timeout=300s retries=3
+2026-05-03 02:47:38.049 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:465 | Worker component init | worker=ForkProcess-2 pid=4962 component=evaluator timeout=300s retries=3
+2026-05-03 02:47:38.050 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:465 | Worker component init | worker=ForkProcess-3 pid=4963 component=evaluator timeout=300s retries=3
+2026-05-03 02:47:38.051 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:465 | Worker component init | worker=ForkProcess-4 pid=4964 component=evaluator timeout=300s retries=3
+2026-05-03 02:47:38.085 | INFO | ForkProcess-4[pid=4964] | MainThread | evaluation_module:157 | VecLang evaluator mode | SKIP_COMPILER=False (time metrics enabled)
+2026-05-03 02:47:38.087 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:271 | Successfully loaded evaluation function from /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.087 | INFO | ForkProcess-3[pid=4963] | MainThread | evaluation_module:157 | VecLang evaluator mode | SKIP_COMPILER=False (time metrics enabled)
+2026-05-03 02:47:38.087 | INFO | ForkProcess-2[pid=4962] | MainThread | evaluation_module:157 | VecLang evaluator mode | SKIP_COMPILER=False (time metrics enabled)
+2026-05-03 02:47:38.088 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:271 | Successfully loaded evaluation function from /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.088 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:271 | Successfully loaded evaluation function from /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.088 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:180 | Initialized evaluator with /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.089 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:180 | Initialized evaluator with /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.089 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:180 | Initialized evaluator with /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.090 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=1 worker=ForkProcess-4(pid=4964) sampling_island=0 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:47:38.090 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=2 worker=ForkProcess-3(pid=4963) sampling_island=0 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:47:38.090 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=3 worker=ForkProcess-2(pid=4962) sampling_island=1 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:47:38.091 | INFO | ForkProcess-1[pid=4961] | MainThread | evaluation_module:157 | VecLang evaluator mode | SKIP_COMPILER=False (time metrics enabled)
+2026-05-03 02:47:38.092 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:271 | Successfully loaded evaluation function from /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.093 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:180 | Initialized evaluator with /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+2026-05-03 02:47:38.094 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=4 worker=ForkProcess-1(pid=4961) sampling_island=1 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:47:38.099 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=3 worker=ForkProcess-2(pid=4962) parent_island=0 prompt_chars=23024 build_time=0.01s mutation=full_rewrite
+2026-05-03 02:47:38.099 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=1 worker=ForkProcess-4(pid=4964) parent_island=0 prompt_chars=23024 build_time=0.01s mutation=full_rewrite
+2026-05-03 02:47:38.099 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=4 worker=ForkProcess-1(pid=4961) parent_island=0 prompt_chars=23024 build_time=0.00s mutation=full_rewrite
+2026-05-03 02:47:38.099 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=2 worker=ForkProcess-3(pid=4963) parent_island=1 prompt_chars=23024 build_time=0.01s mutation=full_rewrite
+2026-05-03 02:47:38.277 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=2 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:47:38.276 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=3 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:47:38.277 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=4 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:47:38.279 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=1 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:47:44.715 | INFO | ForkProcess-3[pid=4963] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:44.832 | INFO | ForkProcess-1[pid=4961] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:44.834 | INFO | ForkProcess-4[pid=4964] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:45.005 | INFO | ForkProcess-2[pid=4962] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:48.568 | INFO | ForkProcess-2[pid=4962] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:48.725 | INFO | ForkProcess-1[pid=4961] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:48.949 | INFO | ForkProcess-4[pid=4964] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:47:49.881 | INFO | ForkProcess-3[pid=4963] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:48:07.878 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 2, 3: 2} oldest_iteration=1 oldest_wait=30.06s completed=0/150
+2026-05-03 02:48:14.122 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1284 | VecLang repeated stage end | run_root=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b stage=he_execution_repeat pass=3/3 exit_code=0 duration=89.17s timed_out=False
+2026-05-03 02:48:14.123 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1317 | VecLang repeated run complete | run_root=/mnt/d/chehab/build/veclang_runs/f3b9ba3c-16eb-43ca-89e7-c2171797fa1b runs=3 valid_time_samples=3 valid_noise_samples=3 mean_execution_time_ms=81686.76666666666 mean_remaining_noise_budget=100.0
+2026-05-03 02:48:14.269 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1225 | VecLang repeated run start | requested_runs=3 effective_runs=3
+2026-05-03 02:48:14.270 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1230 | VecLang repeated run | input_slot_count=1 | vector_width=infer-from-expression
+2026-05-03 02:48:14.280 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:914 | VecLang run start | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d workspace_root=/mnt/d/chehab build_dir=/mnt/d/chehab/build timeout=180.00s execution_runs=3
+2026-05-03 02:48:14.292 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:945 | VecLang run params | input_slot_count=1 | vector_width=1 (inferred)
+2026-05-03 02:48:14.499 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:995 | VecLang stage start | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=codegen cwd=/mnt/d/chehab/build/veclang_runs/2b1c2d7a-5b29-4537-b176-d435f648a80d/bench command=['/mnt/d/chehab/build/benchmarks/veclang_runtime/veclang_runtime']
+2026-05-03 02:48:14.766 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1005 | VecLang stage end | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=codegen exit_code=0 duration=0.27s timed_out=False stdout_bytes=138 stderr_bytes=0
+2026-05-03 02:48:14.767 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1033 | VecLang stage start | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_configure cwd=/mnt/d/chehab/build/veclang_runs/2b1c2d7a-5b29-4537-b176-d435f648a80d/bench/he command=['cmake', '-S', '.', '-B', 'build']
+2026-05-03 02:48:22.149 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=38e33fbc-9608-44e7-a6a7-9b6d6f04efde code_chars=13 timeout=300s max_retries=3
+2026-05-03 02:48:22.150 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=38e33fbc-9608-44e7-a6a7-9b6d6f04efde attempt=1/4
+2026-05-03 02:48:24.660 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 38e33fbc-9608-44e7-a6a7-9b6d6f04efde: Polynomial term limit exceeded: 100001 > 100000
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 687, in evaluate
+    ref_expr, _ref_metrics, ref_polys, _ = _load_reference()
+                                           ^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 228, in _load_reference
+    _REFERENCE_POLYS = encode_polynomial_expr(
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 397, in encode_polynomial_expr
+    vec = _encode(expr, limits)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 477, in _encode
+    lane = _as_scalar(_encode(child, limits), "Vec")
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 458, in _encode
+    return [poly_mul(a, b, limits)]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 367, in poly_mul
+    _check_poly_size(out, limits)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 620, in _check_poly_size
+    raise SymbolicComplexityError(
+veclang_tools.normal_form.SymbolicComplexityError: Polynomial term limit exceeded: 100001 > 100000
+2026-05-03 02:48:26.851 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=38e33fbc-9608-44e7-a6a7-9b6d6f04efde attempt=2/4
+2026-05-03 02:48:26.935 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 38e33fbc-9608-44e7-a6a7-9b6d6f04efde: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:48:27.834 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1042 | VecLang stage end | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_configure exit_code=0 duration=11.91s timed_out=False stdout_bytes=787 stderr_bytes=0
+2026-05-03 02:48:27.835 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1069 | VecLang stage start | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_build cwd=/mnt/d/chehab/build/veclang_runs/2b1c2d7a-5b29-4537-b176-d435f648a80d/bench/he command=['cmake', '--build', 'build']
+2026-05-03 02:48:27.949 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=38e33fbc-9608-44e7-a6a7-9b6d6f04efde attempt=3/4
+2026-05-03 02:48:27.951 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 38e33fbc-9608-44e7-a6a7-9b6d6f04efde: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:48:28.965 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=38e33fbc-9608-44e7-a6a7-9b6d6f04efde attempt=4/4
+2026-05-03 02:48:28.967 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 38e33fbc-9608-44e7-a6a7-9b6d6f04efde: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:48:28.979 | ERROR | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 38e33fbc-9608-44e7-a6a7-9b6d6f04efde. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:48:34.690 | INFO | ForkProcess-1[pid=4961] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:48:37.883 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 2, 3: 2} oldest_iteration=1 oldest_wait=60.07s completed=0/150
+2026-05-03 02:48:40.886 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:1147 | Fallback retry | iteration=1 slot=1 attempt=1/2 worker=ForkProcess-4(pid=4964)
+2026-05-03 02:48:42.076 | INFO | ForkProcess-4[pid=4964] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:48:44.864 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1147 | Fallback retry | iteration=2 slot=1 attempt=1/2 worker=ForkProcess-3(pid=4963)
+2026-05-03 02:48:45.856 | INFO | ForkProcess-3[pid=4963] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:48:55.657 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:1147 | Fallback retry | iteration=4 slot=1 attempt=1/2 worker=ForkProcess-1(pid=4961)
+2026-05-03 02:48:56.965 | INFO | ForkProcess-1[pid=4961] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:00.132 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=239ebb09-ffd9-48f4-9674-006b385febac code_chars=19 timeout=300s max_retries=3
+2026-05-03 02:49:00.133 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=239ebb09-ffd9-48f4-9674-006b385febac attempt=1/4
+2026-05-03 02:49:00.897 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 239ebb09-ffd9-48f4-9674-006b385febac: Polynomial term limit exceeded: 100001 > 100000
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 687, in evaluate
+    ref_expr, _ref_metrics, ref_polys, _ = _load_reference()
+                                           ^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 228, in _load_reference
+    _REFERENCE_POLYS = encode_polynomial_expr(
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 397, in encode_polynomial_expr
+    vec = _encode(expr, limits)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 477, in _encode
+    lane = _as_scalar(_encode(child, limits), "Vec")
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 458, in _encode
+    return [poly_mul(a, b, limits)]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 367, in poly_mul
+    _check_poly_size(out, limits)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 620, in _check_poly_size
+    raise SymbolicComplexityError(
+veclang_tools.normal_form.SymbolicComplexityError: Polynomial term limit exceeded: 100001 > 100000
+2026-05-03 02:49:01.917 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=239ebb09-ffd9-48f4-9674-006b385febac attempt=2/4
+2026-05-03 02:49:02.009 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 239ebb09-ffd9-48f4-9674-006b385febac: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:03.120 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=239ebb09-ffd9-48f4-9674-006b385febac attempt=3/4
+2026-05-03 02:49:03.122 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 239ebb09-ffd9-48f4-9674-006b385febac: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:04.136 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=239ebb09-ffd9-48f4-9674-006b385febac attempt=4/4
+2026-05-03 02:49:04.138 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 239ebb09-ffd9-48f4-9674-006b385febac: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:04.149 | ERROR | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 239ebb09-ffd9-48f4-9674-006b385febac. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:49:05.135 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=87cf5d80-dd02-419b-953f-17a422d76917 code_chars=41 timeout=300s max_retries=3
+2026-05-03 02:49:05.136 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=87cf5d80-dd02-419b-953f-17a422d76917 attempt=1/4
+2026-05-03 02:49:05.884 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 87cf5d80-dd02-419b-953f-17a422d76917: Polynomial term limit exceeded: 100001 > 100000
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 687, in evaluate
+    ref_expr, _ref_metrics, ref_polys, _ = _load_reference()
+                                           ^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 228, in _load_reference
+    _REFERENCE_POLYS = encode_polynomial_expr(
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 397, in encode_polynomial_expr
+    vec = _encode(expr, limits)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 477, in _encode
+    lane = _as_scalar(_encode(child, limits), "Vec")
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 458, in _encode
+    return [poly_mul(a, b, limits)]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 367, in poly_mul
+    _check_poly_size(out, limits)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 620, in _check_poly_size
+    raise SymbolicComplexityError(
+veclang_tools.normal_form.SymbolicComplexityError: Polynomial term limit exceeded: 100001 > 100000
+2026-05-03 02:49:06.388 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=1507558f-774a-4604-8dad-7ea482578cca code_chars=11 timeout=300s max_retries=3
+2026-05-03 02:49:06.389 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1507558f-774a-4604-8dad-7ea482578cca attempt=1/4
+2026-05-03 02:49:06.390 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 1507558f-774a-4604-8dad-7ea482578cca: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:06.906 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=87cf5d80-dd02-419b-953f-17a422d76917 attempt=2/4
+2026-05-03 02:49:06.908 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:442 | Evaluated program 87cf5d80-dd02-419b-953f-17a422d76917 in 1.77s: correctness=0.0000, error=type error: + expects 2 operands, error_category=type, raw_weighted_cost=5.0000, raw_mul_depth=0.0000, raw_rotation_count=0.0000, raw_total_ops=6.0000, raw_expression_depth=5.0000
+2026-05-03 02:49:07.405 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1507558f-774a-4604-8dad-7ea482578cca attempt=2/4
+2026-05-03 02:49:07.407 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 1507558f-774a-4604-8dad-7ea482578cca: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:07.886 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 2, 3: 2} oldest_iteration=1 oldest_wait=90.07s completed=0/150
+2026-05-03 02:49:08.421 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1507558f-774a-4604-8dad-7ea482578cca attempt=3/4
+2026-05-03 02:49:08.422 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 1507558f-774a-4604-8dad-7ea482578cca: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:09.436 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1507558f-774a-4604-8dad-7ea482578cca attempt=4/4
+2026-05-03 02:49:09.438 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 1507558f-774a-4604-8dad-7ea482578cca: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:09.452 | ERROR | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 1507558f-774a-4604-8dad-7ea482578cca. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:49:09.454 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=3 worker=ForkProcess-2(pid=4962) parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 target_island=1 n_candidates=2 successes=2 total_time=91.61s
+2026-05-03 02:49:09.455 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=5 worker=ForkProcess-2(pid=4962) sampling_island=2 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:49:09.456 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=5 worker=ForkProcess-2(pid=4962) parent_island=0 prompt_chars=23024 build_time=0.00s mutation=full_rewrite
+2026-05-03 02:49:09.461 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=3 worker=ForkProcess-2(pid=4962) target_island=1 assigned_island=1 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=1507558f-774a-4604-8dad-7ea482578cca inspirations=0 prompt_chars=23024 response_chars=3094 llm_seed=None llm_time=88.06s eval_time=3.06s worker_time=91.61s queue_wait=0.01s reason=diagnostic_only expr_hash=c0976ae884092838c2cfe592cb50ec67234d751261430d772f828ebb8872ce95
+2026-05-03 02:49:09.462 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:49:09.463 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=3 worker=ForkProcess-2(pid=4962) target_island=1 assigned_island=1 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=38e33fbc-9608-44e7-a6a7-9b6d6f04efde inspirations=0 prompt_chars=23024 response_chars=426 llm_seed=None llm_time=40.79s eval_time=6.83s worker_time=91.61s queue_wait=0.01s reason=diagnostic_only expr_hash=87b35bf77e59a13b269693893f62a55d486550b4762d43d7670b3c62e518765f
+2026-05-03 02:49:09.463 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:49:09.464 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=9 target_island=1 parent=f272ee3d-f967-4edf-8ed6-21bd8e6b8719 parent_island=2 inspirations=0 island_population=0 total_programs=6 mutation=rewrite n_candidates=2
+2026-05-03 02:49:09.466 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=5 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:49:10.444 | INFO | ForkProcess-2[pid=4962] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:10.627 | INFO | ForkProcess-1[pid=4961] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:12.911 | INFO | ForkProcess-2[pid=4962] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:16.998 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=19124a6b-b732-4801-919b-99a747abe11b code_chars=7 timeout=300s max_retries=3
+2026-05-03 02:49:16.998 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=19124a6b-b732-4801-919b-99a747abe11b attempt=1/4
+2026-05-03 02:49:17.793 | WARNING | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 19124a6b-b732-4801-919b-99a747abe11b: Polynomial term limit exceeded: 100001 > 100000
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 687, in evaluate
+    ref_expr, _ref_metrics, ref_polys, _ = _load_reference()
+                                           ^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 228, in _load_reference
+    _REFERENCE_POLYS = encode_polynomial_expr(
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 397, in encode_polynomial_expr
+    vec = _encode(expr, limits)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 477, in _encode
+    lane = _as_scalar(_encode(child, limits), "Vec")
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 449, in _encode
+    a = _as_scalar(_encode(args[0], limits), "+")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 458, in _encode
+    return [poly_mul(a, b, limits)]
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 367, in poly_mul
+    _check_poly_size(out, limits)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/veclang_tools/normal_form.py", line 620, in _check_poly_size
+    raise SymbolicComplexityError(
+veclang_tools.normal_form.SymbolicComplexityError: Polynomial term limit exceeded: 100001 > 100000
+2026-05-03 02:49:18.813 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=19124a6b-b732-4801-919b-99a747abe11b attempt=2/4
+2026-05-03 02:49:18.871 | WARNING | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 19124a6b-b732-4801-919b-99a747abe11b: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:19.883 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=19124a6b-b732-4801-919b-99a747abe11b attempt=3/4
+2026-05-03 02:49:19.884 | WARNING | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 19124a6b-b732-4801-919b-99a747abe11b: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:20.274 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1078 | VecLang stage end | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_build exit_code=0 duration=51.25s timed_out=False stdout_bytes=681 stderr_bytes=0
+2026-05-03 02:49:20.278 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1119 | VecLang stage start | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_execution cwd=/mnt/d/chehab/build/veclang_runs/2b1c2d7a-5b29-4537-b176-d435f648a80d/bench/he/build command=['/mnt/d/chehab/build/veclang_runs/2b1c2d7a-5b29-4537-b176-d435f648a80d/bench/he/build/main']
+2026-05-03 02:49:20.892 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=19124a6b-b732-4801-919b-99a747abe11b attempt=4/4
+2026-05-03 02:49:20.894 | WARNING | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 19124a6b-b732-4801-919b-99a747abe11b: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:20.906 | ERROR | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 19124a6b-b732-4801-919b-99a747abe11b. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:49:28.003 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=1a0556e3-c834-4a5b-9c5c-76584741ea8f code_chars=19 timeout=300s max_retries=3
+2026-05-03 02:49:28.004 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1a0556e3-c834-4a5b-9c5c-76584741ea8f attempt=1/4
+2026-05-03 02:49:28.005 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 1a0556e3-c834-4a5b-9c5c-76584741ea8f: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:29.018 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1a0556e3-c834-4a5b-9c5c-76584741ea8f attempt=2/4
+2026-05-03 02:49:29.019 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 1a0556e3-c834-4a5b-9c5c-76584741ea8f: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:30.031 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1a0556e3-c834-4a5b-9c5c-76584741ea8f attempt=3/4
+2026-05-03 02:49:30.033 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 1a0556e3-c834-4a5b-9c5c-76584741ea8f: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:31.046 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=1a0556e3-c834-4a5b-9c5c-76584741ea8f attempt=4/4
+2026-05-03 02:49:31.048 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 1a0556e3-c834-4a5b-9c5c-76584741ea8f: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:31.060 | ERROR | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 1a0556e3-c834-4a5b-9c5c-76584741ea8f. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:49:31.143 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=661cccc6-7981-4b8f-9f07-9587f5b69351 code_chars=103 timeout=300s max_retries=3
+2026-05-03 02:49:31.144 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=661cccc6-7981-4b8f-9f07-9587f5b69351 attempt=1/4
+2026-05-03 02:49:31.146 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 661cccc6-7981-4b8f-9f07-9587f5b69351: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:32.158 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=661cccc6-7981-4b8f-9f07-9587f5b69351 attempt=2/4
+2026-05-03 02:49:32.160 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 661cccc6-7981-4b8f-9f07-9587f5b69351: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:33.173 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=661cccc6-7981-4b8f-9f07-9587f5b69351 attempt=3/4
+2026-05-03 02:49:33.175 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 661cccc6-7981-4b8f-9f07-9587f5b69351: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:34.187 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=661cccc6-7981-4b8f-9f07-9587f5b69351 attempt=4/4
+2026-05-03 02:49:34.189 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 661cccc6-7981-4b8f-9f07-9587f5b69351: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:49:34.201 | ERROR | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 661cccc6-7981-4b8f-9f07-9587f5b69351. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:49:34.203 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=2 worker=ForkProcess-3(pid=4963) parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 target_island=0 n_candidates=2 successes=2 total_time=116.36s
+2026-05-03 02:49:34.204 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=6 worker=ForkProcess-3(pid=4963) sampling_island=2 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:49:34.205 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=6 worker=ForkProcess-3(pid=4963) parent_island=1 prompt_chars=23024 build_time=0.00s mutation=full_rewrite
+2026-05-03 02:49:34.208 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=2 worker=ForkProcess-3(pid=4963) target_island=0 assigned_island=0 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 child=661cccc6-7981-4b8f-9f07-9587f5b69351 inspirations=0 prompt_chars=23024 response_chars=5797 llm_seed=None llm_time=112.80s eval_time=3.06s worker_time=116.36s queue_wait=0.01s reason=diagnostic_only expr_hash=03ea80f8562cf3cb927b38ef122acc38b4dcb0320f7afa4f72c2359039d7a7db
+2026-05-03 02:49:34.209 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:49:34.210 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=2 worker=ForkProcess-3(pid=4963) target_island=0 assigned_island=0 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 child=87cf5d80-dd02-419b-953f-17a422d76917 inspirations=0 prompt_chars=23024 response_chars=14508 llm_seed=None llm_time=83.78s eval_time=1.77s worker_time=116.36s queue_wait=0.01s reason=diagnostic_only expr_hash=dadc0a6b2fb9f87876e74f7c73708ee491c7848b68599004c7a624195061a8e3
+2026-05-03 02:49:34.210 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=type error: + expects 2 operands, error_category=type, raw_weighted_cost=5.0000, raw_mul_depth=0.0000, raw_rotation_count=0.0000, raw_total_ops=6.0000, raw_expression_depth=5.0000
+2026-05-03 02:49:34.211 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=10 target_island=0 parent=f272ee3d-f967-4edf-8ed6-21bd8e6b8719 parent_island=2 inspirations=0 island_population=0 total_programs=8 mutation=rewrite n_candidates=2
+2026-05-03 02:49:34.264 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=6 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:49:37.652 | INFO | ForkProcess-3[pid=4963] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:37.896 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 2, 3: 2} oldest_iteration=1 oldest_wait=120.08s completed=2/150
+2026-05-03 02:49:40.707 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.llm.openai:979 | Timeout on attempt 1/4. Retrying...
+2026-05-03 02:49:41.037 | INFO | ForkProcess-3[pid=4963] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:50.622 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=0db93670-5b5f-4e6e-9ff6-3a6f2559cae0 code_chars=24 timeout=300s max_retries=3
+2026-05-03 02:49:50.646 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=0db93670-5b5f-4e6e-9ff6-3a6f2559cae0 attempt=1/4
+2026-05-03 02:49:50.711 | WARNING | ForkProcess-2[pid=4962] | user-evaluator[evaluate_veclang]_0 | veclang_tools.metrics:533 | _weighted_cost: unknown operator 'LEFT' — charging CT-CT mul weight (200) as a defensive fallback (further occurrences of this op will be silent for the rest of the process)
+2026-05-03 02:49:50.714 | WARNING | ForkProcess-2[pid=4962] | user-evaluator[evaluate_veclang]_0 | veclang_tools.metrics:533 | _weighted_cost: unknown operator 'RIGHT' — charging CT-CT mul weight (200) as a defensive fallback (further occurrences of this op will be silent for the rest of the process)
+2026-05-03 02:49:50.724 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:442 | Evaluated program 0db93670-5b5f-4e6e-9ff6-3a6f2559cae0 in 0.11s: correctness=0.0000, error=type error: Unknown operator 'LEFT', error_category=type, raw_weighted_cost=401.0000, raw_mul_depth=0.0000, raw_rotation_count=0.0000, raw_total_ops=4.0000, raw_expression_depth=3.0000
+2026-05-03 02:49:50.788 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=5 worker=ForkProcess-2(pid=4962) parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 target_island=2 n_candidates=2 successes=2 total_time=41.33s
+2026-05-03 02:49:50.829 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=7 worker=ForkProcess-2(pid=4962) sampling_island=3 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:49:50.844 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=7 worker=ForkProcess-2(pid=4962) parent_island=0 prompt_chars=23024 build_time=0.01s mutation=full_rewrite
+2026-05-03 02:49:50.881 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=5 worker=ForkProcess-2(pid=4962) target_island=2 assigned_island=2 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=1a0556e3-c834-4a5b-9c5c-76584741ea8f inspirations=0 prompt_chars=23024 response_chars=10494 llm_seed=None llm_time=18.54s eval_time=3.06s worker_time=41.33s queue_wait=91.71s reason=diagnostic_only expr_hash=300b372fbfefaffe21a533a25b37bc24cd08a844be0c3cbb983a170012889580
+2026-05-03 02:49:50.890 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:49:50.891 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=5 worker=ForkProcess-2(pid=4962) target_island=2 assigned_island=2 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=0db93670-5b5f-4e6e-9ff6-3a6f2559cae0 inspirations=0 prompt_chars=23024 response_chars=400 llm_seed=None llm_time=41.13s eval_time=0.11s worker_time=41.33s queue_wait=91.72s reason=diagnostic_only expr_hash=80fc4bee53046d29c641e45f75c7471945937a8c05748157be5eb7a91204f8c0
+2026-05-03 02:49:50.891 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=type error: Unknown operator 'LEFT', error_category=type, raw_weighted_cost=401.0000, raw_mul_depth=0.0000, raw_rotation_count=0.0000, raw_total_ops=4.0000, raw_expression_depth=3.0000
+2026-05-03 02:49:50.905 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=11 target_island=3 parent=f272ee3d-f967-4edf-8ed6-21bd8e6b8719 parent_island=2 inspirations=0 island_population=0 total_programs=10 mutation=rewrite n_candidates=2
+2026-05-03 02:49:52.637 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=7 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:49:53.164 | INFO | ForkProcess-4[pid=4964] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:53.526 | INFO | ForkProcess-2[pid=4962] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:49:59.814 | INFO | ForkProcess-2[pid=4962] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:50:07.898 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 1, 3: 3} oldest_iteration=1 oldest_wait=150.08s completed=3/150
+2026-05-03 02:50:10.205 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=5c7bd946-184f-4920-805d-d39d2cea79c6 code_chars=13 timeout=300s max_retries=3
+2026-05-03 02:50:10.206 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=5c7bd946-184f-4920-805d-d39d2cea79c6 attempt=1/4
+2026-05-03 02:50:10.209 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 5c7bd946-184f-4920-805d-d39d2cea79c6: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:11.226 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=5c7bd946-184f-4920-805d-d39d2cea79c6 attempt=2/4
+2026-05-03 02:50:11.228 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 5c7bd946-184f-4920-805d-d39d2cea79c6: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:12.240 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=5c7bd946-184f-4920-805d-d39d2cea79c6 attempt=3/4
+2026-05-03 02:50:12.242 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 5c7bd946-184f-4920-805d-d39d2cea79c6: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:12.412 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=23a43538-a1a0-465c-bdd8-dfe7703547e4 code_chars=17 timeout=300s max_retries=3
+2026-05-03 02:50:12.430 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=23a43538-a1a0-465c-bdd8-dfe7703547e4 attempt=1/4
+2026-05-03 02:50:12.476 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 23a43538-a1a0-465c-bdd8-dfe7703547e4: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:13.253 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=5c7bd946-184f-4920-805d-d39d2cea79c6 attempt=4/4
+2026-05-03 02:50:13.255 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 5c7bd946-184f-4920-805d-d39d2cea79c6: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:13.265 | ERROR | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 5c7bd946-184f-4920-805d-d39d2cea79c6. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:50:13.514 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=23a43538-a1a0-465c-bdd8-dfe7703547e4 attempt=2/4
+2026-05-03 02:50:13.520 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 23a43538-a1a0-465c-bdd8-dfe7703547e4: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:14.532 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=23a43538-a1a0-465c-bdd8-dfe7703547e4 attempt=3/4
+2026-05-03 02:50:14.538 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 23a43538-a1a0-465c-bdd8-dfe7703547e4: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:15.555 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=23a43538-a1a0-465c-bdd8-dfe7703547e4 attempt=4/4
+2026-05-03 02:50:15.557 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 23a43538-a1a0-465c-bdd8-dfe7703547e4: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:50:15.570 | ERROR | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 23a43538-a1a0-465c-bdd8-dfe7703547e4. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:50:16.361 | INFO | ForkProcess-1[pid=4961] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:50:37.901 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 1, 3: 3} oldest_iteration=1 oldest_wait=180.08s completed=3/150
+2026-05-03 02:50:39.239 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1129 | VecLang stage end | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_execution exit_code=0 duration=78.96s timed_out=False stdout_bytes=29 stderr_bytes=171
+2026-05-03 02:50:39.242 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1159 | VecLang run success | run_id=2b1c2d7a-5b29-4537-b176-d435f648a80d execution_time_ms=75849.8 remaining_noise_budget=99
+2026-05-03 02:50:39.271 | INFO | MainProcess[pid=4018] | user-evaluator[evaluate_veclang]_0 | veclang_tools.veclang_runner:1277 | VecLang repeated stage start | run_root=/mnt/d/chehab/build/veclang_runs/2b1c2d7a-5b29-4537-b176-d435f648a80d stage=he_execution_repeat pass=2/3
+2026-05-03 02:51:07.904 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 1, 3: 3} oldest_iteration=1 oldest_wait=210.09s completed=3/150
+2026-05-03 02:51:36.461 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=0f159685-ae60-4b27-b4a1-482964d6613c code_chars=19 timeout=300s max_retries=3
+2026-05-03 02:51:36.468 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=0f159685-ae60-4b27-b4a1-482964d6613c attempt=1/4
+2026-05-03 02:51:36.498 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 0f159685-ae60-4b27-b4a1-482964d6613c: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:37.527 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=0f159685-ae60-4b27-b4a1-482964d6613c attempt=2/4
+2026-05-03 02:51:37.532 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 0f159685-ae60-4b27-b4a1-482964d6613c: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:37.923 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2154 | Worker heartbeat | pending_total=8 pending_by_island={0: 2, 1: 2, 2: 1, 3: 3} oldest_iteration=1 oldest_wait=240.09s completed=3/150
+2026-05-03 02:51:38.546 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=0f159685-ae60-4b27-b4a1-482964d6613c attempt=3/4
+2026-05-03 02:51:38.549 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 0f159685-ae60-4b27-b4a1-482964d6613c: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:39.285 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=4353c9b4-6893-475b-b84f-4852a28ea626 code_chars=9 timeout=300s max_retries=3
+2026-05-03 02:51:39.290 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=4353c9b4-6893-475b-b84f-4852a28ea626 attempt=1/4
+2026-05-03 02:51:39.310 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program 4353c9b4-6893-475b-b84f-4852a28ea626: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:39.560 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=0f159685-ae60-4b27-b4a1-482964d6613c attempt=4/4
+2026-05-03 02:51:39.563 | WARNING | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 0f159685-ae60-4b27-b4a1-482964d6613c: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:39.573 | ERROR | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 0f159685-ae60-4b27-b4a1-482964d6613c. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:51:39.642 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=6 worker=ForkProcess-3(pid=4963) parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 target_island=2 n_candidates=2 successes=2 total_time=125.44s
+2026-05-03 02:51:39.686 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=8 worker=ForkProcess-3(pid=4963) sampling_island=3 parent=b6046588-6867-45fd-87bf-d215a434dff5 parent_island=3 inspirations=0 programs_snapshot=4 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:51:39.705 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=8 worker=ForkProcess-3(pid=4963) parent_island=3 prompt_chars=23024 build_time=0.01s mutation=full_rewrite
+2026-05-03 02:51:39.714 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=6 worker=ForkProcess-3(pid=4963) target_island=2 assigned_island=2 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 child=23a43538-a1a0-465c-bdd8-dfe7703547e4 inspirations=0 prompt_chars=23024 response_chars=608 llm_seed=None llm_time=38.13s eval_time=3.17s worker_time=125.44s queue_wait=116.44s reason=diagnostic_only expr_hash=bcf9310619583559b3e8e70cbdb75e72a0832b9c7ee6febd327c73006eb795e4
+2026-05-03 02:51:39.714 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:51:39.715 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=6 worker=ForkProcess-3(pid=4963) target_island=2 assigned_island=2 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 child=0f159685-ae60-4b27-b4a1-482964d6613c inspirations=0 prompt_chars=23024 response_chars=10551 llm_seed=None llm_time=122.19s eval_time=3.12s worker_time=125.44s queue_wait=116.44s reason=diagnostic_only expr_hash=2bc7fcfa4f245141affc5c098430a95803c22201c932fb538297cd3e3905cac2
+2026-05-03 02:51:39.717 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:51:39.725 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=12 target_island=1 parent=38e33fbc-9608-44e7-a6a7-9b6d6f04efde parent_island=1 inspirations=0 island_population=0 total_programs=12 mutation=rewrite n_candidates=2
+2026-05-03 02:51:40.352 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=4353c9b4-6893-475b-b84f-4852a28ea626 attempt=2/4
+2026-05-03 02:51:40.355 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program 4353c9b4-6893-475b-b84f-4852a28ea626: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:41.371 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=4353c9b4-6893-475b-b84f-4852a28ea626 attempt=3/4
+2026-05-03 02:51:41.373 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program 4353c9b4-6893-475b-b84f-4852a28ea626: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:41.453 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=8 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:51:42.387 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=4353c9b4-6893-475b-b84f-4852a28ea626 attempt=4/4
+2026-05-03 02:51:42.389 | INFO | ForkProcess-3[pid=4963] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:51:42.482 | INFO | ForkProcess-3[pid=4963] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:51:42.486 | WARNING | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program 4353c9b4-6893-475b-b84f-4852a28ea626: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:42.609 | ERROR | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program 4353c9b4-6893-475b-b84f-4852a28ea626. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:51:42.664 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=7 worker=ForkProcess-2(pid=4962) parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 target_island=3 n_candidates=2 successes=2 total_time=111.84s
+2026-05-03 02:51:42.678 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=7 worker=ForkProcess-2(pid=4962) target_island=3 assigned_island=3 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=4353c9b4-6893-475b-b84f-4852a28ea626 inspirations=0 prompt_chars=23024 response_chars=5563 llm_seed=None llm_time=106.64s eval_time=3.33s worker_time=111.84s queue_wait=132.98s reason=diagnostic_only expr_hash=6f05e1ce41168f7cc2913636712dd83d37f5843ac122e6539b6987f673583250
+2026-05-03 02:51:42.678 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=9 worker=ForkProcess-2(pid=4962) sampling_island=1 parent=f272ee3d-f967-4edf-8ed6-21bd8e6b8719 parent_island=2 inspirations=0 programs_snapshot=6 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:51:42.679 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:51:42.680 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=7 worker=ForkProcess-2(pid=4962) target_island=3 assigned_island=3 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=5c7bd946-184f-4920-805d-d39d2cea79c6 inspirations=0 prompt_chars=23024 response_chars=10843 llm_seed=None llm_time=17.55s eval_time=3.06s worker_time=111.84s queue_wait=132.98s reason=diagnostic_only expr_hash=861cd02fd941e758de714e71aa1caaca9ea96c8741ac1c144862cbd2c9b9458a
+2026-05-03 02:51:42.681 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:51:42.682 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=13 target_island=0 parent=4e813328-159e-414b-9221-6d6ee1298e89 parent_island=1 inspirations=0 island_population=0 total_programs=14 mutation=rewrite n_candidates=2
+2026-05-03 02:51:42.684 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=9 worker=ForkProcess-2(pid=4962) parent_island=2 prompt_chars=23024 build_time=0.00s mutation=full_rewrite
+2026-05-03 02:51:42.739 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=9 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:51:44.174 | INFO | ForkProcess-2[pid=4962] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:51:44.368 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:364 | Evaluation start | program_id=ab312eed-0564-44da-bdbc-60f002bfd4ea code_chars=347 timeout=300s max_retries=3
+2026-05-03 02:51:44.383 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=ab312eed-0564-44da-bdbc-60f002bfd4ea attempt=1/4
+2026-05-03 02:51:44.450 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 1/4 failed for program ab312eed-0564-44da-bdbc-60f002bfd4ea: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:45.503 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=ab312eed-0564-44da-bdbc-60f002bfd4ea attempt=2/4
+2026-05-03 02:51:45.509 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 2/4 failed for program ab312eed-0564-44da-bdbc-60f002bfd4ea: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:46.523 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=ab312eed-0564-44da-bdbc-60f002bfd4ea attempt=3/4
+2026-05-03 02:51:46.535 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 3/4 failed for program ab312eed-0564-44da-bdbc-60f002bfd4ea: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:47.547 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:385 | Evaluation attempt | program_id=ab312eed-0564-44da-bdbc-60f002bfd4ea attempt=4/4
+2026-05-03 02:51:47.552 | WARNING | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:490 | Evaluation attempt 4/4 failed for program ab312eed-0564-44da-bdbc-60f002bfd4ea: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 402, in evaluate_program
+    result = await self._direct_evaluate(temp_file_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 662, in _direct_evaluate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/evaluator.py", line 657, in run_evaluation
+    return await loop.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 742, in evaluate
+    correct = _check_equivalence_symbolic(candidate_expr, ref_polys)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py", line 336, in _check_equivalence_symbolic
+    if len(cand_polys) != len(reference_polys):
+                          ^^^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+2026-05-03 02:51:47.565 | ERROR | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.evaluator:530 | All evaluation attempts failed for program ab312eed-0564-44da-bdbc-60f002bfd4ea. Last error: object of type 'NoneType' has no len()
+2026-05-03 02:51:47.646 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:1362 | Worker iteration complete | iteration=1 worker=ForkProcess-4(pid=4964) parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 target_island=0 n_candidates=2 successes=2 total_time=249.81s
+2026-05-03 02:51:47.689 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:744 | Worker iteration start | iteration=10 worker=ForkProcess-4(pid=4964) sampling_island=0 parent=f272ee3d-f967-4edf-8ed6-21bd8e6b8719 parent_island=2 inspirations=0 programs_snapshot=8 island_population=0 mutation=full_rewrite temp=1.00
+2026-05-03 02:51:47.690 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=1 worker=ForkProcess-4(pid=4964) target_island=0 assigned_island=0 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=ab312eed-0564-44da-bdbc-60f002bfd4ea inspirations=0 prompt_chars=23024 response_chars=11036 llm_seed=None llm_time=245.99s eval_time=3.21s worker_time=249.81s queue_wait=0.07s reason=diagnostic_only expr_hash=aedd3a57771a2389d483a1e720511485725de3bc7cf3e7feaa217c2c0f5868bb
+2026-05-03 02:51:47.691 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:51:47.692 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2250 | Iteration rejected | iteration=1 worker=ForkProcess-4(pid=4964) target_island=0 assigned_island=0 parent=40f7da9a-7f18-4be7-a0e1-7a3b623ae74c parent_island=0 child=239ebb09-ffd9-48f4-9674-006b385febac inspirations=0 prompt_chars=23024 response_chars=10461 llm_seed=None llm_time=78.78s eval_time=4.02s worker_time=249.81s queue_wait=0.07s reason=diagnostic_only expr_hash=f99ff8c3b1fa5d0cfbb92a2fc164617579a8fbe66e2058f3e8141652f996b0b3
+2026-05-03 02:51:47.692 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:2278 | Rejected child metrics: correctness=0.0000, error=all_retries_failed: object of type 'NoneType' has no len(), error_category=compiler
+2026-05-03 02:51:47.693 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:3466 | Submitting iteration | iteration=14 target_island=2 parent=1a0556e3-c834-4a5b-9c5c-76584741ea8f parent_island=2 inspirations=0 island_population=0 total_programs=16 mutation=rewrite n_candidates=2
+2026-05-03 02:51:47.710 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:912 | Worker prompt built | iteration=10 worker=ForkProcess-4(pid=4964) parent_island=2 prompt_chars=23024 build_time=0.01s mutation=full_rewrite
+2026-05-03 02:51:47.812 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:1028 | Worker tools enabled | iteration=10 syntax=True semantics=True max_rounds=3 n_candidates=2
+2026-05-03 02:51:49.034 | INFO | ForkProcess-2[pid=4962] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:51:51.669 | INFO | ForkProcess-4[pid=4964] | asyncio_0 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:51:54.539 | INFO | ForkProcess-4[pid=4964] | asyncio_1 | httpx:1025 | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+2026-05-03 02:51:56.553 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+2026-05-03 02:51:56.559 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+2026-05-03 02:51:56.561 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1912 | Graceful shutdown requested...
+2026-05-03 02:51:56.561 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+2026-05-03 02:51:56.566 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+2026-05-03 02:51:56.566 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+2026-05-03 02:51:56.567 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+2026-05-03 02:51:56.567 | INFO | ForkProcess-2[pid=4962] | MainThread | fhe_evolve.process_parallel:1912 | Graceful shutdown requested...
+2026-05-03 02:51:56.568 | INFO | ForkProcess-3[pid=4963] | MainThread | fhe_evolve.process_parallel:1912 | Graceful shutdown requested...
+2026-05-03 02:51:56.568 | INFO | ForkProcess-4[pid=4964] | MainThread | fhe_evolve.process_parallel:1912 | Graceful shutdown requested...
+--- Logging error ---
+Traceback (most recent call last):
+2026-05-03 02:51:56.589 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+2026-05-03 02:51:56.653 | INFO | ForkProcess-1[pid=4961] | MainThread | fhe_evolve.process_parallel:1912 | Graceful shutdown requested...
+RuntimeError: reentrant call inside <_io.BufferedWriter name='/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/logs/fhe_evolve_20260503_024222.log'>
+Call stack:
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/cli.py", line 251, in <module>
+    sys.exit(main())
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/cli.py", line 244, in main
+    return asyncio.run(main_async())
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/base_events.py", line 1961, in _run_once
+    event_list = self._selector.select(timeout)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/selectors.py", line 468, in select
+    fd_event_list = self._selector.poll(timeout, max_ev)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/controller.py", line 787, in signal_handler
+    logger.info(f"Received signal {signum}, initiating graceful shutdown...")
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1539, in info
+    self._log(INFO, msg, args, **kwargs)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1684, in _log
+    self.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1700, in handle
+    self.callHandlers(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1762, in callHandlers
+    hdlr.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1028, in handle
+    self.emit(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1280, in emit
+    StreamHandler.emit(self, record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/controller.py", line 787, in signal_handler
+    logger.info(f"Received signal {signum}, initiating graceful shutdown...")
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1539, in info
+    self._log(INFO, msg, args, **kwargs)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1684, in _log
+    self.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1700, in handle
+    self.callHandlers(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1762, in callHandlers
+    hdlr.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1028, in handle
+    self.emit(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1280, in emit
+    StreamHandler.emit(self, record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/controller.py", line 787, in signal_handler
+    logger.info(f"Received signal {signum}, initiating graceful shutdown...")
+Message: 'Received signal 15, initiating graceful shutdown...'
+Arguments: ()
+2026-05-03 02:51:56.566 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.controller:787 | Received signal 15, initiating graceful shutdown...
+--- Logging error ---
+Traceback (most recent call last):
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+RuntimeError: reentrant call inside <_io.BufferedWriter name='/mnt/d/chehab/chehab-llm/fhe-evolve-v2/results/v1_validation_2axis/c3hvfix/tree_100-50-10_poly/logs/fhe_evolve_20260503_024222.log'>
+Call stack:
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/cli.py", line 251, in <module>
+    sys.exit(main())
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/cli.py", line 244, in main
+    return asyncio.run(main_async())
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/asyncio/base_events.py", line 1961, in _run_once
+    event_list = self._selector.select(timeout)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/selectors.py", line 468, in select
+    fd_event_list = self._selector.poll(timeout, max_ev)
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/controller.py", line 787, in signal_handler
+    logger.info(f"Received signal {signum}, initiating graceful shutdown...")
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1539, in info
+    self._log(INFO, msg, args, **kwargs)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1684, in _log
+    self.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1700, in handle
+    self.callHandlers(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1762, in callHandlers
+    hdlr.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1028, in handle
+    self.emit(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1280, in emit
+    StreamHandler.emit(self, record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/controller.py", line 787, in signal_handler
+    logger.info(f"Received signal {signum}, initiating graceful shutdown...")
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1539, in info
+    self._log(INFO, msg, args, **kwargs)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1684, in _log
+    self.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1700, in handle
+    self.callHandlers(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1762, in callHandlers
+    hdlr.handle(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1028, in handle
+    self.emit(record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1280, in emit
+    StreamHandler.emit(self, record)
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/controller.py", line 788, in signal_handler
+    self.parallel_controller.request_shutdown()
+  File "/mnt/d/chehab/chehab-llm/fhe-evolve-v2/fhe_evolve/process_parallel.py", line 1912, in request_shutdown
+    logger.info("Graceful shutdown requested...")
+Message: 'Graceful shutdown requested...'
+Arguments: ()
+2026-05-03 02:51:56.716 | INFO | MainProcess[pid=4018] | MainThread | fhe_evolve.process_parallel:1912 | Graceful shutdown requested...

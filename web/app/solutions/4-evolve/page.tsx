@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { BarChart3Icon, DnaIcon } from "lucide-react";
+import { BarChart3Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   MethodToolbar,
@@ -24,7 +24,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CompilerFeedbackPanel } from "@/components/solutions/3-agentic/compiler-feedback-panel";
-import { ConvergenceChart } from "@/components/d3/convergence-chart";
+import { EvolutionTree } from "@/components/d3/evolution-tree";
+import { VerificationPanel } from "@/components/solutions/4-evolve/verification-panel";
 import { Card } from "@/components/ui/card";
 import { useEvolveSession } from "./context";
 import type { EvolveConfig, EvolveVersion } from "@/lib/api";
@@ -71,6 +72,8 @@ function Solution4Inner() {
     availableConfigs,
     cachedBenchmarks,
     reset,
+    stopAll,
+    checkpoint,
   } = useEvolveSession();
 
   // Round-trip state from /dashboard's Back link: when the user lands here
@@ -115,25 +118,6 @@ function Solution4Inner() {
       return hasMetric;
     });
   }, [mode, benchmarks, cachedBenchmarks]);
-
-  // Sparkline points fed to the inline ConvergenceChart preview. The cached
-  // result ships either an array of numbers (best score per iter) or an
-  // array of {iteration, best_score} points; normalise both.
-  const convergencePreview = useMemo(() => {
-    const raw = result?.trace_summary?.convergence_curve;
-    if (!Array.isArray(raw)) return [];
-    return raw
-      .map((point, idx) => {
-        if (typeof point === "number") return { iteration: idx, best_score: point };
-        const it = (point as { iteration?: number; best_score?: number }).iteration;
-        const s = (point as { iteration?: number; best_score?: number }).best_score;
-        if (typeof it === "number" && typeof s === "number") {
-          return { iteration: it, best_score: s };
-        }
-        return null;
-      })
-      .filter((p): p is { iteration: number; best_score: number } => p != null);
-  }, [result]);
 
   const hasContent = selected != null || messages.length > 0;
 
@@ -230,6 +214,16 @@ function Solution4Inner() {
                 onChange={loadBenchmark}
               />
             </div>
+            {isRunning && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={stopAll}
+                className="h-7 gap-1 px-2 text-[11px] text-rose-500 hover:text-rose-600"
+              >
+                Cancel
+              </Button>
+            )}
             <ResetButton onClick={reset} visible={hasContent} />
           </>
         }
@@ -239,7 +233,6 @@ function Solution4Inner() {
         <div className="flex h-[calc(100vh-9rem)] flex-col border-r">
           {messages.length === 0 ? (
             <EmptyState
-              Icon={DnaIcon}
               title={
                 mode === "theater"
                   ? "Replay an evolutionary search"
@@ -250,18 +243,11 @@ function Solution4Inner() {
                 const configLabel =
                   version === "v2" ? CONFIG_LABEL[config] : "Reflection only";
                 if (mode === "theater") {
-                  return `Pick a benchmark from the dropdown above. Theater mode replays the cached ${versionLabel} run with "${configLabel}" iteration by iteration. Open the dashboard for the evolution tree, MAP-Elites archive, and convergence curves.`;
+                  return `Pick a benchmark from the dropdown above. Theater mode replays the cached ${versionLabel} run with "${configLabel}" iteration by iteration.`;
                 }
                 return `Pick a benchmark from the dropdown above. Live mode runs ${versionLabel} with "${configLabel}" and streams every mutation, evaluation, and reflection in real time.`;
               })()}
-            >
-              <Link href="/solutions/4-evolve/dashboard">
-                <Button variant="outline" size="sm" className="mt-2 gap-1.5">
-                  <BarChart3Icon className="size-3.5" />
-                  Open the cached results dashboard (V1 + V2)
-                </Button>
-              </Link>
-            </EmptyState>
+            />
           ) : (
             <ChatPanel messages={messages} />
           )}
@@ -269,15 +255,17 @@ function Solution4Inner() {
 
         <ScrollArea className="h-[calc(100vh-9rem)]">
           <div className="flex flex-col gap-3 p-4">
-            {/* Convergence preview is always present so the panel layout
-                doesn't pop when a benchmark is selected. Empty state shows
-                a placeholder while the chart is in the same slot. */}
+
+            {/* Evolution tree preview: shows island/node graph when the
+                checkpoint is cached for the selected benchmark. Same
+                Expand link as the convergence chart routes to the full
+                dashboard. */}
             <Card className="overflow-hidden p-0">
               <div className="flex items-center justify-between border-b bg-muted/30 px-3 py-2">
                 <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Best score over time
+                  Evolution tree
                 </span>
-                {selected && convergencePreview.length > 1 && (
+                {selected && checkpoint?.nodes && checkpoint.nodes.length > 0 && (
                   <Link
                     href={`/solutions/4-evolve/dashboard/${encodeURIComponent(selected)}?version=${version}${
                       version === "v2" ? `&config=${config}` : ""
@@ -290,22 +278,25 @@ function Solution4Inner() {
                   </Link>
                 )}
               </div>
-              <div className="flex h-[140px] items-center justify-center p-2">
-                {selected && convergencePreview.length > 1 ? (
-                  <ConvergenceChart
-                    data={convergencePreview}
-                    bestAt={result?.evolution_summary?.best_iteration}
-                    height={120}
+              <div className="flex h-[200px] items-center justify-center p-1">
+                {selected && checkpoint?.nodes && checkpoint.nodes.length > 0 ? (
+                  <EvolutionTree
+                    nodes={checkpoint.nodes as never}
+                    edges={checkpoint.edges ?? []}
+                    width={360}
+                    height={190}
                   />
                 ) : (
                   <span className="text-[11px] text-muted-foreground">
                     {selected
-                      ? "No convergence trace cached for this benchmark."
-                      : "Pick a benchmark to see the convergence curve."}
+                      ? "No checkpoint cached for this benchmark."
+                      : "Pick a benchmark to see the island graph."}
                   </span>
                 )}
               </div>
             </Card>
+
+            <VerificationPanel result={result} />
 
             <CompilerFeedbackPanel
               runs={
@@ -344,8 +335,17 @@ function Solution4Inner() {
  * so the panel never lies about a benchmark that hasn't run.
  */
 function RunSummaryPanel({ result }: { result: import("@/lib/types").BenchmarkResult | null }) {
+  // ``evolution_summary`` exposes ``max_iterations`` (the requested cap) and
+  // ``total_programs`` (how many candidates were evaluated). The actual
+  // realized iteration count lives in ``trace_summary.total_trace_entries``.
+  // Old code read a nonexistent ``total_iterations`` and always rendered "n/a".
   const evo = result?.evolution_summary as
-    | { total_iterations?: number; best_iteration?: number; num_islands?: number }
+    | {
+        max_iterations?: number;
+        total_programs?: number;
+        best_iteration?: number;
+        num_islands?: number;
+      }
     | undefined;
   const trace = result?.trace_summary as
     | {
@@ -376,7 +376,11 @@ function RunSummaryPanel({ result }: { result: import("@/lib/types").BenchmarkRe
         Run summary
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-        <Stat label="Iterations" value={fmtN(evo?.total_iterations)} />
+        <Stat
+          label="Iterations"
+          value={fmtN(trace?.total_trace_entries ?? evo?.max_iterations)}
+        />
+        <Stat label="Programs" value={fmtN(evo?.total_programs)} />
         <Stat label="Islands" value={fmtN(evo?.num_islands)} />
         <Stat label="Successful mutations" value={fmtN(trace?.successful_mutations)} />
         <Stat label="Acceptance rate" value={fmtPct(trace?.success_rate)} />

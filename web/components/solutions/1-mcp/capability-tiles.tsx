@@ -75,10 +75,7 @@ export function CapabilityTiles({ onPick }: CapabilityTilesProps) {
               "hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-accent/40 hover:shadow-md",
             )}
           >
-            <div className="mb-2 flex items-center gap-2">
-              <f.Icon className="size-4 text-primary" />
-              <span className="font-medium">{f.title}</span>
-            </div>
+            <div className="mb-2 font-medium">{f.title}</div>
             <div className="text-xs text-muted-foreground line-clamp-3">{f.description}</div>
           </Card>
         ))}

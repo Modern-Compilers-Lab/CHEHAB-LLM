@@ -1,0 +1,42 @@
+{
+  "run_id": "09fa5e34-f9ce-4e47-b013-0209ecbc4b71",
+  "solution": "1-mcp",
+  "started_at": 1778510748.9497526,
+  "finished_at": 1778510811.8053608,
+  "status": "completed",
+  "agent": "optimize_llm",
+  "prompt": "(Vec (+ (* o1 c1) (* o2 c2)))",
+  "benchmark": null,
+  "slot_count": 4,
+  "model": "openrouter:qwen/qwen3-235b-a22b-2507",
+  "provider": null,
+  "thread_id": null,
+  "extra": {
+    "max_iterations": 2,
+    "max_candidates": 5,
+    "use_smt": true,
+    "measure_execution": true
+  },
+  "summary": {
+    "baseline": {
+      "expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "objective": {
+        "multiplicative_depth": 1,
+        "total_ops": 3,
+        "num_muls": 2,
+        "num_adds": 1,
+        "num_rotates": 0,
+        "tree_depth": 4,
+        "num_symbols": 4
+      },
+      "execution": null
+    },
+    "result": {
+      "chosen_expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "verified_count": 0,
+      "rejected_count": 3,
+      "iterations": 2
+    }
+  },
+  "event_count": 18
+}

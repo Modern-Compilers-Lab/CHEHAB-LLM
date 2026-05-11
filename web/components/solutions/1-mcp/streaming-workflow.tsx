@@ -32,12 +32,15 @@ import type {
   WorkflowVerified,
   WorkflowExecution,
 } from "@/lib/stream";
+import { InterpretationCard } from "./interpretation-card";
 
 interface StreamingWorkflowProps {
   status: StreamStatus;
   workflow: WorkflowState;
   errorMessage: string | null;
   onStop: () => void;
+  userRequest?: string;
+  model?: string;
 }
 
 export function StreamingWorkflow({
@@ -45,6 +48,8 @@ export function StreamingWorkflow({
   workflow,
   errorMessage,
   onStop,
+  userRequest,
+  model,
 }: StreamingWorkflowProps) {
   const isActive =
     status === "connecting" || status === "thinking" || status === "streaming";
@@ -87,6 +92,15 @@ export function StreamingWorkflow({
       ))}
 
       {workflow.selection && <SelectionBanner selection={workflow.selection} />}
+
+      {workflow.result && userRequest && (
+        <InterpretationCard
+          kind="optimize_llm"
+          userRequest={userRequest}
+          payload={workflow.result as unknown as Record<string, unknown>}
+          model={model}
+        />
+      )}
 
       {workflow.result && (
         <Card className="border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">

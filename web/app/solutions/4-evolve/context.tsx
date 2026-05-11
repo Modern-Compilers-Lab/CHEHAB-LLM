@@ -25,6 +25,7 @@ import {
   type EvolveConfigInfo,
 } from "@/lib/api";
 import type { BenchmarkResult, ChatMessage, EvolutionTraceEntry, ReplayMode } from "@/lib/types";
+import { EvolutionStepCard } from "@/components/solutions/4-evolve/evolution-step-card";
 
 // Per-version defaults for the live-mode toggles. v1 ignores these (its
 // config schema lacks the fields and reflection is hardcoded on); we still
@@ -229,7 +230,7 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
           newMessage(
             "tool",
             `iter ${entry.iteration} · island ${entry.island_id} · ${(m as Record<string, unknown>).mutation_type ?? "?"} · ${(m as Record<string, unknown>).model_used ?? "?"}  ${deltaText}`,
-            { metadata: { entry } },
+            { metadata: { entry }, render: <EvolutionStepCard entry={entry} /> },
           ),
         ];
       });
@@ -274,7 +275,7 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
         return newMessage(
           "tool",
           `iter ${entry.iteration} · island ${entry.island_id} · ${(m as Record<string, unknown>).mutation_type ?? "?"} · ${(m as Record<string, unknown>).model_used ?? "?"}  ${deltaText}`,
-          { metadata: { entry } },
+          { metadata: { entry }, render: <EvolutionStepCard entry={entry} /> },
         );
       }),
     ]);

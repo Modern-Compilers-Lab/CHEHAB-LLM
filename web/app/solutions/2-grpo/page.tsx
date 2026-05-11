@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon, NetworkIcon } from "lucide-react";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { MethodToolbar, PillGroup, ResetButton } from "@/components/shared/method-toolbar";
 import { PlaybackControls } from "@/components/shared/playback-controls";
 import { GroupedBenchmarkSelector } from "@/components/shared/grouped-benchmark-selector";
@@ -91,13 +91,17 @@ export default function Solution2Page() {
   // Everything else is always offered: even if the SLURM backend hasn't
   // currently loaded the matching variant, the user can still pick it; the
   // submit handler reports a clear toast in that case.
+  // No structural disables on the V1/V2 + CoT/No-CoT pickers — the
+  // context's setVariant / setCachedVersion auto-snap to the other axis
+  // when the user picks the invalid combo (e.g. picking No-CoT while in V2
+  // snaps version back to V1). Earlier we hard-disabled the invalid pill
+  // which made the user transit through CoT-V1 every time they wanted to
+  // cross from CoT-V2 to No-CoT-V1.
   const versionDisabled = (v: GrpoCachedVersion): boolean => {
-    if (variant === "no_cot" && v === "v2") return true;
     if (mode === "theater" && !isComboAvailable(v, variant)) return true;
     return false;
   };
   const kindDisabled = (k: GrpoPromptKind): boolean => {
-    if (cachedVersion === "v2" && k === "no_cot") return true;
     if (mode === "theater" && !isComboAvailable(cachedVersion, k)) return true;
     return false;
   };
@@ -187,12 +191,18 @@ export default function Solution2Page() {
                 onChange={setSelectedBenchmark}
               />
             </div>
-            {steps.length > 0 && (
+            {/* Keep Expand visible as long as the user has a benchmark in
+                focus. ``steps.length`` briefly drops to 0 during the
+                live↔theater transition while the cached run is fetched —
+                tying visibility to ``selectedBenchmark`` prevents the
+                button from flickering away. */}
+            {(steps.length > 0 || selectedBenchmark != null) && (
               <Button
                 variant="ghost"
                 size="sm"
                 className="h-7 gap-1 px-2 text-[11px]"
                 onClick={() => setAllExprsExpanded((v) => !v)}
+                disabled={steps.length === 0}
                 title={allExprsExpanded ? "Collapse all expressions" : "Expand all expressions"}
               >
                 {allExprsExpanded ? (
@@ -224,7 +234,6 @@ export default function Solution2Page() {
               )}
               {shownSteps.length === 0 && !isRunning && !selectedBenchmark && (
                 <EmptyState
-                  Icon={NetworkIcon}
                   title={`Pick a benchmark to ${mode === "theater" ? "replay" : "optimize"}`}
                   description={(() => {
                     const versionLabel = cachedVersion === "v1" ? "V1" : "V2";
@@ -339,8 +348,8 @@ function CachedRunBanner({
 function BackendStatusPill({ status }: { status: GrpoStatus | null }) {
   if (status === null) {
     return (
-      <span className="inline-flex items-center gap-1.5">
-        <span className="inline-block size-2 rounded-full bg-muted-foreground/50" />
+      <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="inline-block size-1.5 rounded-full bg-muted-foreground/50" />
         Backend: checking…
       </span>
     );
@@ -353,17 +362,18 @@ function BackendStatusPill({ status }: { status: GrpoStatus | null }) {
     : "bg-red-500";
   const label = reachable
     ? status.ready
-      ? "Backend: ready"
-      : "Backend: reachable, no model loaded"
-    : "Backend: unreachable";
+      ? "ready"
+      : "reachable, no model"
+    : "unreachable";
   return (
     <span
-      className="inline-flex items-center gap-1.5"
+      className="inline-flex items-center gap-1.5 text-[11px]"
       title={status.backend_url}
     >
-      <span className={cn("inline-block size-2 rounded-full", dotColor)} />
-      {label}
-      <span className="font-mono text-[10px] opacity-70">
+      <span className={cn("inline-block size-1.5 rounded-full", dotColor)} />
+      <span className="text-muted-foreground">Backend:</span>
+      <span>{label}</span>
+      <span className="font-mono text-[10px] text-muted-foreground/70">
         {status.backend_url}
       </span>
     </span>

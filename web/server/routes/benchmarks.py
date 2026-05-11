@@ -9,7 +9,7 @@ from ..config import SOLUTION_SOURCES
 router = APIRouter(prefix="/api", tags=["benchmarks"])
 
 
-_AGENTIC_VARIANT_RE = "^(claude_with_exec|claude_no_exec|haiku_no_exec|codex_v3|kimi)$"
+_AGENTIC_VARIANT_RE = "^(claude_with_exec|claude_no_exec|haiku_no_exec|codex_v3|codex_no_exec|kimi)$"
 
 
 def _aggregated_path(
@@ -165,7 +165,9 @@ def list_agentic_variants() -> dict[str, Any]:
 
         # has_trace: claude variants always emit traces under raw_dir;
         # logs-dir variants only emit them when ``trace_filename`` is set
-        # AND at least one benchmark dir on disk contains it.
+        # AND at least one benchmark dir on disk contains it. Codex / kimi
+        # don't emit JSONL but their ``stderr.log`` is parsed into synthetic
+        # entries via ``synth_trace_source``.
         has_trace = False
         if has_aggregated and v.get("trace_glob") is not None:
             raw_dir = v.get("raw_dir")
@@ -176,6 +178,14 @@ def list_agentic_variants() -> dict[str, Any]:
                 if not bench_dir.is_dir():
                     continue
                 if (bench_dir / trace_filename).exists():
+                    has_trace = True
+                    break
+        if not has_trace and has_logs and v.get("synth_trace_source"):
+            synth_source = v["synth_trace_source"]
+            for bench_dir in Path(logs_dir).iterdir():
+                if not bench_dir.is_dir():
+                    continue
+                if (bench_dir / synth_source).exists():
                     has_trace = True
                     break
 

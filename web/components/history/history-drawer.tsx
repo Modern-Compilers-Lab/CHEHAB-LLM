@@ -161,8 +161,18 @@ function HistoryDrawerBody({ open, onClose }: { open: boolean; onClose: () => vo
     return sessions.filter((s) => {
       if (filter !== "all" && s.solution !== filter) return false;
       if (!q) return true;
-      const haystack = [s.prompt, s.benchmark, s.agent, s.model, s.run_id]
-        .filter(Boolean)
+      const haystack = [
+        s.prompt,
+        s.benchmark,
+        s.agent,
+        s.model,
+        s.provider,
+        s.run_id,
+        s.solution,
+        s.status,
+        solutionLabel(s.solution),
+      ]
+        .filter((x): x is string => typeof x === "string" && x.length > 0)
         .join(" ")
         .toLowerCase();
       return haystack.includes(q);

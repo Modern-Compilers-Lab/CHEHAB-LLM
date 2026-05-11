@@ -145,9 +145,12 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
     if (v === agenticVariant) return;
     setAgenticVariantState(v);
     // Switching variant invalidates the in-flight selection — different
-    // variants have different cached benchmark coverage.
+    // variants have different cached benchmark coverage. Clear all
+    // model-specific UI state so the panes don't mix stale verification
+    // logs from the previous variant with the next one.
     setSelected(null);
     setResult(null);
+    setLiveMessages([]);
     setTheaterMessages([]);
   };
 
@@ -289,11 +292,36 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
     setInput("");
   };
 
+  // Map the FHE-Agentic variant ``model_id`` to the matching provider CLI
+  // + concrete model string. Without this the live runner defaults to
+  // ``claude -p`` even when the user picked Kimi or Codex in the model
+  // dropdown — that was the bug showing claude-opus-4-7 in kimi/codex live
+  // sessions.
+  const variantToProviderModel = (variantId: string): { provider: string; model?: string } => {
+    switch (variantId) {
+      case "codex_v3":
+      case "codex_no_exec":
+        // Both gpt-5 and gpt-5.3 are gated to ChatGPT Pro / API-subscription
+        // accounts; gpt-5.2 is the codex adapter's default and works on a
+        // regular ChatGPT login (matches codex_adapter.py:default_model).
+        return { provider: "codex", model: "gpt-5.2" };
+      case "kimi":
+        return { provider: "opencode", model: "openrouter/moonshotai/kimi-k2-thinking" };
+      case "haiku_no_exec":
+        return { provider: "claude", model: "claude-haiku-4-5-20251001" };
+      case "claude_no_exec":
+      case "claude_with_exec":
+      default:
+        return { provider: "claude", model: "claude-sonnet-4-6" };
+    }
+  };
+
   const runLive = (name: string) => {
-    const modelLabel = resolvedModel || "default model";
+    const { provider: liveProvider, model: liveModel } = variantToProviderModel(agenticVariant);
+    const modelLabel = liveModel || resolvedModel || "default model";
     const placeholder = newMessage(
       "assistant",
-      `Running ${providerName} · ${modelLabel} on "${name}" live…`,
+      `Running ${liveProvider} · ${modelLabel} on "${name}" live…`,
       { pending: true },
     );
     setStreamingMsgId(placeholder.id);
@@ -303,11 +331,11 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
       | undefined;
     const expression = bench?.expression ?? "";
     stream.start("/api/agent/stream/run-agentic", {
-      provider: providerName,
+      provider: liveProvider,
       benchmark: name,
       expression,
       full_auto: true,
-      ...(resolvedModel ? { model: resolvedModel } : {}),
+      ...(liveModel ? { model: liveModel } : resolvedModel ? { model: resolvedModel } : {}),
     });
   };
 

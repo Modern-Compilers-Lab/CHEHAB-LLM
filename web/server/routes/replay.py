@@ -12,28 +12,44 @@ from ._evolve_checkpoint import build_checkpoint_payload, find_latest_checkpoint
 router = APIRouter(prefix="/api/replay", tags=["replay"])
 
 
-def _find_agentic_trace(benchmark: str, variant: str | None = None) -> Path | None:
-    """Return the tool_trace.jsonl path for *benchmark* under the requested
-    variant, or ``None`` if no trace was captured for this combo.
+def _find_agentic_trace(
+    benchmark: str, variant: str | None = None
+) -> tuple[Path, str | None] | None:
+    """Return the trace path + optional parser hint for *benchmark*.
 
-    Two layouts are supported:
-      * Claude variants — legacy ``raw_dir`` + ``trace_glob`` (e.g.
-        ``<raw_dir>/NNN_<benchmark>_traces/tool_trace.jsonl``).
-      * Codex / Haiku / Kimi — new ``logs_dir/<benchmark>/<trace_filename>``
-        layout under ``comparaisons_v2/by_variant_logs``."""
+    Returns ``(path, parser)`` where ``parser`` is ``None`` for native
+    ``tool_trace.jsonl`` files, or a parser name (e.g. ``"codex"``,
+    ``"kimi"``) for raw stderr.log fallbacks that need text-parsing into
+    synthetic entries.
+
+    Layouts:
+      * Claude variants — legacy ``raw_dir`` + ``trace_glob``.
+      * Codex / Haiku / Kimi — ``logs_dir/<benchmark>/<trace_filename>``.
+      * Codex / Kimi (no trace) — fallback to
+        ``logs_dir/<benchmark>/<synth_trace_source>`` parsed via
+        ``synth_parser``."""
     cfg = SOLUTION_SOURCES["3-agentic"]
     variants = cfg.get("variants", {})
     variant_id = variant or cfg.get("default_variant", "claude_with_exec")
     var = variants.get(variant_id, {}) if variants else {}
 
-    # Layout A: comparaisons_v2 logs dir.
+    # Layout A: comparaisons_v2 logs dir with a native JSONL trace.
     trace_filename = var.get("trace_filename")
     logs_dir = var.get("logs_dir")
     if trace_filename and logs_dir is not None:
         candidate = Path(logs_dir) / benchmark / trace_filename
         if candidate.exists():
-            return candidate
-        return None
+            return candidate, None
+        # Fall through to other layouts even if logs_dir is set — could be
+        # a partial dataset where the bench has no JSONL but has stderr.
+
+    # Layout A': synthetic trace parsed from stderr.log (codex, kimi).
+    synth_source = var.get("synth_trace_source")
+    synth_parser = var.get("synth_parser")
+    if synth_source and synth_parser and logs_dir is not None:
+        candidate = Path(logs_dir) / benchmark / synth_source
+        if candidate.exists():
+            return candidate, synth_parser
 
     # Layout B: legacy fhe-agentic raw_dir with NNN_<bench>_traces subdirs.
     raw_dir = var.get("raw_dir")
@@ -45,8 +61,192 @@ def _find_agentic_trace(benchmark: str, variant: str | None = None) -> Path | No
         if not candidate.is_dir() or not candidate.name.endswith(suffix):
             continue
         for trace in candidate.rglob("tool_trace.jsonl"):
-            return trace
+            return trace, None
     return None
+
+
+def _parse_codex_stderr(path: Path) -> list[dict[str, Any]]:
+    """Parse codex stderr.log into pseudo tool-trace entries.
+
+    Codex emits a readable log with sections:
+        ``codex``\\n<narrative>\\n
+        ``exec``\\n<command> in <cwd> succeeded/failed in Xms:\\n<output>\\n
+    We synthesize one entry per section so theater can replay the
+    chain-of-thought + tool calls. Timestamps are derived from leading
+    ISO-8601 lines when present, otherwise we fabricate a monotonic series.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+    entries: list[dict[str, Any]] = []
+    base_ts = 0.0
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if stripped == "codex":
+            # Collect narrative until the next section header.
+            body: list[str] = []
+            i += 1
+            while i < len(lines) and lines[i].strip() not in ("codex", "exec", "user"):
+                body.append(lines[i])
+                i += 1
+            narrative = "\n".join(body).strip()
+            if narrative:
+                entries.append(
+                    {
+                        "ts": f"+{base_ts:.1f}s",
+                        "tool": "codex.message",
+                        "elapsed_ms": 0,
+                        "inputs": {},
+                        "output": narrative[:4000],
+                        "error": None,
+                    }
+                )
+                base_ts += 1.0
+            continue
+        if stripped == "exec":
+            # Header line: "<cmd> in <cwd> succeeded/failed in Xms:"
+            i += 1
+            cmd_line = lines[i] if i < len(lines) else ""
+            i += 1
+            output_lines: list[str] = []
+            while i < len(lines) and lines[i].strip() not in ("codex", "exec", "user"):
+                output_lines.append(lines[i])
+                i += 1
+            output = "\n".join(output_lines).strip()
+            # Extract command + duration + status from cmd_line.
+            cmd = cmd_line
+            elapsed_ms = 0
+            error: str | None = None
+            if " succeeded in " in cmd_line or " failed in " in cmd_line:
+                _ok = " succeeded in " in cmd_line
+                split_token = " succeeded in " if _ok else " failed in "
+                head, _, tail = cmd_line.partition(split_token)
+                cmd = head.strip()
+                tail_clean = tail.rstrip(":").strip()
+                try:
+                    if tail_clean.endswith("ms"):
+                        elapsed_ms = int(float(tail_clean[:-2]))
+                    elif tail_clean.endswith("s"):
+                        elapsed_ms = int(float(tail_clean[:-1]) * 1000)
+                except ValueError:
+                    pass
+                if not _ok:
+                    error = "exec failed"
+            entries.append(
+                {
+                    "ts": f"+{base_ts:.1f}s",
+                    "tool": "exec",
+                    "elapsed_ms": elapsed_ms,
+                    "inputs": {"command": cmd[:600]},
+                    "output": output[:4000] if output else None,
+                    "error": error,
+                }
+            )
+            base_ts += max(0.5, elapsed_ms / 1000.0)
+            continue
+        i += 1
+    return entries
+
+
+def _parse_kimi_stderr(path: Path) -> list[dict[str, Any]]:
+    """Parse opencode/kimi stderr.log into pseudo tool-trace entries.
+
+    Kimi's log has a different shape — it uses ANSI ``[0m`` escapes and
+    section markers like ``> fhe-tools-only · <model>``, ``→ Skill "..."``,
+    and ``$ <command>``. We strip the ANSI bits and emit one entry per
+    section similar to ``_parse_codex_stderr``."""
+    import re as _re
+
+    text = path.read_text(encoding="utf-8", errors="replace")
+    # Strip ANSI escape codes (esc[...m).
+    text = _re.sub(r"\x1b\[[0-9;]*m", "", text)
+    lines = text.splitlines()
+    entries: list[dict[str, Any]] = []
+    base_ts = 0.0
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if stripped.startswith("> "):
+            entries.append(
+                {
+                    "ts": f"+{base_ts:.1f}s",
+                    "tool": "kimi.session",
+                    "elapsed_ms": 0,
+                    "inputs": {},
+                    "output": stripped[2:],
+                    "error": None,
+                }
+            )
+            base_ts += 0.5
+            i += 1
+            continue
+        if stripped.startswith("→ "):
+            entries.append(
+                {
+                    "ts": f"+{base_ts:.1f}s",
+                    "tool": "kimi.skill",
+                    "elapsed_ms": 0,
+                    "inputs": {},
+                    "output": stripped[2:],
+                    "error": None,
+                }
+            )
+            base_ts += 0.5
+            i += 1
+            continue
+        if stripped.startswith("$ "):
+            cmd_body = [stripped[2:]]
+            i += 1
+            # Multi-line heredocs / continuations: collect lines until we hit
+            # the next section marker or a blank line followed by output.
+            while i < len(lines):
+                nxt = lines[i].strip()
+                if nxt.startswith("$ ") or nxt.startswith("> ") or nxt.startswith("→ "):
+                    break
+                if nxt == "" and (i + 1 >= len(lines) or not lines[i + 1].startswith(" ")):
+                    break
+                cmd_body.append(lines[i])
+                i += 1
+                # Stop once we leave the command and enter output.
+                if cmd_body[0].endswith("PYEOF") or "<<" in cmd_body[0]:
+                    # Multi-line heredoc — keep collecting until we see PYEOF on
+                    # its own line.
+                    if nxt == "PYEOF":
+                        break
+                else:
+                    break
+            command = cmd_body[0]
+            # Collect the output block until the next section marker.
+            output_lines: list[str] = []
+            while i < len(lines):
+                nxt = lines[i].strip()
+                if nxt.startswith("$ ") or nxt.startswith("> ") or nxt.startswith("→ "):
+                    break
+                output_lines.append(lines[i])
+                i += 1
+            output = "\n".join(output_lines).strip()
+            entries.append(
+                {
+                    "ts": f"+{base_ts:.1f}s",
+                    "tool": "exec",
+                    "elapsed_ms": 0,
+                    "inputs": {"command": command[:600]},
+                    "output": output[:4000] if output else None,
+                    "error": None,
+                }
+            )
+            base_ts += 1.0
+            continue
+        i += 1
+    return entries
+
+
+_SYNTH_PARSERS = {
+    "codex": _parse_codex_stderr,
+    "kimi": _parse_kimi_stderr,
+}
 
 
 def _evolve_raw_roots(version: str, config: str | None = None) -> list[Path]:
@@ -171,7 +371,7 @@ async def _stream_entries(
     yield {"event": "done", "data": json.dumps({"total": len(entries)})}
 
 
-_AGENTIC_VARIANT_RE = "^(claude_with_exec|claude_no_exec|haiku_no_exec|codex_v3|kimi)$"
+_AGENTIC_VARIANT_RE = "^(claude_with_exec|claude_no_exec|haiku_no_exec|codex_v3|codex_no_exec|kimi)$"
 
 
 @router.get("/3-agentic/{benchmark}")
@@ -181,13 +381,17 @@ async def replay_agentic(
     min_delay_ms: float = Query(800.0, ge=0.0, le=10000.0),
     variant: str | None = Query(None, regex=_AGENTIC_VARIANT_RE),
 ):
-    trace = _find_agentic_trace(benchmark, variant)
-    if not trace:
+    found = _find_agentic_trace(benchmark, variant)
+    if not found:
         raise HTTPException(
             status_code=404,
             detail=f"No agentic trace for {benchmark} (variant={variant or 'default'})",
         )
-    entries = _iter_jsonl(trace)
+    trace, parser_name = found
+    if parser_name and parser_name in _SYNTH_PARSERS:
+        entries = _SYNTH_PARSERS[parser_name](trace)
+    else:
+        entries = _iter_jsonl(trace)
     return EventSourceResponse(_stream_entries(entries, speed, "ts", min_delay_s=min_delay_ms / 1000))
 
 

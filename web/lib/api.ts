@@ -40,6 +40,7 @@ export type AgenticVariantId =
   | "claude_no_exec"
   | "haiku_no_exec"
   | "codex_v3"
+  | "codex_no_exec"
   | "kimi";
 
 export type AgenticExecMode = "with_exec" | "no_exec";
@@ -288,6 +289,25 @@ export interface ExplainResponse {
   stderr_tail?: string | null;
 }
 
+export type InterpretKind =
+  | "compile_benchmark"
+  | "verify_veclang"
+  | "optimize_config"
+  | "optimize_llm";
+
+export interface InterpretRequest {
+  kind: InterpretKind;
+  user_request: string;
+  payload: Record<string, unknown>;
+  model?: string;
+}
+
+export interface InterpretResponse {
+  status: "ok" | "error";
+  interpretation?: string;
+  error?: string | null;
+}
+
 async function postJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
@@ -344,6 +364,8 @@ export const agentApi = {
     postJson<ClassifyResponse>(`/api/agent/classify`, { message, model }),
   explain: (question: string, model?: string) =>
     postJson<ExplainResponse>(`/api/agent/explain`, { question, model }),
+  interpret: (req: InterpretRequest) =>
+    postJson<InterpretResponse>(`/api/agent/interpret`, req),
   listProviders: () =>
     jsonFetch<{ providers: ProviderInfo[] }>(`/api/agent/stream/providers`),
 };

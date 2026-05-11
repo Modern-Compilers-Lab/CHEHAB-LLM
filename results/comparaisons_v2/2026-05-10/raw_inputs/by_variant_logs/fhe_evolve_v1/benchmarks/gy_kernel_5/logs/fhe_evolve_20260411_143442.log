@@ -1,0 +1,21 @@
+2026-04-11 14:34:42.305 | INFO | MainProcess[pid=1761929] | MainThread | fhe_evolve.controller:173 | Logging to /mnt/d/chehab/results/fhe_evolve_optimizer_raw/001_gy_kernel_5/logs/fhe_evolve_20260411_143442.log
+2026-04-11 14:34:42.334 | INFO | MainProcess[pid=1761929] | MainThread | fhe_evolve.controller:91 | Set random seed to 42
+2026-04-11 14:34:42.334 | INFO | MainProcess[pid=1761929] | MainThread | fhe_evolve.controller:192 | Loaded initial program | path=/tmp/gy_kernel_5_ref_0c9zuee1.vec chars=1741
+2026-04-11 14:34:42.335 | INFO | MainProcess[pid=1761929] | MainThread | fhe_evolve.expression_validator:79 | Using default veclang expression validator
+2026-04-11 14:34:42.335 | ERROR | MainProcess[pid=1761929] | MainThread | __main__:139 | CLI execution failed: The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable
+Traceback (most recent call last):
+  File "/mnt/d/chehab/fhe-evolve/fhe_evolve/cli.py", line 80, in main_async
+    fhe_evolve = FHEEvolve(
+                 ^^^^^^^^^^
+  File "/mnt/d/chehab/fhe-evolve/fhe_evolve/controller.py", line 115, in __init__
+    self.llm_ensemble = LLMEnsemble(self.config.llm.models)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/fhe-evolve/fhe_evolve/llm/ensemble.py", line 40, in __init__
+    model_cfg.init_client(model_cfg) if model_cfg.init_client else OpenAILLM(model_cfg)
+                                                                   ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/chehab/fhe-evolve/fhe_evolve/llm/openai.py", line 128, in __init__
+    self.client = openai.OpenAI(
+                  ^^^^^^^^^^^^^^
+  File "/home/user/miniconda3/envs/chehabEnv/lib/python3.12/site-packages/openai/_client.py", line 139, in __init__
+    raise OpenAIError(
+openai.OpenAIError: The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable

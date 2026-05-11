@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { MessageSquareIcon } from "lucide-react";
 import { HistoryDrawer } from "@/components/history/history-drawer";
 import { cn } from "@/lib/utils";
@@ -14,18 +14,17 @@ const solutions = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  // Hard navigation. Pages with active streaming fetches (notably
-  // /solutions/3-agentic during replay) can swallow Next's client-side
-  // ``router.push`` — the call returns but the URL never changes. A direct
-  // ``location.assign`` always navigates, at the cost of a full reload (fine
-  // for the navbar; the user is leaving the page anyway).
+  // Client-side navigation. The session providers now live in
+  // app/solutions/layout.tsx — a level above the per-method routes — so
+  // state and in-flight streams survive cross-method transitions. The
+  // earlier hard-nav workaround was needed when providers were
+  // per-route; with hoisted providers ``router.push`` is correct.
   const navigate = (href: string) => {
-    if (typeof window !== "undefined") {
-      window.location.assign(href);
-    }
+    router.push(href);
   };
 
   const linkCls = (active: boolean) =>
@@ -61,6 +60,18 @@ export function Navbar() {
               {s.name}
             </button>
           ))}
+          {isActive("/solutions/4-evolve") && (
+            <button
+              type="button"
+              onClick={() => navigate("/solutions/4-evolve/dashboard")}
+              className={cn(
+                linkCls(pathname.startsWith("/solutions/4-evolve/dashboard")),
+                "text-[13px]",
+              )}
+            >
+              FHE-Evolve Dashboard
+            </button>
+          )}
           <button
             type="button"
             onClick={() => navigate("/compare")}

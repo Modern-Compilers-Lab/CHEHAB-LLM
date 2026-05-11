@@ -103,6 +103,11 @@ function DashboardInner() {
   const [checkpoint, setCheckpoint] = useState<CheckpointData | null>(null);
   const [metric, setMetric] = useState("combined_score");
   const [highlightMode, setHighlightMode] = useState<HighlightMode>("none");
+  const [activeTab, setActiveTab] = useState<string>("graph");
+  // Tabs that actually use highlightMode. Convergence + Summary ignore it,
+  // so the Highlight selector is hidden there to avoid the impression of a
+  // global filter when it doesn't apply.
+  const HIGHLIGHT_TABS = new Set(["graph", "performance", "list", "archive"]);
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
   const [nodeSort, setNodeSort] = useState<"id" | "score" | "generation" | "island">("score");
@@ -334,24 +339,51 @@ function DashboardInner() {
             </Link>
             <Separator orientation="vertical" className="h-5" />
             <BarChart3Icon className="size-4 text-primary" />
-            <span className="text-sm font-semibold tracking-tight">
-              {singleMode ? "Run dashboard" : "FHE-Evolve Dashboard"}
-            </span>
-            {singleMode ? (
-              // Per-benchmark dashboard is locked to whatever (version,
-              // config) the user came in with. No version/config picker so
-              // the page can't drift away from "the run we're showing".
-              <span className="ml-2 inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
-                <span className="font-mono uppercase">{version}</span>
-                {version === "v2" && (
-                  <>
-                    <span className="text-muted-foreground/40">·</span>
-                    <span>{DASH_CONFIG_LABEL[config] ?? config}</span>
-                  </>
-                )}
-              </span>
+            {singleMode && selectedResult ? (
+              // Per-benchmark dashboard: surface the benchmark name + status
+              // line directly in the toolbar so there's no second sub-row.
+              <>
+                <span className="font-mono text-sm font-semibold">
+                  {selectedResult.benchmark_name}
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  {selectedResult.status} ·{" "}
+                  {formatDuration(selectedResult.elapsed_seconds)} ·{" "}
+                  {selectedResult.evolution_summary?.total_programs ?? "?"}{" "}
+                  programs ·{" "}
+                  {selectedResult.evolution_summary?.num_islands ?? "?"} islands
+                </span>
+                <span className="ml-2 inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
+                  <span className="font-mono uppercase">{version}</span>
+                  {version === "v2" && (
+                    <>
+                      <span className="text-muted-foreground/40">·</span>
+                      <span>{DASH_CONFIG_LABEL[config] ?? config}</span>
+                    </>
+                  )}
+                </span>
+              </>
+            ) : singleMode ? (
+              // singleMode but selectedResult still loading.
+              <>
+                <span className="text-sm font-semibold tracking-tight">
+                  Run dashboard
+                </span>
+                <span className="ml-2 inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
+                  <span className="font-mono uppercase">{version}</span>
+                  {version === "v2" && (
+                    <>
+                      <span className="text-muted-foreground/40">·</span>
+                      <span>{DASH_CONFIG_LABEL[config] ?? config}</span>
+                    </>
+                  )}
+                </span>
+              </>
             ) : (
               <>
+                <span className="text-sm font-semibold tracking-tight">
+                  FHE-Evolve Dashboard
+                </span>
                 <PillGroup<EvolveVersion>
                   value={version}
                   onChange={setVersion}
@@ -446,54 +478,30 @@ function DashboardInner() {
         <div className="flex h-[calc(100vh-7rem)] flex-col overflow-hidden">
           {selectedResult ? (
             <>
-              <div className="flex flex-wrap items-center gap-3 border-b bg-muted/30 px-4 py-2">
-                <div className="min-w-0">
-                  <div className="font-mono text-sm">{selectedResult.benchmark_name}</div>
-                  <div className="text-[11px] text-muted-foreground">
-                    {selectedResult.status} · {formatDuration(selectedResult.elapsed_seconds)} ·{" "}
-                    {selectedResult.evolution_summary?.total_programs ?? "?"} programs ·{" "}
-                    {selectedResult.evolution_summary?.num_islands ?? "?"} islands
+              {/* In singleMode the bench name + status are in the toolbar
+                  already, so we hide the left half here. The Metric +
+                  Highlight selectors stay because they affect multiple tabs. */}
+              {!singleMode && (
+                <div className="flex flex-wrap items-center gap-3 border-b bg-muted/30 px-4 py-2">
+                  <div className="min-w-0">
+                    <div className="font-mono text-sm">{selectedResult.benchmark_name}</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {selectedResult.status} · {formatDuration(selectedResult.elapsed_seconds)} ·{" "}
+                      {selectedResult.evolution_summary?.total_programs ?? "?"} programs ·{" "}
+                      {selectedResult.evolution_summary?.num_islands ?? "?"} islands
+                    </div>
                   </div>
                 </div>
-                <div className="ml-auto flex items-center gap-3">
-                  <ControlGroup label="Metric">
-                    <Select value={metric} onValueChange={(v) => v && setMetric(v)}>
-                      <SelectTrigger className="h-7 w-44 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {metricOptions.map((m) => (
-                          <SelectItem key={m} value={m} className="text-xs">
-                            {m}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </ControlGroup>
-                  <ControlGroup label="Highlight">
-                    <Select
-                      value={highlightMode}
-                      onValueChange={(v) => v && setHighlightMode(v as HighlightMode)}
-                    >
-                      <SelectTrigger className="h-7 w-40 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none" className="text-xs">None</SelectItem>
-                        <SelectItem value="top" className="text-xs">Top 10% by metric</SelectItem>
-                        <SelectItem value="first-gen" className="text-xs">First generation</SelectItem>
-                        <SelectItem value="failed" className="text-xs">Failed (correctness)</SelectItem>
-                        <SelectItem value="unset" className="text-xs">Metric unset</SelectItem>
-                        <SelectItem value="archive" className="text-xs">MAP-Elites archive</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </ControlGroup>
-                </div>
-              </div>
+              )}
 
               <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
-                <Tabs defaultValue="graph" className="flex min-h-0 flex-col">
-                  <div className="border-b px-4 pt-2">
+                <Tabs
+                  defaultValue="graph"
+                  value={activeTab}
+                  onValueChange={setActiveTab}
+                  className="flex min-h-0 flex-col"
+                >
+                  <div className="flex flex-wrap items-center gap-3 border-b px-4 pt-2 pb-2">
                     <TabsList>
                       <TabsTrigger value="graph">Branching</TabsTrigger>
                       <TabsTrigger value="performance">Performance</TabsTrigger>
@@ -502,6 +510,42 @@ function DashboardInner() {
                       <TabsTrigger value="convergence">Convergence</TabsTrigger>
                       <TabsTrigger value="summary">Summary</TabsTrigger>
                     </TabsList>
+                    <div className="ml-auto flex items-center gap-3">
+                      <ControlGroup label="Metric">
+                        <Select value={metric} onValueChange={(v) => v && setMetric(v)}>
+                          <SelectTrigger className="h-7 w-44 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {metricOptions.map((m) => (
+                              <SelectItem key={m} value={m} className="text-xs">
+                                {m}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </ControlGroup>
+                      {HIGHLIGHT_TABS.has(activeTab) && (
+                        <ControlGroup label="Highlight">
+                          <Select
+                            value={highlightMode}
+                            onValueChange={(v) => v && setHighlightMode(v as HighlightMode)}
+                          >
+                            <SelectTrigger className="h-7 w-40 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none" className="text-xs">None</SelectItem>
+                              <SelectItem value="top" className="text-xs">Top 10% by metric</SelectItem>
+                              <SelectItem value="first-gen" className="text-xs">First generation</SelectItem>
+                              <SelectItem value="failed" className="text-xs">Failed (correctness)</SelectItem>
+                              <SelectItem value="unset" className="text-xs">Metric unset</SelectItem>
+                              <SelectItem value="archive" className="text-xs">MAP-Elites archive</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </ControlGroup>
+                      )}
+                    </div>
                   </div>
 
                   <TabsContent value="graph" className="min-h-0 flex-1 overflow-hidden p-3">
@@ -704,9 +748,13 @@ function DashboardInner() {
                 </div>
               </div>
             </>
+          ) : selected ? (
+            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              Loading {selected}…
+            </div>
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              Select a benchmark to see details.
+              {singleMode ? "Loading run…" : "Select a benchmark to see details."}
             </div>
           )}
         </div>

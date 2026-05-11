@@ -1,5 +1,4 @@
-import { AgenticSessionProvider } from "./context";
-
+// Provider is hoisted to /app/solutions/layout.tsx.
 export default function AgenticLayout({ children }: { children: React.ReactNode }) {
-  return <AgenticSessionProvider>{children}</AgenticSessionProvider>;
+  return <>{children}</>;
 }

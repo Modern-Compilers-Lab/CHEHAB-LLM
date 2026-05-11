@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { LiveBenchmarkPicker } from "./live-benchmark-picker";
 import { agentApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type { Functionality } from "./capability-tiles";
 
 type StrategyValue = "stage_a" | "ofat" | "full";
@@ -31,10 +32,10 @@ interface StrategyOption {
 const STRATEGY_OPTIONS: StrategyOption[] = [
   {
     value: "stage_a",
-    label: "Stage A",
+    label: "Two-stage sweep",
     tag: "Recommended",
     description:
-      "Two-stage sweep: structural flags first (vectorize, optimization_method, window), then secondary tuning.",
+      "Structural flags first (vectorize, optimization_method, window), then secondary tuning.",
   },
   {
     value: "ofat",
@@ -160,10 +161,7 @@ export function FunctionalityForm({
     <Card className="mx-auto w-full max-w-2xl p-4 animate-in fade-in slide-in-from-bottom-2 duration-300 shadow-sm">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <div className="flex items-center gap-2">
-            <functionality.Icon className="size-4 text-primary" />
-            <span className="font-medium">{functionality.title}</span>
-          </div>
+          <span className="font-medium">{functionality.title}</span>
           <p className="mt-1 text-xs text-muted-foreground">{functionality.description}</p>
         </div>
         <Button variant="ghost" size="icon" onClick={onCancel} className="size-7">
@@ -272,7 +270,7 @@ export function FunctionalityForm({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs">Max candidates / iter</Label>
+                <Label className="text-xs">Candidates per iteration</Label>
                 <Input
                   type="number"
                   min={1}
@@ -283,15 +281,53 @@ export function FunctionalityForm({
                 />
               </div>
             </div>
-            <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-xs">
-                <Switch checked={useSmt} onCheckedChange={setUseSmt} />
-                <span>SMT verification (Z3)</span>
-              </label>
-              <label className="flex items-center gap-2 text-xs">
-                <Switch checked={measureExecution} onCheckedChange={setMeasureExecution} />
-                <span>Measure HE execution</span>
-              </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setUseSmt(!useSmt)}
+                className={cn(
+                  "flex items-center justify-between rounded-md border px-3 py-2 text-xs transition-colors",
+                  useSmt
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-block size-1.5 rounded-full",
+                      useSmt ? "bg-emerald-500" : "bg-muted-foreground/40",
+                    )}
+                  />
+                  SMT verification (Z3)
+                </span>
+                <span className="font-mono text-[10px] uppercase">
+                  {useSmt ? "on" : "off"}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMeasureExecution(!measureExecution)}
+                className={cn(
+                  "flex items-center justify-between rounded-md border px-3 py-2 text-xs transition-colors",
+                  measureExecution
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-block size-1.5 rounded-full",
+                      measureExecution ? "bg-emerald-500" : "bg-muted-foreground/40",
+                    )}
+                  />
+                  Measure HE execution
+                </span>
+                <span className="font-mono text-[10px] uppercase">
+                  {measureExecution ? "on" : "off"}
+                </span>
+              </button>
             </div>
           </div>
         )}

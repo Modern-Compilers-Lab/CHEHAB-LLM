@@ -167,8 +167,25 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
   speedRef.current = speed;
   const [selectedBenchmark, setSelectedBenchmark] = useState<string | null>(null);
   const [status, setStatus] = useState<GrpoStatus | null>(null);
-  const [variant, setVariant] = useState<GrpoPromptKind>("cot");
-  const [cachedVersion, setCachedVersion] = useState<GrpoCachedVersion>("v1");
+  const [variant, _setVariant] = useState<GrpoPromptKind>("cot");
+  const [cachedVersion, _setCachedVersion] = useState<GrpoCachedVersion>("v1");
+
+  // Variant/version cross-nav: setting variant=no_cot forces version=v1
+  // (no_cot + v2 was never trained). Setting version=v2 forces variant=cot
+  // for the same reason. Clears selectedBenchmark on either change so the
+  // page doesn't auto-fire a new run with the previous benchmark.
+  const setVariant = useCallback((next: GrpoPromptKind) => {
+    _setVariant(next);
+    if (next === "no_cot") _setCachedVersion("v1");
+    setSelectedBenchmark(null);
+    autoFiredFor.current = null;
+  }, []);
+  const setCachedVersion = useCallback((next: GrpoCachedVersion) => {
+    _setCachedVersion(next);
+    if (next === "v2") _setVariant("cot");
+    setSelectedBenchmark(null);
+    autoFiredFor.current = null;
+  }, []);
   const [cachedVariants, setCachedVariants] = useState<GrpoCachedVariantInfo[]>([]);
   const [cachedRun, setCachedRun] = useState<GrpoCachedRun | null>(null);
   const [cachedBenchmarkNames, setCachedBenchmarkNames] = useState<string[]>([]);

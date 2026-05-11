@@ -55,7 +55,22 @@ _AGENTIC_VARIANTS = {
         "model_label": "Codex 5.3",
         "exec_mode": "with_exec",
         "logs_dir": _AGENTIC_LOGS_DIR / "codex" / "benchmarks",
-        "trace_filename": None,  # codex doesn't emit a tool trace
+        "trace_filename": None,
+        # Codex doesn't emit a structured tool_trace.jsonl, but its raw
+        # stderr.log has a readable narrative + exec sections we can parse
+        # into synthetic tool-trace entries for theater playback.
+        "synth_trace_source": "stderr.log",
+        "synth_parser": "codex",
+    },
+    "codex_no_exec": {
+        "label": "Codex 5.3 (no HE exec)",
+        "model_id": "codex",
+        "model_label": "Codex 5.3",
+        "exec_mode": "no_exec",
+        "logs_dir": _AGENTIC_LOGS_DIR / "codex__without_execution" / "benchmarks",
+        "trace_filename": None,
+        "synth_trace_source": "stderr.log",
+        "synth_parser": "codex",
     },
     "kimi": {
         "label": "Kimi K2 (with HE exec)",
@@ -63,7 +78,10 @@ _AGENTIC_VARIANTS = {
         "model_label": "Kimi K2",
         "exec_mode": "with_exec",
         "logs_dir": _AGENTIC_LOGS_DIR / "opencode_kimi" / "benchmarks",
-        "trace_filename": None,  # kimi doesn't emit a tool trace
+        "trace_filename": None,
+        # Same idea as codex: parse stderr.log into synthetic entries.
+        "synth_trace_source": "stderr.log",
+        "synth_parser": "kimi",
     },
 }
 
