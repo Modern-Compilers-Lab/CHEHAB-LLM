@@ -1514,10 +1514,13 @@ std::pair<std::string, int> process(
           std::tie(operand_2, index) =
             process(tokens, index, dictionary, inputs_entries, inputs, inputs_types, slot_count, new_expression);
         }
-        else if (op == "VecAddRot" || op == "VecMinusRot" || op == "VecMulRot")
+        else if (op == "<<" || op == "VecAddRot" || op == "VecMinusRot" || op == "VecMulRot")
         {
           // Rotation amount: emit the raw integer token directly so convert_new_ops
           // produces "( << c_a N )" and build_expression can call stoi(N) correctly.
+          // The bare "<<" branch is taken when the input already uses the low-level
+          // rotation form (e.g. RL vectorizer output); VecXxxRot is the high-level
+          // form (egraph output). Both must reach the same emit path.
           new_expression += " " + tokens[index];
           operand_2 = tokens[index];
           index++;
