@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, StopCircleIcon } from "lucide-react";
 import { MethodToolbar, PillGroup, ResetButton } from "@/components/shared/method-toolbar";
 import { PlaybackControls } from "@/components/shared/playback-controls";
 import { GroupedBenchmarkSelector } from "@/components/shared/grouped-benchmark-selector";
@@ -61,6 +61,8 @@ export default function Solution2Page() {
     liveAvailableVariants,
     status,
     reset,
+    cancel,
+    heMetrics,
   } = useGrpoSession();
 
   // Theater uses on-disk cached runs; live uses currently-loaded backend
@@ -191,6 +193,17 @@ export default function Solution2Page() {
                 onChange={setSelectedBenchmark}
               />
             </div>
+            {isRunning && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={cancel}
+                className="h-7 gap-1 px-2 text-[11px]"
+              >
+                <StopCircleIcon className="size-3" />
+                Stop
+              </Button>
+            )}
             {/* Keep Expand visible as long as the user has a benchmark in
                 focus. ``steps.length`` briefly drops to 0 during the
                 live↔theater transition while the cached run is fetched —
@@ -227,6 +240,7 @@ export default function Solution2Page() {
                   run={cachedRun}
                   version={cachedVersion}
                   kind={variant}
+                  heMetrics={heMetrics}
                 />
               )}
               {shownSteps.length === 0 && mode === "live" && isRunning && (
@@ -300,10 +314,12 @@ function CachedRunBanner({
   run,
   version,
   kind,
+  heMetrics,
 }: {
   run: GrpoCachedRun;
   version: GrpoCachedVersion;
   kind: GrpoPromptKind;
+  heMetrics?: import("@/lib/api").GrpoHeMetrics | null;
 }) {
   const delta = run.cost_delta;
   const improved = delta != null && delta < 0;
@@ -311,34 +327,71 @@ function CachedRunBanner({
   const fmt = (n: number | null | undefined) =>
     n == null ? "?" : n.toFixed(3);
   return (
-    <Card className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs">
-      <div className="flex items-center gap-2">
-        <span className="font-mono font-semibold">{run.name}</span>
-        <span className="rounded-sm border bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-          {version} · {kind === "cot" ? "CoT" : "No-CoT"}
-        </span>
+    <Card className="flex flex-col gap-2 px-4 py-3 text-xs">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex items-center gap-2">
+          <span className="font-mono font-semibold">{run.name}</span>
+          <span className="rounded-sm border bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+            {version} · {kind === "cot" ? "CoT" : "No-CoT"}
+          </span>
+        </div>
+        <div className="flex items-center gap-1 text-muted-foreground">
+          <span>{run.steps_taken} step{run.steps_taken !== 1 ? "s" : ""}</span>
+          <span>·</span>
+          <span>stopped: {run.stopped_reason}</span>
+        </div>
+        <div className="ml-auto flex items-center gap-2 font-mono tabular-nums">
+          <span className="text-muted-foreground">cost</span>
+          <span>{fmt(run.initial_cost)}</span>
+          <span className="text-muted-foreground">→</span>
+          <span>{fmt(run.final_cost)}</span>
+          <span
+            className={cn(
+              "rounded-sm px-1.5 py-0.5 text-[10px]",
+              improved ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400",
+            )}
+          >
+            {sign}
+            {fmt(delta)}
+            {improved ? " ↓" : ""}
+          </span>
+        </div>
       </div>
-      <div className="flex items-center gap-1 text-muted-foreground">
-        <span>{run.steps_taken} step{run.steps_taken !== 1 ? "s" : ""}</span>
-        <span>·</span>
-        <span>stopped: {run.stopped_reason}</span>
-      </div>
-      <div className="ml-auto flex items-center gap-2 font-mono tabular-nums">
-        <span className="text-muted-foreground">cost</span>
-        <span>{fmt(run.initial_cost)}</span>
-        <span className="text-muted-foreground">→</span>
-        <span>{fmt(run.final_cost)}</span>
-        <span
-          className={cn(
-            "rounded-sm px-1.5 py-0.5 text-[10px]",
-            improved ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400",
+      {/* HE-exec metrics row: only rendered when the 2026-05-11 full
+          comparison CSV has a row for this (benchmark, variant). GRPO
+          itself only reports proxy cost — exec time / noise / mul depth
+          come from a separate compile+run pass. */}
+      {heMetrics?.available && (
+        <div className="flex flex-wrap items-center gap-3 border-t pt-2 font-mono tabular-nums text-[11px]">
+          {heMetrics.execution_time_ms != null && (
+            <span>
+              <span className="text-muted-foreground">exec </span>
+              {heMetrics.execution_time_ms.toFixed(1)} ms
+            </span>
           )}
-        >
-          {sign}
-          {fmt(delta)}
-          {improved ? " ↓" : ""}
-        </span>
-      </div>
+          {heMetrics.remaining_noise_budget != null && (
+            <span>
+              <span className="text-muted-foreground">noise </span>
+              {heMetrics.remaining_noise_budget}
+            </span>
+          )}
+          {heMetrics.multiplicative_depth != null && (
+            <span>
+              <span className="text-muted-foreground">mul depth </span>
+              {heMetrics.multiplicative_depth}
+            </span>
+          )}
+          {heMetrics.compile_time_s != null && (
+            <span>
+              <span className="text-muted-foreground">compile </span>
+              {heMetrics.compile_time_s.toFixed(2)} s
+            </span>
+          )}
+          {heMetrics.timed_out && (
+            <span className="rounded-sm bg-amber-500/15 px-1.5 py-0.5 text-amber-500">timeout</span>
+          )}
+        </div>
+      )}
     </Card>
   );
 }

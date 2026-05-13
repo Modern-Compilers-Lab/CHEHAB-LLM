@@ -1,0 +1,51 @@
+{
+  "run_id": "d01d3533-25e7-425a-9b5e-9f1ccbd5144d",
+  "solution": "1-mcp",
+  "started_at": 1778614988.7646692,
+  "finished_at": 1778615072.1249876,
+  "status": "completed",
+  "agent": "optimize_llm",
+  "prompt": "(Vec (+ (* o1 c1) (* o2 c2)))",
+  "benchmark": null,
+  "slot_count": 4,
+  "model": null,
+  "provider": null,
+  "thread_id": null,
+  "extra": {
+    "max_iterations": 2,
+    "max_candidates": 5,
+    "use_smt": true,
+    "measure_execution": true
+  },
+  "summary": {
+    "baseline": {
+      "expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "objective": {
+        "multiplicative_depth": 1,
+        "total_ops": 3,
+        "num_muls": 2,
+        "num_adds": 1,
+        "num_rotates": 0,
+        "tree_depth": 4,
+        "num_symbols": 4
+      },
+      "execution": {
+        "execution_time_ms": 509.0586666666666,
+        "remaining_noise_budget": 328.0,
+        "multiplicative_depth": null
+      }
+    },
+    "selection": {
+      "choice_index": 0,
+      "chosen_expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "rationale": "Candidate [1] is identical to the baseline on all static metrics (mul_depth=1, weighted_proxy_cost=402, ops=3, tree_depth=4) — it merely swaps the operand order in the two multiplications, which is a no-op under commutativity. The runtime difference (509ms vs 523ms) is within the ~3% noise band (delta ≈ 2.8%), so it does not constitute a real improvement. No objective is improved; baseline wins by the baseline-bias rule."
+    },
+    "result": {
+      "chosen_expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "verified_count": 1,
+      "rejected_count": 1,
+      "iterations": 2
+    }
+  },
+  "event_count": 19
+}

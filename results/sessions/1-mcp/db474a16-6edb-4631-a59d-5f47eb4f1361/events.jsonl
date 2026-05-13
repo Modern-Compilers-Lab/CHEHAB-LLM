@@ -1,0 +1,17 @@
+{"ts":1778614315.2311742,"event":"start","payload":{"request_id":"64dc7ab0-c50a-41dc-bfa3-344c3976dd46","agent":"optimize_llm","session_id":"db474a16-6edb-4631-a59d-5f47eb4f1361","solution":"1-mcp"}}
+{"ts":1778614372.412056,"event":"baseline","payload":{"expression":"(Vec (+ (* o1 c1) (* o2 c2)))","objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":4,"num_symbols":4},"execution":{"execution_time_ms":981.5169999999999,"remaining_noise_budget":328.0,"multiplicative_depth":null}}}
+{"ts":1778614372.5689814,"event":"iteration_start","payload":{"iteration":0,"of_total":2}}
+{"ts":1778614375.6084623,"event":"proposer_start","payload":{"iteration":0}}
+{"ts":1778614378.6403217,"event":"proposer_candidates","payload":{"iteration":0,"count":1}}
+{"ts":1778614378.734355,"event":"candidate_proposed","payload":{"iteration":0,"index":0,"expression":"(Vec (+ (* c1 o1) (* c2 o2)))"}}
+{"ts":1778614378.7437053,"event":"candidate_verified","payload":{"iteration":0,"index":0,"verified":{"expression":"(Vec (+ (* c1 o1) (* c2 o2)))","source":"llm","parse_ok":true,"random_testing_ok":true,"smt_ok":true,"notes":"random: 32 trials; smt: proved equivalent","execution_error":null,"objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":4,"num_symbols":4},"execution":null}}}
+{"ts":1778614416.1668856,"event":"candidate_measured","payload":{"iteration":0,"index":0,"expression":"(Vec (+ (* c1 o1) (* c2 o2)))","execution":{"execution_time_ms":489.08500000000004,"remaining_noise_budget":328.0,"multiplicative_depth":null},"execution_error":null}}
+{"ts":1778614416.1796467,"event":"iteration_end","payload":{"iteration":0,"verified_count":1,"rejected_count":0}}
+{"ts":1778614416.1867437,"event":"iteration_start","payload":{"iteration":1,"of_total":2}}
+{"ts":1778614416.1948874,"event":"proposer_start","payload":{"iteration":1}}
+{"ts":1778614419.3534107,"event":"proposer_candidates","payload":{"iteration":1,"count":0}}
+{"ts":1778614419.3746693,"event":"iteration_end","payload":{"iteration":1,"verified_count":0,"rejected_count":0,"reason":"empty_proposal"}}
+{"ts":1778614419.3831336,"event":"selection_start","payload":{"total_verified":1}}
+{"ts":1778614424.339314,"event":"selection","payload":{"choice_index":1,"chosen_expression":"(Vec (+ (* c1 o1) (* c2 o2)))","rationale":"Candidate [1] is statically identical to the baseline (same mul_depth=1, same weighted_proxy_cost, same op counts), but its measured execution time is ~489ms vs ~982ms for the baseline — roughly a 50% speedup, far exceeding the 3% noise band. This makes [1] a clear winner on the execution tiebreaker. The noise budget is identical (328.0), so there is no validity concern. No other candidate was presented."}}
+{"ts":1778614424.345929,"event":"result","payload":{"chosen_expression":"(Vec (+ (* c1 o1) (* c2 o2)))","verified_count":1,"rejected_count":0,"iterations":2}}
+{"ts":1778614424.650627,"event":"done","payload":{"reason":"completed"}}

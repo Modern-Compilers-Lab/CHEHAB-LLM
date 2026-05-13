@@ -11,9 +11,10 @@ interface AgentTraceInlineProps {
   isPlaying: boolean;
   isDone: boolean;
   think?: string | null;
+  expandAll?: boolean;
 }
 
-export function AgentTraceInline({ entries, isPlaying, isDone, think }: AgentTraceInlineProps) {
+export function AgentTraceInline({ entries, isPlaying, isDone, think, expandAll }: AgentTraceInlineProps) {
   const showThinkingIndicator = isPlaying && entries.length === 0;
 
   return (
@@ -31,6 +32,7 @@ export function AgentTraceInline({ entries, isPlaying, isDone, think }: AgentTra
             output={entry.output}
             error={entry.error}
             animateIn
+            forceOpen={expandAll}
           />
         ))}
       </div>
@@ -68,9 +70,12 @@ function ThinkStreamBlock({ text }: { text: string }) {
   }, [isStreaming, text.length]);
 
   useEffect(() => {
-    if (open && isStreaming) {
-      endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    if (!open || !isStreaming) return;
+    // Scroll only the inner max-h-64 container, not outer ancestors.
+    // scrollIntoView with smooth behaviour chases a moving element and
+    // inadvertently drags the outer ChatPanel viewport down.
+    const container = endRef.current?.parentElement as HTMLElement | null;
+    if (container) container.scrollTop = container.scrollHeight;
   }, [revealed, open, isStreaming]);
 
   return (

@@ -37,8 +37,8 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
 
   useEffect(() => {
     // Only auto-scroll when the user is already within ~80px of the bottom.
-    // If they've scrolled up to read intermediate content, don't yank them
-    // back down on every new tool-call message.
+    // Use scrollTop directly (not scrollIntoView) so the scroll is a one-shot
+    // operation that doesn't chase the element as streaming content grows.
     const el = endRef.current;
     if (!el) return;
     const scroller =
@@ -48,7 +48,7 @@ export function ChatPanel({ messages, emptyState, children, className }: ChatPan
     const distanceFromBottom =
       scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
     if (distanceFromBottom > 80) return;
-    el.scrollIntoView({ behavior: "smooth", block: "end" });
+    scroller.scrollTop = scroller.scrollHeight;
   }, [messages.length]);
 
   return (

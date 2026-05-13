@@ -1,0 +1,17 @@
+{"ts":1778612228.5455892,"event":"start","payload":{"request_id":"e39344b4-374f-4fe9-92a4-219683af3316","agent":"optimize_llm","session_id":"3f9c31f3-092d-4eee-ad88-82dfe97136bd","solution":"1-mcp"}}
+{"ts":1778612261.7390654,"event":"baseline","payload":{"expression":"(Vec (+ (* o1 c1) (* o2 c2)))","objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":4,"num_symbols":4},"execution":{"execution_time_ms":444.9393333333333,"remaining_noise_budget":328.0,"multiplicative_depth":null}}}
+{"ts":1778612262.9291048,"event":"iteration_start","payload":{"iteration":0,"of_total":2}}
+{"ts":1778612262.9496093,"event":"proposer_start","payload":{"iteration":0}}
+{"ts":1778612266.1269333,"event":"proposer_candidates","payload":{"iteration":0,"count":1}}
+{"ts":1778612266.2256832,"event":"candidate_proposed","payload":{"iteration":0,"index":0,"expression":"(Vec (+ (* c1 o1) (* c2 o2)))"}}
+{"ts":1778612266.238135,"event":"candidate_verified","payload":{"iteration":0,"index":0,"verified":{"expression":"(Vec (+ (* c1 o1) (* c2 o2)))","source":"llm","parse_ok":true,"random_testing_ok":true,"smt_ok":true,"notes":"random: 32 trials; smt: proved equivalent","execution_error":null,"objective":{"multiplicative_depth":1,"total_ops":3,"num_muls":2,"num_adds":1,"num_rotates":0,"tree_depth":4,"num_symbols":4},"execution":null}}}
+{"ts":1778612295.6309474,"event":"candidate_measured","payload":{"iteration":0,"index":0,"expression":"(Vec (+ (* c1 o1) (* c2 o2)))","execution":{"execution_time_ms":476.075,"remaining_noise_budget":328.0,"multiplicative_depth":null},"execution_error":null}}
+{"ts":1778612295.6560187,"event":"iteration_end","payload":{"iteration":0,"verified_count":1,"rejected_count":0}}
+{"ts":1778612295.666381,"event":"iteration_start","payload":{"iteration":1,"of_total":2}}
+{"ts":1778612295.6771584,"event":"proposer_start","payload":{"iteration":1}}
+{"ts":1778612297.6806245,"event":"proposer_candidates","payload":{"iteration":1,"count":0}}
+{"ts":1778612297.6978493,"event":"iteration_end","payload":{"iteration":1,"verified_count":0,"rejected_count":0,"reason":"empty_proposal"}}
+{"ts":1778612297.711564,"event":"selection_start","payload":{"total_verified":1}}
+{"ts":1778612302.5590599,"event":"selection","payload":{"choice_index":0,"chosen_expression":"(Vec (+ (* o1 c1) (* o2 c2)))","rationale":"Candidate [1] is identical to the baseline in all static metrics (mul_depth=1, weighted_proxy_cost=3*ops same structure, total_ops=3, muls=2, adds=1, rotates=0, tree_depth=4) — it merely commutes the operands of the two multiplications. The runtime delta (476ms vs 445ms) is within measurement noise and actually slightly worse. No objective is improved, so the baseline wins by the baseline-bias rule."}}
+{"ts":1778612302.572645,"event":"result","payload":{"chosen_expression":"(Vec (+ (* o1 c1) (* o2 c2)))","verified_count":1,"rejected_count":0,"iterations":2}}
+{"ts":1778612302.7232988,"event":"done","payload":{"reason":"completed"}}

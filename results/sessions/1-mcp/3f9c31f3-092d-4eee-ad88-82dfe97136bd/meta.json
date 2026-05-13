@@ -1,0 +1,51 @@
+{
+  "run_id": "3f9c31f3-092d-4eee-ad88-82dfe97136bd",
+  "solution": "1-mcp",
+  "started_at": 1778612228.460275,
+  "finished_at": 1778612302.7395449,
+  "status": "completed",
+  "agent": "optimize_llm",
+  "prompt": "(Vec (+ (* o1 c1) (* o2 c2)))",
+  "benchmark": null,
+  "slot_count": 4,
+  "model": null,
+  "provider": null,
+  "thread_id": null,
+  "extra": {
+    "max_iterations": 2,
+    "max_candidates": 5,
+    "use_smt": true,
+    "measure_execution": true
+  },
+  "summary": {
+    "baseline": {
+      "expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "objective": {
+        "multiplicative_depth": 1,
+        "total_ops": 3,
+        "num_muls": 2,
+        "num_adds": 1,
+        "num_rotates": 0,
+        "tree_depth": 4,
+        "num_symbols": 4
+      },
+      "execution": {
+        "execution_time_ms": 444.9393333333333,
+        "remaining_noise_budget": 328.0,
+        "multiplicative_depth": null
+      }
+    },
+    "selection": {
+      "choice_index": 0,
+      "chosen_expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "rationale": "Candidate [1] is identical to the baseline in all static metrics (mul_depth=1, weighted_proxy_cost=3*ops same structure, total_ops=3, muls=2, adds=1, rotates=0, tree_depth=4) — it merely commutes the operands of the two multiplications. The runtime delta (476ms vs 445ms) is within measurement noise and actually slightly worse. No objective is improved, so the baseline wins by the baseline-bias rule."
+    },
+    "result": {
+      "chosen_expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "verified_count": 1,
+      "rejected_count": 0,
+      "iterations": 2
+    }
+  },
+  "event_count": 17
+}

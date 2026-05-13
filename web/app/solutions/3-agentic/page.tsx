@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, StopCircleIcon } from "lucide-react";
 import { MethodToolbar, PillGroup, ResetButton } from "@/components/shared/method-toolbar";
 import { GroupedBenchmarkSelector } from "@/components/shared/grouped-benchmark-selector";
 import { PlaybackControls } from "@/components/shared/playback-controls";
@@ -8,6 +9,7 @@ import { ChatPanel } from "@/components/shared/chat-panel";
 import { EmptyState } from "@/components/shared/empty-state";
 import { MetricsCard } from "@/components/shared/metrics-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 import { VerificationPanel } from "@/components/solutions/3-agentic/verification-panel";
 import { CompilerFeedbackPanel } from "@/components/solutions/3-agentic/compiler-feedback-panel";
 import { CostBreakdownPanel } from "@/components/solutions/3-agentic/cost-breakdown-panel";
@@ -42,6 +44,9 @@ export default function Solution3Page() {
     setAgenticVariant,
     agenticVariants,
     activeVariantInfo,
+    expandAll,
+    setExpandAll,
+    stopAll,
     reset,
   } = useAgenticSession();
 
@@ -241,6 +246,33 @@ export default function Solution3Page() {
                 onChange={loadBenchmark}
               />
             </div>
+            {isRunning && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={stopAll}
+                className="h-7 gap-1 px-2 text-[11px]"
+              >
+                <StopCircleIcon className="size-3" />
+                Stop
+              </Button>
+            )}
+            {hasContent && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 px-2 text-[11px]"
+                onClick={() => setExpandAll(!expandAll)}
+                title={expandAll ? "Collapse all steps" : "Expand all steps"}
+              >
+                {expandAll ? (
+                  <ChevronsDownUpIcon className="size-3" />
+                ) : (
+                  <ChevronsUpDownIcon className="size-3" />
+                )}
+                {expandAll ? "Collapse" : "Expand"}
+              </Button>
+            )}
             <ResetButton onClick={reset} visible={hasContent} />
           </>
         }

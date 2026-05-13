@@ -539,9 +539,30 @@ export const grpoApi = {
     jsonFetch<GrpoCachedRun>(
       `/api/grpo/cached/${encodeURIComponent(benchmark)}?version=${version}&kind=${kind}`,
     ),
+  heMetrics: (
+    benchmark: string,
+    kind: GrpoPromptKind = "cot",
+    version: GrpoCachedVersion = "v1",
+  ) =>
+    jsonFetch<GrpoHeMetrics>(
+      `/api/grpo/he_metrics/${encodeURIComponent(benchmark)}?version=${version}&kind=${kind}`,
+    ),
   optimizeStreamUrl: () => `${API_BASE}/api/grpo/optimize/stream`,
   predictStreamUrl: () => `${API_BASE}/api/grpo/predict/stream`,
 };
+
+export interface GrpoHeMetrics {
+  available: boolean;
+  benchmark?: string;
+  variant?: string;
+  execution_time_ms?: number | null;
+  compile_time_s?: number | null;
+  remaining_noise_budget?: number | null;
+  multiplicative_depth?: number | null;
+  total_depth?: number | null;
+  timed_out?: boolean;
+  error?: string | null;
+}
 
 /**
  * Open an SSE stream for /api/grpo/optimize/stream.

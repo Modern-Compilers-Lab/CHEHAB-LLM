@@ -109,6 +109,7 @@ interface GrpoSessionContextType {
   setCachedVersion: (v: GrpoCachedVersion) => void;
   cachedVariants: GrpoCachedVariantInfo[];
   cachedRun: GrpoCachedRun | null;
+  heMetrics: import("@/lib/api").GrpoHeMetrics | null;
   /** Benchmark names with a cached run for the active (version, kind).
    *  Theater mode uses this to filter the benchmark dropdown. */
   cachedBenchmarkNames: string[];
@@ -141,8 +142,46 @@ export function useGrpoSession() {
   return ctx;
 }
 
+/** Snapshot of all per-(variant, version) state we want to persist when
+ *  the user crosses into another GRPO config. Restored when they switch
+ *  back so a live run started with No-CoT/V1 keeps streaming and the
+ *  user can flip to CoT/V2, do other work, then return without losing
+ *  the original progress. Streams aren't aborted on variant switch;
+ *  the underlying SSE keeps writing into the slot for its original
+ *  combo, even when that combo isn't visible on the page. */
+interface GrpoComboState {
+  steps: RuleStep[];
+  displayCount: number;
+  replayState: ReplayState;
+  cachedRun: GrpoCachedRun | null;
+  heMetrics: import("@/lib/api").GrpoHeMetrics | null;
+  selectedBenchmark: string | null;
+  autoFiredFor: string | null;
+}
+
+function _comboKey(version: GrpoCachedVersion, variant: GrpoPromptKind, mode: ReplayMode): string {
+  return `${version}|${variant}|${mode}`;
+}
+
 export function GrpoSessionProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<ReplayMode>("live");
+  // Per-(version, variant, mode) state snapshots. Streams write into
+  // these slots via their captured submit-time key, so a live run
+  // started on cot/v1 keeps appending its steps even after the user
+  // toggles to nocot/v1 — they just don't see them until they switch
+  // back. Same for theater playback timers.
+  const comboStatesRef = useRef<Map<string, GrpoComboState>>(new Map());
+  const [mode, _setMode] = useState<ReplayMode>("live");
+  // Wrap setMode so toggling live<->theater snapshots the leaving mode
+  // and restores any state cached for the arriving mode.
+  const setMode = useCallback((next: ReplayMode) => {
+    _setMode((prev) => {
+      if (prev === next) return prev;
+      _saveComboState(prev);
+      _restoreComboState(next);
+      return next;
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [replayState, setReplayState] = useState<ReplayState>("idle");
   const [liveMessages, setLiveMessages] = useState<ChatMessage[]>([]);
   const [theaterMessages, setTheaterMessages] = useState<ChatMessage[]>([]);
@@ -172,22 +211,120 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
 
   // Variant/version cross-nav: setting variant=no_cot forces version=v1
   // (no_cot + v2 was never trained). Setting version=v2 forces variant=cot
-  // for the same reason. Clears selectedBenchmark on either change so the
-  // page doesn't auto-fire a new run with the previous benchmark.
+  // for the same reason. We now snapshot the current combo's state into
+  // ``comboStatesRef`` and restore the target combo's state from there,
+  // so an in-flight live run on (cot, v1) keeps progressing while the
+  // user explores (nocot, v1) — flip back and the original run is
+  // exactly where it should be.
   const setVariant = useCallback((next: GrpoPromptKind) => {
-    _setVariant(next);
-    if (next === "no_cot") _setCachedVersion("v1");
-    setSelectedBenchmark(null);
-    autoFiredFor.current = null;
+    _setVariant((prev) => {
+      if (prev === next) return prev;
+      const nextVersion: GrpoCachedVersion = next === "no_cot" ? "v1" : cachedVersionRef.current;
+      _saveComboState(modeRef.current);
+      _setCachedVersion(nextVersion);
+      _restoreComboStateFor(nextVersion, next, modeRef.current);
+      return next;
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const setCachedVersion = useCallback((next: GrpoCachedVersion) => {
-    _setCachedVersion(next);
-    if (next === "v2") _setVariant("cot");
-    setSelectedBenchmark(null);
-    autoFiredFor.current = null;
+    _setCachedVersion((prev) => {
+      if (prev === next) return prev;
+      const nextVariant: GrpoPromptKind = next === "v2" ? "cot" : variantRef.current;
+      _saveComboState(modeRef.current);
+      _setVariant(nextVariant);
+      _restoreComboStateFor(next, nextVariant, modeRef.current);
+      return next;
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Refs to the latest variant/version/mode so the persistence helpers
+  // (which run as useCallback closures with stable [] deps) read the
+  // current values rather than the values closed over at mount time.
+  const variantRef = useRef<GrpoPromptKind>("cot");
+  const cachedVersionRef = useRef<GrpoCachedVersion>("v1");
+  const modeRef = useRef<ReplayMode>("live");
+  const replayStateRef = useRef<ReplayState>("idle");
+  const cachedRunRef = useRef<GrpoCachedRun | null>(null);
+  const heMetricsRef = useRef<import("@/lib/api").GrpoHeMetrics | null>(null);
+  const selectedBenchmarkRef = useRef<string | null>(null);
+  useEffect(() => {
+    variantRef.current = variant;
+  }, [variant]);
+  useEffect(() => {
+    cachedVersionRef.current = cachedVersion;
+  }, [cachedVersion]);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+  useEffect(() => {
+    replayStateRef.current = replayState;
+  }, [replayState]);
+  useEffect(() => {
+    selectedBenchmarkRef.current = selectedBenchmark;
+  }, [selectedBenchmark]);
+
   const [cachedVariants, setCachedVariants] = useState<GrpoCachedVariantInfo[]>([]);
   const [cachedRun, setCachedRun] = useState<GrpoCachedRun | null>(null);
+  const [heMetrics, setHeMetrics] = useState<import("@/lib/api").GrpoHeMetrics | null>(null);
+  useEffect(() => {
+    cachedRunRef.current = cachedRun;
+  }, [cachedRun]);
+  useEffect(() => {
+    heMetricsRef.current = heMetrics;
+  }, [heMetrics]);
+
+  // Snapshot the currently-visible combo's state into the persistence map.
+  // Called from setMode / setVariant / setCachedVersion just before the
+  // switch lands. ``stoppingMode`` is the mode we're leaving.
+  const _saveComboState = useCallback((leavingMode: ReplayMode) => {
+    const key = _comboKey(cachedVersionRef.current, variantRef.current, leavingMode);
+    comboStatesRef.current.set(key, {
+      steps: stepsRef.current,
+      displayCount: displayCountRef.current,
+      replayState: replayStateRef.current,
+      cachedRun: cachedRunRef.current,
+      heMetrics: heMetricsRef.current,
+      selectedBenchmark: selectedBenchmarkRef.current,
+      autoFiredFor: autoFiredFor.current,
+    });
+  }, []);
+
+  // Restore the target combo's snapshot (or reset to empty defaults if
+  // we've never visited it).
+  const _restoreComboStateFor = useCallback(
+    (version: GrpoCachedVersion, variant: GrpoPromptKind, modeArg: ReplayMode) => {
+      const key = _comboKey(version, variant, modeArg);
+      const snap = comboStatesRef.current.get(key);
+      if (snap) {
+        setSteps(snap.steps);
+        stepsRef.current = snap.steps;
+        setDisplayCount(snap.displayCount);
+        displayCountRef.current = snap.displayCount;
+        setReplayState(snap.replayState);
+        setCachedRun(snap.cachedRun);
+        setHeMetrics(snap.heMetrics);
+        setSelectedBenchmark(snap.selectedBenchmark);
+        autoFiredFor.current = snap.autoFiredFor;
+      } else {
+        setSteps([]);
+        stepsRef.current = [];
+        setDisplayCount(0);
+        displayCountRef.current = 0;
+        setReplayState("idle");
+        setCachedRun(null);
+        setHeMetrics(null);
+        setSelectedBenchmark(null);
+        autoFiredFor.current = null;
+      }
+    },
+    [],
+  );
+  const _restoreComboState = useCallback(
+    (modeArg: ReplayMode) =>
+      _restoreComboStateFor(cachedVersionRef.current, variantRef.current, modeArg),
+    [_restoreComboStateFor],
+  );
   const [cachedBenchmarkNames, setCachedBenchmarkNames] = useState<string[]>([]);
   const [maxIters, setMaxIters] = useState<number>(5);
   const abortRef = useRef<(() => void) | null>(null);
@@ -263,6 +400,20 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         setSteps(ruleSteps);
         stepsRef.current = ruleSteps;
         setCachedRun(run);
+        // Fire-and-forget fetch for HE-exec metrics (execution time, noise
+        // budget, mul depth) from the 2026-05-11 full comparison CSV. The
+        // backend returns ``{available: false}`` if the row is missing, so
+        // we don't have to special-case anything here.
+        grpoApi
+          .heMetrics(selectedBenchmark, variant, cachedVersion)
+          .then((m) => {
+            if (!alive) return;
+            setHeMetrics(m);
+          })
+          .catch(() => {
+            if (!alive) return;
+            setHeMetrics(null);
+          });
         if (ruleSteps.length === 0) {
           setReplayState("completed");
           return;
@@ -615,6 +766,7 @@ export function GrpoSessionProvider({ children }: { children: ReactNode }) {
         setCachedVersion,
         cachedVariants,
         cachedRun,
+        heMetrics,
         cachedBenchmarkNames,
         liveAvailableVariants,
         maxIters,

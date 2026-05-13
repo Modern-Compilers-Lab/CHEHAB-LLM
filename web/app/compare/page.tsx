@@ -25,6 +25,21 @@ interface CompareVariantRow {
   noise_budget: number | null;
   status: string | null;
   timed_out?: boolean;
+  // Extended metrics (added so the Compare table can surface every column
+  // we have for each method). Optional because legacy CSV rows didn't have
+  // these fields broken out.
+  depth?: number | null;
+  ops_add?: number | null;
+  ops_sub?: number | null;
+  ops_multiply_plain?: number | null;
+  ops_rotate?: number | null;
+  ops_negate?: number | null;
+  ops_multiply?: number | null;
+  total_ops?: number | null;
+  compile_samples?: number | null;
+  execution_samples?: number | null;
+  noise_samples?: number | null;
+  error?: string | null;
 }
 
 interface CompareBenchmark {
@@ -32,6 +47,11 @@ interface CompareBenchmark {
   bench_name: string | null;
   slot_count: number | null;
   variants: CompareVariantRow[];
+  /** Pre-baked optimized expressions for the baseline columns (egraph, RL).
+   *  Sourced from results/optimized_expressions_RL_egraph.json by the
+   *  backend so the cards aren't stuck on the "not cached" placeholder. */
+  egraph_expression?: string | null;
+  rl_expression?: string | null;
 }
 
 interface GrpoCompareEntry {
@@ -182,63 +202,132 @@ export default function ComparePage() {
       arr.push(v);
       byMethod.set(v.method_id, arr);
     }
-    // Egraph + RL: single row each, no expression cached on the front-end.
+    // Egraph + RL: single row each. The backend now ships pre-baked
+    // optimized expressions for these baselines via egraph_expression /
+    // rl_expression on the benchmark payload.
     for (const id of ["baseline-egraph", "baseline-rl"] as const) {
       const winner = pickFastest(byMethod.get(id) ?? []);
-      out.set(id, { winner, optimizedExpression: null });
+      const expr =
+        id === "baseline-egraph"
+          ? selectedBench.egraph_expression ?? null
+          : selectedBench.rl_expression ?? null;
+      out.set(id, { winner, optimizedExpression: expr });
     }
-    // FHE-Agentic: pick fastest variant. Use the on-demand fetched detail
-    // for the optimized expression card.
+    // FHE-Agentic: pick fastest variant from the CSV. The CSV doesn't ship
+    // multiplicative_depth for agentic rows but the per-benchmark
+    // agent.json does, so we override that one field from the lazily
+    // fetched detail.
     const agenticWinner = pickFastest(byMethod.get("3-agentic") ?? []);
     let agenticExpr: string | null = null;
+    let agenticWinnerWithMul: CompareVariantRow | null = agenticWinner;
     if (agenticWinner) {
       const variantId = mapCsvVariantToBackend(agenticWinner.variant_id);
       const detail = variantId ? agenticDetails.get(`${selectedBench.name}/${variantId}`) : null;
       agenticExpr = detail?.expressions?.optimized_expression ?? null;
+      const symAfter = detail?.metrics?.symbolic?.after as
+        | { multiplicative_depth?: number; expression_depth?: number }
+        | undefined;
+      const detailMulDepth = symAfter?.multiplicative_depth ?? null;
+      const detailExprDepth = symAfter?.expression_depth ?? null;
+      agenticWinnerWithMul = {
+        ...agenticWinner,
+        ...(detailMulDepth != null && agenticWinner.mul_depth == null
+          ? { mul_depth: detailMulDepth }
+          : {}),
+        ...(detailExprDepth != null && agenticWinner.depth == null
+          ? { depth: detailExprDepth }
+          : {}),
+      };
     }
-    out.set("3-agentic", { winner: agenticWinner, optimizedExpression: agenticExpr });
-    // FHE-Evolve: use cached aggregated result.
+    out.set("3-agentic", { winner: agenticWinnerWithMul, optimizedExpression: agenticExpr });
+    // FHE-Evolve: prefer the CSV row (has compile_s + variant_label etc.)
+    // and fall back to the cached aggregated result for the optimized
+    // expression. Picking fastest also lets v2 ablations win over v1.
+    // The CSV's "Multplicative Depth" column is N/A for every fhe_evolve
+    // row, so we merge mul_depth from the aggregated result JSON.
     const evolveResult = evolveByBench.get(selectedBench.name);
-    const evolveWinner: CompareVariantRow | null = evolveResult
-      ? {
-          variant_id: "fhe-evolve-v1",
-          method_id: "4-evolve",
-          method_label: "FHE-Evolve",
-          variant_label: "V1 ensemble",
-          exec_ms: evolveResult.metrics?.execution?.after?.execution_time_ms ?? null,
-          compile_s: null,
-          mul_depth: evolveResult.metrics?.symbolic?.after?.multiplicative_depth ?? null,
-          noise_budget: evolveResult.metrics?.execution?.after?.remaining_noise_budget ?? null,
-          status: evolveResult.status ?? null,
-        }
-      : null;
+    const evolveCsvWinner = pickFastest(byMethod.get("4-evolve") ?? []);
+    const evolveSymAfter = evolveResult?.metrics?.symbolic?.after as
+      | { multiplicative_depth?: number; expression_depth?: number }
+      | undefined;
+    const evolveMulDepth = evolveSymAfter?.multiplicative_depth ?? null;
+    const evolveExprDepth = evolveSymAfter?.expression_depth ?? null;
+    const evolveWinnerBase: CompareVariantRow | null =
+      evolveCsvWinner ??
+      (evolveResult
+        ? {
+            variant_id: "fhe-evolve-v1",
+            method_id: "4-evolve",
+            method_label: "FHE-Evolve",
+            variant_label: "V1 ensemble",
+            exec_ms: evolveResult.metrics?.execution?.after?.execution_time_ms ?? null,
+            compile_s: null,
+            mul_depth: null,
+            noise_budget: evolveResult.metrics?.execution?.after?.remaining_noise_budget ?? null,
+            status: evolveResult.status ?? null,
+          }
+        : null);
+    const evolveWinner =
+      evolveWinnerBase
+        ? {
+            ...evolveWinnerBase,
+            ...(evolveWinnerBase.mul_depth == null && evolveMulDepth != null
+              ? { mul_depth: evolveMulDepth }
+              : {}),
+            ...(evolveWinnerBase.depth == null && evolveExprDepth != null
+              ? { depth: evolveExprDepth }
+              : {}),
+          }
+        : null;
     out.set("4-evolve", {
       winner: evolveWinner,
       optimizedExpression: evolveResult?.expressions?.optimized_expression ?? null,
     });
-    // GRPO: cost-based metric, not exec time. We surface it as a synthetic
-    // CompareVariantRow with mul_depth=null and exec_ms=null but a
-    // cost_delta tagged into the note for the cell renderer.
+    // GRPO: the new full_comparison CSV ships real HE-exec rows for the
+    // three GRPO variants (grpo_v1_cod_stable / grpo_v1_nocod /
+    // grpo_v2_cod_structural), so we can pick the fastest variant just
+    // like the other methods. Fall back to the cost-only opt_loop_multi
+    // entry if the CSV row is missing.
     const grpoEntry = grpoByBench.get(selectedBench.name);
-    const grpoWinner: CompareVariantRow | null = grpoEntry
-      ? {
-          variant_id: grpoEntry.best_variant_id ?? "grpo-best",
-          method_id: "2-grpo",
-          method_label: "GRPO",
-          variant_label: grpoEntry.best_variant_label ?? "best",
-          exec_ms: null,
-          compile_s: null,
-          mul_depth: null,
-          noise_budget: null,
-          status: grpoEntry.stopped_reason,
-        }
-      : null;
+    const grpoCsvWinner = pickFastest(byMethod.get("2-grpo") ?? []);
+    const grpoWinner: CompareVariantRow | null =
+      grpoCsvWinner ??
+      (grpoEntry
+        ? {
+            variant_id: grpoEntry.best_variant_id ?? "grpo-best",
+            method_id: "2-grpo",
+            method_label: "GRPO",
+            variant_label: grpoEntry.best_variant_label ?? "best",
+            exec_ms: null,
+            compile_s: null,
+            mul_depth: null,
+            noise_budget: null,
+            status: grpoEntry.stopped_reason,
+          }
+        : null);
     const grpoNote = grpoEntry
       ? `cost ${formatNumber(grpoEntry.initial_cost ?? 0, 1)} → ${formatNumber(grpoEntry.final_cost ?? 0, 1)} · ${grpoEntry.steps_taken ?? "?"} steps`
       : undefined;
+    // GRPO mul_depth + depth: neither the CSV nor opt_loop_multi.json carries
+    // them — compute from the optimized expression directly.
+    const grpoExpr = grpoEntry?.final_expr ?? null;
+    const grpoMulDepth = grpoExpr ? mulDepthFromSexpr(grpoExpr) : null;
+    const grpoExprDepth = grpoExpr ? exprDepthFromSexpr(grpoExpr) : null;
+    const grpoWinnerWithMul =
+      grpoWinner
+        ? {
+            ...grpoWinner,
+            ...(grpoWinner.mul_depth == null && grpoMulDepth != null
+              ? { mul_depth: grpoMulDepth }
+              : {}),
+            ...(grpoWinner.depth == null && grpoExprDepth != null
+              ? { depth: grpoExprDepth }
+              : {}),
+          }
+        : null;
     out.set("2-grpo", {
-      winner: grpoWinner,
-      optimizedExpression: grpoEntry?.final_expr ?? null,
+      winner: grpoWinnerWithMul,
+      optimizedExpression: grpoExpr,
       note: grpoNote,
     });
     return out;
@@ -315,6 +404,12 @@ export default function ComparePage() {
                     lowerIsBetter
                   />
                   <MetricRow
+                    label="Expression depth"
+                    columns={columns}
+                    pick={(p) => p.winner?.depth ?? null}
+                    lowerIsBetter
+                  />
+                  <MetricRow
                     label="Compile time (s)"
                     columns={columns}
                     pick={(p) => p.winner?.compile_s ?? null}
@@ -325,6 +420,45 @@ export default function ComparePage() {
                     label="Noise budget"
                     columns={columns}
                     pick={(p) => p.winner?.noise_budget ?? null}
+                  />
+                  <MetricRow
+                    label="Total operations"
+                    columns={columns}
+                    pick={(p) => p.winner?.total_ops ?? null}
+                    lowerIsBetter
+                  />
+                  <MetricRow
+                    label="Ciphertext multiplications"
+                    columns={columns}
+                    pick={(p) => p.winner?.ops_multiply ?? null}
+                    lowerIsBetter
+                  />
+                  <MetricRow
+                    label="Plaintext multiplications"
+                    columns={columns}
+                    pick={(p) => p.winner?.ops_multiply_plain ?? null}
+                    lowerIsBetter
+                  />
+                  <MetricRow
+                    label="Rotations"
+                    columns={columns}
+                    pick={(p) => p.winner?.ops_rotate ?? null}
+                    lowerIsBetter
+                  />
+                  <MetricRow
+                    label="Additions"
+                    columns={columns}
+                    pick={(p) => p.winner?.ops_add ?? null}
+                  />
+                  <MetricRow
+                    label="Subtractions"
+                    columns={columns}
+                    pick={(p) => p.winner?.ops_sub ?? null}
+                  />
+                  <MetricRow
+                    label="Negations"
+                    columns={columns}
+                    pick={(p) => p.winner?.ops_negate ?? null}
                   />
                   <tr className="border-t">
                     <td className="px-2 py-1.5 text-muted-foreground">Best variant</td>
@@ -383,6 +517,103 @@ export default function ComparePage() {
   );
 }
 
+/** Compute the maximum nesting depth of a VecLang S-expression (all nodes
+ *  count, unlike mulDepth which counts only mul nodes). */
+function exprDepthFromSexpr(expr: string): number | null {
+  const tokens: string[] = [];
+  let i = 0;
+  while (i < expr.length) {
+    const c = expr[i];
+    if (c === "(" || c === ")") { tokens.push(c); i++; }
+    else if (/\s/.test(c)) { i++; }
+    else {
+      let j = i;
+      while (j < expr.length && !/[\s()]/.test(expr[j])) j++;
+      tokens.push(expr.slice(i, j));
+      i = j;
+    }
+  }
+  if (tokens.length === 0) return null;
+  let pos = 0;
+  function parseNode(): number {
+    if (pos >= tokens.length) return 0;
+    const tok = tokens[pos];
+    if (tok !== "(") { pos++; return 0; }
+    pos++; // skip (
+    if (pos >= tokens.length) return 0;
+    pos++; // skip head
+    let maxChild = 0;
+    while (pos < tokens.length && tokens[pos] !== ")") {
+      const d = parseNode();
+      if (d > maxChild) maxChild = d;
+    }
+    if (pos < tokens.length && tokens[pos] === ")") pos++;
+    return maxChild + 1;
+  }
+  try { return parseNode(); } catch { return null; }
+}
+
+/** Compute multiplicative depth of a VecLang S-expression.
+ *
+ *  Mul-depth = longest chain of ``*`` / ``VecMul`` nodes from any leaf to
+ *  the root. For non-multiplicative parents we propagate the max of
+ *  children unchanged. Plaintext multiplications (``multiply_plain``) do
+ *  not count under FHE/SEAL conventions, only ciphertext-ciphertext
+ *  multiplications do — but in VecLang the head is just ``*`` and the
+ *  AST doesn't tag operand types, so we count every ``*``. This matches
+ *  the heuristic in fheco / chehab.run_veclang_expression_repeated for
+ *  purely-symbolic inputs without operand-type metadata. */
+function mulDepthFromSexpr(expr: string): number | null {
+  // Tokenize: (, ), and atoms. Skip whitespace.
+  const tokens: string[] = [];
+  let i = 0;
+  while (i < expr.length) {
+    const c = expr[i];
+    if (c === "(" || c === ")") {
+      tokens.push(c);
+      i++;
+    } else if (/\s/.test(c)) {
+      i++;
+    } else {
+      let j = i;
+      while (j < expr.length && !/[\s()]/.test(expr[j])) j++;
+      tokens.push(expr.slice(i, j));
+      i = j;
+    }
+  }
+  if (tokens.length === 0) return null;
+
+  let pos = 0;
+  const MUL_HEADS = new Set(["*", "VecMul", "mul", "multiply"]);
+
+  function parseNode(): number {
+    if (pos >= tokens.length) return 0;
+    const tok = tokens[pos];
+    if (tok !== "(") {
+      pos++;
+      return 0; // leaf
+    }
+    pos++; // skip (
+    if (pos >= tokens.length) return 0;
+    const head = tokens[pos];
+    pos++; // skip head
+    const isMul = MUL_HEADS.has(head);
+    let maxChild = 0;
+    while (pos < tokens.length && tokens[pos] !== ")") {
+      const d = parseNode();
+      if (d > maxChild) maxChild = d;
+    }
+    if (pos < tokens.length && tokens[pos] === ")") pos++;
+    return isMul ? maxChild + 1 : maxChild;
+  }
+
+  try {
+    return parseNode();
+  } catch {
+    return null;
+  }
+}
+
 function pickFastest(rows: CompareVariantRow[]): CompareVariantRow | null {
   return rows.reduce<CompareVariantRow | null>((acc, v) => {
     if (v.exec_ms == null) return acc ?? v;
@@ -392,9 +623,12 @@ function pickFastest(rows: CompareVariantRow[]): CompareVariantRow | null {
 }
 
 /** Map the raw CSV variant id (snake-case provider name) to the backend
- *  ``agentic_variant`` query value. */
+ *  ``agentic_variant`` query value. Covers both the legacy
+ *  ``claude_sonnet__real_execution`` style and the new 2026-05-11 sweep's
+ *  ``agentic_real_execution`` style. */
 function mapCsvVariantToBackend(csvId: string): string | null {
   switch (csvId) {
+    // legacy names
     case "claude_sonnet__real_execution":
       return "claude_with_exec";
     case "claude_sonnet__without_execution":
@@ -404,6 +638,19 @@ function mapCsvVariantToBackend(csvId: string): string | null {
     case "codex__v3":
       return "codex_v3";
     case "opencode_kimi":
+      return "kimi";
+    // new 2026-05-11 sweep names
+    case "agentic_real_execution":
+      return "claude_with_exec";
+    case "agentic_without_execution":
+      return "claude_no_exec";
+    case "agentic_haiku_without_execution":
+      return "haiku_no_exec";
+    case "agentic_codex_real_execution":
+      return "codex_v3";
+    case "agentic_codex_without_execution":
+      return "codex_no_exec";
+    case "agentic_opencode_real_execution":
       return "kimi";
     default:
       return null;
@@ -439,7 +686,12 @@ function MetricRow({ label, columns, pick, digits = 0, lowerIsBetter = false }: 
         // which doesn't run HE execution at all, reads "n/a".
         const fallback = (() => {
           if (!payload?.winner) return "·";
-          if (c.method_id === "2-grpo") return "n/a";
+          // GRPO only skips HE-execution metrics (exec_ms, noise_budget);
+          // structural metrics (mul_depth, expression_depth, ops) are computable.
+          if (c.method_id === "2-grpo") {
+            const execMetrics = ["Execution time (ms)", "Compile time (s)", "Noise budget"];
+            if (execMetrics.some((m) => label.startsWith(m))) return "n/a";
+          }
           const status = payload.winner.status ?? "";
           if (status.toLowerCase().includes("fail")) return "fail";
           if (payload.winner.timed_out) return "timeout";

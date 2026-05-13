@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { BarChart3Icon } from "lucide-react";
+import { BarChart3Icon, StopCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   MethodToolbar,
@@ -219,9 +219,10 @@ function Solution4Inner() {
                 variant="ghost"
                 size="sm"
                 onClick={stopAll}
-                className="h-7 gap-1 px-2 text-[11px] text-rose-500 hover:text-rose-600"
+                className="h-7 gap-1 px-2 text-[11px]"
               >
-                Cancel
+                <StopCircleIcon className="size-3" />
+                Stop
               </Button>
             )}
             <ResetButton onClick={reset} visible={hasContent} />

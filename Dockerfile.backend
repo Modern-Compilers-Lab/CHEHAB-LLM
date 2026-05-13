@@ -103,10 +103,12 @@ FROM python-base AS runtime
 # Runtime-only apt additions:
 #   - cmake, ninja-build: MCP compiles per-request veclang runtime binaries.
 #   - curl: rustup bootstrap.
+#   - ripgrep: codex/opencode use `rg` to grep the skill dir at exec time.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         cmake \
         ninja-build \
         curl \
+        ripgrep \
     && rm -rf /var/lib/apt/lists/*
 
 ENV CARGO_HOME=/usr/local/cargo \
@@ -224,6 +226,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # 6. Supporting project files the web backend / agent read at runtime.
 COPY chehab-llm/agentic-approach/ /app/chehab-llm/agentic-approach/
+# OpenCode looks for skills in .opencode/skills/<name>/ relative to --dir.
+# The skill already lives under .codex/skills/; expose it via a symlink.
+# --dangerously-skip-permissions (set by full_auto=True in the adapter) covers
+# the permission gate, so opencode.json itself isn't needed in the image.
+RUN mkdir -p /app/chehab-llm/agentic-approach/.opencode/skills \
+ && rm -rf /app/chehab-llm/agentic-approach/.opencode/skills/fhe-optimizer-tools-only \
+ && ln -s /app/chehab-llm/agentic-approach/.codex/skills/fhe-optimizer-tools-only \
+          /app/chehab-llm/agentic-approach/.opencode/skills/fhe-optimizer-tools-only
 COPY scripts/ /app/scripts/
 # results/ is mounted from host at runtime (see docker-compose.yml) — not baked into image.
 

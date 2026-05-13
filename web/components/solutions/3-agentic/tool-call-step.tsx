@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BrainIcon,
   CheckIcon,
@@ -23,6 +23,8 @@ interface ToolCallStepProps {
   error?: string | null;
   pending?: boolean;
   animateIn?: boolean;
+  /** When true, override the local open state to expand this step. */
+  forceOpen?: boolean;
 }
 
 const TOOL_ICON: Record<string, typeof WrenchIcon> = {
@@ -44,8 +46,12 @@ export function ToolCallStep({
   error,
   pending,
   animateIn,
+  forceOpen,
 }: ToolCallStepProps) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (forceOpen !== undefined) setOpen(forceOpen);
+  }, [forceOpen]);
   const Icon = TOOL_ICON[tool] ?? WrenchIcon;
   const status: "ok" | "error" | "pending" | "unknown" =
     pending ? "pending" : error ? "error" : output !== undefined ? "ok" : "unknown";

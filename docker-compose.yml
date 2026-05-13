@@ -25,6 +25,11 @@ services:
       - web/.env
     environment:
       CHEHAB_WORKSPACE_ROOT: /app
+      # web/.env carries CHEHAB_BUILD_DIR=build-linux for the WSL workflow,
+      # which resolves to /app/web/build-linux inside the container (cwd is
+      # /app/web in the runtime image). Pin to the absolute path where the
+      # Dockerfile actually builds.
+      CHEHAB_BUILD_DIR: /app/build
     ports:
       - "8765:8765"
 
@@ -39,6 +44,11 @@ services:
       - web/.env
     environment:
       CHEHAB_WORKSPACE_ROOT: /app
+      # web/.env's CHEHAB_BUILD_DIR=build-linux is a WSL-from-Windows hint
+      # and resolves to /app/web/build-linux inside the container (cwd is
+      # /app/web). Pin to the absolute path where the Dockerfile builds the
+      # veclang_runtime binary.
+      CHEHAB_BUILD_DIR: /app/build
       CHEHAB_MCP_URL: http://mcp:8765/mcp
       # GRPO inference backend — runs on Jubail (SLURM), reached locally via
       # an SSH tunnel that listens on 0.0.0.0:8100 so the docker bridge can

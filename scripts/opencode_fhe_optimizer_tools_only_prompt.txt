@@ -13,6 +13,16 @@ HARD WORKFLOW LIMITS (critical — do not exceed):
    ParseError, anything), do NOT give up — fix the command and retry. Only
    stop calling tools once you have enough data to emit the final JSON.
 
+BASH TOOL ARGUMENTS (avoid wasted retries):
+
+   When calling OpenCode's `bash` tool, the only required argument is
+   `command`. Optional fields: `description` (free-text string). DO NOT
+   pass a `timeout` field — OpenCode's bash schema rejects timeouts that
+   are not strictly positive integers, and any value you guess is likely
+   to be wrong (negative, milliseconds vs seconds, etc.) and will produce
+   `SchemaError(Expected a value greater than 0)` on every call, burning
+   your turn budget for nothing. Omit `timeout` entirely.
+
 SHELL-QUOTING RULE (avoid wasted retries):
 
    Never embed a VecLang S-expression directly inside a

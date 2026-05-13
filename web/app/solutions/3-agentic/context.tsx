@@ -74,6 +74,9 @@ interface AgenticSessionContextType {
   setAgenticVariant: (v: AgenticVariantId) => void;
   agenticVariants: AgenticVariantInfo[];
   activeVariantInfo: AgenticVariantInfo | null;
+  /** Expand all tool-call steps in the trace panel. */
+  expandAll: boolean;
+  setExpandAll: (v: boolean) => void;
   /** Wipe the trace, cancel any in-flight stream, clear the selection. */
   reset: () => void;
 }
@@ -103,6 +106,7 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
   const [agenticVariant, setAgenticVariantState] =
     useState<AgenticVariantId>("claude_with_exec");
   const [agenticVariants, setAgenticVariants] = useState<AgenticVariantInfo[]>([]);
+  const [expandAll, setExpandAll] = useState(false);
 
   const { data: benchmarks } = useBenchmarks("3-agentic", { agenticVariant });
   const stream = useAgentStream();
@@ -255,14 +259,14 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
                     isPlaying={isPlaying}
                     isDone={isDone}
                     think={isDone ? result?.think : null}
+                    expandAll={expandAll}
                   />
                 ) : undefined,
             }
           : m,
       ),
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theaterMsgId, replay.entries, replay.state, result?.think]);
+  }, [theaterMsgId, replay.entries, replay.state, result?.think, expandAll]);
 
   const isRunning = useMemo(() => {
     if (mode === "live") {
@@ -301,10 +305,9 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
     switch (variantId) {
       case "codex_v3":
       case "codex_no_exec":
-        // Both gpt-5 and gpt-5.3 are gated to ChatGPT Pro / API-subscription
-        // accounts; gpt-5.2 is the codex adapter's default and works on a
-        // regular ChatGPT login (matches codex_adapter.py:default_model).
-        return { provider: "codex", model: "gpt-5.2" };
+        // Let the codex CLI pick its own default model — passing an explicit
+        // model string causes a 404 on accounts where that model isn't available.
+        return { provider: "codex" };
       case "kimi":
         return { provider: "opencode", model: "openrouter/moonshotai/kimi-k2-thinking" };
       case "haiku_no_exec":
@@ -318,7 +321,7 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
 
   const runLive = (name: string) => {
     const { provider: liveProvider, model: liveModel } = variantToProviderModel(agenticVariant);
-    const modelLabel = liveModel || resolvedModel || "default model";
+    const modelLabel = liveModel || "default model";
     const placeholder = newMessage(
       "assistant",
       `Running ${liveProvider} · ${modelLabel} on "${name}" live…`,
@@ -330,12 +333,16 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
       | { name: string; expression?: string }
       | undefined;
     const expression = bench?.expression ?? "";
+    // variantToProviderModel is authoritative for the (provider, model) pair.
+    // Never fall back to resolvedModel here — it's set from the legacy model
+    // picker (which still defaults to claude's first model) and would leak
+    // claude-opus-4-7 into a codex/kimi call, causing 400s.
     stream.start("/api/agent/stream/run-agentic", {
       provider: liveProvider,
       benchmark: name,
       expression,
       full_auto: true,
-      ...(liveModel ? { model: liveModel } : resolvedModel ? { model: resolvedModel } : {}),
+      ...(liveModel ? { model: liveModel } : {}),
     });
   };
 
@@ -589,6 +596,8 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
         setAgenticVariant,
         agenticVariants,
         activeVariantInfo,
+        expandAll,
+        setExpandAll,
         reset,
       }}
     >

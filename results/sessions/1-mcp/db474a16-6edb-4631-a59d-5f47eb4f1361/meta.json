@@ -1,0 +1,51 @@
+{
+  "run_id": "db474a16-6edb-4631-a59d-5f47eb4f1361",
+  "solution": "1-mcp",
+  "started_at": 1778614315.0914278,
+  "finished_at": 1778614424.6566212,
+  "status": "completed",
+  "agent": "optimize_llm",
+  "prompt": "(Vec (+ (* o1 c1) (* o2 c2)))",
+  "benchmark": null,
+  "slot_count": 4,
+  "model": null,
+  "provider": null,
+  "thread_id": null,
+  "extra": {
+    "max_iterations": 2,
+    "max_candidates": 5,
+    "use_smt": true,
+    "measure_execution": true
+  },
+  "summary": {
+    "baseline": {
+      "expression": "(Vec (+ (* o1 c1) (* o2 c2)))",
+      "objective": {
+        "multiplicative_depth": 1,
+        "total_ops": 3,
+        "num_muls": 2,
+        "num_adds": 1,
+        "num_rotates": 0,
+        "tree_depth": 4,
+        "num_symbols": 4
+      },
+      "execution": {
+        "execution_time_ms": 981.5169999999999,
+        "remaining_noise_budget": 328.0,
+        "multiplicative_depth": null
+      }
+    },
+    "selection": {
+      "choice_index": 1,
+      "chosen_expression": "(Vec (+ (* c1 o1) (* c2 o2)))",
+      "rationale": "Candidate [1] is statically identical to the baseline (same mul_depth=1, same weighted_proxy_cost, same op counts), but its measured execution time is ~489ms vs ~982ms for the baseline — roughly a 50% speedup, far exceeding the 3% noise band. This makes [1] a clear winner on the execution tiebreaker. The noise budget is identical (328.0), so there is no validity concern. No other candidate was presented."
+    },
+    "result": {
+      "chosen_expression": "(Vec (+ (* c1 o1) (* c2 o2)))",
+      "verified_count": 1,
+      "rejected_count": 0,
+      "iterations": 2
+    }
+  },
+  "event_count": 17
+}

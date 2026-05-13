@@ -380,6 +380,65 @@ def cached_run(
     )
 
 
+@router.get("/he_metrics/{benchmark}")
+def he_metrics(benchmark: str, version: str = "v1", kind: str = "cot") -> dict[str, Any]:
+    """Return the cached HE-execution metrics for a (benchmark, version, kind).
+
+    The GRPO opt_loop sweep itself only records proxy cost; real HE-exec
+    numbers (execution_time_ms, remaining_noise_budget, multiplicative
+    depth) are produced by a separate compile-and-run pass and stored
+    in ``results/full_comparison_2026-05-11.csv``. Theater mode reads this
+    endpoint to surface the metrics next to the cost banner."""
+    import csv as _csv
+
+    csv_path = WORKSPACE_ROOT / "results" / "full_comparison_2026-05-11.csv"
+    if not csv_path.exists():
+        return {"available": False, "error": "csv_missing"}
+
+    # variant id in the CSV follows the underscore convention used by the
+    # 2026-05-11 sweep — translate (version, kind) -> csv variant id.
+    csv_variant = {
+        ("v1", "cot"): "grpo_v1_cod_stable",
+        ("v1", "no_cot"): "grpo_v1_nocod",
+        ("v2", "cot"): "grpo_v2_cod_structural",
+    }.get((version, kind))
+    if csv_variant is None:
+        return {"available": False, "error": f"no variant for {version}/{kind}"}
+
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        reader = _csv.DictReader(f)
+        for row in reader:
+            if (row.get("benchmark") or "").strip() != benchmark:
+                continue
+            if (row.get("variant") or "").strip() != csv_variant:
+                continue
+            def _f(k: str) -> float | None:
+                v = row.get(k)
+                if v is None or v == "" or v == "N/A":
+                    return None
+                try:
+                    return float(v)
+                except ValueError:
+                    return None
+            def _i(k: str) -> int | None:
+                fv = _f(k)
+                return int(fv) if fv is not None else None
+            exec_s = _f("execution_time (s)")
+            return {
+                "available": True,
+                "benchmark": benchmark,
+                "variant": csv_variant,
+                "execution_time_ms": exec_s * 1000.0 if exec_s is not None else None,
+                "compile_time_s": _f("compile_time (s)"),
+                "remaining_noise_budget": _i("Remaining_noise_budget"),
+                "multiplicative_depth": _i("Multplicative Depth"),
+                "total_depth": _i("Depth"),
+                "timed_out": (row.get("timed_out") or "0") != "0",
+                "error": row.get("error") if row.get("error") and row.get("error") != "N/A" else None,
+            }
+    return {"available": False, "error": f"no row for {benchmark}/{csv_variant}"}
+
+
 @router.post("/optimize/stream")
 async def optimize_stream(request: Request):
     body = await request.json()
