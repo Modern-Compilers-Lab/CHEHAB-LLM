@@ -1,0 +1,62 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "CHEHAB" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e6]:
+          - button "FHE-Assistant" [ref=e7] [cursor=pointer]
+          - button "GRPO" [ref=e8] [cursor=pointer]
+          - button "FHE-Agentic" [ref=e9] [cursor=pointer]
+          - button "FHE-Evolve" [ref=e10] [cursor=pointer]
+          - button "Compare" [ref=e11] [cursor=pointer]
+        - button "History" [ref=e13] [cursor=pointer]:
+          - img [ref=e14]
+          - text: History
+    - main [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e19]:
+          - heading "Optimizing FHE code with Large Language Models" [level=1] [ref=e20]
+          - paragraph [ref=e21]: Four LLM-based approaches to make encrypted computation smaller, faster, and cheaper.
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - 'link "01FHE-Assistant An LLM calls Chehab''s MCP tools directly: generate the Chehab DSL, verify a VecLang expression, tune compiler parameters, or rewrite the expression." [ref=e25] [cursor=pointer]':
+              - /url: /solutions/1-mcp
+              - generic [ref=e26]:
+                - generic [ref=e27]:
+                  - generic [ref=e28]: "01"
+                  - text: FHE-Assistant
+                - img [ref=e29]
+              - paragraph [ref=e31]: "An LLM calls Chehab's MCP tools directly: generate the Chehab DSL, verify a VecLang expression, tune compiler parameters, or rewrite the expression."
+            - link "02GRPO A model fine-tuned with Group Relative Policy Optimization learns to pick the right rewriting rule at each step of the TRS loop." [ref=e32] [cursor=pointer]:
+              - /url: /solutions/2-grpo
+              - generic [ref=e33]:
+                - generic [ref=e34]:
+                  - generic [ref=e35]: "02"
+                  - text: GRPO
+                - img [ref=e36]
+              - paragraph [ref=e38]: A model fine-tuned with Group Relative Policy Optimization learns to pick the right rewriting rule at each step of the TRS loop.
+            - link "03FHE-Agentic A Claude-Code agent drives optimization with structured tool calls, compiler feedback, random testing, and SMT equivalence proofs." [ref=e39] [cursor=pointer]:
+              - /url: /solutions/3-agentic
+              - generic [ref=e40]:
+                - generic [ref=e41]:
+                  - generic [ref=e42]: "03"
+                  - text: FHE-Agentic
+                - img [ref=e43]
+              - paragraph [ref=e45]: A Claude-Code agent drives optimization with structured tool calls, compiler feedback, random testing, and SMT equivalence proofs.
+            - link "04FHE-Evolve LLM mutations navigate a MAP-Elites archive across islands, balancing exploration and exploitation under quality-diversity objectives." [ref=e46] [cursor=pointer]:
+              - /url: /solutions/4-evolve
+              - generic [ref=e47]:
+                - generic [ref=e48]:
+                  - generic [ref=e49]: "04"
+                  - text: FHE-Evolve
+                - img [ref=e50]
+              - paragraph [ref=e52]: LLM mutations navigate a MAP-Elites archive across islands, balancing exploration and exploitation under quality-diversity objectives.
+          - link "Compare methods" [ref=e54] [cursor=pointer]:
+            - /url: /compare
+            - text: Compare methods
+            - img [ref=e55]
+    - contentinfo [ref=e57]:
+      - generic [ref=e58]: CHEHAB · FHE code optimization with LLMs
+  - region "Notifications alt+T"
+  - alert [ref=e59]
