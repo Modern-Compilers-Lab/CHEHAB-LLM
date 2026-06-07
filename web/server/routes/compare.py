@@ -137,37 +137,37 @@ _VARIANT_TO_METHOD: dict[str, dict[str, str]] = {
     "fhe_evolve_v1": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V1",
+        "variant_label": "Scalar",
     },
     "fhe_evolve_v2_c3": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V2 reflection",
+        "variant_label": "MOQD reflection",
     },
     "fhe_evolve_v2_c4": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V2 reflection + stagnation",
+        "variant_label": "MOQD reflection + stagnation",
     },
     "fhe_evolve_v2_c5": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V2 reflection + breakthrough",
+        "variant_label": "MOQD reflection + breakthrough",
     },
     "fhe_evolve_v2_c45": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V2 reflection + stagnation + breakthrough",
+        "variant_label": "MOQD reflection + stagnation + breakthrough",
     },
     "fhe_evolve_v2_c6": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V2 reflection + skill memory",
+        "variant_label": "MOQD reflection + skill memory",
     },
     "fhe_evolve_v2_c7": {
         "method_id": "4-evolve",
         "method_label": "FHE-Evolve",
-        "variant_label": "V2 full",
+        "variant_label": "MOQD full",
     },
 }
 

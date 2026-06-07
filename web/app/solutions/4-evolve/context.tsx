@@ -329,7 +329,7 @@ export function EvolveSessionProvider({ children }: { children: ReactNode }) {
       ...prev,
       newMessage(
         "assistant",
-        `Running FHE-Evolve ${version} live on ${label}${togglesText}. Progress streams below; this can take a long time.`,
+        `Running FHE-Evolve ${version === "v1" ? "Scalar" : "MOQD"} live on ${label}${togglesText}. Progress streams below; this can take a long time.`,
       ),
     ]);
     evolve.start({ ...args, keep_output: true, version, live_options });

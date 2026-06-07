@@ -130,8 +130,8 @@ function Solution4Inner() {
               value={version}
               onChange={setVersion}
               options={[
-                { value: "v1", label: "V1" },
-                { value: "v2", label: "V2" },
+                { value: "v1", label: "Scalar" },
+                { value: "v2", label: "MOQD" },
               ]}
               disabled={isRunning}
             />
@@ -240,7 +240,7 @@ function Solution4Inner() {
                   : "Run an evolutionary search live"
               }
               description={(() => {
-                const versionLabel = version === "v1" ? "V1" : "V2";
+                const versionLabel = version === "v1" ? "Scalar" : "MOQD";
                 const configLabel =
                   version === "v2" ? CONFIG_LABEL[config] : "Reflection only";
                 if (mode === "theater") {

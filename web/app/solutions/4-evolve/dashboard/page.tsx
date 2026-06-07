@@ -354,7 +354,7 @@ function DashboardInner() {
                   {selectedResult.evolution_summary?.num_islands ?? "?"} islands
                 </span>
                 <span className="ml-2 inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
-                  <span className="font-mono uppercase">{version}</span>
+                  <span className="font-mono">{version === "v1" ? "Scalar" : "MOQD"}</span>
                   {version === "v2" && (
                     <>
                       <span className="text-muted-foreground/40">·</span>
@@ -370,7 +370,7 @@ function DashboardInner() {
                   Run dashboard
                 </span>
                 <span className="ml-2 inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
-                  <span className="font-mono uppercase">{version}</span>
+                  <span className="font-mono">{version === "v1" ? "Scalar" : "MOQD"}</span>
                   {version === "v2" && (
                     <>
                       <span className="text-muted-foreground/40">·</span>
@@ -388,8 +388,8 @@ function DashboardInner() {
                   value={version}
                   onChange={setVersion}
                   options={[
-                    { value: "v1", label: "V1" },
-                    { value: "v2", label: "V2" },
+                    { value: "v1", label: "Scalar" },
+                    { value: "v2", label: "MOQD" },
                   ]}
                 />
                 {version === "v2" ? (

@@ -259,7 +259,7 @@ export default function ComparePage() {
             variant_id: "fhe-evolve-v1",
             method_id: "4-evolve",
             method_label: "FHE-Evolve",
-            variant_label: "V1 ensemble",
+            variant_label: "Scalar",
             exec_ms: evolveResult.metrics?.execution?.after?.execution_time_ms ?? null,
             compile_s: null,
             mul_depth: null,
