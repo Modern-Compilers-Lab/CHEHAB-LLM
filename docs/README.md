@@ -1,7 +1,7 @@
 # CHEHAB Documentation
 
-Code-level documentation for the two systems that make the CHEHAB FHE compiler
-addressable from a language model:
+Code-level documentation for the systems that make the CHEHAB FHE compiler
+addressable from a language model, and the HPC harness that runs its experiments:
 
 - **[mcp-server.md](mcp-server.md)** - the CHEHAB MCP server ([mcp/](../mcp/)): a
   thin JSON-RPC layer that exposes the compiler, benchmarks, optimizers, and
@@ -12,6 +12,11 @@ addressable from a language model:
   ([chehab-llm/agent/](../chehab-llm/agent/)): a PydanticAI client of that
   server. An orchestrator classifies a free-form request and dispatches it to a
   specialist, which calls MCP tools to do real work.
+- **[slurm-jobs.md](slurm-jobs.md)** - the SLURM jobs system
+  ([slurm_jobs/](../slurm_jobs/)): a structured shell harness for submitting,
+  monitoring, and cancelling CHEHAB batch jobs on the HPC cluster (dataset
+  generation, SFT/GRPO training, optimization loops, vLLM servers), with per-job
+  config files and organized logging.
 
 > **MCP server = a typed tool surface over the compiler.
 > Fhe-Assistant = an LLM client that calls that surface.**
