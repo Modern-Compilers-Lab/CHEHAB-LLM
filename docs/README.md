@@ -17,6 +17,21 @@ addressable from a language model, and the HPC harness that runs its experiments
   monitoring, and cancelling CHEHAB batch jobs on the HPC cluster (dataset
   generation, SFT/GRPO training, optimization loops, vLLM servers), with per-job
   config files and organized logging.
+- **[fhe-agentic.md](fhe-agentic.md)** - the agentic FHE optimizer
+  ([chehab-llm/agentic-approach/](../chehab-llm/agentic-approach/)): an
+  LLM-as-optimizer that packages FHE optimization as **skills** an off-the-shelf
+  coding agent (Codex, Claude, OpenCode/Kimi) loads. The agent rewrites VecLang
+  expressions; a passive, standard-library Python toolbox parses, scores, and
+  *proves* every candidate (random -> symbolic -> SMT) before it is accepted, and
+  can run finalists end-to-end through SEAL for real runtime/noise.
+- **[sft-grpo.md](sft-grpo.md)** - the SFT-GRPO training pipeline
+  ([chehab-llm/sft-grpo/](../chehab-llm/sft-grpo/)): instead of prompting a frozen
+  model, it *trains* a small policy (Qwen2.5-7B, 4-bit QLoRA) to rewrite VecLang
+  by applying e-graph rewrite rules. Stage 0 synthesises a chain-of-thought
+  corpus, Stage I does supervised fine-tuning, Stage II does GRPO reinforcement
+  learning against an FHE-cost reward under a constrained Lagrangian. Soundness is
+  structural - every action is a proven equational identity, so no verifier is
+  needed.
 
 > **MCP server = a typed tool surface over the compiler.
 > Fhe-Assistant = an LLM client that calls that surface.**
