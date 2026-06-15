@@ -32,6 +32,42 @@ addressable from a language model, and the HPC harness that runs its experiments
   learning against an FHE-cost reward under a constrained Lagrangian. Soundness is
   structural - every action is a proven equational identity, so no verifier is
   needed.
+- **[grpo-backend.md](grpo-backend.md)** - the GRPO serving backend
+  ([grpo-backend/](../grpo-backend/)): a FastAPI service that loads the trained
+  SFT-GRPO checkpoints and answers single-step (`/v1/predict`) and multi-iteration
+  (`/v1/optimize`) rewrite requests over HTTP/SSE, with GPU keepalive for the HPC
+  cluster. This is what puts the trained policy from
+  [sft-grpo.md](sft-grpo.md) behind the web app.
+- **[web-app.md](web-app.md)** - the web application ([web/](../web/)): a Next.js
+  frontend plus a FastAPI backend ([web/server/](../web/server/)) that presents
+  all four solutions for interactive demo and side-by-side comparison, streams
+  live runs, and records a session history.
+
+### Baseline (inherited) systems
+
+These pre-date this thesis and are documented so the perimeter is understood; the
+contribution above is the LLM-driven optimisation layer that targets them.
+
+- **[chehab-compiler.md](chehab-compiler.md)** - the CHEHAB FHE compiler
+  ([src/fheco/](../src/fheco/), [egraphs/](../egraphs/),
+  [benchmarks/](../benchmarks/)): the C++ compiler core (DSL frontend, IR,
+  lowering passes, SEAL/BFV backend), the Rust e-graph vectoriser, and the
+  benchmark suite. The baseline that every LLM approach optimises VecLang *for*.
+- **[rl-baseline.md](rl-baseline.md)** - the RL optimiser ([RL/](../RL/)): an
+  earlier PPO-over-embeddings approach that picks one rewrite rule + position per
+  step, with the hand-rolled `pytrs` term-rewriting engine and a synthetic
+  expression generator. Predecessor in spirit to [sft-grpo.md](sft-grpo.md);
+  documented as baseline (now largely legacy).
+
+### Cross-cutting
+
+- **[testing.md](testing.md)** - how the project is tested and how results are
+  validated: the CHEHAB C++ compiler test suites
+  ([tests/](../tests/)), the web application's four-layer suite (pytest API +
+  Vitest unit + Playwright E2E + live integration; see
+  [web/TESTING.md](../web/TESTING.md)), the correctness machinery inside each LLM
+  solution (the random -> symbolic -> SMT equivalence cascade, structural
+  soundness), and benchmark result validation.
 
 > **MCP server = a typed tool surface over the compiler.
 > Fhe-Assistant = an LLM client that calls that surface.**
