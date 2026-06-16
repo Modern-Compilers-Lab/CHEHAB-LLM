@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api/mcp", tags=["mcp"])
 @router.post("")
 async def mcp_proxy(body: dict[str, Any]) -> dict[str, Any]:
     try:
-        async with httpx.AsyncClient(timeout=120.0) as client:
+        async with httpx.AsyncClient(timeout=600.0) as client:
             r = await client.post(MCP_SERVER_URL, json=body)
             r.raise_for_status()
             return r.json()

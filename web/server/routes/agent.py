@@ -548,7 +548,7 @@ async def interpret(req: InterpretRequest) -> InterpretResponse:
         defer_model_check=True,
     )
     try:
-        result = await asyncio.wait_for(agent.run(user_prompt), timeout=60.0)
+        result = await asyncio.wait_for(agent.run(user_prompt), timeout=180.0)
     except asyncio.TimeoutError:
         return InterpretResponse(status="error", error="interpreter timed out after 60s")
     except Exception as exc:

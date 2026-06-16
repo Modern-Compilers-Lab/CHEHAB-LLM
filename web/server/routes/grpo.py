@@ -57,7 +57,7 @@ def _default_grpo_url() -> str:
 
 
 GRPO_URL: str = _default_grpo_url()
-GRPO_TIMEOUT = httpx.Timeout(connect=5.0, read=600.0, write=60.0, pool=5.0)
+GRPO_TIMEOUT = httpx.Timeout(connect=5.0, read=3600.0, write=60.0, pool=5.0)
 
 # Cached GRPO sweep results — used by theater mode so the UI can replay a
 # benchmark without needing the SLURM-hosted backend. Keyed by

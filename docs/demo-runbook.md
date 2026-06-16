@@ -168,9 +168,22 @@ Open http://localhost:3000 and present in this order:
 2. **Solution 1 - FHE-Assistant (`/solutions/1-mcp`)** - live chat. Ask it to
    explain or optimize an expression. This is genuinely live (MCP in Docker +
    OpenRouter). Example: paste `(+ (* a b) (* a c))` and ask to optimize.
-3. **Solution 2 - GRPO (`/solutions/2-grpo`)** - the rule-selection loop. Use
-   **Theater** mode (cached) unless Section 2 is connected. Point out each step
-   applies one proven rewrite rule.
+3. **Solution 2 - GRPO (`/solutions/2-grpo`)** - the rule-selection loop. Each
+   step applies one proven rewrite rule.
+   - **Default to Theater mode** for the walkthrough: instant, identical
+     visuals, immune to preemption. Use the speed control to play a cached run.
+   - **Live mode** (only if Section 2's tunnel is up): it is genuinely live -
+     "Loading cached expression and submitting to GRPO" means the *input*
+     expression is loaded from the benchmark (fixed data) and sent to the
+     **live model** to optimize. The optimisation is real.
+   - **Live is slow and variable** (4-bit inference). For a live proof pick
+     **`no_cot`** (≈1-3 min) over **CoT** (≈3-12 min for dot_product_4, which
+     is a single step). If a live run spins a long time it is generating, not
+     stuck - either wait, or say "it's doing real inference on the GPU cluster"
+     and flip to **Theater**. The backend now waits up to 1 hour, so live will
+     finish rather than error; it just may be slow.
+   - Recommended live demo: `no_cot`, a small benchmark, let one run finish.
+     Do one throwaway run beforehand so the first-call warmup is already paid.
 4. **Solution 3 - FHE-Agentic (`/solutions/3-agentic`)** - tool-trace replay
    with verification and metrics. Show the **Explorer** sub-page
    (`/solutions/3-agentic/explorer`) - searchable table of all benchmarks.
@@ -201,8 +214,11 @@ Close the tunnel window with `Ctrl+C` (if you opened one).
 | Port 8000 or 3000 "already in use" | A stray process is bound. `docker compose down`, and if it persists kill any native uvicorn: in WSL `pkill -f 'uvicorn server.main'`. Then `docker compose up -d`. |
 | Home page loads but data is empty | Backend not up. `docker compose ps`; `docker compose logs backend --tail 50`. |
 | Solution 1 chat errors | OpenRouter key missing/expired in `web\.env`, or MCP container down. `docker compose logs mcp --tail 50`. |
-| Solution 2 stuck / no Live option | GRPO tunnel not connected. This is expected without HPC. Use **Theater** mode. To debug live: `curl http://localhost:8000/api/grpo/status`. |
-| GRPO `reachable: false` | Tunnel down or server not loaded. Re-do Section 2; confirm `/readiness` from the login node first, then restart the `ssh -N -L 0.0.0.0:8100:...` window. |
+| Solution 2 no Live option | GRPO tunnel not connected. Expected without HPC. Use **Theater**. Debug: `curl http://localhost:8000/api/grpo/status`. |
+| Solution 2 Live spins a long time | It's generating, not stuck (slow 4-bit inference). CoT can take 3-12 min, no_cot 1-3 min. Wait, or hit **Stop** and use **Theater**. Confirm it's alive: `curl http://localhost:8000/api/grpo/status` should show `gpu_utilization_percent` > 0. |
+| Solution 2 Live `proxy_error` | Backend gave up waiting (was a 10-min cap; now 1 hour, so this should not recur). If it does: hit Reset and rerun, or use Theater. |
+| GRPO `reachable: false` | Tunnel down or server not loaded. Re-do Section 2; confirm `/readiness` from the login node first, then restart the `ssh -N -L 8100:cnXXX:8100 ...` window with the **current** node. |
+| GRPO job `CANCELLED` in squeue | Preempted (condo QOS). Resubmit (`sbatch jobs/grpo_backend_server.sbatch`), wait the ~20-25 min cold load, re-tunnel to the **new** node. Meanwhile use Theater. |
 | Containers won't start | Docker Desktop not fully running, or low disk. Restart Docker Desktop. |
 | Need to rebuild after code change | `docker compose up -d --build` (slower; only if you edited backend/frontend source). Backend Python and `results/` are volume-mounted, so most edits do not need a rebuild. |
 
