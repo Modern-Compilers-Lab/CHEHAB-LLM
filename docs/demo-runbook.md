@@ -196,6 +196,31 @@ Open http://localhost:3000 and present in this order:
 Tip: Theater replays have a speed control (1x / 10x / 50x / 200x / infinity).
 Use a high speed so a cached run finishes quickly on screen.
 
+### FHE-Evolve terminal proof (optional, like the agentic run)
+
+A full evolutionary run is an hour-plus, so the walkthrough uses Theater. To
+*prove the pipeline is real* in a terminal, launch one live run and do not wait
+for it - switch to the web app and replay the finished run. Run in **WSL** (the
+evaluator needs the `chehabEnv` conda env; `.venv-wsl` does not have the
+`fhe_evolve` package):
+
+```bash
+cd /mnt/d/chehab/chehab-llm/fhe-evolve-v2
+source ~/.fhe_env && conda activate chehabEnv
+bash scripts/ablation/run_ablation.sh \
+  --configs c3 \
+  --benchmarks dot_product_4 \
+  --benchmarks-file /mnt/d/chehab/RL/fhe_rl/datasets/benchmarks_run_benchmarks_full.txt \
+  --evaluator /mnt/d/chehab/chehab-llm/fhe-evolve-v2/evaluate_veclang.py
+```
+
+`--configs c3` is the basic method (bare evolve + reflection); use `c7` for the
+full method. Results land in `results/ablation/c3/dot_product_4/`. `source
+~/.fhe_env` supplies the OpenRouter key the LLM mutations need, and the script
+exits early without it. The standalone `scripts/run_fhe_evolve_benchmarks.py` is
+**not** used here - it targets the old frozen `fhe-evolve` v1 tree and fails with
+`No module named fhe_evolve.cli`.
+
 ---
 
 ## 4. Shutdown

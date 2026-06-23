@@ -107,6 +107,24 @@ async def run_provider_stream(
                 except OSError:
                     pass
 
+            # opencode WRITES its SQLite DB (+ -wal/-shm) and a log file under
+            # $HOME/.local/share/opencode. The dropped child must own that tree
+            # or the run dies with "PermissionDenied: FileSystem.open
+            # (.../opencode/log/opencode.log)". chown the whole dir to the
+            # dropped UID (idempotent; cheap once it already belongs to them).
+            opencode_data = home_dir / ".local" / "share" / "opencode"
+            if opencode_data.exists():
+                try:
+                    os.chown(opencode_data, drop_uid, drop_gid)
+                    for root_, dirs, files in os.walk(opencode_data):
+                        for name in dirs + files:
+                            try:
+                                os.chown(os.path.join(root_, name), drop_uid, drop_gid)
+                            except OSError:
+                                pass
+                except OSError:
+                    pass
+
             ctx.prompt_path.parent.chmod(0o777)
             if ctx.trace_dir and ctx.trace_dir.exists():
                 ctx.trace_dir.chmod(0o777)
@@ -145,7 +163,10 @@ async def run_provider_stream(
             *spawn.cmd,
             cwd=spawn.cwd,
             env=env,
-            stdin=asyncio.subprocess.PIPE if spawn.stdin_input is not None else None,
+            # DEVNULL (not None) when no stdin is fed: None makes the child
+            # inherit the server's stdin, which never EOFs, so CLIs that probe
+            # stdin (opencode) hang forever. DEVNULL gives an immediate EOF.
+            stdin=asyncio.subprocess.PIPE if spawn.stdin_input is not None else asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             **({"preexec_fn": preexec_fn} if preexec_fn else {}),

@@ -147,7 +147,7 @@ RUN if [ "$INSTALL_AGENT_CLIS" = "1" ]; then \
         npm install -g --omit=dev \
             @anthropic-ai/claude-code \
             @openai/codex \
-            opencode-ai \
+            opencode-ai@1.17.9 \
      && claude --version \
      && codex --version \
      && opencode --version ; \
@@ -175,15 +175,18 @@ COPY mcp/ /app/mcp/
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --system --no-deps /app/mcp
 
-# 2. chehab-agent CLI (pydantic-ai + provider SDKs). No uv.lock, so we resolve
-#    against pyproject.toml via `uv pip compile` — same pyproject produces the
-#    same pins, so the deps layer stays cached until pyproject changes.
+# 2. chehab-agent CLI (pydantic-ai + provider SDKs). Install from the LOCKFILE
+#    (uv export --frozen), not `uv pip compile`. Fresh-resolving against the
+#    open-ended `pydantic-ai-slim>=0.0.20` pin pulls whatever is newest at build
+#    time — which is now pydantic-ai 2.x, where `MCPServerStdio` was removed,
+#    breaking the MCP client import. The lock pins the known-good 1.84.1.
 #    The `smt` extra pulls in z3-solver, which the verifier uses to prove
 #    VecLang rewrite equivalence (without it, smt_ok always reports null).
-COPY chehab-llm/agent/pyproject.toml /app/chehab-llm/agent/
+COPY chehab-llm/agent/pyproject.toml chehab-llm/agent/uv.lock /app/chehab-llm/agent/
 RUN --mount=type=cache,target=/root/.cache/uv \
     cd /app/chehab-llm/agent \
- && uv pip compile --extra smt pyproject.toml -o /tmp/agent.txt \
+ && uv export --frozen --no-hashes --no-emit-project --extra smt \
+        --format requirements-txt -o /tmp/agent.txt \
  && uv pip install --system -r /tmp/agent.txt \
  && rm /tmp/agent.txt
 COPY chehab-llm/agent/ /app/chehab-llm/agent/
@@ -201,14 +204,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
  && uv pip install --system '/app/RL[cpu]'
 
 # 4. FHE-evolve — pyproject + uv.lock, no workspace, no extras.
-COPY chehab-llm/fhe-evolve/pyproject.toml chehab-llm/fhe-evolve/uv.lock /app/chehab-llm/fhe-evolve/
+COPY chehab-llm/fhe-evolve-v1/pyproject.toml chehab-llm/fhe-evolve-v1/uv.lock /app/chehab-llm/fhe-evolve/
 RUN --mount=type=cache,target=/root/.cache/uv \
     cd /app/chehab-llm/fhe-evolve \
  && uv export --frozen --no-hashes --no-emit-project \
         --format requirements-txt -o /tmp/fhe-evolve.txt \
  && uv pip install --system -r /tmp/fhe-evolve.txt \
  && rm /tmp/fhe-evolve.txt
-COPY chehab-llm/fhe-evolve/ /app/chehab-llm/fhe-evolve/
+COPY chehab-llm/fhe-evolve-v1/ /app/chehab-llm/fhe-evolve/
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --system --no-deps /app/chehab-llm/fhe-evolve
 

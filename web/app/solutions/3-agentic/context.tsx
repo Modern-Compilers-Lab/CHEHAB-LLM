@@ -311,11 +311,15 @@ export function AgenticSessionProvider({ children }: { children: ReactNode }) {
       case "kimi":
         return { provider: "opencode", model: "openrouter/moonshotai/kimi-k2-thinking" };
       case "haiku_no_exec":
-        return { provider: "claude", model: "claude-haiku-4-5-20251001" };
+        // Route through opencode+OpenRouter: the bare `claude` CLI has no
+        // login inside the Docker backend, so claude-provider live runs exit 1.
+        return { provider: "opencode", model: "openrouter/anthropic/claude-haiku-4.5" };
       case "claude_no_exec":
       case "claude_with_exec":
       default:
-        return { provider: "claude", model: "claude-sonnet-4-6" };
+        // Same reason as haiku: opencode+OpenRouter is the only live path that
+        // works in-container. Theater mode still replays the real Claude Code runs.
+        return { provider: "opencode", model: "openrouter/anthropic/claude-sonnet-4.6" };
     }
   };
 

@@ -80,8 +80,9 @@ class OpenCodeAdapter:
             "OpenRouter · Moonshot AI",
         ),
         ModelInfo(
-            "anthropic/claude-sonnet-4-6",
-            "Sonnet 4.6 via OpenCode",
+            "openrouter/anthropic/claude-sonnet-4.6",
+            "Sonnet 4.6 (OpenRouter)",
+            "OpenRouter · Anthropic",
         ),
     )
 

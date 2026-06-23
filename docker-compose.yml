@@ -90,7 +90,13 @@ services:
       - ${HOME}/.claude:/root/.claude
       - ${HOME}/.claude.json:/root/.claude.json
       - ${HOME}/.codex:/root/.codex
-      - ${HOME}/.local/share/opencode:/root/.local/share/opencode
+      # Named volume (not a host bind) so opencode's SQLite DB lives on a
+      # WAL-capable filesystem. The host bind ${HOME}/.local/share/opencode
+      # broke two ways: ${HOME} is empty when `docker compose` runs from
+      # PowerShell, and the container's overlayfs fallback can't do SQLite
+      # WAL (PRAGMA wal_checkpoint fails). The named volume also persists
+      # auth.json across restarts.
+      - opencode_data:/root/.local/share/opencode
       - ${HOME}/.config/opencode:/root/.config/opencode
 
   frontend:
@@ -108,3 +114,7 @@ services:
       NEXT_PUBLIC_API_BASE: http://localhost:8000
     ports:
       - "3000:3000"
+
+volumes:
+  # opencode CLI state (SQLite DB + auth.json) on a WAL-capable filesystem.
+  opencode_data:
